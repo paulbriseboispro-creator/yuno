@@ -328,12 +328,7 @@ export function OrgEventTablesPanel({ eventId, organizerUserId, variant = 'full'
         : error.message);
       return;
     }
-    // Les « Complet » de la soirée visaient les anciennes formules : ils repartent à zéro (filet côté écran,
-    // la fonction serveur ne le fait pas elle-même).
-    if (tablesSoldOut || soldOutPackIds.length > 0) {
-      const { error: soErr } = await supabase.from('events').update({ tables_sold_out: false, sold_out_pack_ids: [] }).eq('id', eventId);
-      if (soErr) toast.error(soErr.message);
-    }
+    // Les « Complet » de la soirée repartent à zéro côté serveur (apply_vip_room_to_event).
     toast.success(tt('Salle VIP appliquée : zones, packs et plan sont en place.', 'VIP room applied: zones, packs and plan are in place.', 'Sala VIP aplicada: zonas, packs y plano están listos.'));
     loadAll();
     onChanged?.();

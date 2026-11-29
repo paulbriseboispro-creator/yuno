@@ -17640,6 +17640,9 @@ const en: Record<string, string> = {
   "tblb.menu.showToggleHint": "When a customer books a table, they see your bottles and can pre-order them, paid at the club.",
   "tblb.menu.shownToast": "Menu shown to customers",
   "tblb.menu.hiddenToast": "Menu hidden from customers",
+  'vipHost.tableRotation': 'Rotation',
+  'vipHost.rotateTable': 'Rotate 45°',
+  'vipHost.shortcuts.rotate': 'Rotate the table by 45°',
 };
 
 export default en;

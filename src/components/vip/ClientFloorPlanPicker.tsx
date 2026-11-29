@@ -604,6 +604,7 @@ export function ClientFloorPlanPicker({
               strokeWidth: isSelected ? 2 : tooSmall ? 1.5 : dimmed ? 0.75 : 1,
               fillOpacity: isUnavailable ? 1 : tooSmall ? 0 : isSelected ? Math.min((table.fillOpacity ?? 0.55) + 0.15, 1) : dimmed ? (table.fillOpacity ?? 0.55) * 0.7 : (table.fillOpacity ?? 0.55),
               borderRadius: table.borderRadius ?? 6,
+              rotation: table.rotation,
               strokeDasharray: tooSmall ? '4 3' : undefined,
             })}
 

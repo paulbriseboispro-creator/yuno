@@ -1,4 +1,5 @@
 import { FloorPlanTableShape } from '@/types';
+import { rotationTransform } from '@/lib/floorPlanRotation';
 
 /**
  * Renders an SVG shape for a floor plan table.
@@ -23,6 +24,7 @@ export function renderTableShape({
   onMouseLeave,
   style,
   strokeDasharray,
+  rotation,
   children,
 }: {
   shape?: FloorPlanTableShape;
@@ -43,8 +45,11 @@ export function renderTableShape({
   onMouseLeave?: () => void;
   style?: React.CSSProperties;
   strokeDasharray?: string;
+  /** Degrés (multiple de 45). Seule la forme tourne : les enfants (étiquettes) restent droits. */
+  rotation?: number;
   children?: React.ReactNode;
 }) {
+  const transform = rotationTransform(rotation, x, y, width, height);
   const cx = x + width / 2;
   const cy = y + height / 2;
   const rx = width / 2;
@@ -69,7 +74,7 @@ export function renderTableShape({
     case 'circle':
       return (
         <g>
-          <ellipse cx={cx} cy={cy} rx={rx} ry={ry} {...commonProps} />
+          <ellipse cx={cx} cy={cy} rx={rx} ry={ry} transform={transform} {...commonProps} />
           {children}
         </g>
       );
@@ -78,7 +83,7 @@ export function renderTableShape({
       const points = `${cx},${y} ${x + width},${cy} ${cx},${y + height} ${x},${cy}`;
       return (
         <g>
-          <polygon points={points} {...commonProps} />
+          <polygon points={points} transform={transform} {...commonProps} />
           {children}
         </g>
       );
@@ -95,7 +100,7 @@ export function renderTableShape({
       }
       return (
         <g>
-          <polygon points={pts.join(' ')} {...commonProps} />
+          <polygon points={pts.join(' ')} transform={transform} {...commonProps} />
           {children}
         </g>
       );
@@ -105,7 +110,7 @@ export function renderTableShape({
     default:
       return (
         <g>
-          <rect x={x} y={y} width={width} height={height} rx={borderRadius ?? 6} {...commonProps} />
+          <rect x={x} y={y} width={width} height={height} rx={borderRadius ?? 6} transform={transform} {...commonProps} />
           {children}
         </g>
       );

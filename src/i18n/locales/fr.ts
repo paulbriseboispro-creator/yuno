@@ -17613,6 +17613,9 @@ const fr: Record<string, string> = {
   "tblb.menu.showToggleHint": "Quand un client réserve une table, il voit tes bouteilles et peut les précommander, réglées au club.",
   "tblb.menu.shownToast": "Carte montrée aux clients",
   "tblb.menu.hiddenToast": "Carte cachée aux clients",
+  'vipHost.tableRotation': 'Rotation',
+  'vipHost.rotateTable': 'Tourner de 45°',
+  'vipHost.shortcuts.rotate': 'Tourner la table de 45°',
 };
 
 export default fr;

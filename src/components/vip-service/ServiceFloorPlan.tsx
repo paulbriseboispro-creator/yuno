@@ -334,6 +334,7 @@ export function ServiceFloorPlan({
                     strokeWidth: seated ? 1.75 : 1.25,
                     fillOpacity: state === 'free' ? Math.min(table.fillOpacity ?? 0.35, 0.35) : 1,
                     borderRadius: table.borderRadius ?? 6,
+                    rotation: table.rotation,
                     strokeDasharray: state === 'requested' ? '4 3' : undefined,
                   })}
 

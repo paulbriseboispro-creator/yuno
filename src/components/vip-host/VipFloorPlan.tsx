@@ -309,6 +309,7 @@ export function VipFloorPlan({
                     strokeWidth: isSelected ? 2 : 1.5,
                     fillOpacity: hasInfo ? 0.85 : (table.fillOpacity ?? 1),
                     borderRadius: table.borderRadius ?? 6,
+                    rotation: table.rotation,
                   })}
 
                   <text

@@ -20,7 +20,8 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { toast } from 'sonner';
-import { Plus, Trash2, Save, Loader2, GripVertical, Square, Image, ZoomIn, ZoomOut, Move, Copy, Check, AlertTriangle, Ruler, Maximize, Keyboard, Eye, EyeOff } from 'lucide-react';
+import { Plus, Trash2, Save, Loader2, GripVertical, Square, Image, ZoomIn, ZoomOut, Move, Copy, Check, AlertTriangle, Ruler, Maximize, Keyboard, Eye, EyeOff, RotateCw } from 'lucide-react';
+import { normalizeRotation, rotateBy } from '@/lib/floorPlanRotation';
 import { Slider } from '@/components/ui/slider';
 import { FloorPlanTableShape } from '@/types';
 import { renderTableShape, ShapeIcon } from '@/components/vip/floorPlanShapes';
@@ -49,6 +50,8 @@ interface FloorTable {
   color?: string;
   borderRadius?: number;
   fillOpacity?: number;
+  /** Degrés, multiple de 45 (0 par défaut). */
+  rotation?: number;
 }
 
 /** Formule (pack) proposable sur une table du plan. */
@@ -225,6 +228,7 @@ export function FloorPlanEditor({
       packId: t.packId || null, packName: t.packName || null,
       zoneColor: t.zoneColor || null, shape: t.shape || 'rectangle', color: t.color || null,
       borderRadius: t.borderRadius ?? 6, fillOpacity: t.fillOpacity ?? 0.55,
+      rotation: normalizeRotation(t.rotation),
     })),
     zoneAreas: zAreas.map(z => ({ id: z.id, zoneId: z.zoneId, x: z.x, y: z.y, width: z.width, height: z.height, fillOpacity: z.fillOpacity ?? 0.05, borderRadius: z.borderRadius ?? 8, showLabel: z.showLabel ?? true, labelOffsetX: z.labelOffsetX ?? 0, labelOffsetY: z.labelOffsetY ?? 0, labelFontSize: z.labelFontSize ?? 10, labelRotation: z.labelRotation ?? 0 })),
     bgOffset: off, bgScale: scale, showTableLabels: labels,
@@ -553,6 +557,11 @@ export function FloorPlanEditor({
           clip.pastes += 1;
           duplicateTable(clip.table.id, clip.table, clip.pastes);
         }
+        return;
+      }
+      if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const tbl = selectedTable ? tables.find(t => t.id === selectedTable) : undefined;
+        if (tbl) { e.preventDefault(); updateTable(tbl.id, { rotation: rotateBy(tbl.rotation, e.shiftKey ? -1 : 1) }); }
         return;
       }
       if (e.key === 'Escape') { setSelectedTable(null); setSelectedZoneArea(null); return; }
@@ -1194,6 +1203,7 @@ export function FloorPlanEditor({
                       stroke: isSelected ? 'rgb(var(--ink))' : accentColor,
                       strokeWidth: isSelected ? 2 : 1,
                       borderRadius: table.borderRadius ?? 6,
+                      rotation: table.rotation,
                       className: 'cursor-move touch-none',
                       onMouseDown: (e) => handleTableStart(e, table.id),
                       onTouchStart: (e) => handleTableStart(e, table.id),
@@ -1395,6 +1405,18 @@ export function FloorPlanEditor({
                   </div>
                 </div>
 
+                <div>
+                  <Label className="text-xs">{t('vipHost.tableRotation')}</Label>
+                  <div className="mt-1 flex items-center gap-2">
+                    <Button variant="outline" size="sm" className="h-9"
+                      onClick={() => updateTable(selectedTableData.id, { rotation: rotateBy(selectedTableData.rotation) })}>
+                      <RotateCw className="mr-1.5 h-4 w-4" />
+                      {t('vipHost.rotateTable')}
+                    </Button>
+                    <span className="text-xs text-muted-foreground tabular-nums">{normalizeRotation(selectedTableData.rotation)}°</span>
+                  </div>
+                </div>
+
                 {/* Corner radius (only for rectangles) */}
                 {(!selectedTableData.shape || selectedTableData.shape === 'rectangle') && (
                   <div>
@@ -1566,6 +1588,7 @@ export function FloorPlanEditor({
                   ['⌘/Ctrl + D', t('vipHost.shortcuts.duplicate')],
                   ['⌘/Ctrl + C / V', t('vipHost.shortcuts.copyPaste')],
                   ['⌫ / ' + t('vipHost.shortcuts.deleteKey'), t('vipHost.shortcuts.remove')],
+                  ['R / ⇧ + R', t('vipHost.shortcuts.rotate')],
                   ['← ↑ → ↓', t('vipHost.shortcuts.nudge')],
                   ['⇧ + ← ↑ → ↓', t('vipHost.shortcuts.nudgeFast')],
                   ['⇧ + ' + t('vipHost.shortcuts.resizeVerb'), t('vipHost.shortcuts.ratio')],

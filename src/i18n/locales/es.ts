@@ -17981,6 +17981,9 @@ const es: Record<string, string> = {
   "tblb.menu.showToggleHint": "Cuando un cliente reserva una mesa, ve tus botellas y puede reservarlas, pagadas en el club.",
   "tblb.menu.shownToast": "Carta visible para los clientes",
   "tblb.menu.hiddenToast": "Carta oculta para los clientes",
+  'vipHost.tableRotation': 'Rotación',
+  'vipHost.rotateTable': 'Girar 45°',
+  'vipHost.shortcuts.rotate': 'Girar la mesa 45°',
 };
 
 export default es;

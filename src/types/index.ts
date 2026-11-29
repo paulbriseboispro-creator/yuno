@@ -260,6 +260,8 @@ export type FloorPlanTable = {
   color?: string;
   borderRadius?: number;
   fillOpacity?: number;
+  /** Rotation en degrés (multiple de 45, 0 par défaut). */
+  rotation?: number;
 };
 
 export type VenueFloorPlan = {
