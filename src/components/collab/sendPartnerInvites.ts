@@ -1,4 +1,6 @@
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { publicUrl } from '@/lib/native';
 import { inviteCohostByEmail, inviteEventCohost, coorgErrorCode, type PrincipalTerms } from '@/lib/coorg';
 import { clubEmailInviteRules, type PartnerDraft } from '@/lib/collabInvite';
 import { capturePosthog } from '@/lib/posthog';
@@ -89,6 +91,25 @@ export async function sendPartnerInvites(p: {
           throw new Error(msg);
         }
         if ((data as { error?: string } | null)?.error) throw new Error((data as { error: string }).error);
+        // L'invitation existe mais Resend n'a pas répondu OK : le pro envoie le lien lui-même.
+        // `undefined` (ancien serveur, adresse de démo) = comportement d'avant.
+        const res = data as { email_sent?: boolean; token?: string } | null;
+        if (res?.email_sent === false) {
+          const link = res.token ? publicUrl(`/club-invitation?token=${res.token}`) : null;
+          const l = p.lang;
+          toast.warning(
+            l === 'en' ? 'The invitation is created but the email was not sent. Send the link yourself.'
+              : l === 'es' ? 'La invitación está creada pero el e-mail no salió. Enviad el enlace vosotros.'
+                : "L'invitation est créée mais l'e-mail n'est pas parti. Envoyez le lien vous-même.",
+            link ? {
+              duration: 15000,
+              action: {
+                label: l === 'en' ? 'Copy link' : l === 'es' ? 'Copiar enlace' : 'Copier le lien',
+                onClick: () => { void navigator.clipboard?.writeText(link); },
+              },
+            } : { duration: 15000 },
+          );
+        }
       }
       sent += 1;
       capturePosthog('coorg_cohost_invited', {

@@ -11,6 +11,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { translate } from '@/i18n/orgTranslate';
 import { isDemoEmail, setDemoPlan } from '@/lib/demoPlan';
 import { isPreviewActive } from '@/contexts/PreviewModeContext';
+import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
+import { DRINKS_PILLAR_LIVE } from '@/lib/drinksPillar';
 
 interface ActivateClubDialogProps {
   open: boolean;
@@ -40,9 +42,11 @@ export function ActivateClubDialog({ open, onOpenChange, venueName, organizerNam
 
   const unlocks = [
     tt('Vos propres soirées, billets et tables VIP', 'Your own nights, tickets and VIP tables', 'Tus propias noches, entradas y mesas VIP'),
-    tt('Votre carte boissons, commandée depuis le téléphone', 'Your drinks menu, ordered from the phone', 'Tu carta de bebidas, pedida desde el móvil'),
+    ...(DRINKS_PILLAR_LIVE ? [tt('Votre carte boissons, commandée depuis le téléphone', 'Your drinks menu, ordered from the phone', 'Tu carta de bebidas, pedida desde el móvil')] : []),
     tt('Votre staff avec PIN (barman, videur, hôte VIP…)', 'Your staff with PINs (bartender, bouncer, VIP host…)', 'Tu staff con PIN (barman, portero, anfitrión VIP…)'),
-    tt('Campagnes email, CRM clients et fidélité', 'Email campaigns, customer CRM and loyalty', 'Campañas de email, CRM de clientes y fidelidad'),
+    TICKETS_MARKETING_LIVE
+      ? tt('Campagnes email, CRM clients et fidélité', 'Email campaigns, customer CRM and loyalty', 'Campañas de email, CRM de clientes y fidelidad')
+      : tt('Votre base clients', 'Your customer base', 'Tu base de clientes'),
     tt('Analytics complètes + exports CSV / PDF', 'Full analytics + CSV / PDF exports', 'Analytics completas + exportes CSV / PDF'),
   ];
 

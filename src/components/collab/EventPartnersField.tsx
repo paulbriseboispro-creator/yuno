@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { History, Loader2, Mail, Plus, Search, UserRound, X } from 'lucide-react';
 import { OrgButton, OrgPill, OrgTabs, DarkInput, RED, T1, T2, T3, BORDER, INNER_BG } from '@/components/org-ui';
+import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
 import { searchCoorgPartners, type CoorgPartnerCandidate } from '@/lib/coorg';
 import {
   allowedRoles, defaultRole, draftFromBook, partnerDraftKey, principalKindFor, visibleBook,
@@ -146,13 +147,15 @@ export function EventPartnersField({
     }
     return d.role === 'editor'
       ? t('Gère aussi la vente et l’habillage de la soirée.', 'Also runs sales and the event’s look.', 'También gestiona la venta y la imagen del evento.')
-      : t('Suit la soirée, ses ventes et ses liens, fait sa promo et ses emails.', 'Follows the event, its sales and links, runs its own promo and emails.', 'Sigue el evento, sus ventas y enlaces, hace su promo y sus emails.');
+      : TICKETS_MARKETING_LIVE
+        ? t('Suit la soirée, ses ventes et ses liens, fait sa promo et ses emails.', 'Follows the event, its sales and links, runs its own promo and emails.', 'Sigue el evento, sus ventas y enlaces, hace su promo y sus emails.')
+        : t('Suit la soirée, ses ventes et ses liens.', 'Follows the event, its sales and links.', 'Sigue el evento, sus ventas y enlaces.');
   };
 
   const MODES: { value: CollabModeDb; label: string; hint: string }[] = [
     { value: 'co_event', label: t('Co-soirée', 'Co-night', 'Co-noche'), hint: t('Vous montez la soirée ensemble.', 'You run the night together.', 'Montáis la noche juntos.') },
     { value: 'venue_rental', label: t('Location de salle', 'Venue rental', 'Alquiler de sala'), hint: t('L’organisation loue le club et encaisse la billetterie ; le bar reste au club.', 'The organization rents the club and keeps ticketing; the bar stays with the club.', 'La organización alquila el club y cobra la taquilla; la barra sigue siendo del club.') },
-    { value: 'org_hosted', label: t('Le club pilote', 'Club-run', 'El club dirige'), hint: t('Le club gère la soirée sur place, l’organisation apporte la programmation.', 'The club runs the night on site, the organization brings the lineup.', 'El club gestiona la noche, la organización aporta la programación.') },
+    { value: 'org_hosted', label: t('Le club pilote', 'Club-run', 'El club dirige'), hint: t('Le club tient la fiche de la soirée et les opérations. L’organisation suit les ventes et fait vendre.', 'The club holds the event page and operations. The organization follows sales and drives them.', 'El club lleva la ficha del evento y las operaciones. La organización sigue las ventas y las impulsa.') },
   ];
 
   return (
@@ -197,6 +200,13 @@ export function EventPartnersField({
               </button>
             </div>
             <p style={{ color: T3, fontSize: 11.5, lineHeight: 1.45 }}>{roleHint(d)}</p>
+            {d.kind === 'venue' && d.source === 'email' && d.role === 'guest' && (
+              <p style={{ color: T3, fontSize: 11.5, lineHeight: 1.45 }}>
+                {t('Invité : il suit la soirée, sans Console ni tables. Lieu : il ouvre sa Console et gère ses tables VIP et la porte.',
+                  'Guest: they follow the event, with no Console and no tables. Venue: they open their Console and run their VIP tables and the door.',
+                  'Invitado: sigue el evento, sin Consola ni mesas. Lugar: abre su Consola y gestiona sus mesas VIP y la puerta.')}
+              </p>
+            )}
             {d.role === 'guest' && d.source === 'email' && (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-0.5">
                 <GuestDraftPhoto file={d.guestPhoto ?? null} fallbackUrl={d.guestPhotoFrom?.url ?? null} name={d.name || d.email} kind={d.kind} label={gw('guestSpace.org.photo')}
@@ -334,9 +344,9 @@ export function EventPartnersField({
                     <Mail className="mt-0.5 h-3 w-3 flex-none" />
                     {(emailKind === 'org' || emailClubRoles.includes('guest'))
                       ? gw('guestSpace.org.roleHint')
-                      : t('Un email part à l’enregistrement : il crée son compte avec cette adresse en acceptant. Aucun compte Stripe exigé.',
-                        'An email goes out on save: they create their account with this address when accepting. No Stripe account required.',
-                        'Se envía un email al guardar: crea su cuenta con esta dirección al aceptar. Sin cuenta de Stripe.')}
+                      : t('Un email part à l’enregistrement : il crée son compte avec cette adresse en acceptant. Chacun encaisse ce qu’il vend : Stripe ne sert que pour encaisser en ligne.',
+                        'An email goes out on save: they create their account with this address when accepting. Each party collects what it sells: Stripe is only needed to collect online.',
+                        'Se envía un email al guardar: crea su cuenta con esta dirección al aceptar. Cada uno cobra lo que vende: Stripe solo hace falta para cobrar online.')}
                   </p>
                   <div className="flex gap-2">
                     <OrgButton size="sm" variant="secondary" disabled={!emailOk || (emailKind === 'venue' && !emailName.trim())}

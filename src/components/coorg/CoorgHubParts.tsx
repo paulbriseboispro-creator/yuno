@@ -13,6 +13,7 @@ import { useCoorgT, useCoorgErrorText } from './coorgUi';
 import { CoorgInvitePreview } from './CoorgInvitePreview';
 import { formatInTimeZone } from 'date-fns-tz';
 import { PARIS_TIMEZONE } from '@/lib/timezone';
+import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
 
 const dfLocale = (l: string) => (l === 'fr' ? fr : l === 'es' ? es : enUS);
 
@@ -77,7 +78,9 @@ export function CoorgInvitesInbox({ scope, basePath, onChanged }: {
         : t('argent réglé entre vous', 'money settled between you', 'dinero arreglado entre vosotros'))
     : inv.access === 'editor'
       ? t('co-gestion : tu gères aussi billets, tables et guest list', 'co-manager: you also run tickets, tables and guest list', 'cogestión: también gestionas entradas, mesas y lista')
-      : t('partenaire : tes liens, tes ventes, tes emails', 'partner: your links, your sales, your emails', 'socio: tus enlaces, tus ventas, tus emails'))
+      : TICKETS_MARKETING_LIVE
+        ? t('partenaire : tes liens, tes ventes, tes emails', 'partner: your links, your sales, your emails', 'socio: tus enlaces, tus ventas, tus emails')
+        : t('partenaire : tes liens et tes ventes', 'partner: your links and your sales', 'socio: tus enlaces y tus ventas'))
     + (inv.share_crm ? ` · ${t('ses acheteurs rejoignent aussi ta base', 'buyers join your list too', 'los compradores se suman también a tu base')}` : '');
   const previewInv = invites.find((i) => i.id === previewId) ?? null;
 

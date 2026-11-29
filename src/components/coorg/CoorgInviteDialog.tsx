@@ -10,6 +10,7 @@ import {
 } from '@/lib/coorg';
 import { PartyAvatar, useCoorgT, useCoorgErrorText } from './coorgUi';
 import { capturePosthog } from '@/lib/posthog';
+import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
 
 /**
  * Inviter un co-hôte (organisateur ou club) sur une soirée. Deux portes :
@@ -259,11 +260,17 @@ export function CoorgInviteDialog({ open, onOpenChange, eventId, onInvited, pref
                     'Everything a partner does, plus: dresses the event, runs tickets, tables and guest list, scans at the door. Never touches parties, money split or visibility.',
                     'Todo lo que hace un socio, y además: viste el evento, gestiona entradas, mesas y lista, escanea en la puerta. Nunca toca las partes, el reparto ni la visibilidad.',
                   )
-                  : t(
-                    'Suit la soirée depuis sa Console : ventes, analyses, SES ventes et SES liens (lien direct, Instagram, WhatsApp…), emails à sa base. Billets, tables et guest list restent à toi.',
-                    'Follows the event from their Console: sales, analytics, THEIR sales and THEIR links (direct link, Instagram, WhatsApp…), emails to their list. Tickets, tables and guest list stay with you.',
-                    'Sigue el evento desde su Consola: ventas, análisis, SUS ventas y SUS enlaces (enlace directo, Instagram, WhatsApp…), emails a su base. Entradas, mesas y lista siguen contigo.',
-                  )}
+                  : TICKETS_MARKETING_LIVE
+                    ? t(
+                      'Suit la soirée depuis sa Console : ventes, analyses, SES ventes et SES liens (lien direct, Instagram, WhatsApp…), emails à sa base. Billets, tables et guest list restent à toi.',
+                      'Follows the event from their Console: sales, analytics, THEIR sales and THEIR links (direct link, Instagram, WhatsApp…), emails to their list. Tickets, tables and guest list stay with you.',
+                      'Sigue el evento desde su Consola: ventas, análisis, SUS ventas y SUS enlaces (enlace directo, Instagram, WhatsApp…), emails a su base. Entradas, mesas y lista siguen contigo.',
+                    )
+                    : t(
+                      'Suit la soirée depuis sa Console : ventes, analyses, SES ventes et SES liens (lien direct, Instagram, WhatsApp…). Billets, tables et guest list restent à toi.',
+                      'Follows the event from their Console: sales, analytics, THEIR sales and THEIR links (direct link, Instagram, WhatsApp…). Tickets, tables and guest list stay with you.',
+                      'Sigue el evento desde su Consola: ventas, análisis, SUS ventas y SUS enlaces (enlace directo, Instagram, WhatsApp…). Entradas, mesas y lista siguen contigo.',
+                    )}
               </p>
             </div>
 

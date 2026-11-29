@@ -951,9 +951,12 @@ export function buildClubCollabInvitation(d: {
   expiresLabel?: string | null;
   /** Faux quand le contrat est réglé par virement et que l'ORGANISATEUR encaisse : le club n'a pas besoin de Stripe. */
   clubNeedsStripe?: boolean;
+  /** Accord « réglé entre vous » : pas de contrat, la vente est ouverte. `clubCollects` = ce que le club encaisse. */
+  externalAgreement?: { clubCollects: { tickets: boolean; tables: boolean } } | null;
 }): BuiltEmail {
   const lang = L(d.lang || 'fr');
   const clubNeedsStripe = d.clubNeedsStripe !== false;
+  const ext = d.externalAgreement ?? null;
   const subject = d.eventTitle
     ? p(lang, { en: `${d.organizerName} invites you: ${d.eventTitle}`, fr: `${d.organizerName} vous invite : ${d.eventTitle}`, es: `${d.organizerName} os invita: ${d.eventTitle}` })
     : p(lang, { en: `${d.organizerName} wants to host a night at ${d.clubName}`, fr: `${d.organizerName} veut organiser une soirée chez ${d.clubName}`, es: `${d.organizerName} quiere organizar una noche en ${d.clubName}` });
@@ -968,12 +971,37 @@ export function buildClubCollabInvitation(d: {
     fr: `${hello} <strong style="color:${C.white}">${d.organizerName}</strong> souhaite organiser ${d.eventTitle ? `<strong style="color:${C.white}">${d.eventTitle}</strong>` : 'une soirée'} chez <strong style="color:${C.white}">${d.clubName}</strong> et vous propose de la gérer sur Yuno.`,
     es: `${hello} <strong style="color:${C.white}">${d.organizerName}</strong> quiere organizar ${d.eventTitle ? `<strong style="color:${C.white}">${d.eventTitle}</strong>` : 'una noche'} en <strong style="color:${C.white}">${d.clubName}</strong> y os propone gestionarla en Yuno.`,
   });
-  const what = p(lang, {
+  const what = ext ? p(lang, {
+    en: `Yuno is the tool clubs and organizers share for one night: tickets and VIP tables sold online, each party collecting what it sells. Free for this collaboration.`,
+    fr: `Yuno est l'outil que le club et l'organisateur partagent pour une soirée : billets et tables VIP vendus en ligne, chacun encaissant ce qu'il vend. Gratuit pour cette collaboration.`,
+    es: `Yuno es la herramienta que el club y el organizador comparten para una noche: entradas y mesas VIP vendidas online, cada uno cobrando lo que vende. Gratis para esta colaboración.`,
+  }) : p(lang, {
     en: `Yuno is the tool clubs and organizers share for one night: tickets, VIP tables and bar orders sold online, a revenue-split contract signed by both, and every euro tracked until the last payout. Free for this collaboration.`,
     fr: `Yuno est l'outil que le club et l'organisateur partagent pour une soirée : billets, tables VIP et commandes au bar vendus en ligne, un contrat de répartition signé par les deux, et chaque euro suivi jusqu'au dernier virement. Gratuit pour cette collaboration.`,
     es: `Yuno es la herramienta que el club y el organizador comparten para una noche: entradas, mesas VIP y pedidos de barra vendidos online, un contrato de reparto firmado por ambos y cada euro seguido hasta la última transferencia. Gratis para esta colaboración.`,
   });
-  const next = clubNeedsStripe
+  const clubWhat = ext
+    ? (ext.clubCollects.tables && ext.clubCollects.tickets
+      ? { en: 'the tickets and the tables', fr: 'les billets et les tables', es: 'las entradas y las mesas' }
+      : ext.clubCollects.tables
+        ? { en: 'the tables', fr: 'les tables', es: 'las mesas' }
+        : ext.clubCollects.tickets
+          ? { en: 'the tickets', fr: 'les billets', es: 'las entradas' }
+          : null)
+    : null;
+  const next = ext
+    ? (clubWhat
+      ? p(lang, {
+        en: `Two steps: create your club account (2 minutes), then check the night. Nothing to sign: sales are already open. You collect ${clubWhat.en}. Stripe is only needed to collect deposits online, not for tables paid on site.`,
+        fr: `Deux étapes : créer le compte de votre club (2 minutes), puis vérifier la soirée. Rien à signer : la vente est déjà ouverte. Vous encaissez ${clubWhat.fr}. Stripe ne sert que pour encaisser des acomptes en ligne, pas pour des tables réglées sur place.`,
+        es: `Dos pasos: crear la cuenta de vuestro club (2 minutos) y revisar la noche. Nada que firmar: la venta ya está abierta. Cobráis ${clubWhat.es}. Stripe solo hace falta para cobrar anticipos online, no para mesas pagadas en el local.`,
+      })
+      : p(lang, {
+        en: 'Two steps: create your club account (2 minutes), then check the night. Nothing to sign: sales are already open, and the organizer collects them. No Stripe needed.',
+        fr: "Deux étapes : créer le compte de votre club (2 minutes), puis vérifier la soirée. Rien à signer : la vente est déjà ouverte et l'organisateur l'encaisse. Pas besoin de Stripe.",
+        es: 'Dos pasos: crear la cuenta de vuestro club (2 minutos) y revisar la noche. Nada que firmar: la venta ya está abierta y la cobra el organizador. Sin Stripe.',
+      }))
+    : clubNeedsStripe
     ? p(lang, {
       en: 'Three steps: create your club account (2 minutes), read and sign the contract, connect Stripe to get paid. Nothing sells before you sign.',
       fr: 'Trois étapes : créer le compte de votre club (2 minutes), lire et signer le contrat, connecter Stripe pour être payé. Rien ne se vend avant votre signature.',

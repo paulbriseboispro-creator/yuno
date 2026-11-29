@@ -1,6 +1,7 @@
 import { Check, ChevronRight, Copy, CreditCard, DoorOpen, FileSignature, Hourglass, PenLine, Receipt, Ticket, type LucideIcon } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { translate } from '@/i18n/orgTranslate';
+import { STRIPE_AUTO_SPLIT_ENABLED } from '@/lib/splitRules';
 import { OrgCard, OrgButton, RED, POS, T1, T2, T3, BORDER, INNER_BG } from '@/components/org-ui';
 import type { CollabContractStatus } from '@/hooks/useEventCollabContract';
 import type { ClosingComputeResult } from '@/lib/collabNightClosing';
@@ -113,10 +114,14 @@ export function CollabJourney(p: Props) {
     if (isVenue && p.venueStripeReady === false) {
       next = {
         // « Avant la première vente » mentait dès la première vente passée.
-        title: p.participants > 0
-          ? t('Activer Stripe pour recevoir ta part', 'Activate Stripe to receive your share', 'Activa Stripe para recibir tu parte')
-          : t('Activer Stripe avant la première vente', 'Activate Stripe before the first sale', 'Activar Stripe antes de la primera venta'),
-        body: t('Sans compte Stripe actif, ta part reste bloquée chez Yuno après la soirée. Cinq minutes, une seule fois.', 'Without an active Stripe account your share stays held at Yuno after the night. Five minutes, once.', 'Sin una cuenta de Stripe activa, tu parte queda bloqueada en Yuno tras la noche. Cinco minutos, una sola vez.'),
+        title: STRIPE_AUTO_SPLIT_ENABLED
+          ? (p.participants > 0
+            ? t('Activer Stripe pour recevoir ta part', 'Activate Stripe to receive your share', 'Activa Stripe para recibir tu parte')
+            : t('Activer Stripe avant la première vente', 'Activate Stripe before the first sale', 'Activar Stripe antes de la primera venta'))
+          : t('Activer Stripe pour encaisser en ligne', 'Activate Stripe to collect online', 'Activa Stripe para cobrar online'),
+        body: STRIPE_AUTO_SPLIT_ENABLED
+          ? t('Sans compte Stripe actif, ta part reste bloquée chez Yuno après la soirée. Cinq minutes, une seule fois.', 'Without an active Stripe account your share stays held at Yuno after the night. Five minutes, once.', 'Sin una cuenta de Stripe activa, tu parte queda bloqueada en Yuno tras la noche. Cinco minutos, una sola vez.')
+          : t('Sans compte Stripe actif, tu ne peux pas encaisser en ligne ce que tu vends, comme les acomptes de tables. Une formule réglée sur place n’en demande pas. Cinq minutes, une seule fois.', 'Without an active Stripe account you cannot collect online what you sell, such as table deposits. A table paid on site does not need one. Five minutes, once.', 'Sin una cuenta de Stripe activa no puedes cobrar online lo que vendes, como los anticipos de mesas. Una fórmula pagada en el local no la necesita. Cinco minutos, una sola vez.'),
         cta: { label: t('Activer Stripe', 'Activate Stripe', 'Activar Stripe'), icon: CreditCard, onClick: p.onActivateStripe },
       };
     } else if (!p.ticketingLive && !isVenue) {
@@ -209,8 +214,12 @@ export function CollabJourney(p: Props) {
     }
   } else if (current === 'closing') {
     next = {
-      title: t('Versement automatique en cours', 'Automatic payout in progress', 'Pago automático en curso'),
-      body: t('Yuno garde les fonds 48 h après la soirée (remboursements), puis vire à chacun sa part sur son compte Stripe. Rien à faire.', 'Yuno holds the funds 48 h after the night (refunds), then wires each party its share to its Stripe account. Nothing to do.', 'Yuno retiene los fondos 48 h tras la noche (reembolsos) y luego transfiere a cada parte su parte a su cuenta de Stripe. Nada que hacer.'),
+      title: STRIPE_AUTO_SPLIT_ENABLED
+        ? t('Versement automatique en cours', 'Automatic payout in progress', 'Pago automático en curso')
+        : t('Répartition à régler entre vous', 'Split to settle between you', 'Reparto por liquidar entre vosotros'),
+      body: STRIPE_AUTO_SPLIT_ENABLED
+        ? t('Yuno garde les fonds 48 h après la soirée (remboursements), puis vire à chacun sa part sur son compte Stripe. Rien à faire.', 'Yuno holds the funds 48 h after the night (refunds), then wires each party its share to its Stripe account. Nothing to do.', 'Yuno retiene los fondos 48 h tras la noche (reembolsos) y luego transfiere a cada parte su parte a su cuenta de Stripe. Nada que hacer.')
+        : t('Chaque vente a été encaissée par une seule partie. Le reste se règle entre vous, par virement suivi par Yuno ou comme convenu.', 'Each sale was collected by a single party. The rest is settled between you, by a transfer tracked by Yuno or as agreed.', 'Cada venta la cobró una sola parte. El resto se liquida entre vosotros, por transferencia con seguimiento de Yuno o como acordado.'),
       waiting: true,
     };
   } else {

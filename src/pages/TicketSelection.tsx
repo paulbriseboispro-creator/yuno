@@ -14,7 +14,7 @@ import { TicketRound, TableZone, TablePack, TicketSellingMode, getEventSalesStat
 import { useCommunityAccess, CommunityCta, communityStatus, type CommunityAccess, type CommunityStatus } from '@/components/ticketing/CommunityTicketGate';
 import { useAbsorbYunoFees } from '@/hooks/useAbsorbYunoFees';
 import { EventSalesStatus } from '@/components/ticketing/EventSalesStatus';
-import { useEventPaymentsReady } from '@/lib/paymentsReady';
+import { useEventPillarPaymentsReady } from '@/lib/paymentsReady';
 import { EventWaitlistForm } from '@/components/ticketing/EventWaitlistForm';
 import { getOptimizedImageUrl } from '@/lib/imageOptimization';
 import { tableCapacityLabel } from '@/lib/tableCapacity';
@@ -121,7 +121,9 @@ export default function TicketSelection() {
 
   usePromoterTracking(eventData?.venueId || slug, eventId);
   const scarcitySettings = useEventScarcity(eventId);
-  const paymentsReady = useEventPaymentsReady(eventId);
+  // Porte PAR PILIER : chaque pilier ne dépend que du compte qui l'encaisse.
+  const paymentsReady = useEventPillarPaymentsReady(eventId, 'tickets');
+  const tablesPaymentsReady = useEventPillarPaymentsReady(eventId, 'tables');
   // Occupation réelle des tables (RPC SECURITY DEFINER, lisible en anon).
   // L'ancienne lecture directe de table_reservations rendait 0 ligne pour un
   // visiteur anonyme → toutes les tables semblaient libres toute la nuit.
@@ -399,8 +401,10 @@ export default function TicketSelection() {
   // Un pack « règlement sur place » se réserve sans Stripe : il tient la page
   // ouverte, comme une entrée gratuite.
   const hasOnSitePacks = !!eventData?.tablesEnabled && packs.some(p => p.isActive && p.paymentMode === 'on_site');
+  // Tables dont l'encaisseur est prêt : elles tiennent aussi la page ouverte.
+  const hasPayableTables = !!eventData?.tablesEnabled && tablesPaymentsReady && packs.some(p => p.isActive);
   const paymentsGateClosed =
-    paidBlocked && !hasFreeEntry && !hasOnSitePacks && (rawSalesStatus === 'public_sale' || rawSalesStatus === 'presale');
+    paidBlocked && !hasFreeEntry && !hasOnSitePacks && !hasPayableTables && (rawSalesStatus === 'public_sale' || rawSalesStatus === 'presale');
   const salesStatus = paymentsGateClosed ? 'coming_soon' : rawSalesStatus;
 
   const visibility = eventData?.roundsVisibility ?? 'sequential';
@@ -487,8 +491,8 @@ export default function TicketSelection() {
     }
   }, [eventId, soldOutKey]);
   // Sans Stripe, seuls les packs « règlement sur place » restent proposés.
-  const sellablePacks = (paidBlocked ? packs.filter(p => p.paymentMode === 'on_site') : packs);
-  const tablesBlocked = paidBlocked && sellablePacks.length === 0;
+  const sellablePacks = (!tablesPaymentsReady ? packs.filter(p => p.paymentMode === 'on_site') : packs);
+  const tablesBlocked = !tablesPaymentsReady && sellablePacks.length === 0;
   const tablesExist = salesIsOpen && !saleLocked && !tablesBlocked && zones.length > 0;
   const showSectionTabs = ticketsExist && tablesExist;
 

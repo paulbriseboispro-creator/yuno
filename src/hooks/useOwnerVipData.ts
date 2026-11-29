@@ -261,7 +261,28 @@ export function useOwnerVipData() {
         .order('created_at', { ascending: false });
       if (resError) throw resError;
 
-      const mapped = ((resData ?? []) as unknown as VipReservationRow[]).map(mapVipReservation);
+      // Soirées menées par un organisateur chez ce club : leurs tables peuvent être celles de la
+      // SOIRÉE (zones posées par l'organisateur, sans club). Le filtre ci-dessus ne les voit pas.
+      const partnerEventIds = (eventsData || []).filter(e => e.venue_id !== venueId).map(e => e.id);
+      let partnerRes: unknown[] = [];
+      if (partnerEventIds.length > 0) {
+        const { data: pData, error: pError } = await supabase
+          .from('table_reservations')
+          .select(`${VIP_RESERVATION_COLUMNS},
+            table_zones!inner(name, color, venue_id),
+            events(title)
+          `)
+          .eq('status', 'paid')
+          .in('event_id', partnerEventIds)
+          .is('table_zones.venue_id', null)
+          .order('created_at', { ascending: false });
+        if (pError) throw pError;
+        partnerRes = pData ?? [];
+      }
+
+      const mapped = ([...(resData ?? []), ...partnerRes] as unknown as VipReservationRow[])
+        .map(mapVipReservation)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
       setReservations(mapped);
 

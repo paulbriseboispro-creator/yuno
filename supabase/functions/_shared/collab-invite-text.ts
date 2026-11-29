@@ -66,3 +66,16 @@ export function needsStripe(rules: unknown, side: "venue" | "organizer"): boolea
   const collector = tiered ? "venue" : (st.collector === "organizer" ? "organizer" : "venue");
   return collector === side;
 }
+
+/**
+ * Accord « réglé entre vous » (agreement external) : pas de contrat, la vente
+ * est ouverte. Rend ce que le CLUB encaisse (`tickets` / `tables`, par pilier
+ * où `organizer_pct` < 100), ou null si l'accord n'est pas « externe ».
+ * Miroir de `externalCollectors` (src/lib/splitRules.ts).
+ */
+export function externalClubCollects(rules: unknown): { tickets: boolean; tables: boolean } | null {
+  const r = obj(rules);
+  if (!r || r.agreement !== "external") return null;
+  const club = (b: unknown) => Number(obj(b)?.organizer_pct ?? 0) < 100;
+  return { tickets: club(r.tickets), tables: club(r.tables) };
+}

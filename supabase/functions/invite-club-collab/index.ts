@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { buildClubCollabInvitation } from "../_shared/email-templates.ts";
 import { restrictedCorsHeaders } from "../_shared/cors.ts";
 import { demoPreviewGuard } from "../_shared/demo-guard.ts";
-import { summarizeTerms, needsStripe } from "../_shared/collab-invite-text.ts";
+import { summarizeTerms, needsStripe, externalClubCollects } from "../_shared/collab-invite-text.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -256,6 +256,10 @@ const handler = async (req: Request): Promise<Response> => {
       acceptUrl,
       expiresLabel,
       clubNeedsStripe: needsStripe(default_split_rules, "venue"),
+      externalAgreement: (() => {
+        const c = externalClubCollects(default_split_rules);
+        return c ? { clubCollects: c } : null;
+      })(),
     });
 
     const rawFrom = Deno.env.get("RESEND_FROM_EMAIL");
@@ -263,6 +267,9 @@ const handler = async (req: Request): Promise<Response> => {
       ? rawFrom.includes("<") ? rawFrom : `Yuno <${rawFrom}>`
       : "Yuno <noreply@yunoapp.eu>";
 
+    // true seulement si Resend a répondu OK. undefined = envoi volontairement
+    // sauté (adresse de démo), jamais un échec.
+    let emailSent: boolean | undefined = targetDemo === true ? undefined : false;
     if (RESEND_API_KEY && targetDemo !== true) {
       const emailRes = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -281,6 +288,7 @@ const handler = async (req: Request): Promise<Response> => {
         const errTxt = await emailRes.text();
         console.error("Resend error:", errTxt);
       } else {
+        emailSent = true;
         console.log("Club collab invitation email sent to", normalizedEmail);
       }
     } else {
@@ -288,7 +296,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, invitation_id: invitation.id, token: invitation.token }),
+      JSON.stringify({ success: true, invitation_id: invitation.id, token: invitation.token, email_sent: emailSent }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {

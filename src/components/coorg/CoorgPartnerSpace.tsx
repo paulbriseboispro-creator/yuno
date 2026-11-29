@@ -8,6 +8,7 @@ import { collabToolHref, collabToolPaths, type CollabTool } from '@/lib/collabTr
 import { fetchPartyBreakdown, type PartyBreakdown } from '@/lib/collabPartyBreakdown';
 import { useNumberFormat } from '@/components/analytics/kitFormat';
 import { ensureEventPartyLink, type CoorgState, type PartnerVisibility } from '@/lib/coorg';
+import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
 import { useCoorgT } from './coorgUi';
 
 /**
@@ -84,8 +85,11 @@ export function CoorgPartnerSpace({ eventId, state, partnerVisibility = 'full' }
       { tool: 'tables' as const, icon: Armchair, label: t('Tables VIP', 'VIP tables', 'Mesas VIP') },
       { tool: 'vipservice' as const, icon: ConciergeBell, label: t('Service VIP', 'VIP service', 'Servicio VIP') },
       { tool: 'guestlist' as const, icon: Users, label: t('Guest list', 'Guest list', 'Lista') },
-      { tool: 'djs' as const, icon: Disc3, label: t('DJs & line-up', 'DJs & line-up', 'DJs y line-up') },
-      { tool: 'promoters' as const, icon: Megaphone, label: t('Promoteurs', 'Promoters', 'Promotores') },
+      // DJ et promoteurs sont retirés des Consoles pendant la pause (ticketsMarketing.ts).
+      ...(TICKETS_MARKETING_LIVE ? [
+        { tool: 'djs' as const, icon: Disc3, label: t('DJs & line-up', 'DJs & line-up', 'DJs y line-up') },
+        { tool: 'promoters' as const, icon: Megaphone, label: t('Promoteurs', 'Promoters', 'Promotores') },
+      ] : []),
     ] : []),
   ];
 
@@ -121,22 +125,34 @@ export function CoorgPartnerSpace({ eventId, state, partnerVisibility = 'full' }
             </p>
             <p style={{ color: T2, fontSize: 12.5, marginTop: 2, lineHeight: 1.5, maxWidth: 640 }}>
               {isPrincipal
-                ? t(
+                ? (TICKETS_MARKETING_LIVE ? t(
                   'Tu gardes billets, tables et guest list. Tes partenaires suivent les ventes et font vendre avec leurs propres liens et leurs emails.',
                   'You keep tickets, tables and guest list. Your partners follow sales and sell with their own links and emails.',
                   'Tú llevas entradas, mesas y lista. Tus socios siguen las ventas y venden con sus propios enlaces y emails.',
-                )
+                ) : t(
+                  'Tu gardes billets, tables et guest list. Tes partenaires suivent les ventes et font vendre avec leurs propres liens.',
+                  'You keep tickets, tables and guest list. Your partners follow sales and sell with their own links.',
+                  'Tú llevas entradas, mesas y lista. Tus socios siguen las ventas y venden con sus propios enlaces.',
+                ))
                 : me.access === 'editor'
-                  ? t(
+                  ? (TICKETS_MARKETING_LIVE ? t(
                     'Tu co-gères la vente (billets, tables, guest list) et tu fais vendre avec TES liens et TES emails. Les parties et l’argent restent au principal.',
                     'You co-manage sales (tickets, tables, guest list) and sell with YOUR links and YOUR emails. Parties and money stay with the main organizer.',
                     'Cogestionas la venta (entradas, mesas, lista) y vendes con TUS enlaces y TUS emails. Las partes y el dinero siguen con el principal.',
-                  )
-                  : t(
+                  ) : t(
+                    'Tu co-gères la vente (billets, tables, guest list) et tu fais vendre avec TES liens. Les parties et l’argent restent au principal.',
+                    'You co-manage sales (tickets, tables, guest list) and sell with YOUR links. Parties and money stay with the main organizer.',
+                    'Cogestionas la venta (entradas, mesas, lista) y vendes con TUS enlaces. Las partes y el dinero siguen con el principal.',
+                  ))
+                  : (TICKETS_MARKETING_LIVE ? t(
                     'Tu suis les ventes et tu fais vendre avec TES liens et TES emails : tout ce que tu amènes t’est attribué. Billets, tables et guest list sont gérés par l’organisateur principal.',
                     'You follow sales and sell with YOUR links and YOUR emails: everything you bring is credited to you. Tickets, tables and guest list are run by the main organizer.',
                     'Sigues las ventas y vendes con TUS enlaces y TUS emails: todo lo que traes se te atribuye. Entradas, mesas y lista las gestiona el organizador principal.',
-                  )}
+                  ) : t(
+                    'Tu suis les ventes et tu fais vendre avec TES liens : tout ce que tu amènes t’est attribué. Billets, tables et guest list sont gérés par l’organisateur principal.',
+                    'You follow sales and sell with YOUR links: everything you bring is credited to you. Tickets, tables and guest list are run by the main organizer.',
+                    'Sigues las ventas y vendes con TUS enlaces: todo lo que traes se te atribuye. Entradas, mesas y lista las gestiona el organizador principal.',
+                  ))}
             </p>
           </div>
         </div>
@@ -169,9 +185,11 @@ export function CoorgPartnerSpace({ eventId, state, partnerVisibility = 'full' }
         )}
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link to={`${basePath}/campaigns/new?event=${eventId}`}>
-            <OrgButton size="sm" variant="primary"><Mail className="h-3.5 w-3.5" /> {t('Écrire à ma base', 'Email my list', 'Escribir a mi base')}</OrgButton>
-          </Link>
+          {TICKETS_MARKETING_LIVE && (
+            <Link to={`${basePath}/campaigns/new?event=${eventId}`}>
+              <OrgButton size="sm" variant="primary"><Mail className="h-3.5 w-3.5" /> {t('Écrire à ma base', 'Email my list', 'Escribir a mi base')}</OrgButton>
+            </Link>
+          )}
           {toolLinks.map(({ tool, icon: Icon, label }) => (
             <a key={tool} href={collabToolHref(paths[tool]!, { eventId, title: state.event.title, tool })} target="_blank" rel="noopener">
               <OrgButton size="sm" variant="secondary"><Icon className="h-3.5 w-3.5" /> {label}</OrgButton>
@@ -192,9 +210,15 @@ export function CoorgPartnerSpace({ eventId, state, partnerVisibility = 'full' }
             </OrgSectionLabel>
             <p style={{ color: T3, fontSize: 12, marginTop: 2, lineHeight: 1.45 }}>
               {t(
-                'À ton nom : chaque clic, billet, table ou inscription passé par ces liens t’est attribué. Un lien par canal (bio Instagram, story, WhatsApp…) pour savoir ce qui marche. Tes emails de campagne partent aussi sur tes liens.',
-                'In your name: every click, ticket, table or sign-up through these links is credited to you. One link per channel (Instagram bio, story, WhatsApp…) to see what works. Your campaign emails also use your links.',
-                'A tu nombre: cada clic, entrada, mesa o inscripción por estos enlaces se te atribuye. Un enlace por canal (bio de Instagram, story, WhatsApp…) para ver qué funciona. Tus emails de campaña también usan tus enlaces.',
+                TICKETS_MARKETING_LIVE
+                  ? 'À ton nom : chaque clic, billet, table ou inscription passé par ces liens t’est attribué. Un lien par canal (bio Instagram, story, WhatsApp…) pour savoir ce qui marche. Tes emails de campagne partent aussi sur tes liens.'
+                  : 'À ton nom : chaque clic, billet, table ou inscription passé par ces liens t’est attribué. Un lien par canal (bio Instagram, story, WhatsApp…) pour savoir ce qui marche.',
+                TICKETS_MARKETING_LIVE
+                  ? 'In your name: every click, ticket, table or sign-up through these links is credited to you. One link per channel (Instagram bio, story, WhatsApp…) to see what works. Your campaign emails also use your links.'
+                  : 'In your name: every click, ticket, table or sign-up through these links is credited to you. One link per channel (Instagram bio, story, WhatsApp…) to see what works.',
+                TICKETS_MARKETING_LIVE
+                  ? 'A tu nombre: cada clic, entrada, mesa o inscripción por estos enlaces se te atribuye. Un enlace por canal (bio de Instagram, story, WhatsApp…) para ver qué funciona. Tus emails de campaña también usan tus enlaces.'
+                  : 'A tu nombre: cada clic, entrada, mesa o inscripción por estos enlaces se te atribuye. Un enlace por canal (bio de Instagram, story, WhatsApp…) para ver qué funciona.',
               )}
             </p>
           </div>

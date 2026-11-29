@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowLeftRight, Banknote, Zap } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { translate } from '@/i18n/orgTranslate';
-import { STRIPE_AUTO_SPLIT_ENABLED, collectorForcedToVenue, readSettlement } from '@/lib/splitRules';
+import { STRIPE_AUTO_SPLIT_ENABLED, collectorForcedToVenue, externalCollectors, readSettlement } from '@/lib/splitRules';
 import type { CollabSettlement } from '@/hooks/useOrganizerPartnerships';
 
 /**
@@ -73,19 +73,24 @@ export function SettlementModeSwitch({ value, onChange, rules, disabled }: {
   return (
     <div className="space-y-2.5" data-testid="settlement-switch">
       <p className="text-xs font-semibold text-foreground">
-        {t("Répartir l'argent automatiquement via Stripe ?", 'Split the money automatically through Stripe?', '¿Repartir el dinero automáticamente con Stripe?')}
+        {STRIPE_AUTO_SPLIT_ENABLED
+          ? t("Répartir l'argent automatiquement via Stripe ?", 'Split the money automatically through Stripe?', '¿Repartir el dinero automáticamente con Stripe?')
+          : t("Comment l'argent est réglé entre vous", 'How the money is settled between you', 'Cómo se liquida el dinero entre vosotros')}
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {choice(!isTransfer, () => onChange({ mode: 'stripe' }), <Zap className="h-3.5 w-3.5" />,
+      {!STRIPE_AUTO_SPLIT_ENABLED && (
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          {t('Chaque vente est encaissée par une seule partie, sur son propre compte Stripe. Le reste se règle ensuite par virement.',
+            'Each sale is collected by a single party, on its own Stripe account. The rest is then settled by transfer.',
+            'Cada venta la cobra una sola parte, en su propia cuenta de Stripe. El resto se liquida después por transferencia.')}
+        </p>
+      )}
+      <div className={`grid gap-2 ${STRIPE_AUTO_SPLIT_ENABLED ? 'sm:grid-cols-2' : ''}`}>
+        {STRIPE_AUTO_SPLIT_ENABLED && choice(!isTransfer, () => onChange({ mode: 'stripe' }), <Zap className="h-3.5 w-3.5" />,
           t('Oui, Stripe partage chaque vente', 'Yes, Stripe splits every sale', 'Sí, Stripe reparte cada venta'),
-          STRIPE_AUTO_SPLIT_ENABLED
-            ? t('Chacun reçoit sa part sur son compte Stripe, sans rien faire. Les deux parties doivent avoir un compte Stripe actif.',
-              'Each party gets their share on their Stripe account, hands-free. Both parties need an active Stripe account.',
-              'Cada parte recibe su parte en su cuenta de Stripe, sin hacer nada. Ambas partes necesitan una cuenta de Stripe activa.')
-            : t('Pas encore disponible : chaque vente est encaissée par une seule partie, sur son propre compte Stripe.',
-              'Not available yet: each sale is collected by a single party, on its own Stripe account.',
-              'Aún no disponible: cada venta la cobra una sola parte, en su propia cuenta de Stripe.'),
-          'settlement-stripe', !STRIPE_AUTO_SPLIT_ENABLED)}
+          t('Chacun reçoit sa part sur son compte Stripe, sans rien faire. Les deux parties doivent avoir un compte Stripe actif.',
+            'Each party gets their share on their Stripe account, hands-free. Both parties need an active Stripe account.',
+            'Cada parte recibe su parte en su cuenta de Stripe, sin hacer nada. Ambas partes necesitan una cuenta de Stripe activa.'),
+          'settlement-stripe')}
         {choice(isTransfer, () => setTransfer({}), <ArrowLeftRight className="h-3.5 w-3.5" />,
           t("Non, une partie encaisse et paie l'autre", 'No, one party collects and pays the other', 'No, una parte cobra y paga a la otra'),
           t("Seul l'encaisseur a besoin de Stripe. Yuno suit la part de chacun et prépare le virement de fin de soirée.",
@@ -138,7 +143,29 @@ export function SettlementRecap({ rules, className }: { rules: unknown; classNam
   const { language } = useLanguage();
   const t = (fr: string, en: string, es: string) => translate(language, fr, en, es);
   const s = readSettlement(rules);
+  const ext = externalCollectors(rules);
+  if (ext) {
+    const side = (c: 'venue' | 'organizer') => (c === 'organizer' ? t("l'organisateur", 'the organizer', 'el organizador') : t('le club', 'the club', 'el club'));
+    return (
+      <p className={`flex items-start gap-1.5 text-[11px] text-muted-foreground ${className ?? ''}`} data-testid="settlement-recap">
+        <Banknote className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        {t(
+          `Réglé entre vous : ${side(ext.tickets)} encaisse les billets, ${side(ext.tables)} encaisse les tables. Pas de contrat à signer.`,
+          `Settled between you: ${side(ext.tickets)} collects the tickets, ${side(ext.tables)} collects the tables. No contract to sign.`,
+          `Liquidado entre vosotros: ${side(ext.tickets)} cobra las entradas, ${side(ext.tables)} cobra las mesas. Sin contrato que firmar.`,
+        )}
+      </p>
+    );
+  }
   if (s.mode !== 'transfer') {
+    if (!STRIPE_AUTO_SPLIT_ENABLED) {
+      return (
+        <p className={`flex items-start gap-1.5 text-[11px] text-muted-foreground ${className ?? ''}`} data-testid="settlement-recap">
+          <Banknote className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          {t('Chaque vente est encaissée par une seule partie. Le reste se règle ensuite entre vous.', 'Each sale is collected by a single party. The rest is settled between you afterwards.', 'Cada venta la cobra una sola parte. El resto se liquida después entre vosotros.')}
+        </p>
+      );
+    }
     return (
       <p className={`flex items-start gap-1.5 text-[11px] text-muted-foreground ${className ?? ''}`} data-testid="settlement-recap">
         <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0" />

@@ -79,8 +79,8 @@ export function CollabWelcomeOverlay({ venueId, venueName }: Props) {
     },
     {
       icon: ShieldCheck,
-      title: tt('Votre part est garantie', 'Your cut is guaranteed', 'Tu parte está garantizada'),
-      sub: tt('Un contrat signé verrouille le partage. Yuno fait les maths.', 'A signed contract locks the split. Yuno does the math.', 'Un contrato firmado fija el reparto. Yuno hace los cálculos.'),
+      title: tt('Vous suivez votre part', 'Follow your share', 'Sigue tu parte'),
+      sub: tt('Chaque vente est enregistrée et Yuno fait les comptes. Le règlement se fait ensuite entre vous.', 'Every sale is recorded and Yuno does the math. Settlement then happens between you.', 'Cada venta se registra y Yuno hace los cálculos. La liquidación se hace después entre vosotros.'),
     },
     {
       icon: TrendingUp,

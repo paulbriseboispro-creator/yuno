@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useEventRoute } from '@/hooks/useEventRoute';
 import { ArrowLeft, Minus, Plus, Tag, ChevronRight, LogIn, Wine, Lock, Users } from 'lucide-react';
 import { getEventSalesStatus } from '@/types/ticketing';
-import { fetchEventPaymentsReady } from '@/lib/paymentsReady';
+import { fetchEventPillarPaymentsReady } from '@/lib/paymentsReady';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeEdgeFunction } from '@/lib/invokeEdgeFunction';
@@ -483,7 +483,7 @@ export default function TicketCheckout() {
       // fin du formulaire (« payments not set up »). On ferme la porte ICI,
       // URL directe comprise, avec un message neutre — jamais un message
       // d'erreur après saisie. Comptes démo @womber.fr exclus de la porte.
-      if (!(await fetchEventPaymentsReady(eventId!))) {
+      if (!(await fetchEventPillarPaymentsReady(eventId!, 'tickets'))) {
         toast(t('salesStatus.salesNotOpenYet'));
         navigate(basePath, { replace: true });
         return;

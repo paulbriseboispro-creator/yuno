@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Building2, Calendar, Check, Loader2, X, Sparkles, MapPin, Euro, UserPlus, PenLine, CreditCard } from 'lucide-react';
 import { translate } from '@/i18n/orgTranslate';
-import { normalizeSplitRules, readRemuneration } from '@/lib/splitRules';
+import { externalCollectors, isExternalAgreement, normalizeSplitRules, readRemuneration } from '@/lib/splitRules';
 import { SettlementRecap } from '@/components/collab/SettlementModeSwitch';
 import { TiersRecap } from '@/components/collab/TieredRemunerationEditor';
 import { useToast } from '@/hooks/use-toast';
@@ -166,6 +166,32 @@ export default function ClubInvitationPage() {
   const { invitation, event, expired } = data;
   const alreadyHandled = invitation.status !== 'pending';
 
+  // « Réglé entre vous » : pas de contrat, la vente est ouverte, chacun encaisse ce qu'il vend.
+  const ext = externalCollectors(invitation.default_split_rules);
+  const clubTickets = ext?.tickets === 'venue';
+  const clubTables = ext?.tables === 'venue';
+  const clubWhat = clubTickets && clubTables
+    ? tr('les billets et les tables', 'the tickets and the tables', 'las entradas y las mesas')
+    : clubTables
+      ? tr('les tables', 'the tables', 'las mesas')
+      : clubTickets
+        ? tr('les billets', 'the tickets', 'las entradas')
+        : null;
+  const createStep = { icon: UserPlus, text: tr('Créez le compte de votre club (2 minutes, gratuit).', 'Create your club account (2 minutes, free).', 'Cread la cuenta de vuestro club (2 minutos, gratis).') };
+  const steps = ext
+    ? [
+      createStep,
+      { icon: PenLine, text: tr('Rien à signer : la vente est déjà ouverte. Vérifiez la soirée.', 'Nothing to sign: sales are already open. Check the night.', 'Nada que firmar: la venta ya está abierta. Revisad la noche.') },
+      clubWhat
+        ? { icon: CreditCard, text: tr(`Vous encaissez ${clubWhat}. Stripe ne sert que pour encaisser des acomptes en ligne, pas pour des formules réglées sur place.`, `You collect ${clubWhat}. Stripe is only needed to collect deposits online, not for tables paid on site.`, `Cobráis ${clubWhat}. Stripe solo hace falta para cobrar anticipos online, no para mesas pagadas en el local.`) }
+        : { icon: CreditCard, text: tr("L'organisateur encaisse les ventes : vous n'avez pas besoin de Stripe.", 'The organizer collects the sales: you do not need Stripe.', 'El organizador cobra las ventas: no necesitáis Stripe.') },
+    ]
+    : [
+      createStep,
+      { icon: PenLine, text: tr('Lisez et signez le contrat de la soirée : répartition, remboursements, tout est écrit.', 'Read and sign the night\'s contract: split, refunds, everything in writing.', 'Leed y firmad el contrato de la noche: reparto, reembolsos, todo por escrito.') },
+      { icon: CreditCard, text: tr('Connectez Stripe pour recevoir votre part directement sur votre compte.', 'Connect Stripe to receive your share straight to your account.', 'Conectad Stripe para recibir vuestra parte directamente en vuestra cuenta.') },
+    ];
+
   return (
     <div className="min-h-screen bg-background py-8 px-4">
       <div className="max-w-2xl mx-auto">
@@ -254,13 +280,14 @@ export default function ClubInvitationPage() {
                   const rules = normalizeSplitRules(invitation.default_split_rules);
                   const rem = readRemuneration(invitation.default_split_rules);
                   if (!rules) return null;
+                  const external = isExternalAgreement(invitation.default_split_rules);
                   return (
                     <div className="rounded-lg border border-border/50 p-4 bg-card/40 space-y-2">
                       <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         <Euro className="h-3.5 w-3.5 text-primary" />
                         {tr('Conditions proposées', 'Proposed terms', 'Condiciones propuestas')}
                       </div>
-                      {rem ? (
+                      {external ? null : rem ? (
                         <TiersRecap rem={rem} />
                       ) : (
                         <ul className="text-sm space-y-1">
@@ -271,7 +298,9 @@ export default function ClubInvitationPage() {
                       )}
                       <SettlementRecap rules={rules} />
                       <p className="text-xs text-muted-foreground">
-                        {tr('Rien ne se vend avant votre signature. Vous pourrez proposer une modification avant de signer.', 'Nothing sells before you sign. You can propose changes before signing.', 'Nada se vende antes de vuestra firma. Podéis proponer cambios antes de firmar.')}
+                        {external
+                          ? tr('Rien à signer : la vente est déjà ouverte. Chacun encaisse ce qu\'il vend.', 'Nothing to sign: sales are already open. Each party collects what it sells.', 'Nada que firmar: la venta ya está abierta. Cada uno cobra lo que vende.')
+                          : tr('Rien ne se vend avant votre signature. Vous pourrez proposer une modification avant de signer.', 'Nothing sells before you sign. You can propose changes before signing.', 'Nada se vende antes de vuestra firma. Podéis proponer cambios antes de firmar.')}
                       </p>
                     </div>
                   );
@@ -291,11 +320,7 @@ export default function ClubInvitationPage() {
                 <div className="space-y-3">
                   <h3 className="font-semibold text-sm">{tr('Ce qui vous attend', "What's next", 'Qué viene ahora')}</h3>
                   <ol className="space-y-2">
-                    {[
-                      { icon: UserPlus, text: tr('Créez le compte de votre club (2 minutes, gratuit).', 'Create your club account (2 minutes, free).', 'Cread la cuenta de vuestro club (2 minutos, gratis).') },
-                      { icon: PenLine, text: tr('Lisez et signez le contrat de la soirée : répartition, remboursements, tout est écrit.', 'Read and sign the night\'s contract: split, refunds, everything in writing.', 'Leed y firmad el contrato de la noche: reparto, reembolsos, todo por escrito.') },
-                      { icon: CreditCard, text: tr('Connectez Stripe pour recevoir votre part directement sur votre compte.', 'Connect Stripe to receive your share straight to your account.', 'Conectad Stripe para recibir vuestra parte directamente en vuestra cuenta.') },
-                    ].map((st, i) => (
+                    {steps.map((st, i) => (
                       <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">{i + 1}</span>
                         <span className="flex items-start gap-2"><st.icon className="h-4 w-4 text-primary shrink-0 mt-0.5" />{st.text}</span>

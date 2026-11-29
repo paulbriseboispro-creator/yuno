@@ -45,7 +45,7 @@ import { usePromoterTracking } from '@/hooks/usePromoterTracking';
 import { useResolvePurchaseSource, useResolveTrackedLink } from '@/hooks/usePurchaseSourceTracking';
 import { useStore } from '@/store/useStore';
 import { useVisitorTracking } from '@/hooks/useVisitorTracking';
-import { useEventPaymentsReady, useEventPillarPaymentsReady } from '@/lib/paymentsReady';
+import { useEventPillarPaymentsReady } from '@/lib/paymentsReady';
 import { useMetaPixel } from '@/hooks/useMetaPixel';
 import { rememberPromoForEvent } from '@/lib/promoCode';
 import { trackGuestArtistClick, type GuestArtist } from '@/lib/guestArtists';
@@ -405,10 +405,15 @@ export default function EventDetails() {
 
       // Tables : mode « basic » (soirée hébergée / tables à l'event) → périmètre
       // event_id. Mode club/Elite → périmètre venue_id.
-      const isBasicTables = eventData.tables_mode === 'basic' || !eventData.venue_id;
+      // Même règle que TableCheckout et create-table-checkout : le club EFFECTIF
+      // (venue_id, sinon le club partenaire d'une soirée d'organisateur). Lire
+      // `venue_id` seul cherchait par soirée les formules d'un club partenaire,
+      // que le paiement, lui, lit chez le club : la page ne montrait aucune table.
+      const tablesVenueId = eventData.venue_id ?? eventData.partner_venue_id ?? null;
+      const isBasicTables = eventData.tables_mode === 'basic' || !tablesVenueId;
       const tableScope = isBasicTables
         ? { col: 'event_id' as const, val: eventId as string }
-        : { col: 'venue_id' as const, val: eventData.venue_id as string };
+        : { col: 'venue_id' as const, val: tablesVenueId as string };
 
       /* ══ VAGUE 2 ══ Dépend de la ligne event (salle hôte, organisateurs,
          périmètre des tables) et des ids de DJs. Une seule salve. ══ */
@@ -812,7 +817,9 @@ export default function EventDetails() {
   // soirée qui n'ouvre qu'une liste invités s'affiche normalement, jamais en
   // « bientôt disponible ».
   // Les comptes démo @womber.fr passent (checkout simulé côté serveur).
-  const paymentsReady = useEventPaymentsReady(eventId);
+  // Billets : seul le compte qui ENCAISSE les billets compte. La porte globale exigeait aussi celui des tables :
+  // organisateur prêt + club partenaire sans Stripe cachait les billets que le serveur vendait.
+  const paymentsReady = useEventPillarPaymentsReady(eventId, 'tickets');
   const tablesPaymentsReady = useEventPillarPaymentsReady(eventId, 'tables');
   const paidBlocked = !paymentsReady;
   // Liste invités publique de la soirée : requête légère, hors du gros bundle

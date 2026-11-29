@@ -26,6 +26,7 @@ import { useOrganizerStripe } from '@/hooks/useOrganizerStripe';
 import { useEventCollabContract } from '@/hooks/useEventCollabContract';
 import { useEventNetGain } from '@/hooks/useEventNetGain';
 import { PARIS_TIMEZONE } from '@/lib/timezone';
+import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
 import { useCollabReadOnly } from '@/hooks/useCollabReadOnly';
 import { SplitContractBanner } from '@/components/SplitContractBanner';
 import { ExternalAgreementCard } from '@/components/collab/ExternalAgreementCard';
@@ -809,11 +810,12 @@ export default function CollabEventDetail({ viewerRole }: { viewerRole: ViewerRo
                             badge={t('Aperçu', 'Preview', 'Vista')} onClick={() => setPreviewDomain('operations')} />
                         )}
                         <ToolTile icon={Users} label={t('Guest list', 'Guest list', 'Guest list')} href={toolHref('guestlist', navTo.guestList)} />
-                        <ToolTile icon={Megaphone} label={t('Promoteurs', 'Promoters', 'Promotores')} href={toolHref('promoters', navTo.promoters)} />
+                        {/* Promoteurs et DJ : retirés des Consoles pendant la pause (ticketsMarketing.ts). */}
+                        {TICKETS_MARKETING_LIVE && <ToolTile icon={Megaphone} label={t('Promoteurs', 'Promoters', 'Promotores')} href={toolHref('promoters', navTo.promoters)} />}
                         <ToolTile icon={BarChart3} label={t('Analyse', 'Analytics', 'Análisis')} href={toolHref('analytics', navTo.analytics)} />
                         {!isVenue && <ToolTile icon={ScanLine} label={t('Check-in', 'Check-in', 'Check-in')} href={toolHref('checkin', navTo.checkin)} />}
-                        <ToolTile icon={Music} label={t('Booking DJ', 'Book DJ', 'Reservar DJ')} href={toolHref('bookdj', navTo.bookDj)} />
-                        <ToolTile icon={Disc3} label={t('DJs & line-up', 'DJs & line-up', 'DJs y line-up')} href={toolHref('djs', paths.djs!)} />
+                        {TICKETS_MARKETING_LIVE && <ToolTile icon={Music} label={t('Booking DJ', 'Book DJ', 'Reservar DJ')} href={toolHref('bookdj', navTo.bookDj)} />}
+                        {TICKETS_MARKETING_LIVE && <ToolTile icon={Disc3} label={t('DJs & line-up', 'DJs & line-up', 'DJs y line-up')} href={toolHref('djs', paths.djs!)} />}
                         <ToolTile icon={Armchair} label={t('Tables VIP', 'VIP tables', 'Mesas VIP')} href={toolHref('tables', paths.tables!)} />
                         <ToolTile icon={ConciergeBell} label={t('Service VIP', 'VIP service', 'Servicio VIP')} href={toolHref('vipservice', paths.vipservice!)} />
                         <ToolTile icon={ShoppingBag} label={t('Commandes', 'Orders', 'Pedidos')} href={toolHref('orders', paths.orders!)} />

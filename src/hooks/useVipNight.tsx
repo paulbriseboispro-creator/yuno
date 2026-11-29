@@ -228,8 +228,10 @@ export function useVipNight() {
              table_packs(arrival_deadline)`
           )
           .eq('status', 'paid')
-          .eq('event_id', ev.id)
-          .eq('table_zones.venue_id', venueId),
+          // Par soirée seulement : la soirée est déjà celle du club (venue_id ou partner_venue_id).
+          // Filtrer aussi sur le club de la ZONE cachait les tables posées par l'organisateur
+          // (zones de la soirée, sans club) sur une soirée menée par lui chez ce club.
+          .eq('event_id', ev.id),
         supabase.from('venue_floor_plans').select('*').eq('event_id', ev.id).maybeSingle(),
         supabase
           .from('vip_table_orders')
