@@ -46,11 +46,13 @@ type AmendmentCard = {
  * final : ce qu'on signe, c'est le changement.
  */
 export function CollabPendingAmendments({
-  role, venueId, onChanged,
+  role, venueId, onChanged, onCount,
 }: {
   role: 'venue' | 'organizer';
   venueId?: string | null;
   onChanged?: () => void;
+  /** Nombre de demandes affichées (zone « À traiter » du hub). */
+  onCount?: (n: number) => void;
 }) {
   const { user } = useAuth();
   // Scope = l'ORGANISATION (fondateur ou membre d'équipe), jamais le compte.
@@ -261,6 +263,8 @@ export function CollabPendingAmendments({
     }
   };
 
+  const pendingCount = canAct ? rows.length : 0;
+  useEffect(() => { onCount?.(pendingCount); }, [pendingCount, onCount]);
   if (!rows.length || !canAct) return null;
 
   const domainLabel = (d: CollabDomain) => tt(

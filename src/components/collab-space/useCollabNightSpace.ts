@@ -36,13 +36,18 @@ function phaseOf(startAt: string, endAt: string, selling: boolean): Phase {
 
 export function useCollabNightSpace(eventId: string | undefined, side: Side, scopeId: string | null | undefined, force = false) {
   return useQuery<NightSpaceResult>({
-    queryKey: ['collab-night-space', eventId, side, scopeId, force],
+    queryKey: ['collab-night-space', eventId, side, force],
     enabled: !!eventId && !!scopeId,
     staleTime: 30_000,
-    queryFn: async () => {
+    queryFn: () => loadNightSpace(eventId as string, side, force),
+  });
+}
+
+/** Lit une soirée partagée pour une partie (page, hub). */
+export async function loadNightSpace(eventId: string, side: Side, force = false): Promise<NightSpaceResult> {
       const { data: ev } = await supabase.from('events')
         .select('id, title, description, poster_url, start_at, end_at, visibility, location_name, location_city, venue_id, partner_venue_id, organizer_user_id, partner_organizer_id, event_mode, collab_responsibilities, revenue_split_rules, collab_paused_at')
-        .eq('id', eventId as string)
+        .eq('id', eventId)
         .maybeSingle();
       const none: NightSpaceResult = { model: null, classic: false, notFound: true, partnerIds: { venueId: null, orgId: null } };
       if (!ev) return none;
@@ -152,6 +157,4 @@ export function useCollabNightSpace(eventId: string | undefined, side: Side, sco
         clubId,
       };
       return { model, classic: false, notFound: false, partnerIds };
-    },
-  });
 }

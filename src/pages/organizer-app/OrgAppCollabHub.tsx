@@ -38,11 +38,11 @@ export default function OrgAppCollabHub() {
         )}
         canStart={canAct}
         canCreate
-        todo={(reload) => (
+        todo={(reload, onCount) => (
           <>
-            <CollabProposalsInbox role="organizer" onChanged={reload} />
-            <CollabPendingAmendments role="organizer" onChanged={reload} />
-            {scope && <CoorgInvitesInbox scope={scope} basePath="/organizer-app" onChanged={reload} />}
+            <CollabProposalsInbox role="organizer" onChanged={reload} onCount={onCount('proposals')} />
+            <CollabPendingAmendments role="organizer" onChanged={reload} onCount={onCount('amendments')} />
+            {scope && <CoorgInvitesInbox scope={scope} basePath="/organizer-app" onChanged={reload} onCount={onCount('invites')} />}
           </>
         )}
         directoryExtra={<CollabSeriesContracts role="organizer" />}

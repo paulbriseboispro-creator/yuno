@@ -28,8 +28,10 @@ const dfLocale = (l: string) => (l === 'fr' ? fr : l === 'es' ? es : enUS);
  */
 
 /** Invitations de co-organisation à trancher. Se tait quand il n'y en a pas. */
-export function CoorgInvitesInbox({ scope, basePath, onChanged }: {
+export function CoorgInvitesInbox({ scope, basePath, onChanged, onCount }: {
   scope: CoorgScope; basePath: string; onChanged?: () => void;
+  /** Nombre d'invitations reçues (zone « À traiter » du hub). */
+  onCount?: (n: number) => void;
 }) {
   const { t, language } = useCoorgT();
   const errText = useCoorgErrorText();
@@ -83,6 +85,7 @@ export function CoorgInvitesInbox({ scope, basePath, onChanged }: {
         : t('partenaire : tes liens et tes ventes', 'partner: your links and your sales', 'socio: tus enlaces y tus ventas'))
     + (inv.share_crm ? ` · ${t('ses acheteurs rejoignent aussi ta base', 'buyers join your list too', 'los compradores se suman también a tu base')}` : '');
   const previewInv = invites.find((i) => i.id === previewId) ?? null;
+  useEffect(() => { onCount?.(invites.length); }, [invites.length, onCount]);
 
   if (invites.length === 0) return null;
   const fmtDate = (d: string) => formatInTimeZone(new Date(d), PARIS_TIMEZONE, 'EEE d MMM · HH:mm', { locale: dfLocale(language) });

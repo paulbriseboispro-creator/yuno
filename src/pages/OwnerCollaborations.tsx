@@ -84,11 +84,11 @@ export default function OwnerCollaborations() {
           subtitle={`${venueName} · ${t('collab.subtitle')}`}
           canStart
           canCreate={!isCollab}
-          todo={(reload) => (
+          todo={(reload, onCount) => (
             <>
-              <CollabProposalsInbox role="venue" venueId={venueId} onChanged={reload} />
-              <CollabPendingAmendments role="venue" venueId={venueId} onChanged={reload} />
-              <CoorgInvitesInbox scope={scope} basePath="/owner" onChanged={reload} />
+              <CollabProposalsInbox role="venue" venueId={venueId} onChanged={reload} onCount={onCount('proposals')} />
+              <CollabPendingAmendments role="venue" venueId={venueId} onChanged={reload} onCount={onCount('amendments')} />
+              <CoorgInvitesInbox scope={scope} basePath="/owner" onChanged={reload} onCount={onCount('invites')} />
             </>
           )}
           directoryExtra={<CollabSeriesContracts role="venue" venueId={venueId} />}

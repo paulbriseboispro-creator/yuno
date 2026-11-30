@@ -193,3 +193,14 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
 - Vérifié sur la démo (`?force=1`), deux côtés, bureau et téléphone : `captures-espace-v3/lot2/`.
 - À faire au lot 5 (serveur) : équipe de porte, liens et partenaires de l'autre partie détaillés, clics des partenaires,
   « page de stats ouverte ».
+
+## 30/11 — Lot 3 fait : le hub
+- `CollabHubNights.tsx` remplace la liste de l'onglet Soirées (l'ancien rendu est supprimé de `CollabHub.tsx`).
+  Une zone « À traiter » : ce que chaque soirée attend de toi (lu par `loadNightSpace`, une lecture par soirée à venir,
+  12 au plus en attendant la lecture serveur du lot 5) + les boîtes existantes (invitations reçues, propositions de
+  contrat, avenants), qui disent leur nombre (`onCount`) ; la zone se tait si tout est à zéro. Puis la liste : pastille
+  « À toi · N choses » / « À <partenaire> » / « En vente » / « En cours », et la ligne « Opérations : … · Promotion : … ·
+  Argent : … ». Une soirée à contrat Yuno, passée ou de co-organisation à plusieurs garde sa carte (étape du contrat).
+- Suivi des invitations « espace invité » envoyées : gardé sous la zone (il ne demande rien).
+- Vérifié sur la démo, deux côtés, bureau et téléphone (`captures-espace-v3/lot3/`, `?force=1` pour les soirées démo à
+  contrat). Tests complets verts.

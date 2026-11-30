@@ -103,7 +103,7 @@ const WEEKDAYS = {
  *
  * Renders nothing when there's nothing pending.
  */
-export function CollabProposalsInbox({ role, venueId, onChanged }: Props) {
+export function CollabProposalsInbox({ role, venueId, onChanged, onCount }: Props & { onCount?: (n: number) => void }) {
   const { user } = useAuth();
   const { organizerId: actingOrgId } = useActingOrganizer();
   const orgId = actingOrgId ?? user?.id ?? null;
@@ -356,6 +356,9 @@ export function CollabProposalsInbox({ role, venueId, onChanged }: Props) {
     } finally { setBusyId(null); }
   };
 
+  // Le hub n'affiche sa zone « À traiter » que s'il y a quelque chose (espace v3).
+  const pendingCount = loading || !canAct ? 0 : items.length + series.length;
+  useEffect(() => { onCount?.(pendingCount); }, [pendingCount, onCount]);
   if (loading || !canAct || (items.length === 0 && series.length === 0)) return null;
 
   const total = items.length + series.length;
