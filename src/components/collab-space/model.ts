@@ -89,11 +89,11 @@ export interface TodoItem {
 
 export type ToolKey =
   | 'ticketing' | 'guestlist' | 'tables' | 'vipservice' | 'door'
-  | 'page' | 'links' | 'promocodes' | 'promoters' | 'stripe';
+  | 'page' | 'links' | 'partners' | 'promocodes' | 'promoters' | 'stripe';
 
 export const SET_TOOLS: Record<SetKey, ToolKey[]> = {
   operations: ['ticketing', 'guestlist', 'tables', 'vipservice', 'door'],
-  promotion: ['page', 'links', 'promocodes', 'promoters'],
+  promotion: ['page', 'links', 'partners', 'promocodes', 'promoters'],
 };
 
 /** Un ensemble est-il à la partie qui regarde ? Le créateur garde la main sur tout. */

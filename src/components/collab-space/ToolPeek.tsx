@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import {
   Armchair, Check, Clock, ConciergeBell, Eye, LayoutTemplate, Link2, ListChecks, MessageSquare, Percent, ScanLine,
-  Ticket, Wine, X,
+  Ticket, Wine, X, Handshake, BarChart3,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { OrgButton, OrgPill, RED, POS, T1, T2, T3, BORDER, F_BORDER, INNER_BG } from '@/components/org-ui';
@@ -20,6 +20,7 @@ const META: Partial<Record<ToolKey, { title: string; Icon: LucideIcon; ask: stri
   door: { title: 'Porte', Icon: ScanLine, ask: 'Porte : ' },
   page: { title: 'Page de la soirée', Icon: LayoutTemplate, ask: 'Page de la soirée : ' },
   links: { title: 'Liens de partage', Icon: Link2, ask: 'Liens : ' },
+  partners: { title: 'Partenaires', Icon: Handshake, ask: 'Partenaires : ' },
   promocodes: { title: 'Codes promo', Icon: Percent, ask: 'Codes promo : ' },
 };
 
@@ -70,6 +71,7 @@ export function ToolPeek({ m, tool, holderName, onClose }: { m: NightSpaceModel;
           {tool === 'door' && <DoorPeek p={p} m={m} />}
           {tool === 'page' && <PagePeek p={p} m={m} />}
           {tool === 'links' && <LinksPeek p={p} m={m} />}
+          {tool === 'partners' && <PartnersPeek p={p} />}
           {tool === 'promocodes' && <PromoPeek p={p} />}
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5" style={{ borderTop: `1px solid ${F_BORDER}`, paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}>
@@ -397,6 +399,40 @@ function LinksPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
           </Group>
         );
       })}
+    </>
+  );
+}
+
+// ─── Partenaires (liens faits à la main) ───────────────────────────────────
+
+function PartnersPeek({ p }: { p: PeekData }) {
+  const l = [...p.partners].sort((a, b) => b.sales - a.sales);
+  const clicks = l.reduce((a, x) => a + x.clicks, 0);
+  const sales = l.reduce((a, x) => a + x.sales, 0);
+  return (
+    <>
+      <Sum items={[{ label: 'Partenaires', value: l.length }, { label: 'Clics', value: num.format(clicks) }, { label: 'Ventes', value: num.format(sales) }]} />
+      <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Promoteurs, DJ, amis ajoutés à la main : chacun a son lien et sa page de stats, sans compte Yuno. Ils comptent, ils ne touchent pas de commission.</p>
+      <Group title="Classés par ventes">
+        {l.map((x, i) => (
+          <div key={x.name} className="rounded-xl px-3.5 py-3" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
+            <div className="flex items-center gap-3">
+              <span className="w-5 flex-none text-center tabular-nums" style={{ color: i < 3 ? RED : T3, fontSize: 12.5, fontWeight: 700 }}>{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate" style={{ color: T1, fontSize: 13.5, fontWeight: 620 }}>{x.name}</p>
+                <p className="truncate" style={{ color: T3, fontSize: 12 }}>{x.role} · ajouté par {x.owner}</p>
+              </div>
+              <div className="text-right">
+                <p className="tabular-nums" style={{ color: T1, fontSize: 13.5, fontWeight: 650 }}>{x.sales} ventes</p>
+                <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{num.format(x.clicks)} clics{x.revenue != null ? ` · ${eur.format(x.revenue)}` : ''}</p>
+              </div>
+            </div>
+            <p className="mt-2 flex items-center gap-1.5 pl-8" style={{ color: x.statsOpened ? T3 : AMBER, fontSize: 11.5 }}>
+              <BarChart3 className="h-3.5 w-3.5" /> {x.statsOpened ? `Page de stats ouverte ${x.statsOpened}` : 'Page de stats jamais ouverte'}
+            </p>
+          </div>
+        ))}
+      </Group>
     </>
   );
 }

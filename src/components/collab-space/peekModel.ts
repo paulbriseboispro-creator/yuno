@@ -76,6 +76,17 @@ export interface PeekLink {
   revenue: number;
 }
 
+/** Un partenaire fait à la main (lien + page de stats, sans compte Yuno). */
+export interface PeekPartner {
+  name: string;
+  role: string;
+  owner: string;
+  clicks: number;
+  sales: number;
+  revenue: number | null;
+  statsOpened: string | null;
+}
+
 export interface PeekPromo {
   code: string;
   owner: string;
@@ -95,5 +106,6 @@ export interface PeekData {
   door: { team: PeekDoorMember[]; lastNight?: { entered: number; expected: number } };
   page: { description: string; genres: string[]; lineup: string[]; visibility: string; ageMin: number; dress?: string };
   links: PeekLink[];
+  partners: PeekPartner[];
   promos: PeekPromo[];
 }

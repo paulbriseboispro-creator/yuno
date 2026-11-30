@@ -30,6 +30,7 @@ const TOOL_META: Record<ToolKey, { label: string; Icon: LucideIcon }> = {
   door: { label: 'Porte', Icon: ScanLine },
   page: { label: 'Page de la soirée', Icon: LayoutTemplate },
   links: { label: 'Liens de partage', Icon: Link2 },
+  partners: { label: 'Partenaires', Icon: Handshake },
   promocodes: { label: 'Codes promo', Icon: Percent },
   promoters: { label: 'Promoteurs', Icon: Megaphone },
   stripe: { label: 'Compte bancaire', Icon: Banknote },
@@ -37,7 +38,7 @@ const TOOL_META: Record<ToolKey, { label: string; Icon: LucideIcon }> = {
 
 export const SET_META: Record<SetKey, { name: string; covers: string }> = {
   operations: { name: 'Opérations', covers: 'Billets, guest list, tables VIP, porte' },
-  promotion: { name: 'Promotion', covers: 'Page, affiche, line-up, liens de partage' },
+  promotion: { name: 'Promotion', covers: 'Page, affiche, line-up, liens, partenaires' },
 };
 
 /**
@@ -312,6 +313,7 @@ function toolStatus(m: NightSpaceModel, tool: ToolKey): string {
     case 'door': return r.doorStaff > 0 ? `${r.doorStaff} personnes invitées · scan des billets, tables, guest list` : 'Personne à la porte pour l’instant';
     case 'page': return r.pageComplete ? `Affiche, description, line-up (${r.lineupCount})` : 'Affiche, description ou line-up à compléter';
     case 'links': return r.links > 0 ? `${r.links} liens suivis` : 'Aucun lien de partage';
+    case 'partners': return m.peek ? `${m.peek.partners.length} partenaires · ${m.peek.partners.reduce((a, x) => a + x.sales, 0)} ventes` : 'Promoteurs, DJ, amis : un lien et une page de stats chacun';
     case 'promocodes': return r.promoCodes > 0 ? `${r.promoCodes} code${r.promoCodes > 1 ? 's' : ''} actif${r.promoCodes > 1 ? 's' : ''}` : 'Aucun code';
     case 'promoters': return 'Équipe de promoteurs';
     case 'stripe': return r.receiverStripeReady ? 'Relié' : 'À relier';
@@ -320,7 +322,7 @@ function toolStatus(m: NightSpaceModel, tool: ToolKey): string {
 
 const TRAIL_TOOL: Record<ToolKey, CollabTool> = {
   ticketing: 'ticketing', guestlist: 'guestlist', tables: 'tables', vipservice: 'vipservice', door: 'checkin',
-  page: 'design', links: 'design', promocodes: 'promocodes', promoters: 'promoters', stripe: 'stripe',
+  page: 'design', links: 'design', partners: 'design', promocodes: 'promocodes', promoters: 'promoters', stripe: 'stripe',
 };
 
 /** L'outil réel, sur cette soirée, avec le fil « Retour à la collaboration » (nouvel onglet). */
@@ -331,6 +333,7 @@ function toolHref(m: NightSpaceModel, tool: ToolKey): string | undefined {
     ticketing: p.ticketing, guestlist: p.guestlist, tables: p.tables, vipservice: p.vipservice,
     door: m.me.side === 'venue' ? `/owner/live?event=${m.eventId}` : `/organizer-app/checkin?event=${m.eventId}`,
     page: `${base}/events?edit=${m.eventId}`, links: `${base}/events?edit=${m.eventId}&focus=links`,
+    partners: `${base}/events?edit=${m.eventId}&focus=partners`,
     promocodes: `${p.promocodes}?event=${m.eventId}`, promoters: p.promoters, stripe: p.stripe,
   };
   const target = path[tool];

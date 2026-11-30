@@ -96,3 +96,11 @@ Serveur
 Serveur ajouté à la liste « À coder » : une lecture par volet (ou une seule `get_collab_tool_peek(event, tool)`), gardée
 par `event_parties`, qui rend aussi les billets cachés et les montants au partenaire ; les noms des clients du Service
 VIP limités au prénom + initiale.
+
+## 30/11 — Paul : « Partenaires » entre dans Promotion
+Les partenaires faits à la main (liens partenaires `tracked_links.partner_*`, page `/stats/<jeton>`, sans compte Yuno,
+sans commission) sont de la gestion / du marketing, pas des opérations. Outil « Partenaires » ajouté à Promotion
+(entre Liens de partage et Codes promo), volet de lecture : classés par ventes, rôle, qui l'a ajouté, clics, ventes,
+CA seulement si le pro l'a rendu visible, page de stats ouverte ou jamais ouverte (captures 21, 22). « Ouvrir » mène à
+l'onglet « Partenaires » des liens de la soirée : cet onglet doit devenir adressable (`useTabParam`) à l'implémentation.
+Les promoteurs Yuno (avec commission) restent un outil à part, caché tant que le marketing est en pause.
