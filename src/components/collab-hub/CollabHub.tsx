@@ -11,6 +11,8 @@ import { CollabNightCard } from './CollabNightCard';
 import { CollabDirectory } from './CollabDirectory';
 import { GuestInvitations } from './GuestInvitations';
 import { NewCollabDialog, type CollabPreselect } from './NewCollabDialog';
+import { CollabHubSpace } from '@/components/collab-space/CollabHubSpace';
+import { benchHub } from '@/components/collab-space/bench';
 
 type Side = 'venue' | 'organizer';
 
@@ -55,6 +57,8 @@ export function CollabHub({
   const [showPast, setShowPast] = useState(false);
 
   const { nights, loading, reload } = useCollabNights(side, scope);
+  // Prototype v3 (30/11) : `?v3=1` montre le nouveau hub avec le banc local (développement seulement).
+  const v3 = benchHub(side, params.get('v3') === '1');
 
   // Adresse canonique + ouvertures demandées par l'URL, puis nettoyage.
   const proposeParam = params.get('propose');
@@ -76,7 +80,7 @@ export function CollabHub({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.rewrite, route.openInvite, proposeParam, inviteParam, canStart]);
 
-  const setTab = (v: CollabHubTab) => setParams({ tab: v });
+  const setTab = (v: CollabHubTab) => setParams(v3 ? { tab: v, v3: '1' } : { tab: v });
   const openChooser = (p: CollabPreselect | null = null) => { setPreselect(p); setChooserOpen(true); };
 
   const now = Date.now();
@@ -126,7 +130,9 @@ export function CollabHub({
         })}
       </div>
 
-      {tab === 'nights' ? (
+      {tab === 'nights' && v3 ? (
+        <CollabHubSpace side={side} nights={v3.nights} inbox={v3.inbox} />
+      ) : tab === 'nights' ? (
         <div className="space-y-5">
           {/* Ce qui attend une réponse : propositions, avenants, invitations de
               co-organisation. Chaque boîte se tait quand elle est vide. */}

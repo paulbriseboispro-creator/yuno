@@ -1,0 +1,77 @@
+# Espace de collaboration v3 — journal
+
+Chantier : ce que chaque partie voit et fait APRÈS l'acceptation d'une soirée partagée (hub, page de la soirée,
+espace invité). Design seulement, en attente de la validation de Paul.
+Branche : `claude/collab-espace-design-76f12d`, partie de `f68f1186` (parcours d'invitation v3, mots repris tels quels :
+« Opérations », « Promotion », « s'occupe de », « Qui reçoit l'argent », « Tu vois toutes les ventes et les revenus »).
+Captures : `maquette/captures-espace-v3/`.
+
+## 30/11 — Étape 1 : l'existant (lecture)
+- Une même soirée s'ouvre sur trois pages selon le rôle : `CollabEventDetail` (club `/owner/collab/event/<id>`,
+  orga `/organizer-app/events/<id>`, 1 300 lignes, frise de contrat à six étapes, panneau argent à pourcentages,
+  cycle de paiement Stripe), `CoorgEventPanel` (`/coorg/<id>`), et l'espace invité `/invite/<id>` (six onglets).
+- Hub : jusqu'à quatre boîtes « à traiter » (propositions, avenants, co-organisation, invitations invité) puis des cartes
+  à pastille d'étape de contrat (`collabNightStep`, 12 états).
+- La page ne dit nulle part « ce qui te reste à faire » selon ta part ; les outils sont des tuiles pour tous.
+
+## Ce que chaque partie doit pouvoir faire (« complet »)
+**Les deux parties, toujours** : voir la soirée, toutes ses ventes (billets, tables, guest list), le CA et à qui va
+l'argent ; voir qui s'occupe de quoi ; s'écrire (messages) ; copier le lien, voir la page publique ; ouvrir
+« Toutes les ventes » et « Qui fait vendre ? » ; demander une pause ou l'arrêt.
+**Celui qui tient Opérations** : billetterie (billets, rounds, packs, Complet), guest list, tables VIP (zones,
+formules, plan), Service VIP, porte (équipe, scan).
+**Celui qui tient Promotion** : page (titre, description, affiche, genres, line-up), liens de partage, codes promo,
+promoteurs (quand le marketing reviendra ; caché tant que `TICKETS_MARKETING_LIVE` est faux).
+**Celui qui reçoit l'argent** : relier son compte bancaire (Stripe), encaisser billets et tables, rembourser, factures.
+**L'autre** : voit toutes les ventes et les revenus ; un remboursement se demande à celui qui reçoit.
+**Le créateur** : garde la main sur tout (il peut ouvrir les outils de l'autre ensemble) ; change qui s'occupe de quoi
+et qui reçoit l'argent (tant que rien n'est vendu) ; ajoute une autre organisation.
+**L'espace invité (sans Console)** : la même page en lecture (outils en « Voir »), ses ventes et revenus, la porte,
+les infos ; un lien pour ouvrir son compte.
+
+## 30/11 — Étape 2 : prototype dans la vraie app (rien en base, rien poussé)
+- `src/components/collab-space/model.ts` : le modèle d'une soirée vue par une partie, règles pures (à qui le tour,
+  liste « à faire » par ensemble, le créateur garde la main). Tests `src/lib/__tests__/collabSpace.test.ts` (3 verts).
+- `CollabNightSpace.tsx` : la page, MÊME structure pour les deux côtés : en-tête · « Maintenant » (4 temps Préparer /
+  Vendre / Le soir J / Bilan à la place des six étapes du contrat, ce qui te reste à faire avec UN bouton rouge, ce qui
+  attend l'autre en gris) · trois chiffres (Attendus, CA de la soirée, L'argent va à) · « Qui s'occupe de quoi »
+  (Opérations / Promotion, l'outil de ta part = « Ouvrir », celui de l'autre = « Voir » en lecture, jamais un bouton
+  mort) · « Où en est la vente » · colonne droite : L'argent, Messages, « Plus d'options » replié.
+- `CollabHubSpace.tsx` : une seule zone « À traiter » (invitations reçues, demandes, et « à toi » de chaque soirée),
+  une liste de soirées avec la pastille du tour (« À toi · 2 choses », « À Casanova », « Invitation envoyée », « En vente »).
+- `GuestSpaceV3.tsx` : l'espace invité réduit à 4 onglets (La soirée, Ventes, Porte, Infos), la vue d'ensemble = la page.
+- Points d'entrée (développement seulement) : `?v3=<scénario>` sur la page de soirée, `?v3=1` sur le hub, `/invite/v3`.
+  Données d'exemple dans `src/components/collab-space/bench/` (exclu de git), lues par `bench.ts`.
+- Captures 01 à 10 (bureau et téléphone, sombre). Contrôles : types 0 erreur sur les fichiers touchés, eslint 0 erreur,
+  tests verts. Textes en français seulement (prototype).
+
+## Ce qui sort du cas courant : où c'est rangé
+| Aujourd'hui | Où dans la v3 |
+|---|---|
+| Contrat Yuno (pourcentages, signatures), barème et décompte de fin de soirée, virements suivis | « Plus d'options › Passer par un contrat Yuno » ; une soirée qui en a un garde ses cartes actuelles (décompte, virements) sous la carte L'argent |
+| Co-organisation à 3 et plus | « Plus d'options › Ajouter une autre organisation » ; la page Co-organisation reste joignable |
+| Changer la répartition (avenant) | « Plus d'options › Changer qui s'occupe de quoi / qui reçoit l'argent » (créateur) |
+| Pause / suppression | « Plus d'options › Mettre en pause ou arrêter » |
+| Analyses de soirée, bilan, verdict | Lien depuis « Où en est la vente » vers les Analyses (soirée choisie) |
+| Objectif commun | Retiré de la page (peu utilisé) — à confirmer par Paul |
+| Onglets Marketing et Argent de l'espace invité | Rangés dans la page (Promotion, L'argent) |
+
+## À coder si Paul valide
+Écrans
+1. Remplacer `CollabEventDetail` et la page Co-organisation (pour une soirée à deux) par `CollabNightSpace`, alimentée par
+   UNE lecture ; garder les cartes contrat / décompte / virements quand la soirée en a un.
+2. Hub : `CollabHubSpace` à la place de la liste et des quatre boîtes (elles deviennent des lignes de « À traiter »).
+3. Espace invité : 4 onglets, vue d'ensemble = la page.
+4. « Voir » en lecture : brancher `CollabPreviewDialog` / aperçus existants sur chaque outil de l'autre.
+5. Trois langues, mode d'emploi `ohelp.*`, article de l'assistant, `docs/DESIGN_SYSTEM.md` §13.
+Serveur
+6. Une RPC `get_collab_night_space(event)` : parties, ensembles (`collab_responsibilities`), encaisseur
+   (`revenue_split_rules`), ventes par pilier (formules de `fees.ts`), et l'état « prêt » de chaque outil (billets en
+   vente, formules et plan, équipe de porte, page complète, liens, Stripe de l'encaisseur). Gardée par `event_parties`.
+7. Le montant est montré au partenaire qui ne reçoit pas (`coorg_sees_event_money` le fait déjà pour un partenaire
+   principal) ; à faire dans les Analyses du club (décision 6 du bilan).
+8. Une RPC du hub qui rend, par soirée, le tour (même règle que `nightTurn`) et la zone « À traiter ».
+9. Messages : le fil existant (`CollabMessageThread`) ; changer qui s'occupe de quoi = l'écriture de
+   `collab_responsibilities` par le créateur (aujourd'hui seulement par avenant).
+
+**Arrêt : en attente de la validation de Paul.**
