@@ -75,3 +75,24 @@ Serveur
    `collab_responsibilities` par le créateur (aujourd'hui seulement par avenant).
 
 **Arrêt : en attente de la validation de Paul.**
+
+## 30/11 — Choix de Paul : « Ouvrir » et les volets de lecture
+- **« Ouvrir » = l'outil réel, sur cette soirée, dans un NOUVEL onglet**, avec le bandeau « Retour à la collaboration »
+  (`collabToolHref`). Cibles : billetterie `?event=`, guest list `?event=`, tables `?event=`, Service VIP `?event=`, porte
+  de la soirée (`/owner/live?event=` · `/organizer-app/checkin?event=`, à faire accepter par ces pages), formulaire de la
+  soirée, liens de la soirée, codes promo `?event=` (filtre à ajouter).
+- **Lecture seule = un VOLET dans la page de la soirée** (choix de Paul), jamais l'éditeur grisé ni une page à part :
+  à droite sur ordinateur, depuis le bas sur téléphone, bouton « Demander à <partenaire> » en pied (ouvre les Messages).
+  `ToolPeek.tsx` + `peekModel.ts`, huit volets : Billetterie (packs, rounds, prix, vendus / stock, état, « s'ouvre
+  quand… », boisson offerte, heure limite), Guest list (listes, tenue par, quota, inscrits), Tables VIP (plan de salle
+  réservée / promise / libre, formules, mode de paiement), Service VIP (réservations, table, statut), Porte (qui attend,
+  équipe et son état), Page (aperçu public, description, line-up, infos), Liens de partage (par partie, clics, ventes),
+  Codes promo (avec l'avertissement « un code réduit aussi les ventes de l'autre partie »).
+- Le créateur voit « Voir » sur les outils de l'autre, plus un petit « Ouvrir » (il garde la main).
+- **Analyses : jamais de volet.** Bouton « Analyses de la soirée » (vraie page Analyses de cette soirée, nouvel onglet)
+  pour les DEUX parties. Serveur à faire : le club partenaire doit y voir le CA (aujourd'hui 0 €, décision 6 du bilan).
+- Captures 11 à 20 (volets, bureau ; billetterie et liens au téléphone).
+
+Serveur ajouté à la liste « À coder » : une lecture par volet (ou une seule `get_collab_tool_peek(event, tool)`), gardée
+par `event_parties`, qui rend aussi les billets cachés et les montants au partenaire ; les noms des clients du Service
+VIP limités au prénom + initiale.

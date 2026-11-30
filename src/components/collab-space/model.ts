@@ -71,6 +71,8 @@ export interface NightSpaceModel {
   /** Ce qui sort du cas courant : rangé sous « Plus d'options ». */
   advanced: { yunoContract: boolean; tiered: boolean; transfers: number; otherOrgs: string[] };
   unread: number;
+  /** Ce que montrent les volets de lecture (prototype : données d'exemple). */
+  peek?: import('./peekModel').PeekData;
 }
 
 export interface TodoItem {

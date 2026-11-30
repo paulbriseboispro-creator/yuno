@@ -3,15 +3,16 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Armchair, Banknote, Check, ChevronDown, Circle, Clock, ConciergeBell, Copy, ExternalLink,
   Eye, FileSignature, Handshake, Link2, Megaphone, MessageSquare, Pause, Percent, Send, Settings2, ScanLine, Ticket,
-  TriangleAlert, Users, UserPlus, LayoutTemplate, ListChecks,
+  TriangleAlert, Users, BarChart3, UserPlus, LayoutTemplate, ListChecks,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   OrgButton, OrgCard, OrgPill, RED, POS, T1, T2, T3, BORDER, F_BORDER, INNER_BG,
 } from '@/components/org-ui';
 import { PartyAvatar } from '@/components/coorg/coorgUi';
-import { collabEventHref, collabToolPaths } from '@/lib/collabTrail';
+import { collabEventHref, collabToolHref, collabToolPaths, type CollabTool } from '@/lib/collabTrail';
 import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
+import { ToolPeek } from './ToolPeek';
 import {
   PHASES, SET_TOOLS, buildTodo, iHandle, myOpenTodo, partnerOpenTodo,
   type NightSpaceModel, type SetKey, type ToolKey, type TodoItem,
@@ -48,6 +49,7 @@ export const SET_META: Record<SetKey, { name: string; covers: string }> = {
 export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceModel; surface?: 'console' | 'guest' }) {
   const [params] = useSearchParams();
   const [moreOpen, setMoreOpen] = useState(params.get('more') === '1');
+  const [peek, setPeek] = useState<ToolKey | null>((params.get('peek') as ToolKey | null) ?? null);
   const meName = surface === 'guest' ? m.me.name : 'Toi';
 
   const money = <MoneyCard m={m} />;
@@ -59,7 +61,7 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
       <div className="lg:hidden">{money}</div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
-          <SetsCard m={m} meName={meName} surface={surface} />
+          <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
           <SalesCard m={m} surface={surface} />
         </div>
         <div className="space-y-4">
@@ -68,6 +70,7 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
           {surface === 'console' && <MoreOptions m={m} open={moreOpen} onToggle={() => setMoreOpen((v) => !v)} />}
         </div>
       </div>
+      <ToolPeek m={m} tool={peek} holderName={m.partner.name} onClose={() => setPeek(null)} />
     </div>
   );
 }
@@ -186,7 +189,7 @@ function TodoRow({ item, primary = false, m }: { item: TodoItem; primary?: boole
       </div>
       {mine && item.cta && (
         <div className="flex w-full justify-end pl-7 sm:w-auto sm:pl-0">
-          <OrgButton size="sm" variant={primary ? 'primary' : 'secondary'} to={href}>
+          <OrgButton size="sm" variant={primary ? 'primary' : 'secondary'} href={href}>
             {item.cta} <ArrowRight className="h-3.5 w-3.5" />
           </OrgButton>
         </div>
@@ -229,23 +232,25 @@ function Kpi({ label, value, hint, delta, accent }: { label: string; value: Reac
 
 // ─── Qui s'occupe de quoi ───────────────────────────────────────────────────
 
-function SetsCard({ m, meName, surface }: { m: NightSpaceModel; meName: string; surface: 'console' | 'guest' }) {
+function SetsCard({ m, meName, surface, onPeek }: { m: NightSpaceModel; meName: string; surface: 'console' | 'guest'; onPeek: (t: ToolKey) => void }) {
   const creatorName = m.creator === 'me' ? 'Tu as créé la soirée : tu gardes la main sur tout.' : `${m.partner.name} a créé la soirée et garde la main sur tout.`;
   return (
     <OrgCard className="p-4 sm:p-5">
       <CardTitle title="Qui s’occupe de quoi" sub={surface === 'guest' ? `${m.partner.name} a créé la soirée. Tu suis tout ici, sans Console.` : creatorName} />
       <div className="grid gap-3 md:grid-cols-2">
-        {(['operations', 'promotion'] as SetKey[]).map((k) => <SetColumn key={k} m={m} set={k} meName={meName} surface={surface} />)}
+        {(['operations', 'promotion'] as SetKey[]).map((k) => <SetColumn key={k} m={m} set={k} meName={meName} surface={surface} onPeek={onPeek} />)}
       </div>
     </OrgCard>
   );
 }
 
-function SetColumn({ m, set, meName, surface }: { m: NightSpaceModel; set: SetKey; meName: string; surface: 'console' | 'guest' }) {
+function SetColumn({ m, set, meName, surface, onPeek }: { m: NightSpaceModel; set: SetKey; meName: string; surface: 'console' | 'guest'; onPeek: (t: ToolKey) => void }) {
   const h = m.holders[set];
   const mineDaily = h !== 'partner';
   const holderName = h === 'both' ? `${meName} et ${m.partner.name}` : h === 'me' ? meName : m.partner.name;
   const canOpen = surface === 'console' && iHandle(m, set);
+  // Ce que l'autre tient se regarde dans un volet ; le créateur peut aussi l'ouvrir.
+  const peekFirst = h === 'partner' || surface === 'guest';
   const tools = SET_TOOLS[set].filter((t) => t !== 'promoters' || TICKETS_MARKETING_LIVE);
   return (
     <div className="rounded-2xl p-3.5" style={{ background: INNER_BG, border: `1px solid ${mineDaily ? 'rgba(232,25,44,0.22)' : BORDER}` }}>
@@ -261,23 +266,23 @@ function SetColumn({ m, set, meName, surface }: { m: NightSpaceModel; set: SetKe
         </span>
       </div>
       <div className="mt-3 divide-y" style={{ borderColor: F_BORDER }}>
-        {tools.map((t) => <ToolRow key={t} m={m} tool={t} canOpen={canOpen} />)}
+        {tools.map((t) => <ToolRow key={t} m={m} tool={t} canOpen={canOpen} peekFirst={peekFirst} onPeek={() => onPeek(t)} />)}
       </div>
       {canOpen && h === 'partner' && (
         <p className="mt-2.5 flex items-center gap-1.5" style={{ color: T3, fontSize: 11.5 }}>
-          <Eye className="h-3.5 w-3.5" /> {m.partner.name} s’en occupe au quotidien. Tu peux tout ouvrir : tu as créé la soirée.
+          <Eye className="h-3.5 w-3.5" /> {m.partner.name} s’en occupe : « Voir » montre où ça en est. Tu as créé la soirée, tu peux aussi l’ouvrir.
         </p>
       )}
       {!canOpen && surface === 'console' && (
         <p className="mt-2.5 flex items-center gap-1.5" style={{ color: T3, fontSize: 11.5 }}>
-          <Eye className="h-3.5 w-3.5" /> {m.partner.name} s’en occupe : tu vois tout, en lecture.
+          <Eye className="h-3.5 w-3.5" /> {m.partner.name} s’en occupe : « Voir » montre où ça en est, en lecture.
         </p>
       )}
     </div>
   );
 }
 
-function ToolRow({ m, tool, canOpen }: { m: NightSpaceModel; tool: ToolKey; canOpen: boolean }) {
+function ToolRow({ m, tool, canOpen, peekFirst, onPeek }: { m: NightSpaceModel; tool: ToolKey; canOpen: boolean; peekFirst: boolean; onPeek: () => void }) {
   const { label, Icon } = TOOL_META[tool];
   return (
     <div className="flex items-center gap-3 py-2.5" style={{ borderColor: F_BORDER }}>
@@ -286,9 +291,12 @@ function ToolRow({ m, tool, canOpen }: { m: NightSpaceModel; tool: ToolKey; canO
         <p style={{ color: T1, fontSize: 13, fontWeight: 580 }}>{label}</p>
         <p className="truncate" style={{ color: T3, fontSize: 11.5 }}>{toolStatus(m, tool)}</p>
       </div>
-      {canOpen
-        ? <OrgButton size="sm" to={toolHref(m, tool)}>Ouvrir</OrgButton>
-        : <OrgButton size="sm" variant="ghost"><Eye className="h-3.5 w-3.5" /> Voir</OrgButton>}
+      {peekFirst ? (
+        <div className="flex flex-none items-center gap-1">
+          {canOpen && <a href={toolHref(m, tool)} target="_blank" rel="noreferrer" className="px-1.5" style={{ color: T3, fontSize: 11.5, fontWeight: 600 }}>Ouvrir</a>}
+          <OrgButton size="sm" onClick={onPeek}><Eye className="h-3.5 w-3.5" /> Voir</OrgButton>
+        </div>
+      ) : <OrgButton size="sm" href={toolHref(m, tool)}>Ouvrir <ExternalLink className="h-3 w-3" style={{ color: T3 }} /></OrgButton>}
     </div>
   );
 }
@@ -310,20 +318,23 @@ function toolStatus(m: NightSpaceModel, tool: ToolKey): string {
   }
 }
 
+const TRAIL_TOOL: Record<ToolKey, CollabTool> = {
+  ticketing: 'ticketing', guestlist: 'guestlist', tables: 'tables', vipservice: 'vipservice', door: 'checkin',
+  page: 'design', links: 'design', promocodes: 'promocodes', promoters: 'promoters', stripe: 'stripe',
+};
+
+/** L'outil réel, sur cette soirée, avec le fil « Retour à la collaboration » (nouvel onglet). */
 function toolHref(m: NightSpaceModel, tool: ToolKey): string | undefined {
   const p = collabToolPaths(m.me.side, m.eventId);
-  switch (tool) {
-    case 'ticketing': return p.ticketing ?? undefined;
-    case 'guestlist': return p.guestlist ?? undefined;
-    case 'tables': return p.tables ?? undefined;
-    case 'vipservice': return p.vipservice ?? undefined;
-    case 'door': return p.staff ?? undefined;
-    case 'page': return p.design ?? undefined;
-    case 'links': return `${m.me.side === 'venue' ? '/owner' : '/organizer-app'}/events?edit=${m.eventId}&focus=links`;
-    case 'promocodes': return p.promocodes ?? undefined;
-    case 'promoters': return p.promoters ?? undefined;
-    case 'stripe': return p.stripe ?? undefined;
-  }
+  const base = m.me.side === 'venue' ? '/owner' : '/organizer-app';
+  const path: Record<ToolKey, string | null> = {
+    ticketing: p.ticketing, guestlist: p.guestlist, tables: p.tables, vipservice: p.vipservice,
+    door: m.me.side === 'venue' ? `/owner/live?event=${m.eventId}` : `/organizer-app/checkin?event=${m.eventId}`,
+    page: `${base}/events?edit=${m.eventId}`, links: `${base}/events?edit=${m.eventId}&focus=links`,
+    promocodes: `${p.promocodes}?event=${m.eventId}`, promoters: p.promoters, stripe: p.stripe,
+  };
+  const target = path[tool];
+  return target ? collabToolHref(target, { eventId: m.eventId, title: m.title, tool: TRAIL_TOOL[tool] }) : undefined;
 }
 
 // ─── Où en est la vente ─────────────────────────────────────────────────────
@@ -343,6 +354,7 @@ function SalesCard({ m, surface }: { m: NightSpaceModel; surface: 'console' | 'g
         <div className="mt-3 flex flex-wrap gap-2">
           <OrgButton size="sm" to={collabEventHref(side, m.eventId, 'sales')}>Toutes les ventes <ArrowRight className="h-3.5 w-3.5" /></OrgButton>
           <OrgButton size="sm" to={collabEventHref(side, m.eventId, 'partners')}><Users className="h-3.5 w-3.5" /> Qui fait vendre ?</OrgButton>
+          <OrgButton size="sm" href={collabToolPaths(side, m.eventId).analytics ?? undefined}><BarChart3 className="h-3.5 w-3.5" /> Analyses de la soirée <ExternalLink className="h-3 w-3" style={{ color: T3 }} /></OrgButton>
         </div>
       )}
     </OrgCard>
