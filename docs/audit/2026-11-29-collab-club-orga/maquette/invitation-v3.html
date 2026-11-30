@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation v3 — maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E8192C;--t1:rgba(255,255,255,.95);--t2:rgba(255,255,255,.62);--t3:rgba(255,255,255,.38);--b:rgba(255,255,255,.08);--card:#0f0f11;--elev:#17171a;--pos:#34D399;--amber:#F2B23C}
+*{box-sizing:border-box}
+body{margin:0;background:#050506;color:var(--t1);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--t2);max-width:760px;line-height:1.55;margin:0}
+.cap{display:flex;align-items:baseline;gap:12px;margin:52px 0 14px}
+.cap b{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.cap span{color:var(--t2);font-size:14px}
+.note{color:var(--t3);font-size:12.5px;margin:10px 2px 0;line-height:1.55}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:start}
+@media(max-width:1000px){.grid3,.grid2{grid-template-columns:1fr}}
+.state{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0 0 8px 4px}
+.frame{background:#000;border:1px solid var(--b);border-radius:20px;overflow:hidden}
+/* Console */
+.modal{background:#0b0b0d;padding:20px}
+.block{background:var(--card);border:1px solid var(--b);border-radius:18px;padding:20px}
+.lab{font-size:15px;font-weight:650}
+.hint{color:var(--t2);font-size:13px;line-height:1.5;margin:4px 0 0}
+.input{display:flex;align-items:center;gap:10px;height:44px;border:1px solid var(--b);border-radius:12px;background:var(--elev);padding:0 14px;margin-top:14px;color:var(--t3)}
+.input.typed{color:var(--t1)}
+.input .caret{width:1px;height:18px;background:var(--t1);margin-left:-8px}
+.row{display:flex;align-items:center;gap:12px;border:1px solid var(--b);border-radius:14px;padding:12px 14px;margin-top:14px;background:var(--elev)}
+.ava{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#2a2a30,#141417);border:1px solid var(--b);font-weight:700;font-size:13px;color:var(--t2);flex-shrink:0}
+.name{font-weight:600;font-size:14.5px}
+.sub{color:var(--t3);font-size:12.5px;margin-top:1px}
+.x{margin-left:auto;color:var(--t3);font-size:18px;line-height:1}
+.q{font-size:13px;font-weight:600;margin:20px 0 10px;color:var(--t1)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--b);background:rgba(255,255,255,.03);font-size:13.5px;font-weight:500;color:var(--t2)}
+.chip .box{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--t3);display:grid;place-items:center;font-size:11px}
+.chip.on{border-color:rgba(232,25,44,.45);background:rgba(232,25,44,.08);color:var(--t1)}
+.chip.on .box{background:var(--red);border-color:var(--red);color:#fff}
+.tbd{border-bottom:1.5px dashed var(--amber)}
+.small{color:var(--t3);font-size:12.5px;line-height:1.5;margin-top:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.03);border:1px solid var(--b);border-radius:12px;padding:4px}
+.seg span{height:36px;display:grid;place-items:center;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--t2)}
+.seg span.on{background:rgba(255,255,255,.1);color:var(--t1)}
+.eye{display:flex;gap:8px;align-items:center;color:var(--pos);font-size:12.5px;margin-top:10px}
+.warn{display:flex;gap:8px;align-items:flex-start;color:var(--amber);font-size:12.5px;margin-top:10px;line-height:1.45}
+.choice{border:1px solid var(--b);border-radius:14px;padding:14px;background:var(--elev);display:flex;gap:12px;margin-top:10px}
+.choice.on{border-color:rgba(232,25,44,.5);background:rgba(232,25,44,.06)}
+.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--t3);flex-shrink:0;margin-top:1px}
+.choice.on .radio{border:5px solid var(--red)}
+.ct{font-weight:600;font-size:14px}
+.cd{color:var(--t2);font-size:12.5px;margin-top:3px;line-height:1.45}
+.fixed{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--b);margin-top:18px;padding-top:14px;color:var(--t2);font-size:13px;line-height:1.5}
+.more{color:var(--t3);font-size:12.5px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;font-weight:600;font-size:14px;margin-top:18px}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{border:1px solid var(--b);color:var(--t2)}
+/* public */
+.pub{background:#0A0A0A;padding:34px 22px 30px;display:grid;place-items:center}
+.pubc{width:100%;max-width:400px}
+.kick{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#9a9a9a;display:flex;align-items:center;gap:10px}
+.kick:before{content:'';width:28px;height:1px;background:var(--red)}
+.disp{font-family:'Space Grotesk',sans-serif;font-weight:700;text-transform:uppercase;font-size:34px;line-height:.95;letter-spacing:-.03em;margin:14px 0 8px}
+.ptxt{color:#bdbdbd;font-size:14.5px;line-height:1.55;margin:0}
+.ev{display:flex;gap:14px;align-items:center;margin:20px 0 6px;padding:14px 0;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}
+.poster{width:58px;height:72px;background:linear-gradient(160deg,#5a0b16,#120408);flex-shrink:0}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9a9a9a}
+.pline{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14.5px;align-items:baseline}
+.pline .pk{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a;width:92px;flex-shrink:0}
+.pbtn{height:52px;background:var(--red);color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px;display:grid;place-items:center;margin-top:24px}
+.plink{text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a;margin-top:16px}
+.mail{background:#141416;border-bottom:1px solid var(--b);padding:12px 18px;font-size:12.5px;color:var(--t2)}
+.mail b{color:var(--t1);font-weight:600}
+/* noms */
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.names{grid-template-columns:1fr}}
+.nm{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:18px}
+.nm .w{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.nm .rec{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;color:var(--pos);border:1px solid rgba(52,211,153,.3);border-radius:999px;padding:2px 8px;vertical-align:middle}
+.nm p{color:var(--t2);font-size:13px;line-height:1.5;margin:8px 0 0}
+.sum{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:18px 20px;color:var(--t2);font-size:13.5px;line-height:1.6}
+.sum b{color:var(--t1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Inviter un partenaire sur une soirée — v3</h1>
+<p class="lead">Trois questions, dans le formulaire de la soirée : avec qui, qui s'occupe de quoi, qui reçoit l'argent. Pas de rôle, pas de mode, pas de contrat, pas de pourcentage. Exemple : Amoris crée la soirée, Casanova est le club.</p>
+
+<!-- ============ 1 ============ -->
+<div class="cap"><b>1 · Amoris crée la soirée</b><span>le bloc du formulaire, dans ses trois états</span></div>
+<div class="grid3">
+
+  <div>
+    <div class="state">a · vide</div>
+    <div class="frame"><div class="modal"><div class="block">
+      <div class="lab">Avec quel club ?</div>
+      <p class="hint">Facultatif. Il reçoit une invitation et rejoint la soirée en l'acceptant.</p>
+      <div class="input">⌕&nbsp; Nom du club</div>
+      <div class="more">+ Ajouter une autre organisation</div>
+    </div></div></div>
+  </div>
+
+  <div>
+    <div class="state">b · le club est sur Yuno</div>
+    <div class="frame"><div class="modal"><div class="block">
+      <div class="lab">Avec quel club ?</div>
+      <div class="row"><div class="ava">CA</div><div><div class="name">Casanova</div><div class="sub">Club · Paris · sur Yuno</div></div><span class="x">×</span></div>
+
+      <div class="q">Casanova s'occupe de</div>
+      <div class="chips">
+        <span class="chip on"><span class="box">✓</span>Opérations</span>
+        <span class="chip"><span class="box"></span><span class="tbd">Création</span></span>
+      </div>
+      <div class="small">Opérations : billets, tables VIP, porte.<br><span class="tbd">Création</span> : page, affiche, line-up, promoteurs.<br>Tu gardes la main sur tout.</div>
+
+      <div class="q">Qui reçoit l'argent ?</div>
+      <div class="seg"><span class="on">Amoris (toi)</span><span>Casanova</span></div>
+      <div class="eye">◉&nbsp; Casanova voit toutes les ventes et les revenus.</div>
+    </div></div></div>
+  </div>
+
+  <div>
+    <div class="state">c · le club n'est pas sur Yuno</div>
+    <div class="frame"><div class="modal"><div class="block">
+      <div class="lab">Avec quel club ?</div>
+      <div class="input typed">⌕&nbsp; Casanova<span class="caret"></span></div>
+      <div class="small" style="margin-top:12px">Casanova n'est pas encore sur Yuno. Son e-mail :</div>
+      <div class="input typed" style="margin-top:8px">contact@casanova.fr</div>
+
+      <div class="choice on"><span class="radio"></span><div><div class="ct">Compte complet</div><div class="cd">Casanova a sa Console : billets, tables, porte, staff. Il crée son compte en acceptant.</div></div></div>
+      <div class="choice"><span class="radio"></span><div><div class="ct">Espace invité</div><div class="cd">Une page privée pour suivre les ventes et scanner à la porte. Pas de Console.</div></div></div>
+
+      <div class="small" style="margin-top:14px">Puis les deux mêmes questions qu'en b.</div>
+    </div></div></div>
+  </div>
+</div>
+<p class="note">Le bouton « Enregistrer » de la soirée envoie l'invitation. Pas d'écran de plus. Une soirée privée affiche à la place : « Une soirée privée n'a pas de club partenaire. » « Ajouter une autre organisation » garde la co-organisation à plusieurs (rôle Partenaire, comme aujourd'hui).</p>
+
+<!-- ============ 2 ============ -->
+<div class="cap"><b>2 · Qui reçoit l'argent ?</b><span>les deux réponses, et l'espace invité</span></div>
+<div class="grid3">
+  <div>
+    <div class="state">Amoris (défaut)</div>
+    <div class="frame"><div class="modal"><div class="block">
+      <div class="q" style="margin-top:0">Qui reçoit l'argent ?</div>
+      <div class="seg"><span class="on">Amoris (toi)</span><span>Casanova</span></div>
+      <div class="eye">◉&nbsp; Casanova voit toutes les ventes et les revenus.</div>
+    </div></div></div>
+    <p class="note">Billets et tables sont encaissés par Amoris, sur son Stripe déjà relié. La vente ouvre tout de suite.</p>
+  </div>
+  <div>
+    <div class="state">Casanova</div>
+    <div class="frame"><div class="modal"><div class="block">
+      <div class="q" style="margin-top:0">Qui reçoit l'argent ?</div>
+      <div class="seg"><span>Amoris (toi)</span><span class="on">Casanova</span></div>
+      <div class="eye">◉&nbsp; Tu vois toutes les ventes et les revenus.</div>
+      <div class="warn">!&nbsp; La vente en ligne ouvre quand Casanova a relié son compte bancaire (Stripe).</div>
+    </div></div></div>
+    <p class="note">Les tables « réglées sur place » se vendent sans attendre.</p>
+  </div>
+  <div>
+    <div class="state">Espace invité choisi</div>
+    <div class="frame"><div class="modal"><div class="block">
+      <div class="q" style="margin-top:0">L'argent</div>
+      <div class="small" style="margin-top:0;color:var(--t2)">Amoris reçoit tout. Casanova voit toutes les ventes et les revenus dans son espace.</div>
+      <div class="q">Casanova pourra</div>
+      <div class="small" style="margin-top:0;color:var(--t2)">Suivre les ventes · scanner à la porte · partager ses liens.</div>
+    </div></div></div>
+    <p class="note">Un espace invité n'a pas de compte bancaire sur Yuno : il ne peut pas encaisser, et il ne gère ni billets ni tables. Les deux questions disparaissent.</p>
+  </div>
+</div>
+
+<!-- ============ 3 ============ -->
+<div class="cap"><b>3 · Ce que Casanova reçoit et ouvre</b><span>par e-mail, puis la page du lien</span></div>
+<div class="grid2">
+  <div>
+    <div class="state">Compte complet</div>
+    <div class="frame">
+      <div class="mail"><b>Amoris</b> vous invite sur une soirée · « Ouvrir l'invitation »</div>
+      <div class="pub"><div class="pubc">
+        <div class="kick">Invitation</div>
+        <div class="disp">Amoris vous invite</div>
+        <p class="ptxt">Faites cette soirée ensemble sur Yuno.</p>
+        <div class="ev"><div class="poster"></div><div><div style="font-weight:600;font-size:15px">Nuit Masquée</div><div class="mono" style="margin-top:4px">Sam. 13 déc. · Casanova, Paris</div></div></div>
+        <div class="pline"><span class="pk">Vous gérez</span><span>Les opérations : billets, tables VIP, porte</span></div>
+        <div class="pline"><span class="pk">L'argent</span><span>Amoris le reçoit. Vous voyez toutes les ventes et les revenus.</span></div>
+        <div class="pbtn">Créer mon compte et accepter</div>
+        <div class="plink">Refuser</div>
+      </div></div>
+    </div>
+    <p class="note">Déjà sur Yuno : même carte dans sa Console, avec « Accepter / Refuser ». En acceptant, Casanova arrive sur la soirée. Si l'argent va à Casanova, la ligne dit « Vous le recevez. Reliez votre compte bancaire pour ouvrir la vente. »</p>
+  </div>
+  <div>
+    <div class="state">Espace invité</div>
+    <div class="frame">
+      <div class="mail"><b>Amoris</b> vous a ouvert un espace · « Ouvrir mon espace »</div>
+      <div class="pub"><div class="pubc">
+        <div class="kick">Espace invité</div>
+        <div class="disp">Nuit Masquée</div>
+        <p class="ptxt">Amoris vous ouvre un espace pour suivre la soirée.</p>
+        <div class="ev"><div class="poster"></div><div><div style="font-weight:600;font-size:15px">Sam. 13 déc.</div><div class="mono" style="margin-top:4px">Casanova, Paris</div></div></div>
+        <div class="pline"><span class="pk">Vous pouvez</span><span>Suivre les ventes et les revenus, scanner à la porte, partager vos liens</span></div>
+        <div class="pline"><span class="pk">L'argent</span><span>Amoris le reçoit</span></div>
+        <div class="pbtn">Ouvrir mon espace</div>
+        <div class="plink">Pas de Console, rien à installer</div>
+      </div></div>
+    </div>
+    <p class="note">« Ouvrir mon espace » demande juste un e-mail et un mot de passe (compte Yuno simple, comme aujourd'hui), puis ouvre l'espace de la soirée.</p>
+  </div>
+</div>
+
+<!-- ============ 4 ============ -->
+<div class="cap"><b>4 · Le club crée la soirée</b><span>même bloc, dans l'autre sens</span></div>
+<div class="grid3">
+  <div>
+    <div class="state">Casanova crée, Amoris est sur Yuno</div>
+    <div class="frame"><div class="modal"><div class="block">
+      <div class="lab">Avec quel organisateur ?</div>
+      <div class="row"><div class="ava">AM</div><div><div class="name">Amoris</div><div class="sub">Organisateur · Paris · sur Yuno</div></div><span class="x">×</span></div>
+      <div class="q">Amoris s'occupe de</div>
+      <div class="chips">
+        <span class="chip"><span class="box"></span>Opérations</span>
+        <span class="chip on"><span class="box">✓</span><span class="tbd">Création</span></span>
+      </div>
+      <div class="q">Qui reçoit l'argent ?</div>
+      <div class="seg"><span class="on">Casanova (toi)</span><span>Amoris</span></div>
+      <div class="eye">◉&nbsp; Amoris voit toutes les ventes et les revenus.</div>
+    </div></div></div>
+  </div>
+  <div style="grid-column:span 2">
+    <div class="state">les règles, dans les deux sens</div>
+    <div class="sum">
+      <b>Avec qui :</b> un club cherche un organisateur, un organisateur cherche un club. Pas sur Yuno : compte complet ou espace invité.<br>
+      <b>Qui s'occupe de quoi :</b> on coche ce que le partenaire gère. Par défaut le club a les Opérations, l'organisateur la <span class="tbd">Création</span>. Le créateur garde la main sur tout.<br>
+      <b>L'argent :</b> le créateur reçoit tout par défaut ; un clic le donne au partenaire. Celui qui ne reçoit pas voit quand même toutes les ventes et les revenus.<br>
+      <b>Ce qui n'est plus dans ce parcours :</b> rôles, modes (Location, Le club pilote), contrat Yuno, pourcentages, barème, « volumes seulement ». Rien n'est supprimé : le contrat et le barème restent possibles après l'acceptation, depuis la page de la soirée.
+    </div>
+  </div>
+</div>
+
+<!-- ============ 5 ============ -->
+<div class="cap"><b>5 · À choisir</b><span>le nom du second ensemble (souligné en orange dans la maquette)</span></div>
+<div class="names">
+  <div class="nm"><div class="w">Création <span class="rec">ma préférence</span></div><p>Tout ce qui fait la soirée avant le jour J : page, affiche, line-up, promoteurs. Court, se lit d'un coup d'œil à côté d'« Opérations ».</p></div>
+  <div class="nm"><div class="w">Promotion</div><p>Proche de « marketing », mais laisse de côté l'affiche et le line-up, qu'on ne range pas d'instinct sous ce mot.</p></div>
+  <div class="nm"><div class="w">Image</div><p>« L'image de la soirée » : page, affiche, réseaux. Joli, mais plus flou pour les promoteurs.</p></div>
+</div>
+
+</div>
+</body>
+</html>
