@@ -169,3 +169,23 @@ partenaire ensuite. L'écran le dit maintenant (avertissement orange).
 2. « Le partenaire voit toutes les ventes et les revenus » est vrai sur les pages de la co-soirée et dans l'espace invité ;
    dans les Analyses, un club qui accueille voit encore 0 € (point 6 du bilan) — à régler avec le redesign du tableau de bord.
 3. Aucune notification à l'organisateur quand un club accepte par e-mail (bilan, point 4).
+
+## 30/11 — Le club qui tient les tables rembourse une table encaissée par l'orga (demande de Paul) — NON déployé
+« Si le club gère les tables et demande un remboursement, que ça le fasse depuis le compte de l'orga ; si pas possible,
+une notif + une demande de remboursement du montant au client pour la commande. »
+- **Règle** (`_shared/sale-refund.ts`, testée : `partnerOpsRefund.test.ts`) : `partnerOpsRefundAllowed` = une TABLE,
+  encaissée par l'organisateur, le club a les Opérations (`operationsHolder`, miroir de `collab_domain_holder`), et
+  l'appelant rembourse pour ce club (propriétaire ou manager « Remboursements »). Les billets restent à leur encaisseur.
+- **`owner-refund`** (remboursement ET annulation de table) : autorisé « pour le compte de » l'organisateur. Le
+  remboursement passe sur la vente telle qu'elle a été payée, donc sur le compte Stripe de l'organisateur (même chemin,
+  même verrou, même plafond qu'un remboursement fait par lui).
+  - Réussi → notification `collab_refund_by_partner` à l'organisateur (montant, client, soirée).
+  - Refusé par Stripe → verrou rendu, notification `collab_refund_request` (priorité haute, montant + client + soirée,
+    lien vers Remboursements), et le club lit « la demande lui est envoyée » (pas une erreur rouge).
+- **Écrans** : Remboursements du club = ligne « Tables encaissées par X : vous les remboursez depuis son compte Stripe,
+  X est prévenu » ; annulation dans le Service VIP = message `tblg.err.refundRequested` en cas de refus. Notifications :
+  catalogue + lien vers Remboursements. Mode d'emploi (`ohelp.pg.refunds.s1b`, 3 langues) et article assistant.
+- Vérifié en base (transaction annulée) : le club partenaire voit bien les réservations de tables de la soirée.
+- Contrôles : types 0, lint 0 erreur, 2 493 tests, build OK, `deno check owner-refund owner-assistant` OK.
+- À déployer avec le reste : `owner-refund` (en plus de la liste ci-dessus).
+- Pas essayé en vrai : un remboursement réel sur le compte d'un organisateur depuis le club.
