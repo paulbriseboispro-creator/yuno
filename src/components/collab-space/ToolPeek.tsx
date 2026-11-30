@@ -1,8 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
 import {
   Armchair, Check, Clock, ConciergeBell, Eye, LayoutTemplate, Link2, ListChecks, MessageSquare, Percent, ScanLine,
-  Ticket, Wine, X, Handshake, BarChart3,
+  Ticket, Wine, X, Handshake, BarChart3, Loader2,
 } from 'lucide-react';
+import { CollabTablesPreview } from '@/components/collab/CollabTablesPreview';
 import type { LucideIcon } from 'lucide-react';
 import { OrgButton, OrgPill, RED, POS, T1, T2, T3, BORDER, F_BORDER, INNER_BG } from '@/components/org-ui';
 import type { NightSpaceModel, ToolKey } from './model';
@@ -30,7 +31,11 @@ const META: Partial<Record<ToolKey, { title: string; Icon: LucideIcon; ask: stri
  * et une sortie vers les Messages pour demander une modification. À droite sur
  * ordinateur, depuis le bas sur téléphone. Rien n'y écrit.
  */
-export function ToolPeek({ m, tool, holderName, onClose }: { m: NightSpaceModel; tool: ToolKey | null; holderName: string; onClose: () => void }) {
+export function ToolPeek({ m, tool, holderName, onClose, data, loading }: {
+  m: NightSpaceModel; tool: ToolKey | null; holderName: string; onClose: () => void;
+  /** Données lues dans la base (lot 2) ; le banc passe `m.peek`. */
+  data?: Partial<PeekData>; loading?: boolean;
+}) {
   useEffect(() => {
     if (!tool) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -39,9 +44,15 @@ export function ToolPeek({ m, tool, holderName, onClose }: { m: NightSpaceModel;
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [tool, onClose]);
-  if (!tool || !m.peek || !META[tool]) return null;
+  if (!tool || !META[tool]) return null;
   const { title, Icon } = META[tool]!;
-  const p = m.peek;
+  const real = !m.peek;
+  const p = (m.peek ?? data ?? {}) as PeekData;
+  const field: Partial<Record<ToolKey, keyof PeekData>> = {
+    ticketing: 'ticketing', guestlist: 'guestlist' as keyof PeekData, tables: 'tables', vipservice: 'vip', door: 'door', page: 'page', links: 'links', partners: 'partners', promocodes: 'promos',
+  };
+  const key = tool === 'guestlist' ? 'guestlists' : field[tool];
+  const ready = !!key && p[key as keyof PeekData] !== undefined;
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="Fermer" onClick={onClose} className="absolute inset-0 cursor-default" style={{ background: 'rgb(0 0 0/0.55)' }} />
@@ -56,7 +67,7 @@ export function ToolPeek({ m, tool, holderName, onClose }: { m: NightSpaceModel;
             <h2 style={{ color: T1, fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em' }}>{title}</h2>
             <p className="flex flex-wrap items-center gap-x-2" style={{ color: T3, fontSize: 12 }}>
               <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {holderName} s’en occupe · lecture</span>
-              <span>· Mis à jour à {p.updatedAt}</span>
+              {p.updatedAt && <span>· Mis à jour à {p.updatedAt}</span>}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Fermer" className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: INNER_BG, border: `1px solid ${BORDER}`, color: T2 }}>
@@ -64,19 +75,30 @@ export function ToolPeek({ m, tool, holderName, onClose }: { m: NightSpaceModel;
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-5 py-4">
+          {!ready && (loading || real) && <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin" style={{ color: T3 }} /></div>}
+          {ready && <>
           {tool === 'ticketing' && <TicketingPeek p={p} />}
           {tool === 'guestlist' && <GuestListPeek p={p} />}
-          {tool === 'tables' && <TablesPeek p={p} />}
+          {tool === 'tables' && <TablesPeek p={p} eventId={m.eventId} />}
           {tool === 'vipservice' && <VipPeek p={p} m={m} />}
           {tool === 'door' && <DoorPeek p={p} m={m} />}
           {tool === 'page' && <PagePeek p={p} m={m} />}
-          {tool === 'links' && <LinksPeek p={p} m={m} />}
+          {tool === 'links' && <LinksPeek p={p} />}
           {tool === 'partners' && <PartnersPeek p={p} />}
           {tool === 'promocodes' && <PromoPeek p={p} />}
+          </>}
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5" style={{ borderTop: `1px solid ${F_BORDER}`, paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}>
           <p style={{ color: T3, fontSize: 12 }}>Une chose à changer ?</p>
-          <OrgButton size="sm" variant="secondary"><MessageSquare className="h-3.5 w-3.5" /> Demander à {holderName}</OrgButton>
+          <OrgButton size="sm" variant="secondary" onClick={() => {
+            onClose();
+            // Le fil de la soirée : on y emmène, champ de saisie prêt.
+            window.setTimeout(() => {
+              const box = document.getElementById('collab-night-messages');
+              box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              box?.querySelector<HTMLTextAreaElement | HTMLInputElement>('textarea, input')?.focus();
+            }, 50);
+          }}><MessageSquare className="h-3.5 w-3.5" /> Demander à {holderName}</OrgButton>
         </footer>
       </div>
     </div>
@@ -147,8 +169,9 @@ function TicketingPeek({ p }: { p: PeekData }) {
   const packs = Array.from(new Set(t.map((x) => x.pack ?? '')));
   return (
     <>
-      <Sum items={[{ label: 'Vendus', value: num.format(sold) }, { label: 'Aujourd’hui', value: `+${today}`, tone: 'pos' }, { label: 'CA billets', value: eur.format(revenue) }]} />
-      <p className="mb-4" style={{ color: T3, fontSize: 12 }}>{p.ticketing.mode} · {p.ticketing.maxPerPerson} billets max par personne · Prix affichés hors frais Yuno.</p>
+      <Sum items={[{ label: 'Vendus', value: num.format(sold) }, { label: 'Aujourd’hui', value: today ? `+${today}` : '0', tone: today ? 'pos' : undefined }, { label: 'CA billets', value: eur.format(revenue) }]} />
+      <p className="mb-4" style={{ color: T3, fontSize: 12 }}>{p.ticketing.mode}{p.ticketing.maxPerPerson ? ` · ${p.ticketing.maxPerPerson} billets max par personne` : ''} · Prix affichés hors frais Yuno.</p>
+      {t.length === 0 && <p style={{ color: T2, fontSize: 13 }}>Aucun billet créé pour l’instant.</p>}
       {packs.map((pk) => (
         <Group key={pk || 'none'} title={pk || 'Billets'}>
           {t.filter((x) => (x.pack ?? '') === pk).map((x) => <TicketRow key={x.name} t={x} />)}
@@ -191,8 +214,9 @@ function GuestListPeek({ p }: { p: PeekData }) {
   const quota = g.reduce((a, x) => a + (x.quota ?? 0), 0);
   return (
     <>
-      <Sum items={[{ label: 'Inscrits', value: num.format(signed) }, { label: 'Places', value: num.format(quota) }, { label: 'Entrés', value: 'Le soir J' }]} />
+      <Sum items={[{ label: 'Inscrits', value: num.format(signed) }, { label: 'Places', value: num.format(quota) }, { label: 'Entrés', value: g.some((x) => x.entered > 0) ? num.format(g.reduce((a, x) => a + x.entered, 0)) : 'Le soir J' }]} />
       <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Les entrées se comptent le soir J, au scan de la porte.</p>
+      {g.length === 0 && <p style={{ color: T2, fontSize: 13 }}>Aucune guest list pour cette soirée.</p>}
       <Group title="Listes">
         {g.map((x) => (
           <div key={x.name} className="rounded-xl px-3.5 py-3" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
@@ -213,16 +237,17 @@ function GuestListPeek({ p }: { p: PeekData }) {
 
 // ─── Tables VIP ─────────────────────────────────────────────────────────────
 
-function TablesPeek({ p }: { p: PeekData }) {
+function TablesPeek({ p, eventId }: { p: PeekData; eventId: string }) {
   const f = p.tables.formulas;
   const reserved = f.reduce((a, x) => a + x.reserved, 0);
   const stock = f.reduce((a, x) => a + x.stock, 0);
   const revenue = f.reduce((a, x) => a + x.reserved * x.price, 0);
+  if (!f.length) return <p style={{ color: T2, fontSize: 13 }}>Aucune formule de table pour l’instant.</p>;
   return (
     <>
-      <Sum items={[{ label: 'Réservées', value: `${reserved} / ${stock}` }, { label: 'Engagé', value: eur.format(revenue) }, { label: 'Libres', value: String(stock - reserved), tone: 'pos' }]} />
-      <Group title="Plan de la salle" right={<span style={{ color: T3, fontSize: 11.5 }}>{p.tables.mode}</span>}>
-        <FloorPlan p={p} />
+      <Sum items={[{ label: 'Réservées', value: `${reserved} / ${stock}` }, { label: 'Engagé', value: eur.format(revenue) }, { label: 'Encore en vente', value: String(Math.max(0, stock - reserved)), tone: 'pos' }]} />
+      <Group title="Plan de la salle" right={p.tables.mode ? <span style={{ color: T3, fontSize: 11.5 }}>{p.tables.mode}</span> : undefined}>
+        {p.tables.plan.length ? <FloorPlan p={p} /> : <CollabTablesPreview eventId={eventId} showChrome={false} showReservations={false} />}
       </Group>
       <Group title="Formules">
         {f.map((x) => (
@@ -279,7 +304,8 @@ function VipPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
   const tone = { paid: 'warn', placed: 'muted', arrived: 'success', on_site: 'muted' } as const;
   return (
     <>
-      <Sum items={[{ label: 'Réservations', value: b.length }, { label: 'Convives', value: guests }, { label: 'Placées', value: `${placed} / ${b.length}` }]} />
+      {b.length === 0 && <p className="mb-3" style={{ color: T2, fontSize: 13 }}>Aucune réservation pour l’instant. Les tables réservées apparaîtront ici, avec leur placement puis leur arrivée le soir J.</p>}
+      {b.length > 0 && <><Sum items={[{ label: 'Réservations', value: b.length }, { label: 'Convives', value: guests }, { label: 'Placées', value: `${placed} / ${b.length}` }]} />
       <p className="mb-4" style={{ color: T3, fontSize: 12 }}>
         {m.phase === 'live' ? 'Arrivées en direct.' : 'Placement préparé avant la soirée ; les arrivées s’afficheront le soir J.'}
       </p>
@@ -296,7 +322,7 @@ function VipPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
             <OrgPill tone={tone[x.status]}>{label[x.status]}</OrgPill>
           </div>
         ))}
-      </Group>
+      </Group></>}
     </>
   );
 }
@@ -307,7 +333,7 @@ function DoorPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
   const s = m.sales;
   return (
     <>
-      <Sum items={[{ label: 'Attendus', value: num.format(s.expected) }, { label: 'Entrés', value: m.phase === 'live' ? '—' : 'Le soir J' }, { label: 'Équipe', value: p.door.team.length }]} />
+      <Sum items={[{ label: 'Attendus', value: num.format(s.expected) }, { label: 'Entrés', value: m.phase === 'live' ? '—' : 'Le soir J' }, { label: 'Équipe', value: p.door.team.length || '—' }]} />
       <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Le soir J : entrées en direct, par billet, table et guest list, et refus à la porte.</p>
       <Group title="Qui attend à la porte">
         <Mini label="Billets" value={num.format(s.tickets.count)} />
@@ -315,6 +341,7 @@ function DoorPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
         <Mini label="Guest list" value={num.format(s.guestlist.count)} />
       </Group>
       <Group title="Équipe de la porte">
+        {p.door.team.length === 0 && <p style={{ color: T2, fontSize: 13 }}>{m.partner.name} gère son équipe de porte. Le soir J, ce volet montre les entrées en direct.</p>}
         {p.door.team.map((x) => (
           <div key={x.name} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
             <div className="min-w-0 flex-1">
@@ -348,7 +375,7 @@ function PagePeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
         {m.posterUrl && <img src={m.posterUrl} alt="" className="h-[200px] w-full object-cover" />}
         <div className="p-4">
           <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11, fontFamily: "'JetBrains Mono', ui-monospace, monospace", letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-            {new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' }).format(new Date(m.startAt))} · {m.place}
+            {new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' }).format(new Date(m.startAt))}{m.place ? ` · ${m.place}` : ''}
           </p>
           <p className="mt-1" style={{ color: '#fff', fontFamily: "'Space Grotesk', system-ui", fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>{m.title}</p>
           <div className="mt-2 h-0.5 w-10" style={{ background: RED }} />
@@ -357,12 +384,13 @@ function PagePeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
       <p className="mb-4 mt-2" style={{ color: T3, fontSize: 12 }}>Ce que voit le public. <span style={{ color: T2 }}>Voir la page publique ↗</span></p>
       <Group title="Description"><p style={{ color: T2, fontSize: 13, lineHeight: 1.55 }}>{pg.description}</p></Group>
       <Group title="Line-up">
+        {pg.lineup.length === 0 && <p style={{ color: T2, fontSize: 13 }}>Pas encore de line-up.</p>}
         <div className="flex flex-wrap gap-1.5">{pg.lineup.map((a) => <span key={a} className="rounded-full px-2.5 py-1" style={{ background: INNER_BG, border: `1px solid ${BORDER}`, color: T1, fontSize: 12.5 }}>{a}</span>)}</div>
       </Group>
       <Group title="Infos">
-        <Mini label="Genres" value={pg.genres.join(', ')} />
+        <Mini label="Genres" value={pg.genres.join(', ') || '—'} />
         <Mini label="Visibilité" value={pg.visibility} />
-        <Mini label="Âge minimum" value={`${pg.ageMin} ans`} />
+        {pg.ageMin > 0 && <Mini label="Âge minimum" value={`${pg.ageMin} ans`} />}
         {pg.dress && <Mini label="Tenue" value={pg.dress} />}
       </Group>
     </>
@@ -371,15 +399,38 @@ function PagePeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
 
 // ─── Liens de partage ───────────────────────────────────────────────────────
 
-function LinksPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
+function LinksPeek({ p }: { p: PeekData }) {
   const l = p.links;
   const clicks = l.reduce((a, x) => a + x.clicks, 0);
   const sales = l.reduce((a, x) => a + x.sales, 0);
+  const byParty = l.every((x) => x.label === `Liens de ${x.owner}`);
+  if (byParty) {
+    return (
+      <>
+        <Sum items={[{ label: 'Clics', value: num.format(clicks) }, { label: 'Ventes', value: num.format(sales) }]} />
+        <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Chaque partie a ses propres liens suivis ; une vente revient à celui dont le lien l’a faite. Le détail lien par lien est dans « Qui fait vendre ? ».</p>
+        <Group title="Par partie">
+          {l.map((x) => (
+            <div key={x.owner} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
+              <div className="min-w-0 flex-1">
+                <p className="truncate" style={{ color: T1, fontSize: 13.5, fontWeight: 600 }}>{x.owner}</p>
+                <p className="truncate" style={{ color: T3, fontSize: 12 }}>{num.format(x.clicks)} clics sur ses liens</p>
+              </div>
+              <div className="text-right">
+                <p className="tabular-nums" style={{ color: T1, fontSize: 13.5, fontWeight: 650 }}>{x.sales} ventes</p>
+                <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{eur.format(x.revenue)}</p>
+              </div>
+            </div>
+          ))}
+        </Group>
+      </>
+    );
+  }
   return (
     <>
       <Sum items={[{ label: 'Liens', value: l.length }, { label: 'Clics', value: num.format(clicks) }, { label: 'Ventes', value: num.format(sales) }]} />
-      <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Chaque partie a ses propres liens. Le détail par partie est dans « Qui fait vendre ? ».</p>
-      {[m.partner.name, m.me.name].map((owner) => {
+      <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Chaque partie a ses propres liens suivis ; les ventes reviennent à celui dont le lien les a faites. Le détail est dans « Qui fait vendre ? ».</p>
+      {Array.from(new Set(l.map((x) => x.owner))).map((owner) => {
         const rows = l.filter((x) => x.owner === owner);
         if (!rows.length) return null;
         return (
@@ -411,7 +462,8 @@ function PartnersPeek({ p }: { p: PeekData }) {
   const sales = l.reduce((a, x) => a + x.sales, 0);
   return (
     <>
-      <Sum items={[{ label: 'Partenaires', value: l.length }, { label: 'Clics', value: num.format(clicks) }, { label: 'Ventes', value: num.format(sales) }]} />
+      {l.length === 0 && <p className="mb-3" style={{ color: T2, fontSize: 13, lineHeight: 1.5 }}>Aucun partenaire ajouté de ton côté sur cette soirée. Ceux de l’autre partie comptent dans « Qui fait vendre ? », avec ses ventes.</p>}
+      {l.length > 0 && <><Sum items={[{ label: 'Partenaires', value: l.length }, { label: 'Clics', value: clicks ? num.format(clicks) : '—' }, { label: 'Ventes', value: num.format(sales) }]} />
       <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Promoteurs, DJ, amis ajoutés à la main : chacun a son lien et sa page de stats, sans compte Yuno. Ils comptent, ils ne touchent pas de commission.</p>
       <Group title="Classés par ventes">
         {l.map((x, i) => (
@@ -420,19 +472,21 @@ function PartnersPeek({ p }: { p: PeekData }) {
               <span className="w-5 flex-none text-center tabular-nums" style={{ color: i < 3 ? RED : T3, fontSize: 12.5, fontWeight: 700 }}>{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate" style={{ color: T1, fontSize: 13.5, fontWeight: 620 }}>{x.name}</p>
-                <p className="truncate" style={{ color: T3, fontSize: 12 }}>{x.role} · ajouté par {x.owner}</p>
+                <p className="truncate" style={{ color: T3, fontSize: 12 }}>{x.role}{x.owner ? ` · ajouté par ${x.owner}` : ''}</p>
               </div>
               <div className="text-right">
                 <p className="tabular-nums" style={{ color: T1, fontSize: 13.5, fontWeight: 650 }}>{x.sales} ventes</p>
-                <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{num.format(x.clicks)} clics{x.revenue != null ? ` · ${eur.format(x.revenue)}` : ''}</p>
+                <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{[x.clicks ? `${num.format(x.clicks)} clics` : '', x.revenue != null ? eur.format(x.revenue) : ''].filter(Boolean).join(' · ')}</p>
               </div>
             </div>
-            <p className="mt-2 flex items-center gap-1.5 pl-8" style={{ color: x.statsOpened ? T3 : AMBER, fontSize: 11.5 }}>
-              <BarChart3 className="h-3.5 w-3.5" /> {x.statsOpened ? `Page de stats ouverte ${x.statsOpened}` : 'Page de stats jamais ouverte'}
-            </p>
+            {x.statsOpened !== undefined && (
+              <p className="mt-2 flex items-center gap-1.5 pl-8" style={{ color: x.statsOpened ? T3 : AMBER, fontSize: 11.5 }}>
+                <BarChart3 className="h-3.5 w-3.5" /> {x.statsOpened ? `Page de stats ouverte ${x.statsOpened}` : 'Page de stats jamais ouverte'}
+              </p>
+            )}
           </div>
         ))}
-      </Group>
+      </Group></>}
     </>
   );
 }
@@ -445,19 +499,20 @@ function PromoPeek({ p }: { p: PeekData }) {
       <p className="mb-4 rounded-xl px-3 py-2.5" style={{ background: 'rgba(242,178,60,0.08)', border: '1px solid rgba(242,178,60,0.22)', color: AMBER, fontSize: 12.5, lineHeight: 1.45 }}>
         Un code réduit le prix de toutes les ventes de la soirée, y compris celles qui vont à l’autre partie.
       </p>
-      <Group title="Codes de la soirée">
+      {p.promos.length === 0 && <p className="mb-3" style={{ color: T2, fontSize: 13 }}>Aucun code promo sur cette soirée.</p>}
+      {p.promos.length > 0 && <Group title="Codes de la soirée">
         {p.promos.map((x) => (
           <div key={x.code} className="rounded-xl px-3.5 py-3" style={{ background: INNER_BG, border: `1px solid ${BORDER}`, opacity: x.active ? 1 : 0.6 }}>
             <div className="flex items-center gap-2">
               <p className="min-w-0 flex-1 truncate" style={{ color: T1, fontSize: 13.5, fontWeight: 650, fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>{x.code}</p>
               <OrgPill tone={x.active ? 'success' : 'muted'}>{x.active ? 'Actif' : 'Arrêté'}</OrgPill>
             </div>
-            <p className="mt-0.5" style={{ color: T3, fontSize: 12 }}>{x.discount} · {x.applies} · créé par {x.owner}</p>
+            <p className="mt-0.5" style={{ color: T3, fontSize: 12 }}>{x.discount} · {x.applies}{x.owner ? ` · créé par ${x.owner}` : ''}</p>
             <p className="mt-1 tabular-nums" style={{ color: T2, fontSize: 12.5 }}>{x.used}{x.limit ? ` / ${x.limit}` : ''} utilisations</p>
             <Fill sold={x.used} stock={x.limit} tone="green" />
           </div>
         ))}
-      </Group>
+      </Group>}
     </>
   );
 }

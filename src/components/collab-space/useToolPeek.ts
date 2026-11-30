@@ -61,7 +61,7 @@ async function loadTicketing(eventId: string): Promise<PeekData['ticketing']> {
       entryBefore: r.entry_deadline ? hhmm(r.entry_deadline.includes('T') ? r.entry_deadline.slice(11) : r.entry_deadline) : undefined,
     };
   });
-  return { mode: 'Billetterie de la soirée', maxPerPerson: 0, tickets };
+  return { mode: 'Billets de la soirée', maxPerPerson: 0, tickets };
 }
 
 async function loadGuestLists(eventId: string, names: Map<string, string>): Promise<PeekData['guestlists']> {
@@ -75,7 +75,7 @@ async function loadGuestLists(eventId: string, names: Map<string, string>): Prom
     const es = (entries ?? []).filter((e) => e.guest_list_id === l.id);
     const holder = l.holder_label || (l.venue_id ? names.get(`venue:${l.venue_id}`) : l.organizer_user_id ? names.get(`org:${l.organizer_user_id}`) : undefined) || 'Liste de la soirée';
     return {
-      name: l.holder_label || 'Guest list', holder, quota: l.quota ?? null, signed: es.length, entered: es.filter((e) => e.entry_scanned).length,
+      name: l.holder_label || (l.venue_id ? 'Liste maison' : `Liste de ${holder}`), holder, quota: l.quota ?? null, signed: es.length, entered: es.filter((e) => e.entry_scanned).length,
       until: hhmm(l.free_before_time), drink: l.includes_drink ? 'Boisson offerte' : undefined, closed: !!l.manually_sold_out || (!!l.quota && es.length >= l.quota),
     };
   });
@@ -137,7 +137,7 @@ async function loadPage(eventId: string): Promise<PeekData['page']> {
       ...(guests ?? []).map((g) => g.name),
     ],
     visibility: e.visibility === 'public' ? 'Publique' : 'Privée (lien direct)',
-    ageMin: 18,
+    ageMin: 0,
   };
 }
 
@@ -162,7 +162,7 @@ async function loadPartners(eventId: string): Promise<PeekData['partners']> {
     name: r.partner_name as string, role: ROLE[r.partner_role ?? 'other'] ?? 'Partenaire', owner: '',
     clicks: 0,
     sales: (tk ?? []).filter((t) => t.tracked_link_id === r.id).reduce((s, t) => s + (t.quantity || 1), 0) + (tr ?? []).filter((t) => t.tracked_link_id === r.id).length,
-    revenue: null, statsOpened: null,
+    revenue: null,
   }));
 }
 

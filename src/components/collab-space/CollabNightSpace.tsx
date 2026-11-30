@@ -17,7 +17,7 @@ import { publicUrl } from '@/lib/native';
 import { toast } from 'sonner';
 import { CollabActionControls } from '@/components/collab/CollabActionControls';
 import { ToolPeek } from './ToolPeek';
-import { CollabPreviewDialog } from '@/components/collab/CollabPreviewDialog';
+import { useToolPeek } from './useToolPeek';
 import { CollabMessageThread } from '@/components/collab/CollabMessageThread';
 import { AccountCard, ArrivalsCard, ContributionCard, LiveNowCard, RecapNowCard } from './NightPhaseCards';
 import {
@@ -59,6 +59,7 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
   const [moreOpen, setMoreOpen] = useState(params.get('more') === '1');
   const [peek, setPeek] = useState<ToolKey | null>((params.get('peek') as ToolKey | null) ?? null);
   const meName = surface === 'guest' ? m.me.name : 'Toi';
+  const peekQ = useToolPeek(m, peek, m.clubId ?? null);
 
   const live = m.phase === 'live' && !!m.night;
   const after = m.phase === 'after' && !!m.recap;
@@ -98,13 +99,7 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
           {surface === 'console' && <MoreOptions m={m} open={moreOpen} onToggle={() => setMoreOpen((v) => !v)} />}
         </div>
       </div>
-      {m.peek
-        ? <ToolPeek m={m} tool={peek} holderName={m.partner.name} onClose={() => setPeek(null)} />
-        : peek && (
-          // Lot 1 : tant que les volets ne lisent pas encore la base, « Voir » ouvre l'aperçu existant du domaine.
-          <CollabPreviewDialog eventId={m.eventId} domain={SET_TOOLS.operations.includes(peek) ? 'operations' : 'design'}
-            onClose={() => setPeek(null)} partnerLabel={m.partner.name} />
-        )}
+      <ToolPeek m={m} tool={peek} holderName={m.partner.name} onClose={() => setPeek(null)} data={peekQ.data} loading={peekQ.isFetching} />
     </div>
   );
 }
@@ -532,7 +527,7 @@ function MessagesCard({ m }: { m: NightSpaceModel }) {
     const venueName = m.me.side === 'venue' ? m.me.name : m.partner.name;
     const orgName = m.me.side === 'organizer' ? m.me.name : m.partner.name;
     // Le vrai fil (il a son propre cadre et son titre).
-    return <CollabMessageThread eventId={m.eventId} authorRole={m.me.side} venueLabel={venueName} organizerLabel={orgName} compact />;
+    return <div id="collab-night-messages"><CollabMessageThread eventId={m.eventId} authorRole={m.me.side} venueLabel={venueName} organizerLabel={orgName} compact /></div>;
   }
   return (
     <OrgCard className="p-4 sm:p-5">

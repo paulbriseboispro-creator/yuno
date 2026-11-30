@@ -149,6 +149,7 @@ export function useCollabNightSpace(eventId: string | undefined, side: Side, sco
         unread: 0,
         partnersCount: links.filter((l) => !!l.partner_name).length,
         paused: !!ev.collab_paused_at,
+        clubId,
       };
       return { model, classic: false, notFound: false, partnerIds };
     },

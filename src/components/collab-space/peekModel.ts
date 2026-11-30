@@ -84,7 +84,8 @@ export interface PeekPartner {
   clicks: number;
   sales: number;
   revenue: number | null;
-  statsOpened: string | null;
+  /** null = jamais ouverte ; absent = la base ne le dit pas encore. */
+  statsOpened?: string | null;
 }
 
 export interface PeekPromo {

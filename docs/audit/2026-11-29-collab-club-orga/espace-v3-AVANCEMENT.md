@@ -179,3 +179,17 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
   brancher `ToolPeek` sur ces données (props `data` partielles + chargement), plan de salle réel via
   `CollabTablesPreview` (sans bandeau ni réservations), volet Porte sans équipe (lot 5), Liens = une ligne par partie,
   Partenaires sans « ajouté par » ni « page de stats » tant que la base ne les rend pas, puis vérifier deux côtés.
+
+## 30/11 — Lot 2 fait : les volets « Voir » lisent la base
+- `useToolPeek.ts` + `ToolPeek.tsx` (données partielles, chargement, états vides). Ce que chaque volet lit :
+  Billetterie = tarifs de la soirée (état en vente / bientôt / épuisé / caché / fermé, « s'ouvre quand … est complet »,
+  boisson offerte, heure limite) et ventes du jour ; Guest list = listes, tenue par, quota, inscrits, entrés ; Tables =
+  formules (zone, places, acompte ou sur place, réservées) + le VRAI plan de salle du club (`CollabTablesPreview`) ;
+  Service VIP = réservations (prénom + initiale seulement), placée / à placer / arrivée ; Page = affiche, description,
+  line-up, genres, visibilité ; Liens = clics et ventes PAR PARTIE (`get_collab_party_breakdown`) ; Partenaires = ceux
+  de l'équipe qui regarde (la RLS ne montre pas ceux de l'autre : ils comptent dans « Qui fait vendre ? ») ; Codes promo =
+  ceux qu'on voit + « codes de l'autre partie : utilisés N fois » sans révéler le code. Porte : équipe non lue (lot 5).
+- « Demander à … » ferme le volet et place le curseur dans le fil de messages.
+- Vérifié sur la démo (`?force=1`), deux côtés, bureau et téléphone : `captures-espace-v3/lot2/`.
+- À faire au lot 5 (serveur) : équipe de porte, liens et partenaires de l'autre partie détaillés, clics des partenaires,
+  « page de stats ouverte ».
