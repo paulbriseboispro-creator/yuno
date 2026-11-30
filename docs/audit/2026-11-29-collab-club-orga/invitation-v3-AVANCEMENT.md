@@ -101,3 +101,39 @@ Reste avant la mise en ligne (si Paul valide) :
 - `ClubInvitation.tsx` et `GuestInvitePage.tsx` l'utilisent. Nouveaux mots de l'espace invité dans
   `_shared/guest-space-words.ts` (`guestSpace.invite.badge|from|rowSpace|rowAccount`, 3 langues).
 - Captures 11 à 15 remplacées (avec et sans affiche, téléphone et bureau).
+
+## 30/11 — Étape 3 : le code (go de Paul : « Oui, continue »)
+Fait sur la branche, rien en ligne :
+- **Migration `20261230100000_collab_invite_responsibilities.sql`** (NON appliquée) : `_collab_principal_terms` garde
+  `responsibilities` (valeurs contrôlées) ; `_collab_promote_principal` l'applique à l'acceptation (sinon le préréglage du
+  mode, comme avant) ; `get_cohost_email_invite` rend `role` et `principal_terms`. Les trois partent des définitions
+  VIVANTES de la prod (lues le 30/11, identiques au dépôt). **Répétée sur la prod dans une transaction annulée** :
+  invitation simulée sur une soirée démo d'`organizer@womber.fr` avec le club démo, acceptation → répartition
+  `{design: organizer, operations: both}`, mode `co_event`, billets et tables 100 % organisateur. Vérifié ensuite que la
+  prod n'a pas changé.
+- **Fonction `accept-club-collab-invitation`** (NON déployée) : pose la répartition de l'invitation sur la soirée, ne la
+  recopie plus dans un contrat. `deno check` OK.
+- **Fonction `invite-club-collab` + `_shared/email-templates.ts`** (NON déployée) : l'e-mail d'une invitation v3 dit
+  « Vous gérez / L'argent », plus de « conditions » ni de « contrat ». `deno check` OK.
+- **Page `/accept-cohost`** (club → organisateur par e-mail) : même mise en page que les deux autres invitations, et
+  « Vous gérez / L'argent » quand c'est l'organisateur de la soirée (capture 16).
+- **Hub › Nouvelle collaboration › « Une soirée déjà créée »** (`InviteToEventStep`) : même bloc que le formulaire.
+- **Mode d'emploi** (3 langues) : `ohelp.ev.collab.s3b`, `ohelp.ev.collab.s11b`, `ohelp.org.collab.s3b`,
+  `ohelp.org.collab.s10b`, `ohelp.org.partners.s4b`, `ohelp.org.events.s3b`.
+  **Assistant Console** : articles collaborations, « qui fait quoi » et co-organisation (`console-help-articles.ts`).
+- **Contrôles** : types 0 erreur ; lint 0 erreur (335 avertissements, déjà là) ; 2 474 tests verts ; build OK.
+
+## Mise en ligne (à faire avec le go de Paul, dans CET ordre)
+1. Migration : `supabase db push --linked` (après `--dry-run` qui ne doit lister QUE `20261230100000`), puis
+   `supabase db lint --linked --level error`.
+2. Fonctions : `supabase functions deploy accept-club-collab-invitation invite-club-collab owner-assistant`
+   (`invite-organizer-collab` aussi : elle embarque `email-templates.ts`, inchangé pour elle mais à garder aligné).
+3. Le front (fusion sur main → Cloudflare). Si le front part AVANT la migration, une invitation envoyée entre-temps perd
+   sa répartition (le partenaire co-gère tout, comme aujourd'hui) : rien ne casse, mais faire la base d'abord.
+
+## Ce qui n'a PAS été essayé en vrai
+- Aucune vraie invitation envoyée ni acceptée (ni e-mail, ni compte créé). La répétition SQL prouve la base ; les pages du
+  partenaire ont été photographiées avec la réponse du serveur simulée.
+- « Le partenaire reçoit l'argent » : jamais vu un vrai paiement encaissé par le club dans ce mode.
+- Bloc « Ajouter une autre organisation » (co-organisation à plusieurs) : réutilise l'ancien champ, non rephotographié.
+- Reste connu, hors parcours : aucune notification à l'organisateur quand un club accepte par e-mail (bilan, point 4).

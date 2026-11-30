@@ -275,10 +275,17 @@ const handler = async (req: Request): Promise<Response> => {
       const invRules = (inv.default_split_rules ?? null) as Record<string, unknown> | null;
       const invMode = ["co_event", "venue_rental", "org_hosted"].includes(String(invRules?.event_mode))
         ? String(invRules!.event_mode) : "co_event";
+      // Ce que le club gère (parcours v3 : Opérations / Promotion), miroir de
+      // `_collab_principal_terms` : valeurs contrôlées, sinon le préréglage du mode (NULL).
+      const holders = ["venue", "organizer", "both"];
+      const invResp = invRules?.responsibilities as Record<string, unknown> | undefined;
+      const responsibilities = invResp && holders.includes(String(invResp.design)) && holders.includes(String(invResp.operations))
+        ? { design: String(invResp.design), operations: String(invResp.operations) }
+        : null;
       if (inv.event_id) {
         const { data: ev } = await admin
           .from("events")
-          .update({ partner_venue_id: slug, event_mode: invMode })
+          .update({ partner_venue_id: slug, event_mode: invMode, ...(responsibilities ? { collab_responsibilities: responsibilities } : {}) })
           .eq("id", inv.event_id)
           .eq("organizer_user_id", inv.organizer_user_id)
           // Soirée encore LIBRE seulement : le service role passe outre le garde
@@ -308,6 +315,7 @@ const handler = async (req: Request): Promise<Response> => {
             .from("organizer_profiles").select("can_sell_alcohol, display_name").eq("user_id", inv.organizer_user_id).maybeSingle();
           const rules = { ...(inv.default_split_rules as Record<string, unknown>) };
           delete rules.event_mode;
+          delete rules.responsibilities;
           if (!orgProf?.can_sell_alcohol) rules.drinks = { ...((rules.drinks as Record<string, unknown>) ?? {}), organizer_pct: 0, venue_pct: 100 };
           const now = new Date().toISOString();
           const endAt = new Date(ev.end_at ?? ev.start_at);
