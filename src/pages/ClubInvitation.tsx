@@ -177,8 +177,22 @@ export default function ClubInvitationPage() {
       : clubTickets
         ? tr('les billets', 'the tickets', 'las entradas')
         : null;
+  // Parcours v3 (30/11) : l'invitation porte ce que le club gère et qui reçoit l'argent.
+  const v3Resp = ext ? (invitation.default_split_rules as { responsibilities?: { operations?: string; design?: string } } | null)?.responsibilities ?? null : null;
+  const clubGets = !!ext && clubTickets && clubTables;
+  const clubHandles = v3Resp ? [
+    v3Resp.operations === 'both' || v3Resp.operations === 'venue' ? tr('Les opérations : billets, tables VIP, porte', 'Operations: tickets, VIP tables, door', 'Las operaciones: entradas, mesas VIP, puerta') : null,
+    v3Resp.design === 'both' || v3Resp.design === 'venue' ? tr('La promotion : page, affiche, line-up, promoteurs', 'Promotion: page, poster, line-up, promoters', 'La promoción: página, cartel, line-up, promotores') : null,
+  ].filter(Boolean) as string[] : [];
   const createStep = { icon: UserPlus, text: tr('Créez le compte de votre club (2 minutes, gratuit).', 'Create your club account (2 minutes, free).', 'Cread la cuenta de vuestro club (2 minutos, gratis).') };
-  const steps = ext
+  const steps = v3Resp
+    ? [
+      createStep,
+      clubGets
+        ? { icon: CreditCard, text: tr('Reliez votre compte bancaire (Stripe) : la vente en ligne ouvre dès que c’est fait.', 'Connect your bank account (Stripe): online sales open as soon as it’s done.', 'Conectad vuestra cuenta bancaria (Stripe): la venta online se abre en cuanto esté hecho.') }
+        : { icon: PenLine, text: tr('Rien à signer, rien à relier : vous arrivez directement sur la soirée.', 'Nothing to sign, nothing to connect: you land straight on the night.', 'Nada que firmar ni conectar: llegáis directamente a la noche.') },
+    ]
+    : ext
     ? [
       createStep,
       { icon: PenLine, text: tr('Rien à signer : la vente est déjà ouverte. Vérifiez la soirée.', 'Nothing to sign: sales are already open. Check the night.', 'Nada que firmar: la venta ya está abierta. Revisad la noche.') },
@@ -276,7 +290,21 @@ export default function ClubInvitationPage() {
 
                 {/* Conditions proposées — le club doit savoir ce qu'il signe
                     AVANT de créer un compte. */}
-                {(() => {
+                {v3Resp && (
+                  <div className="rounded-lg border border-border/50 bg-card/40 divide-y divide-border/50">
+                    <div className="flex gap-4 p-4 text-sm">
+                      <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground pt-0.5">{tr('Vous gérez', 'You handle', 'Gestionáis')}</span>
+                      <span>{clubHandles.length ? clubHandles.join(' · ') : tr('Vous suivez la soirée avec ' + organizerLabel, 'You follow the night with ' + organizerLabel, 'Seguís la noche con ' + organizerLabel)}</span>
+                    </div>
+                    <div className="flex gap-4 p-4 text-sm">
+                      <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground pt-0.5">{tr('L’argent', 'Money', 'El dinero')}</span>
+                      <span>{clubGets
+                        ? tr(`Vous le recevez. ${organizerLabel} voit toutes les ventes et les revenus.`, `You receive it. ${organizerLabel} sees every sale and all revenue.`, `Lo recibís vosotros. ${organizerLabel} ve todas las ventas e ingresos.`)
+                        : tr(`${organizerLabel} le reçoit. Vous voyez toutes les ventes et les revenus.`, `${organizerLabel} receives it. You see every sale and all revenue.`, `${organizerLabel} lo recibe. Veis todas las ventas e ingresos.`)}</span>
+                    </div>
+                  </div>
+                )}
+                {!v3Resp && (() => {
                   const rules = normalizeSplitRules(invitation.default_split_rules);
                   const rem = readRemuneration(invitation.default_split_rules);
                   if (!rules) return null;

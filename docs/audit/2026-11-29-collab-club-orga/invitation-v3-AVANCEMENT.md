@@ -69,3 +69,26 @@ Maquette : `maquette/invitation-v3.html` (+ captures `maquette/invitation-v3-*.p
 - Espace invité : les deux dernières questions disparaissent (il n'encaisse pas, ne gère ni billets ni tables).
 - Noms proposés pour le second ensemble : Création (préférence), Promotion, Image.
 - **Arrêt : en attente de la validation de Paul et de son choix de nom.** Aucun code écrit.
+
+## 30/11 — Choix de Paul : le second ensemble s'appelle « Promotion »
+
+## 30/11 — Étape 2 bis : le parcours dans la vraie app (consigne de Paul relayée par la session d'audit)
+Paul veut le design DANS l'interface existante, pas une page à part. Prototype d'écran sur la branche, rien en base, rien poussé :
+- `src/components/collab/CollabPartnerBlock.tsx` : le nouveau bloc (vrais composants de la Console).
+- `src/pages/OwnerEvents.tsx` : le bloc remplace « Avec qui fais-tu cette soirée ? », « Ce que voient tes partenaires » et
+  « Partage de l'argent » sur une soirée sans lieu / organisateur. La co-organisation à plusieurs reste derrière
+  « Ajouter une autre organisation ». Venir de l'annuaire (`?with=`) pré-remplit le nouveau bloc.
+- `src/pages/ClubInvitation.tsx` : une invitation v3 dit « Vous gérez » et « L'argent », plus de « conditions proposées ».
+- Règles pures `src/lib/collabInvite.ts` (parcours v3) + `src/lib/__tests__/collabInviteV3.test.ts` (8 tests verts).
+- Captures : `maquette/captures-v3/` (app locale sur la branche, comptes démo, sombre, bureau et téléphone ;
+  les deux pages du partenaire avec la réponse du serveur simulée dans le navigateur, aucune invitation créée).
+- Contrôles faits : types 0 erreur, lint 0 erreur sur les fichiers touchés, tests du fichier verts. Pas encore : build,
+  suite complète, mode d'emploi, assistants, 3 langues des pages partenaire (textes en ligne fr/en/es déjà là).
+
+Reste avant la mise en ligne (si Paul valide) :
+1. Migration : `_collab_promote_principal` applique `principal_terms.responsibilities` (sinon les cases n'ont aucun effet).
+2. Fonction `accept-club-collab-invitation` : appliquer `responsibilities` de l'invitation, et ne pas la recopier dans le
+   partage (elle reste aujourd'hui dans `default_split_rules`). Puis la redéployer.
+3. E-mail d'invitation du club (`invite-club-collab`) aligné sur la page (« Vous gérez / L'argent »).
+4. Mode d'emploi `ohelp.*` et article des assistants.
+**Arrêt : en attente de la validation visuelle de Paul.**
