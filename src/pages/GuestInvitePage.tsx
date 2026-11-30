@@ -17,7 +17,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Wordmark } from '@/components/brand/Wordmark';
 import { Seo } from '@/components/Seo';
-import { OrgButton, T1, T2, T3, BORDER, CARD_BG } from '@/components/org-ui';
+import { InvitationLayout } from '@/components/invitation/InvitationLayout';
+import { OrgButton, T1, T2, T3 } from '@/components/org-ui';
 import {
   guestErrorCode, guestSpaceLocale, guestSpacePath, guestSpaceWords, isGuestToken, loadGuestInvite, redeemGuestInvite,
   toGuestSpaceLanguage, type GuestInvite,
@@ -123,31 +124,24 @@ export default function GuestInvitePage() {
     }).format(new Date(invite.event_start_at))
     : null;
   const place = [invite.location_name, invite.location_city].filter(Boolean).join(', ');
-  return shell(
+  return (
     <>
-      <div className="mt-10 overflow-hidden rounded-[18px]" style={{ background: CARD_BG, border: `1px solid ${BORDER}` }}>
-        {invite.poster_url && (
-          <img src={invite.poster_url} alt="" className="block aspect-square w-full object-cover" />
-        )}
-        <div className="p-5">
-          <div style={{ color: T3, fontSize: 11, fontWeight: 650, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{w('guestSpace.invite.kicker')}</div>
-          <h1 className="mt-1.5" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-            {w('guestSpace.invite.title', { inviter: org, guest: invite.guest_name ?? '', event: invite.event_title ?? '' })}
-          </h1>
-          {(when || place) && (
-            <p className="mt-1.5" style={{ color: T2, fontSize: 13.5 }}>{[when, place].filter(Boolean).join(' · ')}</p>
-          )}
-          <p className="mt-3" style={{ color: T2, fontSize: 14, lineHeight: 1.55 }}>{w('guestSpace.invite.body')}</p>
-        </div>
-      </div>
-      <div className="mt-5 flex flex-col gap-2">
-        <OrgButton variant="primary" onClick={() => navigate(authUrl(true))}>{w('guestSpace.invite.create')}</OrgButton>
-        <OrgButton onClick={() => navigate(authUrl(false))}>{w('guestSpace.invite.signIn')}</OrgButton>
-      </div>
-      {invite.invite_email && (
-        <p className="mt-4" style={{ color: T2, fontSize: 13, lineHeight: 1.5 }}>{w('guestSpace.invite.emailNote', { email: invite.invite_email })}</p>
-      )}
-      <p className="mt-2" style={{ color: T3, fontSize: 12.5, lineHeight: 1.5 }}>{w('guestSpace.invite.simple')}</p>
-    </>,
+      <Seo title="Yuno" noindex />
+      <InvitationLayout
+        lang={lang}
+        badge={w('guestSpace.invite.badge')}
+        kicker={w('guestSpace.invite.from', { inviter: org })}
+        title={invite.event_title ?? ''}
+        meta={[when, place].filter(Boolean).join(' · ')}
+        posterUrl={invite.poster_url}
+        rows={[
+          { label: w('guestSpace.invite.rowSpace'), value: w('guestSpace.invite.body') },
+          { label: w('guestSpace.invite.rowAccount'), value: w('guestSpace.invite.simple') },
+        ]}
+        primary={{ label: w('guestSpace.invite.create'), onClick: () => navigate(authUrl(true)) }}
+        secondary={{ label: w('guestSpace.invite.signIn'), onClick: () => navigate(authUrl(false)) }}
+        note={invite.invite_email ? w('guestSpace.invite.emailNote', { email: invite.invite_email }) : null}
+      />
+    </>
   );
 }

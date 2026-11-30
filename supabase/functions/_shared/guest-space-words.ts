@@ -855,6 +855,10 @@ const WORDS = {
     "Invitation",
     "Invitación",
   ],
+  'guestSpace.invite.badge': ['Private invitation', 'Invitation privée', 'Invitación privada'],
+  'guestSpace.invite.from': ['{inviter} invites you', '{inviter} t’invite', '{inviter} te invita'],
+  'guestSpace.invite.rowSpace': ['Your space', 'Ton espace', 'Tu espacio'],
+  'guestSpace.invite.rowAccount': ['Your account', 'Ton compte', 'Tu cuenta'],
   'guestSpace.invite.title': [
     "{inviter} invites {guest} to {event}",
     "{inviter} invite {guest} sur {event}",

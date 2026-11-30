@@ -92,3 +92,12 @@ Reste avant la mise en ligne (si Paul valide) :
 3. E-mail d'invitation du club (`invite-club-collab`) aligné sur la page (« Vous gérez / L'argent »).
 4. Mode d'emploi `ohelp.*` et article des assistants.
 **Arrêt : en attente de la validation visuelle de Paul.**
+
+## 30/11 — Paul valide le parcours ; les deux pages d'invitation refaites en DA publique
+« Tout est parfait, juste les deux invitations ne sont pas belles et premium avec le style Yuno. »
+- `src/components/invitation/InvitationLayout.tsx` : mise en page commune (wordmark, affiche entière puis titre Space Grotesk
+  géant, métadonnées mono, filet rouge, lignes « Vous gérez / L'argent », « La suite » numérotée, bouton d'affiche rouge).
+  Le titre n'est jamais posé SUR l'affiche (un flyer porte son propre texte). Sans affiche : scène sombre au halo rouge.
+- `ClubInvitation.tsx` et `GuestInvitePage.tsx` l'utilisent. Nouveaux mots de l'espace invité dans
+  `_shared/guest-space-words.ts` (`guestSpace.invite.badge|from|rowSpace|rowAccount`, 3 langues).
+- Captures 11 à 15 remplacées (avec et sans affiche, téléphone et bureau).
