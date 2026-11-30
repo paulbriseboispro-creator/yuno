@@ -137,3 +137,35 @@ Fait sur la branche, rien en ligne :
 - « Le partenaire reçoit l'argent » : jamais vu un vrai paiement encaissé par le club dans ce mode.
 - Bloc « Ajouter une autre organisation » (co-organisation à plusieurs) : réutilise l'ancien champ, non rephotographié.
 - Reste connu, hors parcours : aucune notification à l'organisateur quand un club accepte par e-mail (bilan, point 4).
+
+## 30/11 — Double vérification demandée par Paul (rôles, argent) — prête, NON déployée
+Paul : « on ne déploie pas encore, on le fera avec le redesign de l'espace de gestion de la soirée collab ».
+
+**Rôles, rejoués sur la prod en transaction annulée** (fonctions de droits vivantes, en se mettant à la place de chacun) :
+| Cas | Résultat |
+|---|---|
+| A. Orga crée, club sur Yuno, club = Opérations, argent au créateur | club rattaché ; répartition `{design: organizer, operations: both}` ; club change l'affiche → REFUSÉ (« domaine design confié à l'autre partie ») ; club change les tables → OK ; orga change les deux → OK ; billets et tables 100 % orga |
+| D. Club crée, orga sur Yuno, orga = Promotion, argent au partenaire | orga rattaché ; `{design: both, operations: venue}` ; orga change l'affiche → OK ; orga change les tables → REFUSÉ ; club change les deux → OK ; billets et tables 100 % orga |
+Le créateur garde toujours la main (coché = « les deux », décoché = le créateur seul).
+Club par e-mail (fonction `accept-club-collab-invitation`) : rattachement + répartition + partage écrits en UNE mise à jour
+(rejouée sur la prod puis annulée : `agreement external` reconnu). Avant, le partage était une 2ᵉ écriture : son échec
+aurait bloqué toute vente en silence. Orga par e-mail : `accept_cohost_email_invite` → `respond_event_cohost_invitation`
+→ `_collab_promote_principal`, même chemin que A/D (lu dans la prod). Espace invité : la soirée reste à son créateur,
+aucun changement de droits ni d'argent.
+
+**Argent** (lu dans `payment-split.ts`, `payout-readiness.ts`, `create-ticket-checkout`, `create-table-checkout`) :
+« réglé entre vous » 100/0 ⇒ paiement DIRECT sur le seul compte Stripe de la partie choisie, billets comme tables ; la
+porte « paiements prêts » n'exige que ce compte. Nouveau test `collabInviteV3Payments.test.ts` (16 cas : 2 sens × 2 choix
+d'argent × billets/tables + comptes exigés). Une option de bar payée en plus pourrait faire toucher les deux parties
+(vente refusée proprement) : impossible aujourd'hui, le pilier boissons est en pause.
+Avant l'acceptation, la soirée est encore celle du créateur : ses ventes lui reviennent, même si l'argent doit aller au
+partenaire ensuite. L'écran le dit maintenant (avertissement orange).
+
+**Contrôles** : types 0 erreur ; lint 0 erreur ; 2 490 tests verts ; build OK ; `deno check` des 4 fonctions OK.
+
+**À trancher par Paul (existait déjà, devient plus visible)** :
+1. Par défaut l'argent va au créateur, donc à l'orga pour les TABLES, alors que le club tient les Opérations. Seul
+   l'encaisseur rembourse : le club ne pourra ni annuler ni rembourser une table payée en ligne (point 2 du bilan).
+2. « Le partenaire voit toutes les ventes et les revenus » est vrai sur les pages de la co-soirée et dans l'espace invité ;
+   dans les Analyses, un club qui accueille voit encore 0 € (point 6 du bilan) — à régler avec le redesign du tableau de bord.
+3. Aucune notification à l'organisateur quand un club accepte par e-mail (bilan, point 4).

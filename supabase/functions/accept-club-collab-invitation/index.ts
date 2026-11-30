@@ -282,10 +282,30 @@ const handler = async (req: Request): Promise<Response> => {
       const responsibilities = invResp && holders.includes(String(invResp.design)) && holders.includes(String(invResp.operations))
         ? { design: String(invResp.design), operations: String(invResp.operations) }
         : null;
+      // « Réglé entre vous » : pas de contrat, un partage 100/0 par pilier
+      // (miroir de set_event_collab_external_agreement), la vente reste ouverte.
+      // Écrit DANS la même mise à jour que le rattachement : un club rattaché sans
+      // son partage verrait toute vente refusée (« contrat manquant »).
+      let externalRules: Record<string, unknown> | null = null;
+      if (invRules?.agreement === "external") {
+        const orgPct = (k: "tickets" | "tables") => Number((invRules[k] as Record<string, unknown> | undefined)?.organizer_pct);
+        const tickets = orgPct("tickets") === 0 ? "venue" : "organizer";
+        const tables = orgPct("tables") === 100 || (Number.isNaN(orgPct("tables")) && invMode === "org_hosted") ? "organizer" : "venue";
+        externalRules = {
+          agreement: "external",
+          tickets: { organizer_pct: tickets === "organizer" ? 100 : 0, venue_pct: tickets === "organizer" ? 0 : 100 },
+          tables: { organizer_pct: tables === "organizer" ? 100 : 0, venue_pct: tables === "organizer" ? 0 : 100 },
+          drinks: { organizer_pct: 0, venue_pct: 100 },
+        };
+      }
       if (inv.event_id) {
-        const { data: ev } = await admin
+        const { data: ev, error: evErr } = await admin
           .from("events")
-          .update({ partner_venue_id: slug, event_mode: invMode, ...(responsibilities ? { collab_responsibilities: responsibilities } : {}) })
+          .update({
+            partner_venue_id: slug, event_mode: invMode,
+            ...(responsibilities ? { collab_responsibilities: responsibilities } : {}),
+            ...(externalRules ? { revenue_split_rules: externalRules } : {}),
+          })
           .eq("id", inv.event_id)
           .eq("organizer_user_id", inv.organizer_user_id)
           // Soirée encore LIBRE seulement : le service role passe outre le garde
@@ -294,21 +314,9 @@ const handler = async (req: Request): Promise<Response> => {
           .is("partner_venue_id", null)
           .select("id, title, start_at, end_at")
           .maybeSingle();
-        if (ev && invRules?.agreement === "external") {
-          // « Réglé entre vous » : pas de contrat, un partage 100/0 par pilier
-          // (miroir de set_event_collab_external_agreement), la vente reste ouverte.
-          const orgPct = (k: "tickets" | "tables") => Number((invRules[k] as Record<string, unknown> | undefined)?.organizer_pct);
-          const tickets = orgPct("tickets") === 0 ? "venue" : "organizer";
-          const tables = orgPct("tables") === 100 || (Number.isNaN(orgPct("tables")) && invMode === "org_hosted") ? "organizer" : "venue";
-          const rules = {
-            agreement: "external",
-            tickets: { organizer_pct: tickets === "organizer" ? 100 : 0, venue_pct: tickets === "organizer" ? 0 : 100 },
-            tables: { organizer_pct: tables === "organizer" ? 100 : 0, venue_pct: tables === "organizer" ? 0 : 100 },
-            drinks: { organizer_pct: 0, venue_pct: 100 },
-          };
-          const { error: extErr } = await admin.from("events").update({ revenue_split_rules: rules }).eq("id", ev.id);
-          if (extErr) console.error("external agreement error:", extErr);
-        } else if (ev && inv.default_split_rules) {
+        if (evErr) console.error("event link error:", evErr);
+        // « Réglé entre vous » : le partage est déjà écrit avec le rattachement.
+        if (ev && !externalRules && inv.default_split_rules) {
           // Boissons : 100 % club sauf attestation alcool de l'organisateur
           // (même règle que enforce_drinks_alcohol_gate côté SQL).
           const { data: orgProf } = await admin
