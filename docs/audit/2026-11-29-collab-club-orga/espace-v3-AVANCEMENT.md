@@ -123,3 +123,22 @@ carte. « Qui fait vendre ? » = le tableau de la collaboration (une ligne par p
 Analyses et une sous-entrée du menu Analyses (`app-shared.tsx` l. 81, commit 022fa3f7). Pas mis sur la page de la
 soirée. Le retirer du menu Analyses est une décision à part.
 Carte finale : Ventes, Trafic, Gratuits (capture 23, 24).
+
+## 30/11 — Écrans « Le soir J » et « Bilan » (demandés par Paul avant de coder)
+`NightPhaseCards.tsx`. Même page, la carte du haut et la colonne principale changent avec le moment :
+- **Le soir J** : carte « En direct » (mise à jour seule) : entrés / attendus avec barre, détail billets / convives de
+  table / guest list. Celui qui tient les Opérations a « Ouvrir la porte » et « Service VIP · 4/6 tables arrivées » ;
+  l'autre lit « Tu n'as rien à faire » et a « Voir la porte » (volet). Chiffres : ventes ce soir, CA (dont ce soir),
+  l'argent va à (+ refus à la porte). Carte « Les arrivées » (barres par demi-heure, dernières entrées : qui, quoi,
+  heure, quel videur). Les Analyses de la soirée sont masquées ce soir-là (elles reviennent au bilan).
+- **Bilan** : une phrase-réponse (venus / attendus, CA, écart avec la soirée précédente de la série), trois faits (pic
+  d'affluence, nouveaux clients, guest list absente), « Refaire cette soirée ensemble » (dupliquer avec le même
+  partenaire). Chiffres : venus, CA, versé à <encaisseur> (remboursements et frais bancaires déduits). « Ce que chacun a
+  apporté » (une ligne par partie + « sans partie identifiée », lien vers « Qui fait vendre ? »). À droite, « Le compte de
+  la soirée » (billets, tables, remboursements, frais Stripe, versé sur le compte de …, date d'arrivée, « Copier le
+  compte pour <partenaire> » à envoyer).
+- Captures 25 à 30 (deux côtés, bureau, téléphone).
+Serveur à prévoir : la lecture de la page rend aussi la porte en direct (`_door_headcount`, arrivées par demi-heure,
+dernières entrées : prénom + initiale seulement), et au bilan la contribution par partie (`get_collab_party_breakdown`),
+les nouveaux clients, les frais Stripe réels et la date de versement. « Refaire cette soirée ensemble » = copie de la
+soirée + invitation au même partenaire, avec les mêmes Opérations / Promotion / argent.

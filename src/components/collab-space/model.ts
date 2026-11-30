@@ -73,8 +73,38 @@ export interface NightSpaceModel {
   unread: number;
   /** Les chiffres d'appel des Analyses de la soirée (mêmes pour les deux parties). */
   insight?: { visits: number; visitsToday: number; conversion: number; topSource: string; newPct: number; returning: number; freeCame: string };
+  /** Le soir J : la porte et les ventes en direct. */
+  night?: NightLive;
+  /** Après la soirée : le bilan et le compte. */
+  recap?: NightRecap;
   /** Ce que montrent les volets de lecture (prototype : données d'exemple). */
   peek?: import('./peekModel').PeekData;
+}
+
+export interface NightLive {
+  updatedAgo: string;
+  entered: { tickets: number; tables: number; guestlist: number };
+  expected: { tickets: number; tables: number; guestlist: number };
+  refused: number;
+  byHalfHour: { label: string; n: number }[];
+  lastScans: { name: string; kind: string; at: string; by: string }[];
+  vip: { arrived: number; total: number };
+  salesTonight: number;
+}
+
+export interface NightRecap {
+  entered: number;
+  expected: number;
+  peak: string;
+  prev?: { title: string; entered: number; revenue: number };
+  revenue: number;
+  refunds: number;
+  stripeFees: number;
+  payoutDate: string;
+  byParty: { name: string; me: boolean; clicks: number; tickets: number; tables: number; guestlist: number; revenue: number }[];
+  newClients: number;
+  returning: number;
+  guestlistNoShow: number;
 }
 
 export interface TodoItem {

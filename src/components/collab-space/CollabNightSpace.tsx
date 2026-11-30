@@ -14,6 +14,7 @@ import { collabEventHref, collabToolHref, collabToolPaths, type CollabTool } fro
 import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
 import { tixRoutes } from '@/tickets/analytics/routes';
 import { ToolPeek } from './ToolPeek';
+import { AccountCard, ArrivalsCard, ContributionCard, LiveNowCard, RecapNowCard } from './NightPhaseCards';
 import {
   PHASES, SET_TOOLS, buildTodo, iHandle, myOpenTodo, partnerOpenTodo,
   type NightSpaceModel, type SetKey, type ToolKey, type TodoItem,
@@ -54,19 +55,37 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
   const [peek, setPeek] = useState<ToolKey | null>((params.get('peek') as ToolKey | null) ?? null);
   const meName = surface === 'guest' ? m.me.name : 'Toi';
 
-  const money = <MoneyCard m={m} />;
+  const live = m.phase === 'live' && !!m.night;
+  const after = m.phase === 'after' && !!m.recap;
+  const opsMine = m.holders.operations !== 'partner';
+  const money = after ? <AccountCard m={m} /> : <MoneyCard m={m} />;
+  const left = live ? (
+    <>
+      <ArrivalsCard m={m} />
+      <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
+    </>
+  ) : after ? (
+    <>
+      <ContributionCard m={m} partnersHref={collabEventHref(m.me.side, m.eventId, 'partners')} />
+      <SalesCard m={m} surface={surface} />
+      <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
+    </>
+  ) : (
+    <>
+      <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
+      <SalesCard m={m} surface={surface} />
+    </>
+  );
   return (
     <div className="space-y-4">
       {surface === 'console' && <Header m={m} />}
-      <NowCard m={m} />
+      {live ? <LiveNowCard m={m} opsMine={opsMine} onPeekDoor={() => setPeek('door')} doorHref={toolHref(m, 'door')} vipHref={toolHref(m, 'vipservice')} />
+        : after ? <RecapNowCard m={m} /> : <NowCard m={m} />}
       <KpiRow m={m} />
-      {surface === 'console' && <AnalyticsCard m={m} />}
+      {surface === 'console' && !live && <AnalyticsCard m={m} />}
       <div className="lg:hidden">{money}</div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-4">
-          <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
-          <SalesCard m={m} surface={surface} />
-        </div>
+        <div className="min-w-0 space-y-4">{left}</div>
         <div className="space-y-4">
           <div className="hidden lg:block">{money}</div>
           <MessagesCard m={m} />
@@ -209,6 +228,27 @@ function KpiRow({ m }: { m: NightSpaceModel }) {
   const revenue = s.tickets.revenue + s.tables.revenue;
   const today = s.tickets.today + s.tables.today + s.guestlist.today;
   const receiverName = m.receiver === 'me' ? 'Toi' : m.partner.name;
+  if (m.phase === 'live' && m.night) {
+    const n = m.night;
+    return (
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Kpi label="Ventes ce soir" value={eur.format(n.salesTonight)} hint="Billets et tables vendus depuis l’ouverture des portes" />
+        <Kpi label="CA de la soirée" value={eur.format(revenue)} hint={`Dont ${eur.format(n.salesTonight)} vendus ce soir. Visible des deux côtés.`} />
+        <Kpi label="L’argent va à" value={receiverName} accent={m.receiver === 'me'} hint={`Refus à la porte : ${n.refused}`} />
+      </div>
+    );
+  }
+  if (m.phase === 'after' && m.recap) {
+    const r = m.recap;
+    const net = r.revenue - r.refunds - r.stripeFees;
+    return (
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Kpi label="Venus" value={num.format(r.entered)} hint={`${Math.round((r.entered / r.expected) * 100)} % des ${num.format(r.expected)} attendus`} />
+        <Kpi label="CA de la soirée" value={eur.format(r.revenue)} hint={r.prev ? `${r.prev.title} : ${eur.format(r.prev.revenue)}` : 'Billets + tables, hors frais Yuno'} />
+        <Kpi label={m.receiver === 'me' ? 'Versé sur ton compte' : `Versé à ${m.partner.name}`} value={eur.format(net)} accent={m.receiver === 'me'} hint="Remboursements et frais bancaires déduits" />
+      </div>
+    );
+  }
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <Kpi label="Attendus" value={num.format(s.expected)}
@@ -392,9 +432,9 @@ function SalesCard({ m, surface }: { m: NightSpaceModel; surface: 'console' | 'g
     <OrgCard className="p-4 sm:p-5">
       <CardTitle title="Où en est la vente" sub="Toutes les ventes de la soirée, quel que soit le lien qui les a faites. Les deux parties voient les mêmes chiffres." />
       <div className="space-y-2">
-        <SalesRow Icon={Ticket} label="Billets" count={`${num.format(s.tickets.count)} vendus`} today={s.tickets.today} amount={eur.format(s.tickets.revenue)} />
-        <SalesRow Icon={Armchair} label="Tables VIP" count={`${num.format(s.tables.count)} réservées`} today={s.tables.today} amount={eur.format(s.tables.revenue)} />
-        <SalesRow Icon={ListChecks} label="Guest list" count={`${num.format(s.guestlist.count)} inscrits`} today={s.guestlist.today} amount="Gratuit" />
+        <SalesRow after={m.phase === 'after'} Icon={Ticket} label="Billets" count={`${num.format(s.tickets.count)} vendus`} today={s.tickets.today} amount={eur.format(s.tickets.revenue)} />
+        <SalesRow after={m.phase === 'after'} Icon={Armchair} label="Tables VIP" count={`${num.format(s.tables.count)} réservées`} today={s.tables.today} amount={eur.format(s.tables.revenue)} />
+        <SalesRow after={m.phase === 'after'} Icon={ListChecks} label="Guest list" count={`${num.format(s.guestlist.count)} inscrits`} today={s.guestlist.today} amount="Gratuit" />
       </div>
       {surface === 'console' && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -406,14 +446,14 @@ function SalesCard({ m, surface }: { m: NightSpaceModel; surface: 'console' | 'g
   );
 }
 
-function SalesRow({ Icon, label, count, today, amount }: { Icon: LucideIcon; label: string; count: string; today: number; amount: string }) {
+function SalesRow({ Icon, label, count, today, amount, after = false }: { Icon: LucideIcon; label: string; count: string; today: number; amount: string; after?: boolean }) {
   return (
     <div className="flex items-center gap-3 rounded-xl px-3.5 py-2.5" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
       <Icon className="h-4 w-4 flex-none" style={{ color: T3 }} />
       <p className="w-24 flex-none sm:w-28" style={{ color: T1, fontSize: 13.5, fontWeight: 600 }}>{label}</p>
       <p className="min-w-0 flex-1 truncate tabular-nums" style={{ color: T2, fontSize: 13 }}>
         {count}
-        <span className="ml-2 hidden sm:inline" style={{ color: today > 0 ? POS : T3, fontSize: 11.5 }}>{today > 0 ? `▲ ${today} aujourd’hui` : 'rien aujourd’hui'}</span>
+        {!after && <span className="ml-2 hidden sm:inline" style={{ color: today > 0 ? POS : T3, fontSize: 11.5 }}>{today > 0 ? `▲ ${today} aujourd’hui` : 'rien aujourd’hui'}</span>}
       </p>
       <p className="flex-none tabular-nums" style={{ color: T1, fontSize: 13.5, fontWeight: 650 }}>{amount}</p>
     </div>
@@ -470,8 +510,15 @@ function MessagesCard({ m }: { m: NightSpaceModel }) {
     <OrgCard className="p-4 sm:p-5">
       <CardTitle title="Messages" sub={`Entre toi et ${m.partner.name}, sur cette soirée.`} right={m.unread > 0 ? <OrgPill tone="default">{m.unread} nouveau</OrgPill> : undefined} />
       <div className="space-y-2">
-        <Bubble who={opsMine ? 'Toi' : m.partner.name} mine={opsMine} text="Formules prêtes, il me reste le plan. Les billets restent à ce prix jusqu’à vendredi ?" when="hier, 18:42" />
-        <Bubble who={opsMine ? m.partner.name : 'Toi'} mine={!opsMine} text="Oui. Je poste les stories demain avec les liens de partage." when="hier, 19:05" />
+        {(m.phase === 'live'
+          ? [['ops', 'File de 40 personnes, on ouvre la 2e porte.', '01:12'], ['promo', 'Top, je relance une story pour les retardataires.', '01:15']]
+          : m.phase === 'after'
+            ? [['promo', 'Merci pour hier, super soirée. On en refait une en janvier ?', 'hier, 14:20'], ['ops', 'Carrément. Je te propose le 17, même formule.', 'hier, 15:02']]
+            : [['ops', 'Formules prêtes, il me reste le plan. Les billets restent à ce prix jusqu’à vendredi ?', 'hier, 18:42'], ['promo', 'Oui. Je poste les stories demain avec les liens de partage.', 'hier, 19:05']]
+        ).map(([who, text, when]) => {
+          const mine = who === 'ops' ? opsMine : !opsMine;
+          return <Bubble key={text} who={mine ? 'Toi' : m.partner.name} mine={mine} text={text} when={when} />;
+        })}
       </div>
       <div className="mt-3 flex items-center gap-2">
         <div className="flex-1 rounded-xl px-3 py-2" style={{ background: INNER_BG, border: `1px solid ${BORDER}`, color: T3, fontSize: 13 }}>Écrire un message…</div>
