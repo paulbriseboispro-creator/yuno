@@ -81,6 +81,8 @@ export interface NightSpaceModel {
   paused?: boolean;
   /** Le club de la soirée (formules et plan de salle sont à lui). */
   clubId?: string | null;
+  /** Espace invité dont l'organisateur ne partage pas les montants. */
+  hideMoney?: boolean;
   /** Les chiffres d'appel des Analyses de la soirée (mêmes pour les deux parties). */
   insight?: { visits: number; visitsToday: number; conversion: number; topSource: string; newPct: number; returning: number; freeCame: string };
   /** Le soir J : la porte et les ventes en direct. */

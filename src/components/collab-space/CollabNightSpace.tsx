@@ -54,7 +54,11 @@ export const SET_META: Record<SetKey, { name: string; covers: string }> = {
  * quoi, qui reçoit l'argent. `surface = 'guest'` la rend dans l'espace invité
  * (pas de Console : les outils deviennent des aperçus).
  */
-export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceModel; surface?: 'console' | 'guest' }) {
+export function CollabNightSpace({ m, surface = 'console', onGuestTool }: {
+  m: NightSpaceModel; surface?: 'console' | 'guest';
+  /** Espace invité : « Voir » ouvre l'onglet qui montre l'outil (l'invité n'a pas de lecture de base). */
+  onGuestTool?: (t: ToolKey) => void;
+}) {
   const [params] = useSearchParams();
   const [moreOpen, setMoreOpen] = useState(params.get('more') === '1');
   const [peek, setPeek] = useState<ToolKey | null>((params.get('peek') as ToolKey | null) ?? null);
@@ -68,17 +72,17 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
   const left = live ? (
     <>
       <ArrivalsCard m={m} />
-      <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
+      <SetsCard m={m} meName={meName} surface={surface} onPeek={onGuestTool ?? setPeek} />
     </>
   ) : after ? (
     <>
       <ContributionCard m={m} partnersHref={collabEventHref(m.me.side, m.eventId, 'partners')} />
       <SalesCard m={m} surface={surface} />
-      <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
+      <SetsCard m={m} meName={meName} surface={surface} onPeek={onGuestTool ?? setPeek} />
     </>
   ) : (
     <>
-      <SetsCard m={m} meName={meName} surface={surface} onPeek={setPeek} />
+      <SetsCard m={m} meName={meName} surface={surface} onPeek={onGuestTool ?? setPeek} />
       <SalesCard m={m} surface={surface} />
     </>
   );
@@ -95,7 +99,7 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
         <div className="min-w-0 space-y-4">{left}</div>
         <div className="space-y-4">
           <div className="hidden lg:block">{money}</div>
-          <MessagesCard m={m} />
+          {!onGuestTool && <MessagesCard m={m} />}
           {surface === 'console' && <MoreOptions m={m} open={moreOpen} onToggle={() => setMoreOpen((v) => !v)} />}
         </div>
       </div>
@@ -242,6 +246,15 @@ function KpiRow({ m }: { m: NightSpaceModel }) {
   const revenue = s.tickets.revenue + s.tables.revenue;
   const today = s.tickets.today + s.tables.today + s.guestlist.today;
   const receiverName = m.receiver === 'me' ? 'Toi' : m.partner.name;
+  if (m.hideMoney) {
+    return (
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Kpi label="Attendus" value={num.format(s.expected)} hint={`${num.format(s.tickets.count)} billets · ${num.format(s.tables.count)} tables · ${num.format(s.guestlist.count)} guest list`} />
+        <Kpi label="Ventes" value={num.format(s.tickets.count + s.tables.count)} hint="Billets et tables vendus" delta={today > 0 ? `▲ ${today} aujourd’hui` : undefined} />
+        <Kpi label="L’argent va à" value={receiverName} hint={`${m.partner.name} ne partage pas les montants de cette soirée.`} />
+      </div>
+    );
+  }
   if (m.phase === 'live' && m.night) {
     const n = m.night;
     return (
@@ -411,10 +424,10 @@ function toolStatus(m: NightSpaceModel, tool: ToolKey): string {
     case 'tables': return r.tablePacks > 0 ? `${r.tablePacks} formules · ${num.format(s.tables.count)} réservées${r.tableZonesOnPlan ? '' : ' · plan à poser'}` : 'Zones, formules et plan à préparer';
     case 'vipservice': return 'Placement et arrivées, le soir J';
     case 'door': return r.doorStaff === null ? 'Équipe, scan des billets, tables, guest list' : r.doorStaff > 0 ? `${r.doorStaff} personnes invitées · scan des billets, tables, guest list` : 'Personne à la porte pour l’instant';
-    case 'page': return r.pageComplete ? `Affiche, description, line-up (${r.lineupCount})` : 'Affiche, description ou line-up à compléter';
+    case 'page': return r.pageComplete ? (r.lineupCount ? `Affiche, description, line-up (${r.lineupCount})` : 'Affiche, description, line-up') : 'Affiche, description ou line-up à compléter';
     case 'links': return r.links === null ? 'Liens suivis de chaque partie' : r.links > 0 ? `${r.links} lien${r.links > 1 ? 's' : ''} suivi${r.links > 1 ? 's' : ''}` : 'Aucun lien de partage';
     case 'partners': return m.peek ? `${m.peek.partners.length} partenaires · ${m.peek.partners.reduce((a, x) => a + x.sales, 0)} ventes` : m.partnersCount ? `${m.partnersCount} partenaire${m.partnersCount > 1 ? 's' : ''}` : 'Promoteurs, DJ, amis : un lien et une page de stats chacun';
-    case 'promocodes': return r.promoCodes > 0 ? `${r.promoCodes} code${r.promoCodes > 1 ? 's' : ''} actif${r.promoCodes > 1 ? 's' : ''}` : 'Aucun code';
+    case 'promocodes': return m.me.access === 'guest' ? 'Codes de la soirée' : r.promoCodes > 0 ? `${r.promoCodes} code${r.promoCodes > 1 ? 's' : ''} actif${r.promoCodes > 1 ? 's' : ''}` : 'Aucun code';
     case 'promoters': return 'Équipe de promoteurs';
     case 'stripe': return r.receiverStripeReady ? 'Relié' : 'À relier';
   }
@@ -449,8 +462,8 @@ function SalesCard({ m, surface }: { m: NightSpaceModel; surface: 'console' | 'g
     <OrgCard className="p-4 sm:p-5">
       <CardTitle title="Où en est la vente" sub="Toutes les ventes de la soirée, quel que soit le lien qui les a faites. Les deux parties voient les mêmes chiffres." />
       <div className="space-y-2">
-        <SalesRow after={m.phase === 'after'} Icon={Ticket} label="Billets" count={`${num.format(s.tickets.count)} vendus`} today={s.tickets.today} amount={eur.format(s.tickets.revenue)} />
-        <SalesRow after={m.phase === 'after'} Icon={Armchair} label="Tables VIP" count={`${num.format(s.tables.count)} réservées`} today={s.tables.today} amount={eur.format(s.tables.revenue)} />
+        <SalesRow after={m.phase === 'after'} Icon={Ticket} label="Billets" count={`${num.format(s.tickets.count)} vendus`} today={s.tickets.today} amount={m.hideMoney ? '—' : eur.format(s.tickets.revenue)} />
+        <SalesRow after={m.phase === 'after'} Icon={Armchair} label="Tables VIP" count={`${num.format(s.tables.count)} réservées`} today={s.tables.today} amount={m.hideMoney ? '—' : eur.format(s.tables.revenue)} />
         <SalesRow after={m.phase === 'after'} Icon={ListChecks} label="Guest list" count={`${num.format(s.guestlist.count)} inscrits`} today={s.guestlist.today} amount="Gratuit" />
       </div>
       {surface === 'console' && (
@@ -485,23 +498,26 @@ function MoneyCard({ m }: { m: NightSpaceModel }) {
   const r = m.readiness;
   return (
     <OrgCard className="p-4 sm:p-5">
-      <CardTitle title="L’argent" sub="Pas de pourcentage ni de contrat : le reste se règle entre vous." />
+      <CardTitle title="L’argent" sub={m.advanced.yunoContract && m.me.access === 'guest'
+        ? 'Un contrat de soirée fixe la part de chacun : voir l’onglet Argent.'
+        : 'Pas de pourcentage ni de contrat : le reste se règle entre vous.'} />
       <div className="space-y-1.5">
         <MoneyLine label="Billets" to={name} me={toMe} />
         <MoneyLine label="Tables VIP" to={(m.tablesReceiver ?? m.receiver) === 'me' ? 'Toi' : m.partner.name} me={(m.tablesReceiver ?? m.receiver) === 'me'} />
         <MoneyLine label="Remboursements" to={name} me={toMe} sub="Seul celui qui reçoit rembourse" />
-        <div className="flex items-center justify-between gap-2 px-1 py-1.5">
+        {m.me.access !== 'guest' && <div className="flex items-center justify-between gap-2 px-1 py-1.5">
           <span style={{ color: T2, fontSize: 12.5 }}>Compte bancaire</span>
           {r.receiverStripeReady
             ? <OrgPill tone="success"><Check className="h-3 w-3" /> Relié</OrgPill>
             : <OrgPill tone="warn"><TriangleAlert className="h-3 w-3" /> {toMe ? 'À relier' : `${m.partner.name} doit le relier`}</OrgPill>}
-        </div>
+        </div>}
       </div>
       <p className="mt-3 flex items-start gap-1.5 rounded-xl px-3 py-2.5" style={{ background: 'rgba(52,211,153,0.07)', border: '1px solid rgba(52,211,153,0.2)', color: POS, fontSize: 12.5, lineHeight: 1.45 }}>
         <Eye className="mt-0.5 h-3.5 w-3.5 flex-none" />
         {toMe
           ? `${m.partner.name} voit toutes les ventes et les revenus de la soirée.`
-          : `Tu vois toutes les ventes et les revenus. Un client à rembourser : c’est ${m.partner.name} qui le fait.`}
+          : m.hideMoney ? `Tu vois toutes les ventes. Un client à rembourser : c’est ${m.partner.name} qui le fait.`
+            : `Tu vois toutes les ventes et les revenus. Un client à rembourser : c’est ${m.partner.name} qui le fait.`}
       </p>
     </OrgCard>
   );

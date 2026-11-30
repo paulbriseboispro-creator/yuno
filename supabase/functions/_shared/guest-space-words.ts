@@ -95,9 +95,9 @@ const WORDS = {
   'guestSpace.shell.over': ['Night over.', 'Soirée terminée.', 'Noche terminada.'],
 
   // ── Onglets ────────────────────────────────────────────────────────────────
-  'guestSpace.tab.home': ['Overview', 'Vue d’ensemble', 'Resumen'],
+  'guestSpace.tab.home': ['The night', 'La soirée', 'La noche'],
   'guestSpace.tab.sales': ['Sales', 'Ventes', 'Ventas'],
-  'guestSpace.tab.mkt': ['Marketing', 'Marketing', 'Marketing'],
+  'guestSpace.tab.mkt': ['My links', 'Mes liens', 'Mis enlaces'],
   'guestSpace.tab.money': ['Money', 'Argent', 'Dinero'],
   'guestSpace.tab.door': ['Door', 'Porte', 'Puerta'],
   'guestSpace.tab.info': ['Info & contract', 'Infos & contrat', 'Info y contrato'],

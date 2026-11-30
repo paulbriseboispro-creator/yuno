@@ -204,3 +204,16 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
 - Suivi des invitations « espace invité » envoyées : gardé sous la zone (il ne demande rien).
 - Vérifié sur la démo, deux côtés, bureau et téléphone (`captures-espace-v3/lot3/`, `?force=1` pour les soirées démo à
   contrat). Tests complets verts.
+
+## 30/11 — Lot 4 fait : l'espace invité
+- L'onglet d'accueil de l'espace invité (`/invite/<id>`) devient « La soirée » : la MÊME page que dans les Consoles
+  (`CollabNightSpace surface="guest"`), alimentée par la seule lecture de l'espace (`get_event_guest_space`) via
+  `guestModel.ts` — aucune requête de plus (un invité n'a pas de droits de table). L'invité ne tient aucun outil :
+  « Qui s'occupe de quoi » montre tout à l'organisateur, « Voir » ouvre l'onglet qui montre l'outil (Ventes, Porte,
+  Infos & contrat, Mes liens). Sans montants choisis, les chiffres d'argent disparaissent (`hideMoney`).
+- Onglets : La soirée, Ventes, Porte, Infos & contrat, Mes liens ; « Argent » seulement avec un contrat ou un virement.
+  Pas de fil de messages ni d'options avancées côté invité (il n'a pas de compte dans la soirée).
+- Vérifié sur une réponse simulée dans le navigateur (aucun accès invité ouvert sur la démo, rien écrit en base),
+  bureau et téléphone : `captures-espace-v3/lot4/`. Types, lint, tests verts.
+- Écart à trancher avec Paul : la maquette promettait 4 onglets à l'invité, il en a 5 (« Mes liens » gardé : ce sont
+  ses liens suivis, il en a besoin).

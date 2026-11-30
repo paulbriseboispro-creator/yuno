@@ -40,6 +40,8 @@ import { DoorTab, InfoTab } from '@/components/guest-space/DoorInfoTabs';
 import { GuestTopBar } from '@/components/guest-space/TopBar';
 import { benchNight } from '@/components/collab-space/bench';
 import { GuestSpaceV3 } from '@/components/collab-space/GuestSpaceV3';
+import { CollabNightSpace } from '@/components/collab-space/CollabNightSpace';
+import { guestSpaceToModel, guestTabForTool } from '@/components/collab-space/guestModel';
 
 const ICONS: Record<GuestTab, typeof LayoutGrid> = {
   home: LayoutGrid, sales: Ticket, mkt: Megaphone, money: Banknote, door: ScanLine, info: Info,
@@ -176,7 +178,9 @@ function GuestSpacePage() {
   const gc = data.money?.mode === 'guest_contract' ? data.money.contract ?? null : null;
   const deal = data.money?.mode === 'contract' || gc?.status === 'signed' ? w('guestSpace.shell.deal.contract')
     : gc ? w('guestSpace.shell.deal.toSign') : w('guestSpace.shell.deal.external');
-  const tabs = GUEST_TABS;
+  // Espace v3 : La soirée, Ventes, Porte, Infos, Mes liens ; Argent seulement quand un contrat ou un virement existe.
+  const hasMoneyTab = data.money?.mode === 'guest_contract' || data.money?.mode === 'contract' || !!data.money?.transfer;
+  const tabs = (['home', 'sales', 'door', 'info', 'mkt', 'money'] as GuestTab[]).filter((x) => x !== 'money' || hasMoneyTab);
   const tag = (t: GuestTab): { label: string; tone: 'warn' | 'success' } | null => {
     if (t === 'money' && gc?.status === 'proposed') return { label: w('guestSpace.contract.toSign'), tone: 'warn' };
     if (t === 'money' && gc && data.money?.transfer?.status === 'sent') return { label: w('guestSpace.tag.toCheck'), tone: 'warn' };
@@ -212,6 +216,8 @@ function GuestSpacePage() {
     </div>
   );
 
+  // « La soirée » = la page des Consoles (espace v3), sur la lecture de l'espace ; repli sur l'ancien accueil.
+  const overview = tab === 'home' ? guestSpaceToModel(data, token!) : null;
   const View = { home: HomeTab, sales: SalesTab, mkt: MarketingTab, money: MoneyTab, door: DoorTab, info: InfoTab }[tab];
 
   return (
@@ -301,7 +307,9 @@ function GuestSpacePage() {
             ))}
           </div>
 
-          <View {...props} />
+          {overview
+            ? <CollabNightSpace m={overview} surface="guest" onGuestTool={(t) => go(guestTabForTool(t))} />
+            : <View {...props} />}
 
           <div className="mt-8 lg:hidden">{convert}</div>
         </main>
