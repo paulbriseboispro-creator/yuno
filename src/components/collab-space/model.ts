@@ -37,7 +37,8 @@ export interface Readiness {
   ticketsTotal: number;
   tablePacks: number;
   tableZonesOnPlan: boolean;
-  doorStaff: number;
+  /** null = inconnu de cette lecture (équipe du club partenaire). */
+  doorStaff: number | null;
   pageComplete: boolean;
   lineupCount: number;
   links: number;
@@ -64,6 +65,8 @@ export interface NightSpaceModel {
   holders: Record<SetKey, Holder>;
   /** Qui reçoit l'argent des billets et des tables (une vente = un encaisseur). */
   receiver: 'me' | 'partner';
+  /** Qui reçoit l'argent des tables, s'il diffère des billets. */
+  tablesReceiver?: 'me' | 'partner';
   phase: Phase;
   daysToNight: number;
   sales: { tickets: PillarSales; tables: PillarSales; guestlist: { count: number; today: number }; expected: number };
@@ -71,6 +74,8 @@ export interface NightSpaceModel {
   /** Ce qui sort du cas courant : rangé sous « Plus d'options ». */
   advanced: { yunoContract: boolean; tiered: boolean; transfers: number; otherOrgs: string[] };
   unread: number;
+  /** Partenaires faits à la main (liens partenaires) visibles par la partie qui regarde. */
+  partnersCount?: number;
   /** Les chiffres d'appel des Analyses de la soirée (mêmes pour les deux parties). */
   insight?: { visits: number; visitsToday: number; conversion: number; topSource: string; newPct: number; returning: number; freeCame: string };
   /** Le soir J : la porte et les ventes en direct. */
@@ -193,10 +198,10 @@ export function buildTodo(m: NightSpaceModel): TodoItem[] {
     detail: r.links > 0 ? `${r.links} lien${r.links > 1 ? 's' : ''} de partage suivis` : 'Un lien suivi par réseau, pour savoir ce qui fait vendre.',
     cta: 'Mes liens de partage', tool: 'links',
   });
-  items.push({
+  if (r.doorStaff !== null) items.push({
     key: 'door', set: 'operations', owner: opsOwner, done: r.doorStaff > 0,
     label: opsOwner === 'me' ? 'Inviter l’équipe de la porte' : `${m.partner.name} invite l’équipe de la porte`,
-    detail: r.doorStaff > 0 ? `${r.doorStaff} personne${r.doorStaff > 1 ? 's' : ''} à la porte` : 'Videurs et hôtes VIP, chacun avec son compte.',
+    detail: (r.doorStaff ?? 0) > 0 ? `${r.doorStaff} personne${(r.doorStaff ?? 0) > 1 ? 's' : ''} à la porte` : 'Videurs et hôtes VIP, chacun avec son compte.',
     cta: 'Inviter l’équipe', tool: 'door',
   });
   return items;

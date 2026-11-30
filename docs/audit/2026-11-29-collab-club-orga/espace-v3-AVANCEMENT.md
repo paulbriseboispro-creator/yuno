@@ -142,3 +142,33 @@ Serveur à prévoir : la lecture de la page rend aussi la porte en direct (`_doo
 dernières entrées : prénom + initiale seulement), et au bilan la contribution par partie (`get_collab_party_breakdown`),
 les nouveaux clients, les frais Stripe réels et la date de versement. « Refaire cette soirée ensemble » = copie de la
 soirée + invitation au même partenaire, avec les mêmes Opérations / Promotion / argent.
+
+## 30/11 — Paul valide : on code. Plan en lots
+Contraintes : prod en lecture seule (aucune migration appliquée, aucun déploiement, rien sur main sans le go de Paul) ;
+la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se vérifie sur la démo, deux côtés.
+1. **Page de soirée sur les vraies données** (écrans seulement) : hook `useCollabNightSpace` qui lit ce que les écrans
+   lisent déjà (soirée, présentateurs, `get_collab_party_breakdown`, billets / tables / guest list comme
+   `CollabEventDetail`, billets en vente, formules, line-up, liens), règles pures de `model.ts`. Remplace les deux pages
+   (`/owner/collab/event/:id`, `/organizer-app/events/:id`) ; l'ancienne reste derrière « Plus d'options › Contrat,
+   décompte, virements » (`?classic=1`), et s'ouvre d'office pour une soirée à contrat Yuno, barème ou virement.
+   Messages = le vrai fil (`CollabMessageThread`).
+2. **Volets de lecture** sur les vraies données (billets, guest list, tables, Service VIP, page : lectures existantes ;
+   porte, liens et partenaires de l'autre partie : serveur, lot 5).
+3. **Hub** : zone « À traiter » unique (propositions, avenants, invitations) + liste à pastille du tour.
+4. **Espace invité** à 4 onglets, vue d'ensemble = la page.
+5. **Serveur** (migrations écrites et répétées en transaction annulée, appliquées au go de Paul) : une lecture de page
+   `get_collab_night_space` (dont porte en direct et bilan), lecture des volets de l'autre partie, montants de la soirée
+   pour le club partenaire dans les Analyses, « Refaire cette soirée ensemble ».
+6. **Trois langues**, mode d'emploi `ohelp.*`, article de l'assistant, `DESIGN_SYSTEM.md` §13, `CLAUDE.md`.
+
+## 30/11 — Lot 1 fait : la page de soirée lit la base
+- `useCollabNightSpace.ts` (lectures existantes, aucune RPC neuve), `CollabNightRoute.tsx` monté sur
+  `/owner/collab/event/:id` et `/organizer-app/events/:id`. Retombe sur l'ancienne page pour une soirée solo, une soirée à
+  contrat Yuno (pourcentages, barème, virement) ou `?classic=1`. Messages = le vrai fil. « Voir » ouvre, en attendant le
+  lot 2, l'aperçu existant du domaine (`CollabPreviewDialog`), jamais un bouton mort.
+- Encaisseur par pilier (billets / tables) : si les deux diffèrent, le chiffre dit « Chacun sa part » avec le détail.
+- Vérifié sur la démo, deux côtés (`?force=1`, développement seulement : toutes les soirées démo en collaboration ont un
+  contrat 70/30, donc s'ouvrent normalement sur l'ancienne page). Captures `captures-espace-v3/lot1/`.
+- Paul : « supprime des restes de l'ancienne version si ça gêne la nouvelle ». Rien ne gêne encore : l'ancienne page ne
+  sert plus qu'aux soirées à contrat. Ce qui gênera au lot 3 : les cartes du hub qui envoient une co-organisation sur
+  `/coorg/<id>` (deux pages pour une soirée) et les quatre boîtes « à traiter ». Elles seront retirées avec le hub.

@@ -14,6 +14,8 @@ import { collabEventHref, collabToolHref, collabToolPaths, type CollabTool } fro
 import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
 import { tixRoutes } from '@/tickets/analytics/routes';
 import { ToolPeek } from './ToolPeek';
+import { CollabPreviewDialog } from '@/components/collab/CollabPreviewDialog';
+import { CollabMessageThread } from '@/components/collab/CollabMessageThread';
 import { AccountCard, ArrivalsCard, ContributionCard, LiveNowCard, RecapNowCard } from './NightPhaseCards';
 import {
   PHASES, SET_TOOLS, buildTodo, iHandle, myOpenTodo, partnerOpenTodo,
@@ -92,7 +94,13 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
           {surface === 'console' && <MoreOptions m={m} open={moreOpen} onToggle={() => setMoreOpen((v) => !v)} />}
         </div>
       </div>
-      <ToolPeek m={m} tool={peek} holderName={m.partner.name} onClose={() => setPeek(null)} />
+      {m.peek
+        ? <ToolPeek m={m} tool={peek} holderName={m.partner.name} onClose={() => setPeek(null)} />
+        : peek && (
+          // Lot 1 : tant que les volets ne lisent pas encore la base, « Voir » ouvre l'aperçu existant du domaine.
+          <CollabPreviewDialog eventId={m.eventId} domain={SET_TOOLS.operations.includes(peek) ? 'operations' : 'design'}
+            onClose={() => setPeek(null)} partnerLabel={m.partner.name} />
+        )}
     </div>
   );
 }
@@ -112,7 +120,7 @@ function Header({ m }: { m: NightSpaceModel }) {
           {m.posterUrl && <img src={m.posterUrl} alt="" className="h-[68px] w-[52px] flex-none rounded-xl object-cover" style={{ border: `1px solid ${BORDER}` }} />}
           <div className="min-w-0">
             <h1 className="truncate" style={{ color: T1, fontSize: 'clamp(22px,2.4vw,28px)', fontWeight: 720, letterSpacing: '-0.02em' }}>{m.title}</h1>
-            <p className="truncate" style={{ color: T2, fontSize: 13 }}>{when} · {m.place}</p>
+            <p className="truncate" style={{ color: T2, fontSize: 13 }}>{when}{m.place ? ` · ${m.place}` : ''}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <OrgPill tone={m.phase === 'live' ? 'success' : 'muted'}>{phaseLabel(m)}</OrgPill>
               <OrgPill tone="muted">{m.isPublic ? 'Public' : 'Privé'}</OrgPill>
@@ -165,7 +173,7 @@ function NowCard({ m }: { m: NightSpaceModel }) {
       {doneMine.length > 0 && (
         <p className="mt-3 flex items-center gap-1.5" style={{ color: T3, fontSize: 12 }}>
           <Check className="h-3.5 w-3.5" style={{ color: POS }} />
-          Fait de ton côté : {doneMine.map((i) => i.label.toLowerCase()).join(' · ')}
+          Fait de ton côté : {doneMine.map((i) => i.label.charAt(0).toLowerCase() + i.label.slice(1)).join(' · ')}
         </p>
       )}
     </OrgCard>
@@ -255,8 +263,11 @@ function KpiRow({ m }: { m: NightSpaceModel }) {
         hint={`${num.format(s.tickets.count)} billets · ${num.format(s.tables.count)} tables · ${num.format(s.guestlist.count)} guest list`}
         delta={today > 0 ? `▲ ${today} aujourd’hui` : undefined} />
       <Kpi label="CA de la soirée" value={eur.format(revenue)} hint="Billets + tables, hors frais Yuno. Visible des deux côtés." />
-      <Kpi label="L’argent va à" value={receiverName} accent={m.receiver === 'me'}
-        hint={m.receiver === 'me' ? `${eur.format(revenue)} sur ton compte bancaire` : `${eur.format(revenue)} sur le compte de ${m.partner.name}`} />
+      {(m.tablesReceiver ?? m.receiver) !== m.receiver
+        ? <Kpi label="L’argent va à" value="Chacun sa part"
+            hint={`Billets : ${m.receiver === 'me' ? 'toi' : m.partner.name} (${eur.format(s.tickets.revenue)}) · Tables : ${m.tablesReceiver === 'me' ? 'toi' : m.partner.name} (${eur.format(s.tables.revenue)})`} />
+        : <Kpi label="L’argent va à" value={receiverName} accent={m.receiver === 'me'}
+            hint={m.receiver === 'me' ? `${eur.format(revenue)} sur ton compte bancaire` : `${eur.format(revenue)} sur le compte de ${m.partner.name}`} />}
     </div>
   );
 }
@@ -288,7 +299,7 @@ function AnalyticsCard({ m }: { m: NightSpaceModel }) {
   const i = m.insight;
   const tiles: { tab: AnaTab; Icon: LucideIcon; title: string; q: string; value: string; hint: string }[] = [
     { tab: 'sales', Icon: Euro, title: 'Ventes', q: 'Combien, à quel rythme ?', value: eur.format(s.tickets.revenue + s.tables.revenue), hint: 'Courbe jour par jour, tarifs, tables' },
-    { tab: 'traffic', Icon: MousePointerClick, title: 'Trafic', q: 'D’où viennent les visiteurs ?', value: i ? `${num.format(i.visits)} visites` : '—', hint: i ? `${i.conversion.toLocaleString('fr-FR')} % achètent · 1re source : ${i.topSource}` : '' },
+    { tab: 'traffic', Icon: MousePointerClick, title: 'Trafic', q: 'D’où viennent les visiteurs ?', value: i ? `${num.format(i.visits)} visites` : 'Visites et sources', hint: i ? `${i.conversion.toLocaleString('fr-FR')} % achètent · 1re source : ${i.topSource}` : 'Page de la soirée, liens, réseaux' },
     { tab: 'guestlist', Icon: ListChecks, title: 'Gratuits', q: 'Guest list et entrées gratuites', value: `${num.format(s.guestlist.count)} inscrits`, hint: i?.freeCame ?? '' },
   ];
   return (
@@ -389,14 +400,14 @@ function toolStatus(m: NightSpaceModel, tool: ToolKey): string {
   const r = m.readiness;
   const s = m.sales;
   switch (tool) {
-    case 'ticketing': return r.ticketsOnSale > 0 ? `${r.ticketsOnSale} billets en vente sur ${r.ticketsTotal} · ${num.format(s.tickets.count)} vendus` : 'Aucun billet en vente';
+    case 'ticketing': return r.ticketsOnSale > 0 ? `${r.ticketsOnSale} billet${r.ticketsOnSale > 1 ? 's' : ''} en vente sur ${r.ticketsTotal} · ${num.format(s.tickets.count)} vendus` : 'Aucun billet en vente';
     case 'guestlist': return `${num.format(s.guestlist.count)} inscrits`;
     case 'tables': return r.tablePacks > 0 ? `${r.tablePacks} formules · ${num.format(s.tables.count)} réservées${r.tableZonesOnPlan ? '' : ' · plan à poser'}` : 'Zones, formules et plan à préparer';
     case 'vipservice': return 'Placement et arrivées, le soir J';
-    case 'door': return r.doorStaff > 0 ? `${r.doorStaff} personnes invitées · scan des billets, tables, guest list` : 'Personne à la porte pour l’instant';
+    case 'door': return r.doorStaff === null ? 'Équipe, scan des billets, tables, guest list' : r.doorStaff > 0 ? `${r.doorStaff} personnes invitées · scan des billets, tables, guest list` : 'Personne à la porte pour l’instant';
     case 'page': return r.pageComplete ? `Affiche, description, line-up (${r.lineupCount})` : 'Affiche, description ou line-up à compléter';
     case 'links': return r.links > 0 ? `${r.links} liens suivis` : 'Aucun lien de partage';
-    case 'partners': return m.peek ? `${m.peek.partners.length} partenaires · ${m.peek.partners.reduce((a, x) => a + x.sales, 0)} ventes` : 'Promoteurs, DJ, amis : un lien et une page de stats chacun';
+    case 'partners': return m.peek ? `${m.peek.partners.length} partenaires · ${m.peek.partners.reduce((a, x) => a + x.sales, 0)} ventes` : m.partnersCount ? `${m.partnersCount} partenaire${m.partnersCount > 1 ? 's' : ''}` : 'Promoteurs, DJ, amis : un lien et une page de stats chacun';
     case 'promocodes': return r.promoCodes > 0 ? `${r.promoCodes} code${r.promoCodes > 1 ? 's' : ''} actif${r.promoCodes > 1 ? 's' : ''}` : 'Aucun code';
     case 'promoters': return 'Équipe de promoteurs';
     case 'stripe': return r.receiverStripeReady ? 'Relié' : 'À relier';
@@ -471,7 +482,7 @@ function MoneyCard({ m }: { m: NightSpaceModel }) {
       <CardTitle title="L’argent" sub="Pas de pourcentage ni de contrat : le reste se règle entre vous." />
       <div className="space-y-1.5">
         <MoneyLine label="Billets" to={name} me={toMe} />
-        <MoneyLine label="Tables VIP" to={name} me={toMe} />
+        <MoneyLine label="Tables VIP" to={(m.tablesReceiver ?? m.receiver) === 'me' ? 'Toi' : m.partner.name} me={(m.tablesReceiver ?? m.receiver) === 'me'} />
         <MoneyLine label="Remboursements" to={name} me={toMe} sub="Seul celui qui reçoit rembourse" />
         <div className="flex items-center justify-between gap-2 px-1 py-1.5">
           <span style={{ color: T2, fontSize: 12.5 }}>Compte bancaire</span>
@@ -506,6 +517,12 @@ function MoneyLine({ label, to, me, sub }: { label: string; to: string; me: bool
 
 function MessagesCard({ m }: { m: NightSpaceModel }) {
   const opsMine = m.holders.operations !== 'partner';
+  if (!m.peek) {
+    const venueName = m.me.side === 'venue' ? m.me.name : m.partner.name;
+    const orgName = m.me.side === 'organizer' ? m.me.name : m.partner.name;
+    // Le vrai fil (il a son propre cadre et son titre).
+    return <CollabMessageThread eventId={m.eventId} authorRole={m.me.side} venueLabel={venueName} organizerLabel={orgName} compact />;
+  }
   return (
     <OrgCard className="p-4 sm:p-5">
       <CardTitle title="Messages" sub={`Entre toi et ${m.partner.name}, sur cette soirée.`} right={m.unread > 0 ? <OrgPill tone="default">{m.unread} nouveau</OrgPill> : undefined} />
@@ -543,11 +560,11 @@ function Bubble({ who, text, when, mine = false }: { who: string; text: string; 
 
 function MoreOptions({ m, open, onToggle }: { m: NightSpaceModel; open: boolean; onToggle: () => void }) {
   const creator = m.creator === 'me';
-  const rows: { Icon: LucideIcon; title: string; sub: string; who?: string }[] = [
+  const rows: { Icon: LucideIcon; title: string; sub: string; who?: string; href?: string }[] = [
     { Icon: Settings2, title: 'Changer qui s’occupe de quoi', sub: 'Opérations et Promotion', who: creator ? undefined : `Réservé à ${m.partner.name}` },
     { Icon: Banknote, title: 'Changer qui reçoit l’argent', sub: 'Possible tant que rien n’est vendu', who: creator ? undefined : `Réservé à ${m.partner.name}` },
     { Icon: UserPlus, title: 'Ajouter une autre organisation', sub: 'Co-organisation à trois ou plus, avec un accord de partage et des virements' },
-    { Icon: FileSignature, title: 'Passer par un contrat Yuno', sub: 'Pourcentages signés, barème sur le CA, décompte de fin de soirée, virements suivis' },
+    { Icon: FileSignature, title: 'Passer par un contrat Yuno', sub: 'Pourcentages signés, barème sur le CA, décompte de fin de soirée, virements suivis', href: '?classic=1' },
     { Icon: Pause, title: 'Mettre en pause ou arrêter la collaboration', sub: 'Demande envoyée à l’autre partie' },
   ];
   return (
@@ -560,8 +577,8 @@ function MoreOptions({ m, open, onToggle }: { m: NightSpaceModel; open: boolean;
       </button>
       {open && (
         <div className="px-2 pb-2">
-          {rows.map(({ Icon, title, sub, who }) => (
-            <button key={title} type="button" disabled={!!who}
+          {rows.map(({ Icon, title, sub, who, href }) => (
+            <button key={title} type="button" disabled={!!who} onClick={href ? () => { window.location.search = href.slice(1); } : undefined}
               className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[rgb(var(--ink)/0.03)] disabled:cursor-default">
               <Icon className="mt-0.5 h-4 w-4 flex-none" style={{ color: T3 }} />
               <span className="min-w-0 flex-1">
