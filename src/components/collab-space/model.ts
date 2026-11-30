@@ -71,6 +71,8 @@ export interface NightSpaceModel {
   /** Ce qui sort du cas courant : rangé sous « Plus d'options ». */
   advanced: { yunoContract: boolean; tiered: boolean; transfers: number; otherOrgs: string[] };
   unread: number;
+  /** Les chiffres d'appel des Analyses de la soirée (mêmes pour les deux parties). */
+  insight?: { visits: number; visitsToday: number; conversion: number; topSource: string; newPct: number; returning: number; freeCame: string };
   /** Ce que montrent les volets de lecture (prototype : données d'exemple). */
   peek?: import('./peekModel').PeekData;
 }

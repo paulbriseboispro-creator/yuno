@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Armchair, Banknote, Check, ChevronDown, Circle, Clock, ConciergeBell, Copy, ExternalLink,
   Eye, FileSignature, Handshake, Link2, Megaphone, MessageSquare, Pause, Percent, Send, Settings2, ScanLine, Ticket,
-  TriangleAlert, Users, BarChart3, UserPlus, LayoutTemplate, ListChecks,
+  TriangleAlert, Users, BarChart3, Euro, MousePointerClick, ArrowUpRight, UserPlus, LayoutTemplate, ListChecks,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -12,6 +12,7 @@ import {
 import { PartyAvatar } from '@/components/coorg/coorgUi';
 import { collabEventHref, collabToolHref, collabToolPaths, type CollabTool } from '@/lib/collabTrail';
 import { TICKETS_MARKETING_LIVE } from '@/lib/ticketsMarketing';
+import { tixRoutes } from '@/tickets/analytics/routes';
 import { ToolPeek } from './ToolPeek';
 import {
   PHASES, SET_TOOLS, buildTodo, iHandle, myOpenTodo, partnerOpenTodo,
@@ -59,6 +60,7 @@ export function CollabNightSpace({ m, surface = 'console' }: { m: NightSpaceMode
       {surface === 'console' && <Header m={m} />}
       <NowCard m={m} />
       <KpiRow m={m} />
+      {surface === 'console' && <AnalyticsCard m={m} />}
       <div className="lg:hidden">{money}</div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
@@ -103,7 +105,8 @@ function Header({ m }: { m: NightSpaceModel }) {
             </div>
           </div>
         </div>
-        <div className="flex flex-none gap-2">
+        <div className="flex flex-none flex-wrap gap-2">
+          <OrgButton size="sm" href={analysesHref(m, 'sales')}><BarChart3 className="h-3.5 w-3.5" /> Analyses</OrgButton>
           <OrgButton size="sm"><Copy className="h-3.5 w-3.5" /> Copier le lien</OrgButton>
           <OrgButton size="sm"><ExternalLink className="h-3.5 w-3.5" /> Voir la page</OrgButton>
         </div>
@@ -227,6 +230,48 @@ function Kpi({ label, value, hint, delta, accent }: { label: string; value: Reac
         {delta && <span style={{ color: POS, fontSize: 12, fontWeight: 620 }}>{delta}</span>}
       </div>
       {hint && <p className="mt-0.5" style={{ color: T3, fontSize: 12 }}>{hint}</p>}
+    </OrgCard>
+  );
+}
+
+// ─── Analyses de la soirée (la vraie page, pour les deux) ──────────────────
+
+type AnaTab = 'sales' | 'traffic' | 'partners' | 'community' | 'guestlist';
+
+function analysesHref(m: NightSpaceModel, tab: AnaTab): string {
+  const base = m.me.side === 'venue' ? '/owner' : '/organizer-app';
+  return collabToolHref(`${tixRoutes(base)[tab]}?e=${m.eventId}`, { eventId: m.eventId, title: m.title, tool: 'analytics' });
+}
+
+function AnalyticsCard({ m }: { m: NightSpaceModel }) {
+  const s = m.sales;
+  const i = m.insight;
+  const tiles: { tab: AnaTab; Icon: LucideIcon; title: string; q: string; value: string; hint: string }[] = [
+    { tab: 'sales', Icon: Euro, title: 'Ventes', q: 'Combien, à quel rythme ?', value: eur.format(s.tickets.revenue + s.tables.revenue), hint: 'Courbe jour par jour, tarifs, tables' },
+    { tab: 'traffic', Icon: MousePointerClick, title: 'Trafic', q: 'D’où viennent les visiteurs ?', value: i ? `${num.format(i.visits)} visites` : '—', hint: i ? `${i.conversion.toLocaleString('fr-FR')} % achètent · 1re source : ${i.topSource}` : '' },
+    { tab: 'partners', Icon: Handshake, title: 'Qui fait vendre', q: 'Liens, partenaires, promoteurs', value: m.peek ? `${m.peek.partners.length + m.peek.links.length} sources` : '—', hint: 'Classés par ventes' },
+    { tab: 'community', Icon: Users, title: 'Qui achète', q: 'Nouveaux ou habitués ?', value: i ? `${i.newPct} % nouveaux` : '—', hint: i ? `${num.format(i.returning)} déjà venus` : '' },
+    { tab: 'guestlist', Icon: ListChecks, title: 'Gratuits', q: 'Guest list et entrées gratuites', value: `${num.format(s.guestlist.count)} inscrits`, hint: i?.freeCame ?? '' },
+  ];
+  return (
+    <OrgCard className="p-4 sm:p-5">
+      <CardTitle title="Analyses de la soirée" sub={`Les mêmes chiffres pour toi et ${m.partner.name} : ventes, trafic, argent, clients. S’ouvrent dans un nouvel onglet.`}
+        right={<OrgButton size="sm" href={analysesHref(m, 'sales')}>Tout voir <ExternalLink className="h-3 w-3" style={{ color: T3 }} /></OrgButton>} />
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
+        {tiles.map(({ tab, Icon, title, q, value, hint }) => (
+          <a key={tab} href={analysesHref(m, tab)} target="_blank" rel="noreferrer"
+            className="group flex min-w-0 flex-col rounded-xl px-3.5 py-3 transition-colors hover:bg-[rgb(var(--ink)/0.05)]"
+            style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
+            <span className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5" style={{ color: T1, fontSize: 13, fontWeight: 640 }}><Icon className="h-3.5 w-3.5" style={{ color: RED }} /> {title}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100" style={{ color: T3 }} />
+            </span>
+            <span className="mt-0.5 truncate" style={{ color: T3, fontSize: 11.5 }}>{q}</span>
+            <span className="mt-2 truncate tabular-nums" style={{ color: T1, fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em' }}>{value}</span>
+            {hint && <span className="truncate" style={{ color: T3, fontSize: 11.5 }}>{hint}</span>}
+          </a>
+        ))}
+      </div>
     </OrgCard>
   );
 }
@@ -357,7 +402,6 @@ function SalesCard({ m, surface }: { m: NightSpaceModel; surface: 'console' | 'g
         <div className="mt-3 flex flex-wrap gap-2">
           <OrgButton size="sm" to={collabEventHref(side, m.eventId, 'sales')}>Toutes les ventes <ArrowRight className="h-3.5 w-3.5" /></OrgButton>
           <OrgButton size="sm" to={collabEventHref(side, m.eventId, 'partners')}><Users className="h-3.5 w-3.5" /> Qui fait vendre ?</OrgButton>
-          <OrgButton size="sm" href={collabToolPaths(side, m.eventId).analytics ?? undefined}><BarChart3 className="h-3.5 w-3.5" /> Analyses de la soirée <ExternalLink className="h-3 w-3" style={{ color: T3 }} /></OrgButton>
         </div>
       )}
     </OrgCard>

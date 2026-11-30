@@ -104,3 +104,12 @@ sans commission) sont de la gestion / du marketing, pas des opérations. Outil �
 CA seulement si le pro l'a rendu visible, page de stats ouverte ou jamais ouverte (captures 21, 22). « Ouvrir » mène à
 l'onglet « Partenaires » des liens de la soirée : cet onglet doit devenir adressable (`useTabParam`) à l'implémentation.
 Les promoteurs Yuno (avec commission) restent un outil à part, caché tant que le marketing est en pause.
+
+## 30/11 — Paul : où sont les Analyses de la soirée ?
+Carte « Analyses de la soirée » juste sous les trois chiffres, pour les DEUX parties : cinq entrées vers la vraie page
+Yuno Tickets › Analyses de cette soirée (`…/analyses/<onglet>?e=<soirée>`, nouvel onglet avec le fil de la
+collaboration) — Ventes, Trafic, Qui fait vendre, Qui achète, Gratuits — chacune avec sa question et un chiffre
+d'appel, plus « Tout voir ». Bouton « Analyses » aussi dans l'en-tête. Captures 23, 24.
+Serveur à faire (rappel) : le club partenaire doit voir les montants de la soirée dans les Analyses (porte
+`analytics_scope_gate` / `_tix_money_gate`), sinon il verra 0 € (décision 6 du bilan). La carte lit les chiffres
+d'appel dans la même lecture que la page (`get_collab_night_space`).
