@@ -236,7 +236,7 @@ function Kpi({ label, value, hint, delta, accent }: { label: string; value: Reac
 
 // ─── Analyses de la soirée (la vraie page, pour les deux) ──────────────────
 
-type AnaTab = 'sales' | 'traffic' | 'partners' | 'community' | 'guestlist';
+type AnaTab = 'sales' | 'traffic' | 'guestlist';
 
 function analysesHref(m: NightSpaceModel, tab: AnaTab): string {
   const base = m.me.side === 'venue' ? '/owner' : '/organizer-app';
@@ -249,15 +249,13 @@ function AnalyticsCard({ m }: { m: NightSpaceModel }) {
   const tiles: { tab: AnaTab; Icon: LucideIcon; title: string; q: string; value: string; hint: string }[] = [
     { tab: 'sales', Icon: Euro, title: 'Ventes', q: 'Combien, à quel rythme ?', value: eur.format(s.tickets.revenue + s.tables.revenue), hint: 'Courbe jour par jour, tarifs, tables' },
     { tab: 'traffic', Icon: MousePointerClick, title: 'Trafic', q: 'D’où viennent les visiteurs ?', value: i ? `${num.format(i.visits)} visites` : '—', hint: i ? `${i.conversion.toLocaleString('fr-FR')} % achètent · 1re source : ${i.topSource}` : '' },
-    { tab: 'partners', Icon: Handshake, title: 'Qui fait vendre', q: 'Liens, partenaires, promoteurs', value: m.peek ? `${m.peek.partners.length + m.peek.links.length} sources` : '—', hint: 'Classés par ventes' },
-    { tab: 'community', Icon: Users, title: 'Qui achète', q: 'Nouveaux ou habitués ?', value: i ? `${i.newPct} % nouveaux` : '—', hint: i ? `${num.format(i.returning)} déjà venus` : '' },
     { tab: 'guestlist', Icon: ListChecks, title: 'Gratuits', q: 'Guest list et entrées gratuites', value: `${num.format(s.guestlist.count)} inscrits`, hint: i?.freeCame ?? '' },
   ];
   return (
     <OrgCard className="p-4 sm:p-5">
-      <CardTitle title="Analyses de la soirée" sub={`Les mêmes chiffres pour toi et ${m.partner.name} : ventes, trafic, argent, clients. S’ouvrent dans un nouvel onglet.`}
+      <CardTitle title="Analyses de la soirée" sub={`Toute la soirée, les mêmes chiffres pour toi et ${m.partner.name}. S’ouvrent dans un nouvel onglet. Ce que chacun apporte : « Qui fait vendre ? », sous la vente.`}
         right={<OrgButton size="sm" href={analysesHref(m, 'sales')}>Tout voir <ExternalLink className="h-3 w-3" style={{ color: T3 }} /></OrgButton>} />
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid gap-2.5 sm:grid-cols-3">
         {tiles.map(({ tab, Icon, title, q, value, hint }) => (
           <a key={tab} href={analysesHref(m, tab)} target="_blank" rel="noreferrer"
             className="group flex min-w-0 flex-col rounded-xl px-3.5 py-3 transition-colors hover:bg-[rgb(var(--ink)/0.05)]"

@@ -113,3 +113,13 @@ d'appel, plus « Tout voir ». Bouton « Analyses » aussi dans l'en-tête. Capt
 Serveur à faire (rappel) : le club partenaire doit voir les montants de la soirée dans les Analyses (porte
 `analytics_scope_gate` / `_tix_money_gate`), sinon il verra 0 € (décision 6 du bilan). La carte lit les chiffres
 d'appel dans la même lecture que la page (`get_collab_night_space`).
+
+## 30/11 — Destinations vérifiées, carte réduite à 3 tuiles (choix de Paul)
+Destinations réelles capturées (`maquette/captures-espace-v3/destinations/`, compte organisateur démo, soirée collab
+Amore Night du 2 déc.) : Ventes, Trafic, Gratuits couvrent TOUTE la soirée ; l'onglet Partenaires (« Qui vend pour
+moi ? ») et Communauté (« Qui sont mes clients ? ») ne montrent que les données de celui qui regarde : retirés de la
+carte. « Qui fait vendre ? » = le tableau de la collaboration (une ligne par partie), lien sous « Où en est la vente ».
+« En direct » : vérifié sur main (= prod) — il n'est plus sur l'accueil de la Console, mais reste un onglet des
+Analyses et une sous-entrée du menu Analyses (`app-shared.tsx` l. 81, commit 022fa3f7). Pas mis sur la page de la
+soirée. Le retirer du menu Analyses est une décision à part.
+Carte finale : Ventes, Trafic, Gratuits (capture 23, 24).
