@@ -172,3 +172,10 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
 - Paul : « supprime des restes de l'ancienne version si ça gêne la nouvelle ». Rien ne gêne encore : l'ancienne page ne
   sert plus qu'aux soirées à contrat. Ce qui gênera au lot 3 : les cartes du hub qui envoient une co-organisation sur
   `/coorg/<id>` (deux pages pour une soirée) et les quatre boîtes « à traiter ». Elles seront retirées avec le hub.
+
+## 30/11 — Pause demandée par Paul (lot 2 en cours)
+- Lot 1 relu et corrigé (commit 79578043) : types, lint, 2 479 tests, build OK ; clics vérifiés sur la démo.
+- Lot 2 commencé : `useToolPeek.ts` (lecture des huit volets sur la base) écrit, compile. Reste à faire à la reprise :
+  brancher `ToolPeek` sur ces données (props `data` partielles + chargement), plan de salle réel via
+  `CollabTablesPreview` (sans bandeau ni réservations), volet Porte sans équipe (lot 5), Liens = une ligne par partie,
+  Partenaires sans « ajouté par » ni « page de stats » tant que la base ne les rend pas, puis vérifier deux côtés.
