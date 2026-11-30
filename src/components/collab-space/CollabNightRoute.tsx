@@ -1,4 +1,5 @@
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { collabEventHref } from '@/lib/collabTrail';
 import { Loader2 } from 'lucide-react';
 import CollabEventDetail from '@/components/collab/CollabEventDetail';
 import { OwnerHeader } from '@/components/OwnerHeader';
@@ -34,6 +35,11 @@ export function CollabNightRoute({ side }: { side: Side }) {
     )
     : <OrgPage className="mx-auto w-full max-w-[1680px] sm:px-6 lg:px-8">{child}</OrgPage>;
 
+  // Anciens liens (`?tab=tickets|tables|guestlist|invoices`, alertes déjà émises) : les listes vivent dans « Ventes ».
+  const legacyTab = params.get('tab');
+  if (eventId && legacyTab && ['guestlist', 'tickets', 'tables', 'invoices'].includes(legacyTab)) {
+    return <Navigate replace to={`${collabEventHref(side, eventId, 'sales')}?tab=${legacyTab}`} />;
+  }
   if (bench) return chrome(<CollabNightSpace m={bench} />);
   if (classicAsked || q.data?.classic || q.data?.notFound || q.isError) return <CollabEventDetail viewerRole={side} />;
   if (!q.data?.model) {

@@ -2078,7 +2078,15 @@ function EventCard({ event, onEdit, onDelete, onToggle, onToggleTicketing, onTog
   organizerUserId: string | null;
 }) {
   const [showPresetPanel, setShowPresetPanel] = useState(false);
-  const [showLinks, setShowLinks] = useState(false);
+  // `?links=<soirée>&linkstab=partners` (page d'une soirée partagée, outils « Liens » et
+  // « Partenaires ») : ouvre les liens de CETTE soirée, sur le bon onglet.
+  const linksParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const openLinksHere = linksParam?.get('links') === event.id;
+  const [showLinks, setShowLinks] = useState(openLinksHere);
+  const linksCardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (openLinksHere) linksCardRef.current?.scrollIntoView({ block: 'center' });
+  }, [openLinksHere]);
   const [selectedPresetId, setSelectedPresetId] = useState('');
   const [showGuestListPanel, setShowGuestListPanel] = useState(false);
   const [selectedGuestPresetId, setSelectedGuestPresetId] = useState('');
@@ -2511,7 +2519,7 @@ function EventCard({ event, onEdit, onDelete, onToggle, onToggleTicketing, onTog
 
       {/* Tracked links — per-channel links + click/conversion/revenue attribution */}
       {!isPast && (
-        <div className="px-5 pb-5">
+        <div className="px-5 pb-5" ref={linksCardRef}>
           <button
             type="button"
             onClick={() => setShowLinks((v) => !v)}
@@ -2540,6 +2548,7 @@ function EventCard({ event, onEdit, onDelete, onToggle, onToggleTicketing, onTog
                   targetKind="event"
                   eventId={event.id}
                   eventTitle={event.title}
+                  initialTab={openLinksHere && linksParam?.get('linkstab') === 'partners' ? 'partners' : 'channels'}
                 />
               </motion.div>
             )}

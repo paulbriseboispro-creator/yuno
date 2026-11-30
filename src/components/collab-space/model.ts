@@ -41,7 +41,8 @@ export interface Readiness {
   doorStaff: number | null;
   pageComplete: boolean;
   lineupCount: number;
-  links: number;
+  /** null = la Promotion est à l'autre partie : ses liens ne se lisent pas d'ici. */
+  links: number | null;
   promoCodes: number;
   /** Le compte bancaire (Stripe) de celui qui reçoit l'argent. */
   receiverStripeReady: boolean;
@@ -76,6 +77,8 @@ export interface NightSpaceModel {
   unread: number;
   /** Partenaires faits à la main (liens partenaires) visibles par la partie qui regarde. */
   partnersCount?: number;
+  /** Collaboration mise en pause (demande acceptée). */
+  paused?: boolean;
   /** Les chiffres d'appel des Analyses de la soirée (mêmes pour les deux parties). */
   insight?: { visits: number; visitsToday: number; conversion: number; topSource: string; newPct: number; returning: number; freeCame: string };
   /** Le soir J : la porte et les ventes en direct. */
@@ -158,8 +161,15 @@ export function dailyHolder(m: Pick<NightSpaceModel, 'holders'>, set: SetKey): H
  */
 export function buildTodo(m: NightSpaceModel): TodoItem[] {
   const r = m.readiness;
-  const opsOwner: 'me' | 'partner' = m.holders.operations === 'partner' ? 'partner' : 'me';
-  const promoOwner: 'me' | 'partner' = m.holders.promotion === 'partner' ? 'partner' : 'me';
+  // « Les deux » : la tâche revient à qui la fait d'habitude (le club les opérations, l'organisateur la promotion).
+  const ownerOf = (set: SetKey): 'me' | 'partner' => {
+    const h = m.holders[set];
+    if (h !== 'both') return h;
+    const natural = set === 'operations' ? 'venue' : 'organizer';
+    return m.me.side === natural ? 'me' : 'partner';
+  };
+  const opsOwner = ownerOf('operations');
+  const promoOwner = ownerOf('promotion');
   const items: TodoItem[] = [];
   if (m.phase === 'after') return items;
 
@@ -192,10 +202,10 @@ export function buildTodo(m: NightSpaceModel): TodoItem[] {
     detail: r.pageComplete ? `Affiche, description, line-up (${r.lineupCount})` : 'Affiche, description, line-up.',
     cta: 'Modifier la page', tool: 'page',
   });
-  items.push({
+  if (r.links !== null) items.push({
     key: 'links', set: 'promotion', owner: promoOwner, done: r.links > 0,
     label: promoOwner === 'me' ? 'Partager la soirée' : `${m.partner.name} partage la soirée`,
-    detail: r.links > 0 ? `${r.links} lien${r.links > 1 ? 's' : ''} de partage suivis` : 'Un lien suivi par réseau, pour savoir ce qui fait vendre.',
+    detail: (r.links ?? 0) > 0 ? `${r.links} lien${(r.links ?? 0) > 1 ? 's' : ''} de partage suivis` : 'Un lien suivi par réseau, pour savoir ce qui fait vendre.',
     cta: 'Mes liens de partage', tool: 'links',
   });
   if (r.doorStaff !== null) items.push({

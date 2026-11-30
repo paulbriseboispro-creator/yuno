@@ -41,7 +41,7 @@ export function useCollabNightSpace(eventId: string | undefined, side: Side, sco
     staleTime: 30_000,
     queryFn: async () => {
       const { data: ev } = await supabase.from('events')
-        .select('id, title, description, poster_url, start_at, end_at, visibility, location_name, location_city, venue_id, partner_venue_id, organizer_user_id, partner_organizer_id, event_mode, collab_responsibilities, revenue_split_rules')
+        .select('id, title, description, poster_url, start_at, end_at, visibility, location_name, location_city, venue_id, partner_venue_id, organizer_user_id, partner_organizer_id, event_mode, collab_responsibilities, revenue_split_rules, collab_paused_at')
         .eq('id', eventId as string)
         .maybeSingle();
       const none: NightSpaceResult = { model: null, classic: false, notFound: true, partnerIds: { venueId: null, orgId: null } };
@@ -139,7 +139,8 @@ export function useCollabNightSpace(eventId: string | undefined, side: Side, sco
           doorStaff: null,
           pageComplete: !!ev.poster_url && !!ev.description && lineup > 0,
           lineupCount: lineup,
-          links: links.filter((l) => !l.partner_name).length,
+          // Les liens de la RLS sont ceux de l'équipe qui regarde : ils ne disent rien de ceux de l'autre partie.
+          links: rel(design) === 'partner' ? null : links.filter((l) => !l.partner_name).length,
           promoCodes: 0,
           receiverStripeReady: ticketsReady,
           tablesOnSite: false,
@@ -147,6 +148,7 @@ export function useCollabNightSpace(eventId: string | undefined, side: Side, sco
         advanced: { yunoContract: false, tiered: false, transfers: 0, otherOrgs: presenters.filter((p) => p.role === 'cohost').map((p) => p.name) },
         unread: 0,
         partnersCount: links.filter((l) => !!l.partner_name).length,
+        paused: !!ev.collab_paused_at,
       };
       return { model, classic: false, notFound: false, partnerIds };
     },

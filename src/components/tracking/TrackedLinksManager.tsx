@@ -28,6 +28,8 @@ export type TrackedOwnerKind = 'venue' | 'organizer' | 'promoter' | 'dj';
 export type TrackedTargetKind = 'event' | 'venue' | 'organizer' | 'guestlist';
 
 interface TrackedLinksManagerProps {
+  /** Onglet ouvert d'office (page d'une soirée partagée, outil « Partenaires »). */
+  initialTab?: 'channels' | 'partners';
   ownerKind: TrackedOwnerKind;
   /** venue text id — required when ownerKind === 'venue' */
   venueId?: string | null;
@@ -83,7 +85,7 @@ const CHANNEL_NAMES: Record<string, string> = {
 const PUBLIC_BASE_URL = (import.meta.env.VITE_APP_BASE_URL as string | undefined) || 'https://yunoapp.eu';
 
 export default function TrackedLinksManager(props: TrackedLinksManagerProps) {
-  const { ownerKind, venueId, organizerUserId, promoterId, djId, targetKind, eventId, targetVenueId, guestListId, eventTitle } = props;
+  const { ownerKind, venueId, organizerUserId, promoterId, djId, targetKind, eventId, targetVenueId, guestListId, eventTitle, initialTab } = props;
   const { t, language } = useLanguage();
   // Une guest list est gratuite : « ventes » et « CA » n'ont pas de sens, la
   // conversion utile est le nombre d'inscrits.
@@ -91,7 +93,7 @@ export default function TrackedLinksManager(props: TrackedLinksManagerProps) {
   // Liens partenaires : un club ou un organisateur branche une personne sur
   // CETTE soirée, avec sa page de stats (migration 20261017200000).
   const partnersEnabled = targetKind === 'event' && !!eventId && (ownerKind === 'venue' || ownerKind === 'organizer');
-  const [tab, setTab] = useState<'channels' | 'partners'>('channels');
+  const [tab, setTab] = useState<'channels' | 'partners'>(initialTab ?? 'channels');
   const [partnerMeta, setPartnerMeta] = useState<Record<string, PartnerMeta>>({});
   const [partnerDialogOpen, setPartnerDialogOpen] = useState(false);
   const [partnerEditing, setPartnerEditing] = useState<PartnerLinkRow | null>(null);

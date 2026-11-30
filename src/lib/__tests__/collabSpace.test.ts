@@ -33,4 +33,19 @@ describe('espace de collaboration v3', () => {
     expect(nightTurn({ ...done, readiness: { ...done.readiness, tablePacks: 2, tableZonesOnPlan: true, doorStaff: 3 } })).toBe('ready');
     expect(nightTurn({ ...base, phase: 'after' })).toBe('done');
   });
+
+  it('« les deux » : une tâche revient à qui la fait d’habitude, jamais aux deux à la fois', () => {
+    const both = { ...base, holders: { operations: 'both', promotion: 'both' } } as NightSpaceModel;
+    const org = buildTodo(both);
+    const club = buildTodo({ ...both, me: base.partner, partner: base.me, creator: 'partner' });
+    const owner = (t: ReturnType<typeof buildTodo>, k: string) => t.find((i) => i.key === k)?.owner;
+    expect(owner(org, 'tables')).toBe('partner');
+    expect(owner(club, 'tables')).toBe('me');
+    expect(owner(org, 'links')).toBe('me');
+    expect(owner(club, 'links')).toBe('partner');
+  });
+  it('ce que la base ne dit pas (liens de l’autre, équipe de porte) ne devient pas une tâche', () => {
+    const t = buildTodo({ ...base, readiness: { ...base.readiness, links: null, doorStaff: null } });
+    expect(t.some((i) => i.key === 'links' || i.key === 'door')).toBe(false);
+  });
 });
