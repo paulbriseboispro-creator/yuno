@@ -2729,8 +2729,8 @@ veut sur une soirée, l'acceptation vaut accord. Règles intouchables :
 
 - **Une seule porte : `event_cohosts`, avec un RÔLE.** `role = 'principal'` =
   le LIEU (club invité par une orga qui mène) ou l'ORGANISATEUR (orga invitée
-  par un club qui mène) ; un seul par soirée publique
-  (`_collab_principal_blocker`). À l'acceptation,
+  par un club qui mène) ; un seul par soirée, publique ou PRIVÉE depuis le 01/12
+  (`_collab_principal_blocker`, migration `20261231100000` : une collaboration se prépare en lien privé, sans annonce aux abonnés). À l'acceptation,
   `respond_event_cohost_invitation` → `_collab_promote_principal` rattache la
   partie (`partner_venue_id` / `partner_organizer_id`, `event_mode`,
   responsabilités du mode), applique `principal_terms` (« réglé entre vous » =

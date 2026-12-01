@@ -67,7 +67,7 @@ export function CollabPartnerBlock({
     return () => { cancelled = true; clearTimeout(h); };
   }, [query, emailMode, kind, excludeKeys]);
 
-  // Un choix « compte complet » impossible (soirée privée) retombe sur l'espace invité.
+  // Un choix « compte complet » impossible (place déjà prise) retombe sur l'espace invité.
   useEffect(() => {
     if (!kinds.full && kinds.guest) setEmailChoice('guest');
   }, [kinds.full, kinds.guest]);
@@ -198,8 +198,8 @@ export function CollabPartnerBlock({
     return (
       <p style={{ color: T3, fontSize: 12, lineHeight: 1.5 }}>
         {isClub
-          ? t('Une soirée privée n’a pas de club partenaire.', 'A private event has no partner club.', 'Un evento privado no tiene club socio.')
-          : t('Une soirée privée n’a pas d’organisateur partenaire.', 'A private event has no partner organizer.', 'Un evento privado no tiene organizador socio.')}
+          ? t('Cette soirée a déjà son club partenaire.', 'This event already has its partner club.', 'Este evento ya tiene su club socio.')
+          : t('Cette soirée a déjà son organisateur partenaire.', 'This event already has its partner organizer.', 'Este evento ya tiene su organizador socio.')}
       </p>
     );
   }

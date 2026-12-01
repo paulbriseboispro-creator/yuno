@@ -69,7 +69,7 @@ export function InviteToEventStep({ eventId, scope, settingsHref, onBack, onDone
 
   const linked = lead === 'organizer' ? ev.partner_venue_id : ev.partner_organizer_id;
   const ctx: InviteContext = {
-    lead, principalOpen: ev.event_kind !== 'private_event' && !linked,
+    lead, principalOpen: !linked,
     hostOpen: lead === 'organizer' && !ev.partner_venue_id,
   };
   const v3 = !linked && ctx.principalOpen;

@@ -244,9 +244,9 @@ export default function OwnerEvents() {
 
   const lead = isOrganizerScope ? 'organizer' as const : 'venue' as const;
   const linkedPartnerId = isOrganizerScope ? partnerVenueId : partnerOrganizerId;
-  // Un lieu / un organisateur ne s'invite que sur une soirée publique qui n'en a pas encore.
+  // Un lieu / un organisateur s'invite sur une soirée qui n'en a pas encore, publique comme privée.
   const inviteCtx: InviteContext = {
-    lead, principalOpen: eventKind === 'public_event' && !linkedPartnerId && !liveContract,
+    lead, principalOpen: !linkedPartnerId && !liveContract,
     // Espace invité d'un club par email : soirée d'organisation sans club Yuno pour lieu.
     hostOpen: isOrganizerScope && !partnerVenueId,
   };
@@ -263,7 +263,7 @@ export default function OwnerEvents() {
   useEffect(() => {
     if (!collectorsTouched) setCollectorsState(defaultExternalCollectors(principalMode));
   }, [principalMode, collectorsTouched]);
-  // Passée en privé, la soirée perd son lieu / organisateur invité : il redevient partenaire.
+  // La place du lieu / de l'organisateur n'est plus libre : l'invité en attente redevient partenaire.
   useEffect(() => {
     if (inviteCtx.principalOpen || !principalDraft) return;
     // Un club par email ne peut plus devenir le lieu : il garde l'espace invité (s'il le peut).
