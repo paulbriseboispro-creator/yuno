@@ -218,7 +218,7 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
 - Écart à trancher avec Paul : la maquette promettait 4 onglets à l'invité, il en a 5 (« Mes liens » gardé : ce sont
   ses liens suivis, il en a besoin).
 
-## 01/12 — Lot 5 écrit et répété (NON appliqué : attend le go de Paul)
+## 01/12 — Lot 5 : migration APPLIQUÉE en prod (go de Paul), front sur la branche
 - Migration `20261230100000_collab_night_space.sql` :
   - `get_collab_night_space(soirée)` : UNE lecture pour la page (soirée, parties, ventes en CA club de fees.ts,
     préparation des DEUX parties — liens et équipe de porte comptés par partie —, compte bancaire de l'encaisseur,
@@ -243,3 +243,7 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
   qui change « qui s'occupe de quoi » / qui encaisse, les montants de la soirée pour le club partenaire dans les
   Analyses, « page de stats ouverte » d'un partenaire (la base ne l'enregistre pas), refus à la porte (pas gardés
   en base : la ligne se tait).
+- 01/12, go de Paul : migration appliquée en prod (API, ligne `20261230100000` dans `schema_migrations`, cache de l'API
+  rechargé ; anon n'a pas le droit d'exécuter). Smoke rejoué sur les vraies fonctions : mêmes chiffres, inconnu refusé,
+  ~50 ms. Page vérifiée SANS simulation (`get_collab_night_space` et `…_peek` répondent 200) :
+  `captures-espace-v3/lot5/vrai-*.png`. Le front de l'espace v3 n'est pas encore en ligne (branche non fusionnée).
