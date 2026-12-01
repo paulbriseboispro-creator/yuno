@@ -247,3 +247,15 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
   rechargé ; anon n'a pas le droit d'exécuter). Smoke rejoué sur les vraies fonctions : mêmes chiffres, inconnu refusé,
   ~50 ms. Page vérifiée SANS simulation (`get_collab_night_space` et `…_peek` répondent 200) :
   `captures-espace-v3/lot5/vrai-*.png`. Le front de l'espace v3 n'est pas encore en ligne (branche non fusionnée).
+
+## 01/12 — Lot 6 fait : trois langues, mode d'emploi, assistant, règles
+- Décision de Paul : « Refaire cette soirée ensemble » retiré (l'organisateur refait le réglage). Bancs du prototype
+  supprimés (`?v3=`, `/invite/v3`, données d'exemple) : la page lit la vraie base.
+- Trois langues sur tout l'espace (page, soir J, bilan, volets, hub, chargement) : `useCs()` (`i18n.ts`) et fonctions
+  pures (`words.ts`, `labels.ts`) ; l'espace invité suit la langue de l'accès (`CollabSpaceLang`). Vérifié en anglais
+  (bilan) et en espagnol (volet Porte) sur la vraie base : `captures-espace-v3/lot6/`.
+- « Copier le compte pour … » copie vraiment le compte de la soirée.
+- Mode d'emploi (3 langues) : `ohelp.ev.collab.s10b`, `ohelp.org.collab.s9b` (la page), `ohelp.ev.collab.s2b` (le hub).
+  Assistant : article `collab-night-page` (`console-help-articles.ts`) : redéployer `owner-assistant` à la mise en
+  ligne. `DESIGN_SYSTEM.md` §13 et `CLAUDE.md` à jour.
+- Types, lint, 1 111 tests verts. Rien de poussé.

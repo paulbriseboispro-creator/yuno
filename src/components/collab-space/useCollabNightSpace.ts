@@ -6,6 +6,7 @@ import { defaultExternalCollectors, externalCollectors, isExternalAgreement, isT
 import { holderOf } from '@/utils/collabResponsibilities';
 import { ticketRevenue, tableRevenue } from '@/utils/fees';
 import type { Holder, NightSpaceModel, Phase, Side } from './model';
+import { trFor, useCsLang, type CsLang, type Tr } from './i18n';
 
 /**
  * Le modèle d'UNE soirée partagée vu par une partie. Lot 5 : UNE lecture,
@@ -35,21 +36,23 @@ function phaseOf(startAt: string, endAt: string, selling: boolean): Phase {
 }
 
 export function useCollabNightSpace(eventId: string | undefined, side: Side, scopeId: string | null | undefined, force = false) {
+  const lang = useCsLang();
   return useQuery<NightSpaceResult>({
-    queryKey: ['collab-night-space', eventId, side, force],
+    queryKey: ['collab-night-space', eventId, side, force, lang],
     enabled: !!eventId && !!scopeId,
     staleTime: 30_000,
-    queryFn: () => loadNightSpace(eventId as string, side, force),
+    queryFn: () => loadNightSpace(eventId as string, side, force, lang),
   });
 }
 
 /** Lit une soirée partagée pour une partie (page, hub). */
-export async function loadNightSpace(eventId: string, side: Side, force = false): Promise<NightSpaceResult> {
+export async function loadNightSpace(eventId: string, side: Side, force = false, lang: CsLang = 'fr'): Promise<NightSpaceResult> {
+  const tr = trFor(lang);
   const { data, error } = await supabase.rpc('get_collab_night_space' as never, { p_event_id: eventId } as never);
-  if (error) return loadLegacy(eventId, side, force);
+  if (error) return loadLegacy(eventId, side, force, tr);
   const d = data as SpacePayload | null;
   if (!d?.ok) return { model: null, classic: false, notFound: true, partnerIds: { venueId: null, orgId: null } };
-  return fromPayload(d, side, force);
+  return fromPayload(d, side, force, tr);
 }
 
 type Money = number | string | null;
@@ -90,11 +93,10 @@ interface SpacePayload {
 }
 
 const num = (x: Money) => Number(x ?? 0);
-const KIND_LABEL = { tickets: 'billet', tables: 'table', guestlist: 'guest list' } as const;
 
 type Breakdown = { parties?: { name: string; mine: boolean; clicks: number; tickets: number; tables: number; guests: number; revenue: Money }[]; totals?: { tickets: number; tables: number; guests: number; revenue: Money } };
 
-async function fromPayload(d: SpacePayload, side: Side, force: boolean): Promise<NightSpaceResult> {
+async function fromPayload(d: SpacePayload, side: Side, force: boolean, tr: Tr): Promise<NightSpaceResult> {
   const ev = d.event;
   const clubId = ev.venue_id ?? ev.partner_venue_id;
   const orgId = ev.organizer_user_id ?? ev.partner_organizer_id;
@@ -143,7 +145,7 @@ async function fromPayload(d: SpacePayload, side: Side, force: boolean): Promise
         guestlist: (tot.guests ?? 0) - rows.reduce((a, x) => a + (x.guests ?? 0), 0),
         revenue: num(tot.revenue) - rows.reduce((a, x) => a + num(x.revenue), 0),
       };
-      if (rest.tickets + rest.tables + rest.guestlist > 0) byParty.push({ name: 'Sans lien suivi ni partenaire', me: false, clicks: 0, ...rest });
+      if (rest.tickets + rest.tables + rest.guestlist > 0) byParty.push({ name: 'unattributed', unattributed: true, me: false, clicks: 0, ...rest });
     }
   }
 
@@ -156,7 +158,7 @@ async function fromPayload(d: SpacePayload, side: Side, force: boolean): Promise
     place: [ev.location_name, ev.location_city].filter(Boolean).join(', '),
     isPublic: ev.visibility === 'public',
     me: { side, name: meP?.name ?? '', logoUrl: meP?.avatar_url ?? null, access: 'console' },
-    partner: { side: side === 'venue' ? 'organizer' : 'venue', name: partnerP?.name ?? (side === 'venue' ? 'l’organisateur' : 'le club'), logoUrl: partnerP?.avatar_url ?? null, access: 'console' },
+    partner: { side: side === 'venue' ? 'organizer' : 'venue', name: partnerP?.name ?? (side === 'venue' ? tr('l’organisateur', 'the organizer', 'el organizador') : tr('le club', 'the club', 'el club')), logoUrl: partnerP?.avatar_url ?? null, access: 'console' },
     creator: creatorSide === side ? 'me' : 'partner',
     holders: { operations: rel(ops), promotion: rel(design) },
     receiver: toSide(collectors.tickets),
@@ -189,12 +191,12 @@ async function fromPayload(d: SpacePayload, side: Side, force: boolean): Promise
     clubId,
     hideMoney: !money,
     night: d.night ? {
-      updatedAgo: `à ${hh(updated.toISOString())}`,
+      updatedAt: hh(updated.toISOString()),
       entered: d.night.entered,
       expected: d.night.expected,
       refused: null,
       byHalfHour: d.night.by_half_hour.map((x) => ({ label: x.at, n: x.n })),
-      lastScans: d.night.last_scans.map((x) => ({ name: x.name, kind: KIND_LABEL[x.kind] ?? x.kind, at: x.at, by: x.by })),
+      lastScans: d.night.last_scans.map((x) => ({ name: x.name, kind: x.kind, at: x.at, by: x.by })),
       vip: d.night.vip,
       salesTonight: num(d.night.sales_tonight),
       soldTonight: d.night.sold_tonight,
@@ -217,7 +219,7 @@ async function fromPayload(d: SpacePayload, side: Side, force: boolean): Promise
 }
 
 /** La lecture du lot 1 : en attendant que `get_collab_night_space` soit en base. */
-async function loadLegacy(eventId: string, side: Side, force: boolean): Promise<NightSpaceResult> {
+async function loadLegacy(eventId: string, side: Side, force: boolean, tt: Tr): Promise<NightSpaceResult> {
       const { data: ev } = await supabase.from('events')
         .select('id, title, description, poster_url, start_at, end_at, visibility, location_name, location_city, venue_id, partner_venue_id, organizer_user_id, partner_organizer_id, event_mode, collab_responsibilities, revenue_split_rules, collab_paused_at')
         .eq('id', eventId)
@@ -301,7 +303,7 @@ async function loadLegacy(eventId: string, side: Side, force: boolean): Promise<
         place: [ev.location_name, ev.location_city].filter(Boolean).join(', '),
         isPublic: ev.visibility === 'public',
         me: { side, name: meP?.name ?? '', logoUrl: meP?.avatar_url ?? null, access: 'console' },
-        partner: { side: side === 'venue' ? 'organizer' : 'venue', name: partnerP?.name ?? (side === 'venue' ? 'l’organisateur' : 'le club'), logoUrl: partnerP?.avatar_url ?? null, access: 'console' },
+        partner: { side: side === 'venue' ? 'organizer' : 'venue', name: partnerP?.name ?? (side === 'venue' ? tt('l’organisateur', 'the organizer', 'el organizador') : tt('le club', 'the club', 'el club')), logoUrl: partnerP?.avatar_url ?? null, access: 'console' },
         creator: creatorSide === side ? 'me' : 'partner',
         holders: { operations: rel(ops), promotion: rel(design) },
         receiver: toSide(collectors.tickets),

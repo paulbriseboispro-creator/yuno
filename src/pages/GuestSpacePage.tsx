@@ -39,6 +39,7 @@ import { MarketingTab, MoneyTab } from '@/components/guest-space/MarketingMoneyT
 import { DoorTab, InfoTab } from '@/components/guest-space/DoorInfoTabs';
 import { GuestTopBar } from '@/components/guest-space/TopBar';
 import { CollabNightSpace } from '@/components/collab-space/CollabNightSpace';
+import { CollabSpaceLang } from '@/components/collab-space/i18n';
 import { guestSpaceToModel, guestTabForTool } from '@/components/collab-space/guestModel';
 
 const ICONS: Record<GuestTab, typeof LayoutGrid> = {
@@ -299,7 +300,7 @@ export default function GuestSpacePage() {
           </div>
 
           {overview
-            ? <CollabNightSpace m={overview} surface="guest" onGuestTool={(t) => go(guestTabForTool(t))} />
+            ? <CollabSpaceLang value={lang}><CollabNightSpace m={overview} surface="guest" onGuestTool={(t) => go(guestTabForTool(t))} /></CollabSpaceLang>
             : <View {...props} />}
 
           <div className="mt-8 lg:hidden">{convert}</div>

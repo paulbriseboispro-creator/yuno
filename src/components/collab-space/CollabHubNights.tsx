@@ -8,7 +8,8 @@ import type { CollabNight } from '@/lib/collabHubNav';
 import { CollabNightCard } from '@/components/collab-hub/CollabNightCard';
 import { myOpenTodo, nightTurn, type NightSpaceModel, type SetKey, type Side } from './model';
 import { loadNightSpace } from './useCollabNightSpace';
-import { SET_META } from './CollabNightSpace';
+import { setMeta } from './labels';
+import { useCs } from './i18n';
 
 /** Au-delà, la liste garde l'ancienne pastille (une lecture serveur, `get_collab_night_space`, par soirée à venir). */
 const LIVE_READS = 20;
@@ -28,6 +29,8 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
   emptyState: ReactNode;
   onChanged: () => void;
 }) {
+  const w = useCs();
+  const { t } = w;
   const [counts, setCounts] = useState<Record<string, number>>({});
   const onCount = useCallback((key: string) => (n: number) => setCounts((c) => (c[key] === n ? c : { ...c, [key]: n })), []);
   const [showPast, setShowPast] = useState(false);
@@ -42,8 +45,8 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
   const force = import.meta.env.DEV && new URLSearchParams(window.location.search).get('force') === '1';
   const reads = useQueries({
     queries: live.map((n) => ({
-      queryKey: ['collab-night-space', n.eventId, side, force],
-      queryFn: () => loadNightSpace(n.eventId, side, force),
+      queryKey: ['collab-night-space', n.eventId, side, force, w.lang],
+      queryFn: () => loadNightSpace(n.eventId, side, force, w.lang),
       staleTime: 30_000,
     })),
   });
@@ -52,7 +55,7 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
 
   const mine = live.flatMap((n) => {
     const m = models.get(n.eventId);
-    const first = m ? myOpenTodo(m)[0] : undefined;
+    const first = m ? myOpenTodo(m, w)[0] : undefined;
     return m && first && nightTurn(m) === 'me' ? [{ n, m, first }] : [];
   });
   const total = mine.length + Object.values(counts).reduce((a, x) => a + x, 0);
@@ -62,7 +65,7 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
       <section className={total > 0 ? 'space-y-3' : 'hidden'}>
         <div className="flex items-center gap-2">
           <Inbox className="h-4 w-4" style={{ color: RED }} />
-          <h2 style={{ color: T1, fontSize: 15.5, fontWeight: 680 }}>À traiter</h2>
+          <h2 style={{ color: T1, fontSize: 15.5, fontWeight: 680 }}>{t('À traiter', 'To do', 'Pendiente')}</h2>
           <OrgPill tone="default">{total}</OrgPill>
         </div>
         {mine.length > 0 && (
@@ -76,7 +79,7 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
                   <p style={{ color: T1, fontSize: 13.5, fontWeight: 620 }}>{m.title} · {first.label}</p>
                   {first.detail && <p style={{ color: T3, fontSize: 12 }}>{first.detail}</p>}
                 </div>
-                <span className="inline-flex items-center gap-1" style={{ color: T2, fontSize: 12.5, fontWeight: 600 }}>Ouvrir la soirée <ArrowRight className="h-3.5 w-3.5" /></span>
+                <span className="inline-flex items-center gap-1" style={{ color: T2, fontSize: 12.5, fontWeight: 600 }}>{t('Ouvrir la soirée', 'Open the event', 'Abrir el evento')} <ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
             ))}
           </OrgCard>
@@ -88,9 +91,9 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
       {loading ? null : nights.length === 0 ? emptyState : (
         <>
           <section>
-            <div className="mb-2"><OrgSectionLabel>À venir ({upcoming.length})</OrgSectionLabel></div>
+            <div className="mb-2"><OrgSectionLabel>{t(`À venir (${upcoming.length})`, `Upcoming (${upcoming.length})`, `Próximos (${upcoming.length})`)}</OrgSectionLabel></div>
             {upcoming.length === 0
-              ? <p style={{ color: T3, fontSize: 12.5 }}>Aucune soirée à venir.</p>
+              ? <p style={{ color: T3, fontSize: 12.5 }}>{t('Aucune soirée à venir.', 'No upcoming events.', 'Ningún evento próximo.')}</p>
               : (
                 <div className="grid gap-2.5 xl:grid-cols-2">
                   {upcoming.map((n) => (models.has(n.eventId)
@@ -104,7 +107,7 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
               <button type="button" onClick={() => setShowPast((v) => !v)}
                 className="flex w-full cursor-pointer items-center justify-between"
                 style={{ padding: '10px 16px', borderRadius: 12, background: INNER_BG, border: `1px solid ${BORDER}`, color: T2, fontSize: 13 }}>
-                <span className="flex items-center gap-2"><Clock className="h-4 w-4" style={{ color: T3 }} /> Soirées passées <span style={{ color: T3, fontSize: 11.5 }}>{past.length}</span></span>
+                <span className="flex items-center gap-2"><Clock className="h-4 w-4" style={{ color: T3 }} /> {t('Soirées passées', 'Past events', 'Eventos pasados')} <span style={{ color: T3, fontSize: 11.5 }}>{past.length}</span></span>
                 <ChevronDown className={`h-4 w-4 transition-transform ${showPast ? 'rotate-180' : ''}`} style={{ color: T3 }} />
               </button>
               {showPast && (
@@ -122,18 +125,22 @@ export function CollabHubNights({ side, nights, loading, inboxes, emptyState, on
 
 /** Une soirée lue par l'espace v3 : la pastille dit à qui c'est le tour. */
 function NightRow({ n, m, side }: { n: CollabNight; m: NightSpaceModel; side: Side }) {
+  const w = useCs();
+  const { t, pl } = w;
+  const P = m.partner.name;
   const turn = nightTurn(m);
-  const open = myOpenTodo(m).length;
+  const open = myOpenTodo(m, w).length;
   const pill = {
-    me: { tone: 'default' as const, label: `À toi · ${open} chose${open > 1 ? 's' : ''}` },
-    partner: { tone: 'muted' as const, label: `À ${m.partner.name}` },
-    ready: { tone: 'success' as const, label: 'En vente' },
-    live: { tone: 'success' as const, label: 'En cours' },
-    done: { tone: 'muted' as const, label: 'Passée' },
+    me: { tone: 'default' as const, label: t(`À toi · ${open} ${pl(open, 'chose', 'choses')}`, `Your turn · ${open} ${pl(open, 'thing', 'things')}`, `Te toca · ${open} ${pl(open, 'cosa', 'cosas')}`) },
+    partner: { tone: 'muted' as const, label: t(`À ${P}`, `${P}’s turn`, `Le toca a ${P}`) },
+    ready: { tone: 'success' as const, label: t('En vente', 'On sale', 'A la venta') },
+    live: { tone: 'success' as const, label: t('En cours', 'Live', 'En curso') },
+    done: { tone: 'muted' as const, label: t('Passée', 'Past', 'Pasado') },
   }[turn];
-  const who = (k: SetKey) => (m.holders[k] === 'partner' ? m.partner.name : m.holders[k] === 'both' ? 'vous deux' : 'toi');
-  const when = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(n.startAt));
-  const money = (m.tablesReceiver ?? m.receiver) !== m.receiver ? 'chacun sa part' : m.receiver === 'me' ? 'toi' : m.partner.name;
+  const you = t('toi', 'you', 'tú');
+  const who = (k: SetKey) => (m.holders[k] === 'partner' ? P : m.holders[k] === 'both' ? t('vous deux', 'both of you', 'los dos') : you);
+  const when = `${w.day(n.startAt)} · ${w.hm(n.startAt)}`;
+  const money = (m.tablesReceiver ?? m.receiver) !== m.receiver ? t('chacun sa part', 'each their share', 'cada uno su parte') : m.receiver === 'me' ? you : P;
   return (
     <OrgCard className="overflow-hidden">
       <Link to={collabEventHref(side, n.eventId)} className="flex w-full items-center gap-3 p-4 transition-colors hover:bg-[rgb(var(--ink)/0.02)]">
@@ -141,10 +148,10 @@ function NightRow({ n, m, side }: { n: CollabNight; m: NightSpaceModel; side: Si
         <div className="min-w-0 flex-1">
           <p className="truncate" style={{ color: T1, fontSize: 14.5, fontWeight: 650 }}>{n.title}</p>
           <p className="truncate" style={{ color: T3, fontSize: 11.5 }}><span className="capitalize">{when}</span></p>
-          <p className="mt-1 truncate" style={{ color: T2, fontSize: 12 }}>Avec <b style={{ color: T1, fontWeight: 600 }}>{m.partner.name}</b></p>
+          <p className="mt-1 truncate" style={{ color: T2, fontSize: 12 }}>{t('Avec', 'With', 'Con')} <b style={{ color: T1, fontWeight: 600 }}>{m.partner.name}</b></p>
           <span className="mt-1.5 inline-flex sm:hidden"><OrgPill tone={pill.tone}>{pill.label}</OrgPill></span>
           <p className="truncate" style={{ color: T3, fontSize: 11.5 }}>
-            {SET_META.operations.name} : {who('operations')} · {SET_META.promotion.name} : {who('promotion')} · Argent : {money}
+            {setMeta(t, 'operations').name} : {who('operations')} · {setMeta(t, 'promotion').name} : {who('promotion')} · {t('Argent', 'Money', 'Dinero')} : {money}
           </p>
         </div>
         <div className="flex flex-none items-center gap-2">

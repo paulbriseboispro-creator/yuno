@@ -2758,6 +2758,36 @@ veut sur une soirée, l'acceptation vaut accord. Règles intouchables :
 - Reste hors périmètre : `RecurringEventsManager` choisit encore l'organisateur
   d'une série parmi les anciens partenariats.
 
+## Espace de collaboration v3 — une page par soirée partagée, la même des deux côtés (2026-12-01)
+
+Journal et décisions : `docs/audit/2026-11-29-collab-club-orga/espace-v3-AVANCEMENT.md`. Code :
+`src/components/collab-space/*`, migration `20261230100000_collab_night_space.sql` (appliquée le 01/12). Règles :
+
+- **Le modèle de Paul (30/11)** : deux ensembles seulement, **Opérations** (billetterie, guest list, tables VIP,
+  Service VIP, porte) et **Promotion** (page, liens de partage, partenaires, codes promo) ; l'argent va au créateur
+  par défaut ou à l'autre partie si on l'a choisi ; le partenaire voit toutes les ventes et les revenus ; pas de % ni
+  de contrat dans le cas courant. Le créateur garde la main sur tout (`iHandle`). Une soirée à contrat Yuno
+  (pourcentages, barème, virement) garde l'ancienne page `CollabEventDetail` (`CollabNightRoute`, `?classic=1`).
+- **Une lecture : `get_collab_night_space(soirée)`** (ventes en CA club de `fees.ts`, préparation des DEUX parties,
+  porte en direct dès 2 h avant le début, bilan après la fin) et **`get_collab_night_peek(soirée, door|links|partners)`**
+  pour ce que la RLS cache à l'autre partie. Portes = celles de `get_collab_party_breakdown` (partie principale,
+  niveau ≥ 1 ; montants au niveau argent). Noms « Prénom N. » (`_collab_short_name`), jamais e-mail ni téléphone.
+  Les chiffres doivent rester ceux de « Qui fait vendre ? » : une formule changée dans l'une se reporte dans l'autre.
+  Le front garde un repli (`loadLegacy`) tant que la fonction peut manquer.
+- **« Ouvrir » / « Voir »** : ce qu'on tient s'ouvre dans l'outil réel, nouvel onglet, sur la soirée
+  (`collabToolHref`) ; ce que tient l'autre se lit dans un volet (`ToolPeek`), qui n'écrit RIEN et renvoie au fil de
+  messages. Les Analyses de la soirée sont la vraie page d'Analyses (`?e=`), jamais recopiées.
+- **Hub** : `CollabHubNights` = UNE zone « À traiter » (ce que chaque soirée attend de toi + invitations, propositions,
+  avenants qui disent leur nombre par `onCount`) puis la liste à pastille du tour (`nightTurn`).
+- **Espace invité** : l'onglet « La soirée » rend la MÊME page (`surface="guest"`, `guestModel.ts`, aucune requête de
+  plus) dans la langue de l'accès (`CollabSpaceLang`).
+- **Trois langues** : `useCs()` (`i18n.ts`, triplets FR / EN / ES sur place, `pl` pour le pluriel), fonctions pures
+  dans `words.ts`. Un texte ajouté à l'espace passe par là.
+- **Retirés, ne pas ressusciter** : « Refaire cette soirée ensemble » (décision de Paul, 01/12 : l'organisateur refait
+  le réglage), les bancs du prototype (`?v3=`, `/invite/v3`, données d'exemple).
+- À décider (Paul) : le créateur qui change qui s'occupe de quoi / qui encaisse ; les montants de la soirée pour le
+  club partenaire dans les Analyses ; refus à la porte et « page de stats ouverte » (non enregistrés en base).
+
 ## Espace invité d'une soirée — un club ou une organisation SANS compte (2026-10-20)
 
 Nom visible **« à nommer »** par Paul (libellés provisoires « Espace invité », une

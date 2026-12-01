@@ -1,7 +1,6 @@
 /**
  * Ce que montrent les volets de lecture (« Voir ») d'une soirée partagée, outil
- * par outil, à la partie qui ne tient pas cet outil. PROTOTYPE (30/11) : à
- * l'implémentation, chaque volet lit UNE RPC gardée par la soirée.
+ * par outil, à la partie qui ne tient pas cet outil.
  */
 
 export type TicketState = 'on_sale' | 'soon' | 'sold_out' | 'hidden' | 'closed';
@@ -75,6 +74,8 @@ export interface PeekLink {
   sales: number;
   /** null = la partie qui regarde n'a pas le droit de voir les montants. */
   revenue: number | null;
+  /** Ligne qui résume tous les liens d'une partie (repli sans la lecture serveur). */
+  byParty?: boolean;
 }
 
 /** Un partenaire fait à la main (lien + page de stats, sans compte Yuno). */
