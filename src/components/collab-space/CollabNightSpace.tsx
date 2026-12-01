@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Armchair, Banknote, Check, ChevronDown, Circle, Clock, ConciergeBell, Copy, ExternalLink,
-  Eye, FileSignature, Handshake, Link2, Megaphone, MessageSquare, Pause, Percent, Send, Settings2, ScanLine, Ticket,
+  Eye, FileSignature, Handshake, Link2, Megaphone, Pause, Percent, Settings2, ScanLine, Ticket,
   TriangleAlert, Users, BarChart3, Euro, MousePointerClick, ArrowUpRight, UserPlus, LayoutTemplate, ListChecks,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -25,7 +25,6 @@ import {
   type NightSpaceModel, type SetKey, type ToolKey, type TodoItem,
 } from './model';
 
-const AMBER = 'var(--acc-f2b23c)';
 const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 const num = new Intl.NumberFormat('fr-FR');
 
@@ -89,7 +88,7 @@ export function CollabNightSpace({ m, surface = 'console', onGuestTool }: {
   return (
     <div className="space-y-4">
       {surface === 'console' && <Header m={m} />}
-      {surface === 'console' && !m.peek && <CollabActionControls eventId={m.eventId} myRole={m.me.side} isPaused={!!m.paused} requestsOnly />}
+      {surface === 'console' && <CollabActionControls eventId={m.eventId} myRole={m.me.side} isPaused={!!m.paused} requestsOnly />}
       {live ? <LiveNowCard m={m} opsMine={opsMine} onPeekDoor={() => setPeek('door')} doorHref={toolHref(m, 'door')} vipHref={toolHref(m, 'vipservice')} />
         : after ? <RecapNowCard m={m} /> : <NowCard m={m} />}
       <KpiRow m={m} />
@@ -427,7 +426,7 @@ function toolStatus(m: NightSpaceModel, tool: ToolKey): string {
     case 'door': return r.doorStaff === null ? 'Équipe, scan des billets, tables, guest list' : r.doorStaff > 0 ? `${r.doorStaff} personnes invitées · scan des billets, tables, guest list` : 'Personne à la porte pour l’instant';
     case 'page': return r.pageComplete ? (r.lineupCount ? `Affiche, description, line-up (${r.lineupCount})` : 'Affiche, description, line-up') : 'Affiche, description ou line-up à compléter';
     case 'links': return r.links === null ? 'Liens suivis de chaque partie' : r.links > 0 ? `${r.links} lien${r.links > 1 ? 's' : ''} suivi${r.links > 1 ? 's' : ''}` : 'Aucun lien de partage';
-    case 'partners': return m.peek ? `${m.peek.partners.length} partenaires · ${m.peek.partners.reduce((a, x) => a + x.sales, 0)} ventes` : m.partnersCount ? `${m.partnersCount} partenaire${m.partnersCount > 1 ? 's' : ''}` : 'Promoteurs, DJ, amis : un lien et une page de stats chacun';
+    case 'partners': return m.partnersCount ? `${m.partnersCount} partenaire${m.partnersCount > 1 ? 's' : ''}` : 'Promoteurs, DJ, amis : un lien et une page de stats chacun';
     case 'promocodes': return m.me.access === 'guest' ? 'Codes de la soirée' : r.promoCodes > 0 ? `${r.promoCodes} code${r.promoCodes > 1 ? 's' : ''} actif${r.promoCodes > 1 ? 's' : ''}` : 'Aucun code';
     case 'promoters': return 'Équipe de promoteurs';
     case 'stripe': return r.receiverStripeReady ? 'Relié' : 'À relier';
@@ -539,55 +538,17 @@ function MoneyLine({ label, to, me, sub }: { label: string; to: string; me: bool
 // ─── Messages ───────────────────────────────────────────────────────────────
 
 function MessagesCard({ m }: { m: NightSpaceModel }) {
-  const opsMine = m.holders.operations !== 'partner';
-  if (!m.peek) {
-    const venueName = m.me.side === 'venue' ? m.me.name : m.partner.name;
-    const orgName = m.me.side === 'organizer' ? m.me.name : m.partner.name;
-    // Le vrai fil (il a son propre cadre et son titre).
-    return <div id="collab-night-messages"><CollabMessageThread eventId={m.eventId} authorRole={m.me.side} venueLabel={venueName} organizerLabel={orgName} compact /></div>;
-  }
-  return (
-    <OrgCard className="p-4 sm:p-5">
-      <CardTitle title="Messages" sub={`Entre toi et ${m.partner.name}, sur cette soirée.`} right={m.unread > 0 ? <OrgPill tone="default">{m.unread} nouveau</OrgPill> : undefined} />
-      <div className="space-y-2">
-        {(m.phase === 'live'
-          ? [['ops', 'File de 40 personnes, on ouvre la 2e porte.', '01:12'], ['promo', 'Top, je relance une story pour les retardataires.', '01:15']]
-          : m.phase === 'after'
-            ? [['promo', 'Merci pour hier, super soirée. On en refait une en janvier ?', 'hier, 14:20'], ['ops', 'Carrément. Je te propose le 17, même formule.', 'hier, 15:02']]
-            : [['ops', 'Formules prêtes, il me reste le plan. Les billets restent à ce prix jusqu’à vendredi ?', 'hier, 18:42'], ['promo', 'Oui. Je poste les stories demain avec les liens de partage.', 'hier, 19:05']]
-        ).map(([who, text, when]) => {
-          const mine = who === 'ops' ? opsMine : !opsMine;
-          return <Bubble key={text} who={mine ? 'Toi' : m.partner.name} mine={mine} text={text} when={when} />;
-        })}
-      </div>
-      <div className="mt-3 flex items-center gap-2">
-        <div className="flex-1 rounded-xl px-3 py-2" style={{ background: INNER_BG, border: `1px solid ${BORDER}`, color: T3, fontSize: 13 }}>Écrire un message…</div>
-        <OrgButton size="sm" variant="secondary"><Send className="h-3.5 w-3.5" /></OrgButton>
-      </div>
-    </OrgCard>
-  );
-}
-
-function Bubble({ who, text, when, mine = false }: { who: string; text: string; when: string; mine?: boolean }) {
-  return (
-    <div className={`flex ${mine ? 'justify-end' : ''}`}>
-      <div className="max-w-[85%] rounded-xl px-3 py-2" style={{ background: mine ? 'rgba(232,25,44,0.1)' : INNER_BG, border: `1px solid ${mine ? 'rgba(232,25,44,0.22)' : BORDER}` }}>
-        <p style={{ color: T3, fontSize: 10.5, fontWeight: 600 }}>{who} · {when}</p>
-        <p style={{ color: T1, fontSize: 12.5, lineHeight: 1.45 }}>{text}</p>
-      </div>
-    </div>
-  );
+  const venueName = m.me.side === 'venue' ? m.me.name : m.partner.name;
+  const orgName = m.me.side === 'organizer' ? m.me.name : m.partner.name;
+  // Le vrai fil (il a son propre cadre et son titre).
+  return <div id="collab-night-messages"><CollabMessageThread eventId={m.eventId} authorRole={m.me.side} venueLabel={venueName} organizerLabel={orgName} compact /></div>;
 }
 
 // ─── Plus d'options (ce qui sort du cas courant, replié) ───────────────────
 
 function MoreOptions({ m, open, onToggle }: { m: NightSpaceModel; open: boolean; onToggle: () => void }) {
   const base = m.me.side === 'venue' ? '/owner' : '/organizer-app';
-  const bench = !!m.peek;
-  // Changer qui s'occupe de quoi / qui reçoit l'argent : écriture serveur du lot 5. D'ici là, seulement sur le banc.
-  const rows: { Icon: LucideIcon; title: string; sub: string; href?: string; hidden?: boolean }[] = [
-    { Icon: Settings2, title: 'Changer qui s’occupe de quoi', sub: m.creator === 'me' ? 'Opérations et Promotion' : `Réservé à ${m.partner.name}`, hidden: !bench },
-    { Icon: Banknote, title: 'Changer qui reçoit l’argent', sub: m.creator === 'me' ? 'Possible tant que rien n’est vendu' : `Réservé à ${m.partner.name}`, hidden: !bench },
+  const rows: { Icon: LucideIcon; title: string; sub: string; href?: string }[] = [
     { Icon: UserPlus, title: 'Ajouter une autre organisation', sub: 'Co-organisation à trois ou plus, avec un accord de partage et des virements', href: `${base}/coorg/${m.eventId}` },
     { Icon: FileSignature, title: 'Passer par un contrat Yuno', sub: 'Pourcentages signés, barème sur le CA, décompte de fin de soirée, virements suivis', href: `?classic=1` },
   ];
@@ -601,7 +562,7 @@ function MoreOptions({ m, open, onToggle }: { m: NightSpaceModel; open: boolean;
       </button>
       {open && (
         <div className="px-2 pb-3">
-          {rows.filter((r) => !r.hidden).map(({ Icon, title, sub, href }) => (
+          {rows.map(({ Icon, title, sub, href }) => (
             <Link key={title} to={href ?? '#'}
               className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[rgb(var(--ink)/0.03)]">
               <Icon className="mt-0.5 h-4 w-4 flex-none" style={{ color: T3 }} />
@@ -612,12 +573,10 @@ function MoreOptions({ m, open, onToggle }: { m: NightSpaceModel; open: boolean;
               <ArrowRight className="mt-0.5 h-3.5 w-3.5 flex-none" style={{ color: T3 }} />
             </Link>
           ))}
-          {!bench && (
-            <div className="mt-1 px-3 pt-2" style={{ borderTop: `1px solid ${F_BORDER}` }}>
-              <p className="mb-2 flex items-center gap-2" style={{ color: T3, fontSize: 11.5 }}><Pause className="h-3.5 w-3.5" /> Mettre en pause ou arrêter la collaboration (demande envoyée à {m.partner.name})</p>
-              <CollabActionControls eventId={m.eventId} myRole={m.me.side} isPaused={!!m.paused} buttonsOnly />
-            </div>
-          )}
+          <div className="mt-1 px-3 pt-2" style={{ borderTop: `1px solid ${F_BORDER}` }}>
+            <p className="mb-2 flex items-center gap-2" style={{ color: T3, fontSize: 11.5 }}><Pause className="h-3.5 w-3.5" /> Mettre en pause ou arrêter la collaboration (demande envoyée à {m.partner.name})</p>
+            <CollabActionControls eventId={m.eventId} myRole={m.me.side} isPaused={!!m.paused} buttonsOnly />
+          </div>
         </div>
       )}
     </OrgCard>

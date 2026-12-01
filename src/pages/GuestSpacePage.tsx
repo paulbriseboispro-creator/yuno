@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowRight, Banknote, Info, LayoutGrid, Loader2, Lock, Megaphone, ScanLine, Ticket,
+  ArrowRight, Banknote, Info, LayoutGrid, Loader2, Megaphone, ScanLine, Ticket,
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -38,8 +38,6 @@ import { HomeTab, SalesTab } from '@/components/guest-space/HomeSalesTabs';
 import { MarketingTab, MoneyTab } from '@/components/guest-space/MarketingMoneyTabs';
 import { DoorTab, InfoTab } from '@/components/guest-space/DoorInfoTabs';
 import { GuestTopBar } from '@/components/guest-space/TopBar';
-import { benchNight } from '@/components/collab-space/bench';
-import { GuestSpaceV3 } from '@/components/collab-space/GuestSpaceV3';
 import { CollabNightSpace } from '@/components/collab-space/CollabNightSpace';
 import { guestSpaceToModel, guestTabForTool } from '@/components/collab-space/guestModel';
 
@@ -49,14 +47,7 @@ const ICONS: Record<GuestTab, typeof LayoutGrid> = {
 const REFRESH_MS = 60_000;
 const LIVE_REFRESH_MS = 20_000;
 
-/** Prototype v3 (30/11) : `/invite/v3` montre la nouvelle vue avec le banc local (développement seulement). */
-export default function GuestSpaceRoute() {
-  const { passId } = useParams<{ passId: string }>();
-  const v3 = benchNight(passId === 'v3' ? 'guest' : null);
-  return v3 ? <GuestSpaceV3 m={v3} /> : <GuestSpacePage />;
-}
-
-function GuestSpacePage() {
+export default function GuestSpacePage() {
   // `token` = l'id de l'accès (adresse /invite/<id>) : les gestes de l'espace le passent tel quel.
   const { passId: token } = useParams<{ passId: string }>();
   const { user, loading: authLoading } = useAuth();

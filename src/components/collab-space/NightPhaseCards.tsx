@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, Copy, CopyPlus, Eye, Radio, ScanLine, ConciergeBell, TrendingUp, Users } from 'lucide-react';
+import { ArrowRight, Check, Copy, Eye, Radio, ScanLine, ConciergeBell, TrendingUp, Users } from 'lucide-react';
 import { OrgButton, OrgCard, OrgPill, RED, POS, T1, T2, T3, BORDER, F_BORDER, INNER_BG } from '@/components/org-ui';
 import type { NightSpaceModel } from './model';
 
@@ -110,10 +110,6 @@ export function RecapNowCard({ m }: { m: NightSpaceModel }) {
         <Fact Icon={TrendingUp} label="Pic d’affluence" value={r.peak} />
         <Fact Icon={Users} label="Nouveaux clients" value={`${num.format(r.newClients)} · ${num.format(r.returning)} déjà venus chez l’un de vous`} />
         <Fact Icon={Eye} label="Guest list" value={r.guestlistNoShow == null ? 'Porte non mesurée' : `${num.format(r.guestlistNoShow)} inscrits ne sont pas venus`} />
-      </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl px-3.5 py-3" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
-        <p style={{ color: T2, fontSize: 13 }}>Ça s’est bien passé ? Programme la prochaine avec {m.partner.name} : même équipe, mêmes réglages.</p>
-        <OrgButton size="sm" variant="primary"><CopyPlus className="h-3.5 w-3.5" /> Refaire cette soirée ensemble</OrgButton>
       </div>
     </OrgCard>
   );

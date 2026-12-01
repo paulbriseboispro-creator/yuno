@@ -33,7 +33,7 @@ const META: Partial<Record<ToolKey, { title: string; Icon: LucideIcon; ask: stri
  */
 export function ToolPeek({ m, tool, holderName, onClose, data, loading }: {
   m: NightSpaceModel; tool: ToolKey | null; holderName: string; onClose: () => void;
-  /** Données lues dans la base (lot 2) ; le banc passe `m.peek`. */
+  /** Données lues dans la base. */
   data?: Partial<PeekData>; loading?: boolean;
 }) {
   useEffect(() => {
@@ -46,8 +46,7 @@ export function ToolPeek({ m, tool, holderName, onClose, data, loading }: {
   }, [tool, onClose]);
   if (!tool || !META[tool]) return null;
   const { title, Icon } = META[tool]!;
-  const real = !m.peek;
-  const p = (m.peek ?? data ?? {}) as PeekData;
+  const p = (data ?? {}) as PeekData;
   const field: Partial<Record<ToolKey, keyof PeekData>> = {
     ticketing: 'ticketing', guestlist: 'guestlist' as keyof PeekData, tables: 'tables', vipservice: 'vip', door: 'door', page: 'page', links: 'links', partners: 'partners', promocodes: 'promos',
   };
@@ -75,7 +74,7 @@ export function ToolPeek({ m, tool, holderName, onClose, data, loading }: {
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {!ready && (loading || real) && <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin" style={{ color: T3 }} /></div>}
+          {!ready && <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin" style={{ color: T3 }} /></div>}
           {ready && <>
           {tool === 'ticketing' && <TicketingPeek p={p} />}
           {tool === 'guestlist' && <GuestListPeek p={p} />}

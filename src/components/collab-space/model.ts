@@ -89,8 +89,6 @@ export interface NightSpaceModel {
   night?: NightLive;
   /** Après la soirée : le bilan et le compte. */
   recap?: NightRecap;
-  /** Ce que montrent les volets de lecture (prototype : données d'exemple). */
-  peek?: import('./peekModel').PeekData;
 }
 
 export interface NightLive {

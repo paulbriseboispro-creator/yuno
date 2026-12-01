@@ -224,7 +224,7 @@ async function loadPromos(eventId: string): Promise<PeekData['promos']> {
 export function useToolPeek(m: NightSpaceModel | null, tool: ToolKey | null, clubId: string | null) {
   return useQuery<Partial<PeekData>>({
     queryKey: ['collab-tool-peek', m?.eventId, tool],
-    enabled: !!m && !!tool && !m.peek,
+    enabled: !!m && !!tool,
     staleTime: 20_000,
     queryFn: async () => {
       const id = m!.eventId;
