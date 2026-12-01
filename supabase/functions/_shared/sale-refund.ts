@@ -312,3 +312,39 @@ export function refundAllowed(collector: SaleCollector | null, r: CollectorRight
   if (!collector) return false;
   return collector.party === "venue" ? r.clubRefunder : r.orgRefunder;
 }
+
+/**
+ * Qui tient les OPÉRATIONS (billets, tables, porte) d'une soirée en collab.
+ * Miroir exact de `collab_domain_holder(resp, mode, 'operations')` (SQL) :
+ * la clé `operations`, sinon l'ancien vocabulaire (`ticketing` / `operations`
+ * concordants), sinon le préréglage du mode (« le club pilote » = le club,
+ * sinon les deux).
+ */
+export function operationsHolder(resp: unknown, mode: string | null | undefined): "venue" | "organizer" | "both" {
+  const ok = (v: unknown): v is "venue" | "organizer" | "both" => v === "venue" || v === "organizer" || v === "both";
+  const r = resp && typeof resp === "object" ? (resp as Record<string, unknown>) : null;
+  if (r && ok(r.operations)) return r.operations;
+  if (r && ok(r.ticketing) && (r.operations === undefined || r.operations === r.ticketing)) return r.ticketing;
+  return mode === "org_hosted" ? "venue" : "both";
+}
+
+/**
+ * Le club qui tient les tables d'une soirée peut rembourser (ou annuler) une
+ * TABLE encaissée par l'organisateur (décision de Paul, 30/11) : l'argent part
+ * du compte Stripe de l'organisateur, qui est toujours prévenu, et une demande
+ * de remboursement lui est envoyée si Stripe refuse. Seulement une table, et
+ * seulement si le club a les Opérations et le droit de rembourser chez lui
+ * (propriétaire ou manager « Remboursements »).
+ */
+export function partnerOpsRefundAllowed(p: {
+  kind: SaleKind;
+  collector: SaleCollector | null;
+  /** L'appelant peut rembourser pour le club de la soirée (lead ou partenaire). */
+  callerClubRefunder: boolean;
+  opsHolder: "venue" | "organizer" | "both";
+}): boolean {
+  return p.kind === "table_reservation"
+    && p.collector?.party === "organizer"
+    && p.callerClubRefunder
+    && (p.opsHolder === "venue" || p.opsHolder === "both");
+}

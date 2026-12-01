@@ -256,6 +256,14 @@ const handler = async (req: Request): Promise<Response> => {
       acceptUrl,
       expiresLabel,
       clubNeedsStripe: needsStripe(default_split_rules, "venue"),
+      clubHandles: (() => {
+        // Parcours v3 : ce que le club gère voyage dans les règles de l'invitation.
+        const r = (default_split_rules ?? null) as { responsibilities?: { design?: string; operations?: string } } | null;
+        const resp = r?.responsibilities;
+        if (!resp) return null;
+        const venueHas = (v?: string) => v === "venue" || v === "both";
+        return { operations: venueHas(resp.operations), promotion: venueHas(resp.design) };
+      })(),
       externalAgreement: (() => {
         const c = externalClubCollects(default_split_rules);
         return c ? { clubCollects: c } : null;

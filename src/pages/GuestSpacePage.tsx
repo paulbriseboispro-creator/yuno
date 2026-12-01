@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowRight, Banknote, Info, LayoutGrid, Loader2, Lock, Megaphone, ScanLine, Ticket,
+  ArrowRight, Banknote, Info, LayoutGrid, Loader2, Megaphone, ScanLine, Ticket,
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -38,6 +38,9 @@ import { HomeTab, SalesTab } from '@/components/guest-space/HomeSalesTabs';
 import { MarketingTab, MoneyTab } from '@/components/guest-space/MarketingMoneyTabs';
 import { DoorTab, InfoTab } from '@/components/guest-space/DoorInfoTabs';
 import { GuestTopBar } from '@/components/guest-space/TopBar';
+import { CollabNightSpace } from '@/components/collab-space/CollabNightSpace';
+import { CollabSpaceLang } from '@/components/collab-space/i18n';
+import { guestSpaceToModel, guestTabForTool } from '@/components/collab-space/guestModel';
 
 const ICONS: Record<GuestTab, typeof LayoutGrid> = {
   home: LayoutGrid, sales: Ticket, mkt: Megaphone, money: Banknote, door: ScanLine, info: Info,
@@ -167,7 +170,9 @@ export default function GuestSpacePage() {
   const gc = data.money?.mode === 'guest_contract' ? data.money.contract ?? null : null;
   const deal = data.money?.mode === 'contract' || gc?.status === 'signed' ? w('guestSpace.shell.deal.contract')
     : gc ? w('guestSpace.shell.deal.toSign') : w('guestSpace.shell.deal.external');
-  const tabs = GUEST_TABS;
+  // Espace v3 : La soirée, Ventes, Porte, Infos, Mes liens ; Argent seulement quand un contrat ou un virement existe.
+  const hasMoneyTab = data.money?.mode === 'guest_contract' || data.money?.mode === 'contract' || !!data.money?.transfer;
+  const tabs = (['home', 'sales', 'door', 'info', 'mkt', 'money'] as GuestTab[]).filter((x) => x !== 'money' || hasMoneyTab);
   const tag = (t: GuestTab): { label: string; tone: 'warn' | 'success' } | null => {
     if (t === 'money' && gc?.status === 'proposed') return { label: w('guestSpace.contract.toSign'), tone: 'warn' };
     if (t === 'money' && gc && data.money?.transfer?.status === 'sent') return { label: w('guestSpace.tag.toCheck'), tone: 'warn' };
@@ -203,6 +208,8 @@ export default function GuestSpacePage() {
     </div>
   );
 
+  // « La soirée » = la page des Consoles (espace v3), sur la lecture de l'espace ; repli sur l'ancien accueil.
+  const overview = tab === 'home' ? guestSpaceToModel(data, token!) : null;
   const View = { home: HomeTab, sales: SalesTab, mkt: MarketingTab, money: MoneyTab, door: DoorTab, info: InfoTab }[tab];
 
   return (
@@ -292,7 +299,9 @@ export default function GuestSpacePage() {
             ))}
           </div>
 
-          <View {...props} />
+          {overview
+            ? <CollabSpaceLang value={lang}><CollabNightSpace m={overview} surface="guest" onGuestTool={(t) => go(guestTabForTool(t))} /></CollabSpaceLang>
+            : <View {...props} />}
 
           <div className="mt-8 lg:hidden">{convert}</div>
         </main>

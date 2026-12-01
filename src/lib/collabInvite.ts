@@ -189,6 +189,7 @@ export function principalTerms(p: {
  */
 export function clubEmailInviteRules(terms: PrincipalTerms): Record<string, unknown> {
   if (terms.agreement === 'external') {
+    const resp = terms.responsibilities ? { responsibilities: terms.responsibilities } : {};
     const tk = terms.tickets ?? 'organizer';
     const tb = terms.tables ?? (terms.mode === 'org_hosted' ? 'organizer' : 'venue');
     return {
@@ -197,7 +198,67 @@ export function clubEmailInviteRules(terms: PrincipalTerms): Record<string, unkn
       tickets: { organizer_pct: tk === 'organizer' ? 100 : 0, venue_pct: tk === 'organizer' ? 0 : 100 },
       tables: { organizer_pct: tb === 'organizer' ? 100 : 0, venue_pct: tb === 'organizer' ? 0 : 100 },
       drinks: { organizer_pct: 0, venue_pct: 100 },
+      ...resp,
     };
   }
   return { ...(terms.rules ?? {}), event_mode: terms.mode };
 }
+
+// ─── Parcours v3 : trois questions, aucun contrat ────────────────────────────
+// Avec qui (sur Yuno, ou par email : compte complet / espace invité), ce que le
+// partenaire gère (deux ensembles), qui reçoit l'argent (le créateur par défaut).
+// Décisions de Paul du 30/11 : docs/audit/2026-11-29-collab-club-orga/invitation-v3-AVANCEMENT.md.
+
+/** Ce que le partenaire gère : les deux domaines de `collab_responsibilities`. */
+export interface CollabHandles { operations: boolean; design: boolean }
+
+/** Qui reçoit l'argent des billets ET des tables. */
+export type MoneyTo = 'creator' | 'partner';
+
+const partnerSideOf = (lead: 'organizer' | 'venue'): 'organizer' | 'venue' => (lead === 'organizer' ? 'venue' : 'organizer');
+
+/** Par défaut : le club a les Opérations, l'organisateur l'autre ensemble. */
+export const defaultHandles = (lead: 'organizer' | 'venue'): CollabHandles =>
+  lead === 'organizer' ? { operations: true, design: false } : { operations: false, design: true };
+
+/**
+ * Les domaines écrits en base. Coché = `both` (le créateur garde la main sur
+ * tout : un club créateur est lui aussi limité par le domaine côté serveur,
+ * `can_manage_event_tables`) ; décoché = le côté du créateur seul.
+ */
+export function simpleResponsibilities(lead: 'organizer' | 'venue', h: CollabHandles) {
+  const own = lead;
+  return {
+    design: h.design ? 'both' as const : own,
+    operations: h.operations ? 'both' as const : own,
+  };
+}
+
+/**
+ * Les termes d'une invitation v3 : accord « réglé entre vous », billets ET
+ * tables encaissés par la même partie (le créateur, ou le partenaire), mode
+ * Co-soirée, et la répartition choisie. Aucun pourcentage, aucun contrat.
+ */
+export function simplePrincipalTerms(p: { lead: 'organizer' | 'venue'; moneyTo: MoneyTo; handles: CollabHandles }): PrincipalTerms {
+  const collector = p.moneyTo === 'creator' ? p.lead : partnerSideOf(p.lead);
+  return {
+    mode: 'co_event', agreement: 'external', tickets: collector, tables: collector,
+    responsibilities: simpleResponsibilities(p.lead, p.handles),
+  };
+}
+
+/**
+ * Par email, ce que la soirée peut offrir : compte complet (le partenaire
+ * devient le lieu / l'organisateur) et / ou espace invité. Vide sur une soirée
+ * privée sans espace invité possible.
+ */
+export function emailInviteKinds(lead: 'organizer' | 'venue', ctx: InviteContext): { full: boolean; guest: boolean } {
+  const roles = allowedRoles({ source: 'email', kind: principalKindFor(lead) }, ctx, []);
+  return { full: roles.includes('principal'), guest: roles.includes('guest') };
+}
+
+/**
+ * Un espace invité n'a pas de compte bancaire sur Yuno : il n'encaisse jamais,
+ * et ne gère ni billets ni tables. Les deux questions disparaissent.
+ */
+export const partnerAsksMoney = (d: Pick<PartnerDraft, 'role'> | null) => !!d && d.role === 'principal';

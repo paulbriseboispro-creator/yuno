@@ -953,14 +953,24 @@ export function buildClubCollabInvitation(d: {
   clubNeedsStripe?: boolean;
   /** Accord « réglé entre vous » : pas de contrat, la vente est ouverte. `clubCollects` = ce que le club encaisse. */
   externalAgreement?: { clubCollects: { tickets: boolean; tables: boolean } } | null;
+  /**
+   * Parcours v3 (30/11) : ce que le club gère (`collab_responsibilities` de
+   * l'invitation). Présent = l'e-mail dit « Vous gérez / L'argent », sans
+   * « conditions » ni « contrat ».
+   */
+  clubHandles?: { operations: boolean; promotion: boolean } | null;
 }): BuiltEmail {
   const lang = L(d.lang || 'fr');
   const clubNeedsStripe = d.clubNeedsStripe !== false;
   const ext = d.externalAgreement ?? null;
+  const v3 = ext && d.clubHandles ? d.clubHandles : null;
+  const clubGets = !!ext && ext.clubCollects.tickets && ext.clubCollects.tables;
   const subject = d.eventTitle
     ? p(lang, { en: `${d.organizerName} invites you: ${d.eventTitle}`, fr: `${d.organizerName} vous invite : ${d.eventTitle}`, es: `${d.organizerName} os invita: ${d.eventTitle}` })
     : p(lang, { en: `${d.organizerName} wants to host a night at ${d.clubName}`, fr: `${d.organizerName} veut organiser une soirée chez ${d.clubName}`, es: `${d.organizerName} quiere organizar una noche en ${d.clubName}` });
-  const preheader = d.eventDateLabel
+  const preheader = v3
+    ? (d.eventDateLabel ?? p(lang, { en: 'A night together on Yuno', fr: 'Une soirée ensemble sur Yuno', es: 'Una noche juntos en Yuno' }))
+    : d.eventDateLabel
     ? p(lang, { en: `${d.eventDateLabel} · terms and contract inside`, fr: `${d.eventDateLabel} · conditions et contrat à l'intérieur`, es: `${d.eventDateLabel} · condiciones y contrato dentro` })
     : p(lang, { en: 'Terms and contract inside', fr: "Conditions et contrat à l'intérieur", es: 'Condiciones y contrato dentro' });
   const hello = d.contactFirstName
@@ -971,7 +981,11 @@ export function buildClubCollabInvitation(d: {
     fr: `${hello} <strong style="color:${C.white}">${d.organizerName}</strong> souhaite organiser ${d.eventTitle ? `<strong style="color:${C.white}">${d.eventTitle}</strong>` : 'une soirée'} chez <strong style="color:${C.white}">${d.clubName}</strong> et vous propose de la gérer sur Yuno.`,
     es: `${hello} <strong style="color:${C.white}">${d.organizerName}</strong> quiere organizar ${d.eventTitle ? `<strong style="color:${C.white}">${d.eventTitle}</strong>` : 'una noche'} en <strong style="color:${C.white}">${d.clubName}</strong> y os propone gestionarla en Yuno.`,
   });
-  const what = ext ? p(lang, {
+  const what = v3 ? p(lang, {
+    en: `Yuno is the tool clubs and organizers share for one night: tickets and VIP tables sold online, every sale visible to both of you. Free for this collaboration.`,
+    fr: `Yuno est l'outil que le club et l'organisateur partagent pour une soirée : billets et tables VIP vendus en ligne, chaque vente visible par vous deux. Gratuit pour cette collaboration.`,
+    es: `Yuno es la herramienta que el club y el organizador comparten para una noche: entradas y mesas VIP vendidas online, cada venta visible para los dos. Gratis para esta colaboración.`,
+  }) : ext ? p(lang, {
     en: `Yuno is the tool clubs and organizers share for one night: tickets and VIP tables sold online, each party collecting what it sells. Free for this collaboration.`,
     fr: `Yuno est l'outil que le club et l'organisateur partagent pour une soirée : billets et tables VIP vendus en ligne, chacun encaissant ce qu'il vend. Gratuit pour cette collaboration.`,
     es: `Yuno es la herramienta que el club y el organizador comparten para una noche: entradas y mesas VIP vendidas online, cada uno cobrando lo que vende. Gratis para esta colaboración.`,
@@ -989,7 +1003,19 @@ export function buildClubCollabInvitation(d: {
           ? { en: 'the tickets', fr: 'les billets', es: 'las entradas' }
           : null)
     : null;
-  const next = ext
+  const next = v3
+    ? (clubGets
+      ? p(lang, {
+        en: 'Two steps: create your club account (2 minutes), then connect your bank account (Stripe): online sales open as soon as it is done. Nothing to sign.',
+        fr: 'Deux étapes : créer le compte de votre club (2 minutes), puis relier votre compte bancaire (Stripe) : la vente en ligne ouvre dès que c’est fait. Rien à signer.',
+        es: 'Dos pasos: crear la cuenta de vuestro club (2 minutos) y conectar vuestra cuenta bancaria (Stripe): la venta online se abre en cuanto esté hecho. Nada que firmar.',
+      })
+      : p(lang, {
+        en: 'One step: create your club account (2 minutes). Nothing to sign, nothing to connect: you land straight on the night.',
+        fr: 'Une étape : créer le compte de votre club (2 minutes). Rien à signer, rien à relier : vous arrivez directement sur la soirée.',
+        es: 'Un paso: crear la cuenta de vuestro club (2 minutos). Nada que firmar ni conectar: llegáis directamente a la noche.',
+      }))
+    : ext
     ? (clubWhat
       ? p(lang, {
         en: `Two steps: create your club account (2 minutes), then check the night. Nothing to sign: sales are already open. You collect ${clubWhat.en}. Stripe is only needed to collect deposits online, not for tables paid on site.`,
@@ -1017,7 +1043,16 @@ export function buildClubCollabInvitation(d: {
   ];
   if (d.eventTitle) rows.push({ k: lbl(lang, 'event'), v: d.eventTitle });
   if (d.eventDateLabel) rows.push({ k: p(lang, { en: 'Date', fr: 'Date', es: 'Fecha' }), v: d.eventDateLabel });
-  if (d.termsSummary) rows.push({ k: p(lang, { en: 'Proposed terms', fr: 'Conditions proposées', es: 'Condiciones propuestas' }), v: d.termsSummary });
+  if (v3) {
+    const handles = [
+      v3.operations ? p(lang, { en: 'Operations: tickets, VIP tables, door', fr: 'Les opérations : billets, tables VIP, porte', es: 'Las operaciones: entradas, mesas VIP, puerta' }) : null,
+      v3.promotion ? p(lang, { en: 'Promotion: page, poster, line-up, promoters', fr: 'La promotion : page, affiche, line-up, promoteurs', es: 'La promoción: página, cartel, line-up, promotores' }) : null,
+    ].filter(Boolean) as string[];
+    rows.push({ k: p(lang, { en: 'You handle', fr: 'Vous gérez', es: 'Gestionáis' }), v: handles.length ? handles.join(' · ') : p(lang, { en: 'You follow the night', fr: 'Vous suivez la soirée', es: 'Seguís la noche' }) });
+    rows.push({ k: p(lang, { en: 'Money', fr: "L'argent", es: 'El dinero' }), v: clubGets
+      ? p(lang, { en: `You receive it. ${d.organizerName} sees every sale and all revenue.`, fr: `Vous le recevez. ${d.organizerName} voit toutes les ventes et les revenus.`, es: `Lo recibís vosotros. ${d.organizerName} ve todas las ventas e ingresos.` })
+      : p(lang, { en: `${d.organizerName} receives it. You see every sale and all revenue.`, fr: `${d.organizerName} le reçoit. Vous voyez toutes les ventes et les revenus.`, es: `${d.organizerName} lo recibe. Veis todas las ventas e ingresos.` }) });
+  } else if (d.termsSummary) rows.push({ k: p(lang, { en: 'Proposed terms', fr: 'Conditions proposées', es: 'Condiciones propuestas' }), v: d.termsSummary });
   if (d.expiresLabel) rows.push({ k: lbl(lang, 'validUntil'), v: d.expiresLabel });
   const html = shell({
     title: subject,

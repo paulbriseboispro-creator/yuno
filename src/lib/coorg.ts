@@ -303,6 +303,13 @@ export interface PrincipalTerms {
   tables?: 'organizer' | 'venue';
   /** Contrat Yuno : les parts proposées (réglées par virement). */
   rules?: Record<string, unknown>;
+  /**
+   * Ce que le partenaire gère (parcours v3) : `collab_responsibilities` à poser
+   * à l'acceptation. Absent = préréglage du mode (comportement d'avant).
+   * ⚠ Prototype : le serveur ne le lit pas encore (`_collab_promote_principal`,
+   * `accept-club-collab-invitation`), voir invitation-v3-AVANCEMENT.md.
+   */
+  responsibilities?: { design: 'venue' | 'organizer' | 'both'; operations: 'venue' | 'organizer' | 'both' };
 }
 
 export const inviteEventCohost = (p: {
@@ -376,6 +383,9 @@ export interface CohostEmailInviteView {
   signed_in?: boolean; email_matches?: boolean;
   options?: { party: string; kind: PartyKind; name: string; exists: boolean }[];
   accepted_party?: string | null;
+  /** `principal` = l'organisateur de la soirée (parcours v3), sinon co-organisation. */
+  role?: 'principal' | 'cohost';
+  principal_terms?: PrincipalTerms | null;
 }
 
 export const getCohostEmailInvite = (token: string) =>

@@ -808,22 +808,27 @@ Avant de soumettre un composant redesigné :
 
 ---
 
-## 13. Page « travail partagé » (co-soirée club ↔ organisateur)
+## 13. Page « travail partagé » (soirée club ↔ organisateur)
 
-Référence : `src/components/collab/CollabEventDetail.tsx` + `CollabJourney.tsx` (2026-09-21).
-Une page que DEUX entreprises lisent, souvent pour la première fois, sans formation.
+Référence (espace v3, 01/12/2026) : `src/components/collab-space/*` — `CollabNightSpace.tsx`
+(la page), `NightPhaseCards.tsx` (soir J, bilan), `ToolPeek.tsx` (volets « Voir »),
+`CollabHubNights.tsx` (hub), modèle pur `model.ts`, lecture `get_collab_night_space`.
+Une soirée à contrat Yuno (pourcentages, barème, virements) garde l'ancienne page
+`CollabEventDetail` (feuille de route à six étapes).
 
 | Règle | Pourquoi |
 |---|---|
-| **Feuille de route en tête** : six étapes (proposition → contrat → ventes → soirée → décompte → réglé), l'étape courante en rouge, UNE action dessous | La question numéro un d'un club est « et maintenant, je fais quoi ? ». Quand c'est à l'autre partie d'agir, on l'écrit (« Goya doit signer »), on n'invente pas de bouton |
-| **Trois chiffres, pas cinq** : vendus / CA de la soirée / ma part | Deux montants « à moi » qui diffèrent (brut, net) se lisent comme une erreur |
-| **Deux colonnes sur desktop** (`lg:grid-cols-[minmax(0,1fr)_340px]`) : le travail de la phase à gauche, ce qui accompagne à droite (contrat signé replié, fil partenaire, objectif) | Modèle Polaris « resource details » : le principal occupe les deux tiers ; sur mobile la colonne latérale passe DEVANT (`order-first`) |
-| **L'ordre suit la phase** : après la soirée, le décompte passe devant l'argent et les outils | La page ne se lit pas dans le même ordre le jour de la signature et le lendemain de la soirée |
-| **Une grille (barème, %) se montre UNE fois**, derrière « Voir le détail » une fois signée | Répétée trois fois (bannière, panneau, carte), elle faisait passer la page pour un contrat |
-| **Analyses, bilan, carte du bar : repliés** (`Foldable`) | Vides avant la soirée, longs après (le bilan empile ses onglets sur mobile). Progressive disclosure : résumé → contexte → détail |
-| **Centre de contrôle, pleine largeur** (29/09) : les listes de ventes et l'analyse par partenaire sont des PAGES FILLES (`…/sales`, `…/partners`, fil d'Ariane), jamais des déplis ; les outils s'ouvrent dans un nouvel onglet avec le bandeau « Retour à la collaboration » | Un long déplié noyait la page d'accueil de la soirée ; un outil ouvert dans le même onglet faisait perdre le chemin du retour |
-| **Pas de panneau argent tant que le contrat n'est pas signé** | Il retombait sur un défaut 50/50 pendant qu'une proposition 40/60 attendait juste au-dessus |
-| **Couleur = statut seulement** : rouge = à faire, vert = fait, gris = en attente de l'autre | Le reste en typographie et opacité (T1/T2/T3) |
+| **La MÊME page pour le club et l'organisateur** ; seule la partie « à toi » change | Deux pages différentes pour une même soirée, c'était deux vérités |
+| **Quatre temps, pas six** (Préparer, Vendre, Le soir J, Bilan) et ce qui attend la partie qui regarde EN PREMIER ; ce qui attend l'autre, en gris « En attente » | La question numéro un est « et maintenant, je fais quoi ? ». Quand c'est à l'autre d'agir, on l'écrit, on n'invente pas de bouton |
+| **Trois chiffres** : attendus / CA de la soirée / à qui va l'argent | Deux montants « à moi » qui diffèrent se lisent comme une erreur |
+| **Deux ensembles, Opérations et Promotion**, chacun avec ses outils ; « Ouvrir » (nouvel onglet, sur la soirée, fil « Retour à la collaboration ») pour ce qu'on tient, « Voir » (volet en lecture) pour ce que tient l'autre | Un éditeur grisé ne répond pas à « où ça en est ? » ; un outil ouvert dans le même onglet fait perdre le retour |
+| **Un volet n'écrit rien** : à droite sur ordinateur, depuis le bas sur téléphone, « Demander à … » emmène au fil de messages | Une modification passe par la partie qui tient l'outil |
+| **L'ordre suit le temps** : le soir J, la porte en direct passe en tête ; après, le bilan, « Ce que chacun a apporté » et le compte de la soirée | La page ne se lit pas pareil la veille et le lendemain |
+| **Les Analyses sont la vraie page**, jamais recopiées : trois tuiles (Ventes, Trafic, Gratuits) qui l'ouvrent sur la soirée | Un résumé recopié finit par contredire la page qu'il résume |
+| **Le cas rare est replié** (« Plus d'options » : autre organisation, contrat Yuno, pause / arrêt) | 90 % des soirées n'en ont jamais besoin |
+| **Sans droit à l'argent, aucun montant** (CA, compte, colonne CA), la page reste entière | La règle d'équipe tient sur chaque écran |
+| **Couleur = statut seulement** : rouge = à faire, vert = fait / en direct, gris = en attente de l'autre | Le reste en typographie et opacité (T1/T2/T3) |
+| **Trois langues** par `useCs()` (`src/components/collab-space/i18n.ts`) ; l'espace invité impose la langue de l'accès (`CollabSpaceLang`) | L'invité lit la langue choisie par l'organisateur, la Console celle de son écran |
 
 ---
 

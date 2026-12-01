@@ -4,13 +4,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Building2, Calendar, Check, Loader2, X, Sparkles, MapPin, Euro, UserPlus, PenLine, CreditCard } from 'lucide-react';
+import { Loader2, X, UserPlus, PenLine, CreditCard } from 'lucide-react';
 import { translate } from '@/i18n/orgTranslate';
 import { externalCollectors, isExternalAgreement, normalizeSplitRules, readRemuneration } from '@/lib/splitRules';
 import { SettlementRecap } from '@/components/collab/SettlementModeSwitch';
 import { TiersRecap } from '@/components/collab/TieredRemunerationEditor';
 import { useToast } from '@/hooks/use-toast';
+import { InvitationLayout, type InvitationRow } from '@/components/invitation/InvitationLayout';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { format } from 'date-fns';
 import { fr, es, enUS } from 'date-fns/locale';
@@ -177,8 +177,22 @@ export default function ClubInvitationPage() {
       : clubTickets
         ? tr('les billets', 'the tickets', 'las entradas')
         : null;
+  // Parcours v3 (30/11) : l'invitation porte ce que le club gère et qui reçoit l'argent.
+  const v3Resp = ext ? (invitation.default_split_rules as { responsibilities?: { operations?: string; design?: string } } | null)?.responsibilities ?? null : null;
+  const clubGets = !!ext && clubTickets && clubTables;
+  const clubHandles = v3Resp ? [
+    v3Resp.operations === 'both' || v3Resp.operations === 'venue' ? tr('Les opérations : billets, tables VIP, porte', 'Operations: tickets, VIP tables, door', 'Las operaciones: entradas, mesas VIP, puerta') : null,
+    v3Resp.design === 'both' || v3Resp.design === 'venue' ? tr('La promotion : page, affiche, line-up, promoteurs', 'Promotion: page, poster, line-up, promoters', 'La promoción: página, cartel, line-up, promotores') : null,
+  ].filter(Boolean) as string[] : [];
   const createStep = { icon: UserPlus, text: tr('Créez le compte de votre club (2 minutes, gratuit).', 'Create your club account (2 minutes, free).', 'Cread la cuenta de vuestro club (2 minutos, gratis).') };
-  const steps = ext
+  const steps = v3Resp
+    ? [
+      createStep,
+      clubGets
+        ? { icon: CreditCard, text: tr('Reliez votre compte bancaire (Stripe) : la vente en ligne ouvre dès que c’est fait.', 'Connect your bank account (Stripe): online sales open as soon as it’s done.', 'Conectad vuestra cuenta bancaria (Stripe): la venta online se abre en cuanto esté hecho.') }
+        : { icon: PenLine, text: tr('Rien à signer, rien à relier : vous arrivez directement sur la soirée.', 'Nothing to sign, nothing to connect: you land straight on the night.', 'Nada que firmar ni conectar: llegáis directamente a la noche.') },
+    ]
+    : ext
     ? [
       createStep,
       { icon: PenLine, text: tr('Rien à signer : la vente est déjà ouverte. Vérifiez la soirée.', 'Nothing to sign: sales are already open. Check the night.', 'Nada que firmar: la venta ya está abierta. Revisad la noche.') },
@@ -192,183 +206,80 @@ export default function ClubInvitationPage() {
       { icon: CreditCard, text: tr('Connectez Stripe pour recevoir votre part directement sur votre compte.', 'Connect Stripe to receive your share straight to your account.', 'Conectad Stripe para recibir vuestra parte directamente en vuestra cuenta.') },
     ];
 
+  const rules = normalizeSplitRules(invitation.default_split_rules);
+  const rem = readRemuneration(invitation.default_split_rules);
+  const external = isExternalAgreement(invitation.default_split_rules);
+  const meta = [
+    event ? format(new Date(event.start_at), 'EEE d MMM · HH:mm', { locale: dateLocale }) : null,
+    [invitation.club_name, invitation.club_city].filter(Boolean).join(', '),
+  ].filter(Boolean).join(' · ');
+  const rows: InvitationRow[] = v3Resp
+    ? [
+      { label: tr('Vous gérez', 'You handle', 'Gestionáis'), value: clubHandles.length ? clubHandles.join(' · ') : tr(`Vous suivez la soirée avec ${organizerLabel}`, `You follow the night with ${organizerLabel}`, `Seguís la noche con ${organizerLabel}`) },
+      { label: tr('L’argent', 'Money', 'El dinero'), value: clubGets
+        ? tr(`Vous le recevez. ${organizerLabel} voit toutes les ventes et les revenus.`, `You receive it. ${organizerLabel} sees every sale and all revenue.`, `Lo recibís vosotros. ${organizerLabel} ve todas las ventas e ingresos.`)
+        : tr(`${organizerLabel} le reçoit. Vous voyez toutes les ventes et les revenus.`, `${organizerLabel} receives it. You see every sale and all revenue.`, `${organizerLabel} lo recibe. Veis todas las ventas e ingresos.`) },
+    ]
+    : rules ? [{
+      label: tr('Conditions', 'Terms', 'Condiciones'),
+      value: (
+        <div className="space-y-2">
+          {external ? null : rem ? <TiersRecap rem={rem} /> : (
+            <ul className="space-y-1" style={{ fontSize: 14 }}>
+              <li>{tr('Billets', 'Tickets', 'Entradas')} · {tr('club', 'club', 'club')} {rules.tickets.venue_pct} % · {tr('organisateur', 'organizer', 'organizador')} {rules.tickets.organizer_pct} %</li>
+              <li>{tr('Tables VIP', 'VIP tables', 'Mesas VIP')} · {tr('club', 'club', 'club')} {rules.tables.venue_pct} % · {tr('organisateur', 'organizer', 'organizador')} {rules.tables.organizer_pct} %</li>
+            </ul>
+          )}
+          <SettlementRecap rules={rules} />
+          <p style={{ fontSize: 13, color: '#9A9A9A' }}>
+            {external
+              ? tr('Rien à signer : la vente est déjà ouverte. Chacun encaisse ce qu\'il vend.', 'Nothing to sign: sales are already open. Each party collects what it sells.', 'Nada que firmar: la venta ya está abierta. Cada uno cobra lo que vende.')
+              : tr('Rien ne se vend avant votre signature. Vous pourrez proposer une modification avant de signer.', 'Nothing sells before you sign. You can propose changes before signing.', 'Nada se vende antes de vuestra firma. Podéis proponer cambios antes de firmar.')}
+          </p>
+        </div>
+      ),
+    }] : [];
+  if (invitation.invitation_message) rows.push({ label: tr('Son mot', 'Their note', 'Su mensaje'), value: <span className="italic">« {invitation.invitation_message} »</span> });
+
+  if (expired || alreadyHandled) {
+    return (
+      <InvitationLayout
+        lang={language}
+        badge={tr('Invitation', 'Invitation', 'Invitación')}
+        kicker={expired ? t('clubInv.expired') : tr('Déjà traitée', 'Already handled', 'Ya gestionada')}
+        title={event?.title ?? invitation.club_name}
+        meta={meta}
+        posterUrl={event?.poster_url}
+        rows={[{ label: tr('Statut', 'Status', 'Estado'), value: t('clubInv.noLongerValid') }]}
+        primary={{ label: t('clubInv.backHome'), onClick: () => navigate('/') }}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-background py-8 px-4">
-      <div className="max-w-2xl mx-auto">
-        <Card className="overflow-hidden">
-          {/* Hero */}
-          <div className="bg-gradient-to-br from-primary via-primary to-primary/70 p-8 text-center">
-            <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-white/15 backdrop-blur mb-4">
-              <Sparkles className="h-8 w-8 text-white" />
-            </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white">
-              {t('clubInv.heroTitle')}
-            </h1>
-            <p className="text-white/90 mt-2 text-sm md:text-base">
-              {organizerLabel} {t('clubInv.invitesToCollab')}
-            </p>
-          </div>
-
-          <div className="p-6 md:p-8 space-y-6">
-            {expired || alreadyHandled ? (
-              <div className="text-center py-6">
-                <Badge variant={expired ? 'destructive' : 'secondary'} className="mb-3">
-                  {expired ? t('clubInv.expired') : invitation.status}
-                </Badge>
-                <p className="text-sm text-muted-foreground">
-                  {t('clubInv.noLongerValid')}
-                </p>
-                <Button className="mt-4" onClick={() => navigate('/')}>
-                  {t('clubInv.backHome')}
-                </Button>
-              </div>
-            ) : (
-              <>
-                {/* Greeting */}
-                {invitation.contact_first_name && (
-                  <p className="text-base">
-                    {t('clubInv.hello')} <span className="font-semibold">{invitation.contact_first_name}</span>,
-                  </p>
-                )}
-
-                {/* Club preview */}
-                <div className="rounded-lg border border-border/50 p-4 bg-card/40">
-                  <div className="flex items-start gap-3">
-                    <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                      <Building2 className="h-6 w-6 text-muted-foreground" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold">{invitation.club_name}</h3>
-                      {invitation.club_city && (
-                        <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                          <MapPin className="h-3 w-3" />
-                          {invitation.club_city}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Event preview if any */}
-                {event && (
-                  <div className="rounded-lg border border-primary/30 p-4 bg-primary/5">
-                    <div className="text-xs font-semibold text-primary uppercase tracking-wide mb-2">
-                      {t('clubInv.eventConcerned')}
-                    </div>
-                    <div className="flex items-start gap-3">
-                      {event.poster_url && (
-                        <img
-                          src={event.poster_url}
-                          alt=""
-                          className="h-16 w-16 rounded-lg object-cover shrink-0"
-                        />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <h4 className="font-semibold truncate">{event.title}</h4>
-                        <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                          <Calendar className="h-3 w-3" />
-                          {format(new Date(event.start_at), 'PPp', { locale: dateLocale })}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Conditions proposées — le club doit savoir ce qu'il signe
-                    AVANT de créer un compte. */}
-                {(() => {
-                  const rules = normalizeSplitRules(invitation.default_split_rules);
-                  const rem = readRemuneration(invitation.default_split_rules);
-                  if (!rules) return null;
-                  const external = isExternalAgreement(invitation.default_split_rules);
-                  return (
-                    <div className="rounded-lg border border-border/50 p-4 bg-card/40 space-y-2">
-                      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        <Euro className="h-3.5 w-3.5 text-primary" />
-                        {tr('Conditions proposées', 'Proposed terms', 'Condiciones propuestas')}
-                      </div>
-                      {external ? null : rem ? (
-                        <TiersRecap rem={rem} />
-                      ) : (
-                        <ul className="text-sm space-y-1">
-                          <li className="flex justify-between"><span className="text-muted-foreground">{tr('Billets', 'Tickets', 'Entradas')}</span><span>{tr('Club', 'Club', 'Club')} {rules.tickets.venue_pct} % · {tr('Organisateur', 'Organizer', 'Organizador')} {rules.tickets.organizer_pct} %</span></li>
-                          <li className="flex justify-between"><span className="text-muted-foreground">{tr('Tables VIP', 'VIP tables', 'Mesas VIP')}</span><span>{tr('Club', 'Club', 'Club')} {rules.tables.venue_pct} % · {tr('Organisateur', 'Organizer', 'Organizador')} {rules.tables.organizer_pct} %</span></li>
-                          <li className="flex justify-between"><span className="text-muted-foreground">{tr('Boissons', 'Drinks', 'Bebidas')}</span><span>{tr('Club', 'Club', 'Club')} {rules.drinks.venue_pct} %</span></li>
-                        </ul>
-                      )}
-                      <SettlementRecap rules={rules} />
-                      <p className="text-xs text-muted-foreground">
-                        {external
-                          ? tr('Rien à signer : la vente est déjà ouverte. Chacun encaisse ce qu\'il vend.', 'Nothing to sign: sales are already open. Each party collects what it sells.', 'Nada que firmar: la venta ya está abierta. Cada uno cobra lo que vende.')
-                          : tr('Rien ne se vend avant votre signature. Vous pourrez proposer une modification avant de signer.', 'Nothing sells before you sign. You can propose changes before signing.', 'Nada se vende antes de vuestra firma. Podéis proponer cambios antes de firmar.')}
-                      </p>
-                    </div>
-                  );
-                })()}
-
-                {/* Personal message */}
-                {invitation.invitation_message && (
-                  <div className="rounded-lg border-l-4 border-primary pl-4 py-2">
-                    <p className="text-sm italic text-muted-foreground">
-                      « {invitation.invitation_message} »
-                    </p>
-                  </div>
-                )}
-
-                {/* Ce qui vous attend — trois étapes, pour qu'un club qui découvre
-                    Yuno sache que c'est court et où ça mène. */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold text-sm">{tr('Ce qui vous attend', "What's next", 'Qué viene ahora')}</h3>
-                  <ol className="space-y-2">
-                    {steps.map((st, i) => (
-                      <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">{i + 1}</span>
-                        <span className="flex items-start gap-2"><st.icon className="h-4 w-4 text-primary shrink-0 mt-0.5" />{st.text}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                {!user && (
-                  <div className="rounded-md bg-muted/40 border border-border/40 p-3 text-xs text-muted-foreground">
-                    {tr('Le compte se crée avec l\'adresse qui a reçu cette invitation :', 'The account is created with the address that received this invitation:', 'La cuenta se crea con la dirección que recibió esta invitación:')}{' '}
-                    <span className="font-mono font-semibold">{invitation.club_email}</span>.
-                    {' '}{tr('Déjà un compte Yuno ? Connectez-vous avec la même adresse.', 'Already on Yuno? Sign in with the same address.', '¿Ya tenéis cuenta en Yuno? Iniciad sesión con la misma dirección.')}
-                  </div>
-                )}
-
-                <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    onClick={handleDecline}
-                    disabled={submitting}
-                  >
-                    <X className="h-4 w-4 mr-2" /> {t('clubInv.decline')}
-                  </Button>
-                  <Button
-                    className="flex-1"
-                    onClick={handleAccept}
-                    disabled={submitting}
-                  >
-                    {submitting ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <Check className="h-4 w-4 mr-2" />
-                    )}
-                    {user ? t('clubInv.acceptCreate') : tr('Créer mon compte et accepter', 'Create my account and accept', 'Crear mi cuenta y aceptar')}
-                  </Button>
-                </div>
-
-                <p className="text-[11px] text-center text-muted-foreground">
-                  {t('clubInv.expiresOn')}{' '}
-                  {format(new Date(invitation.expires_at), 'PPp', { locale: dateLocale })}
-                </p>
-              </>
-            )}
-          </div>
-        </Card>
-      </div>
-    </div>
+    <InvitationLayout
+      lang={language}
+      badge={tr('Invitation privée', 'Private invitation', 'Invitación privada')}
+      kicker={tr(`${organizerLabel} vous invite`, `${organizerLabel} invites you`, `${organizerLabel} os invita`)}
+      title={event?.title ?? invitation.club_name}
+      meta={meta}
+      posterUrl={event?.poster_url}
+      rows={rows}
+      stepsLabel={tr('La suite', 'What’s next', 'Lo que sigue')}
+      steps={steps.map((st) => st.text)}
+      primary={{
+        label: user ? t('clubInv.acceptCreate') : tr('Créer mon compte et accepter', 'Create my account and accept', 'Crear mi cuenta y aceptar'),
+        onClick: handleAccept, loading: submitting,
+      }}
+      secondary={{ label: t('clubInv.decline'), onClick: handleDecline, disabled: submitting }}
+      note={!user ? (
+        <>
+          {tr('Le compte se crée avec l\'adresse qui a reçu cette invitation :', 'The account is created with the address that received this invitation:', 'La cuenta se crea con la dirección que recibió esta invitación:')}{' '}
+          <span style={{ color: '#E5E5E5' }}>{invitation.club_email}</span>.{' '}
+          {tr('Déjà un compte Yuno ? Connectez-vous avec la même adresse.', 'Already on Yuno? Sign in with the same address.', '¿Ya tenéis cuenta en Yuno? Iniciad sesión con la misma dirección.')}
+        </>
+      ) : null}
+      footnote={`${t('clubInv.expiresOn')} ${format(new Date(invitation.expires_at), 'd MMM yyyy', { locale: dateLocale })}`}
+    />
   );
 }

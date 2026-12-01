@@ -81,6 +81,8 @@ export const NOTIF_CATALOGUE: Record<string, NotifDef> = {
   collab_accepted:         { icon: Handshake,     category: 'people', label: 'notif.type.collab_accepted' },
   // Ajouté à une co-soirée « réglée entre vous » (pas de contrat à signer).
   collab_external_added:   { icon: Handshake,     category: 'people', label: 'notif.type.collab_external_added' },
+  collab_refund_by_partner: { icon: Receipt,      category: 'revenue', label: 'notif.type.collab_refund_by_partner' },
+  collab_refund_request:    { icon: Receipt,      category: 'revenue', label: 'notif.type.collab_refund_request' },
   collab_action_request:   { icon: AlertTriangle, category: 'people', label: 'notif.type.collab_action_request' },
   collab_action_scheduled: { icon: Calendar,      category: 'people', label: 'notif.type.collab_action_scheduled' },
   collab_action_done:      { icon: Calendar,      category: 'people', label: 'notif.type.collab_action_done' },
@@ -547,6 +549,10 @@ export function notifLink(n: AppNotif, config: FeedConfig): string | null {
     case 'new_order':
       return isOrganizer ? null : `${basePath}/orders?tab=drinks${orderFocus}`;
     case 'refund_issued':
+      return `${basePath}/refunds`;
+    // Le club qui tient les tables a remboursé (ou demande de rembourser) une table encaissée par l'organisateur.
+    case 'collab_refund_by_partner':
+    case 'collab_refund_request':
       return `${basePath}/refunds`;
 
     // Promoter conversions.

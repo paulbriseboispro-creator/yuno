@@ -31,7 +31,8 @@ import { MoneyAgreementPicker, type MoneyAgreement } from '@/components/collab/M
 import { EventPartnersField, YunoSplitFields } from '@/components/collab/EventPartnersField';
 import { sendPartnerInvites } from '@/components/collab/sendPartnerInvites';
 import { guestLanguageForEvent } from '@/lib/guestSpace';
-import { DEFAULT_YUNO_SPLIT, principalTerms, type CollabModeDb, type InviteContext, type PartnerDraft, type YunoSplit } from '@/lib/collabInvite';
+import { DEFAULT_YUNO_SPLIT, defaultHandles, principalTerms, simplePrincipalTerms, type CollabHandles, type CollabModeDb, type InviteContext, type MoneyTo, type PartnerDraft, type YunoSplit } from '@/lib/collabInvite';
+import { CollabPartnerBlock } from '@/components/collab/CollabPartnerBlock';
 import { PartyAvatar, useCoorgErrorText } from '@/components/coorg/coorgUi';
 import { OrgPill, OrgTabs } from '@/components/org-ui';
 import { setEventPartnerVisibility, type PartnerVisibility } from '@/lib/coorg';
@@ -235,6 +236,11 @@ export default function OwnerEvents() {
   const [yunoSplit, setYunoSplit] = useState<YunoSplit>(DEFAULT_YUNO_SPLIT);
   // Transparence envers les partenaires : « Tout » par défaut (ventes + montants).
   const [partnerVisibility, setPartnerVisibilityChoice] = useState<PartnerVisibility>('full');
+  // Parcours v3 (30/11) : un partenaire principal, ce qu'il gère, qui reçoit l'argent.
+  const [collabPartner, setCollabPartner] = useState<PartnerDraft | null>(null);
+  const [collabHandles, setCollabHandles] = useState<CollabHandles>(() => defaultHandles(isOrganizerScope ? 'organizer' : 'venue'));
+  const [moneyTo, setMoneyTo] = useState<MoneyTo>('creator');
+  const [showOtherPartners, setShowOtherPartners] = useState(false);
 
   const lead = isOrganizerScope ? 'organizer' as const : 'venue' as const;
   const linkedPartnerId = isOrganizerScope ? partnerVenueId : partnerOrganizerId;
@@ -252,7 +258,8 @@ export default function OwnerEvents() {
   // Un espace invité ne crée aucun accord d'argent : il ne suffit pas à poser la question.
   const showMoneyChoice = partnerDrafts.some((d) => d.role !== 'guest');
   // La soirée a (ou aura) un club qui l'accueille : pas de lieu secret, son adresse.
-  const venueChosen = isOrganizerScope && (!!partnerVenueId || principalDraft?.kind === 'venue');
+  const venueChosen = isOrganizerScope && (!!partnerVenueId || principalDraft?.kind === 'venue'
+    || (collabPartner?.kind === 'venue' && collabPartner.role === 'principal'));
   useEffect(() => {
     if (!collectorsTouched) setCollectorsState(defaultExternalCollectors(principalMode));
   }, [principalMode, collectorsTouched]);
@@ -266,6 +273,30 @@ export default function OwnerEvents() {
         : d.source === 'email' && d.kind === 'venue' ? { ...d, role: 'guest' as const }
           : { ...d, role: 'viewer' as const })));
   }, [inviteCtx.principalOpen, principalDraft]);
+  // Parcours v3 : sur une soirée qui n'a pas encore son lieu / son organisateur.
+  const useV3Partner = !linkedPartnerId && !liveContract;
+  const onCollabPartner = (p: PartnerDraft | null) => {
+    // Nouveau partenaire : les réponses repartent des défauts (le créateur reçoit l'argent).
+    setMoneyTo('creator');
+    setCollabHandles(defaultHandles(isOrganizerScope ? 'organizer' : 'venue'));
+    // Le club retiré emporte l'adresse qu'il avait posée.
+    if (!p && isOrganizerScope && collabPartner?.kind === 'venue' && collabPartner.role === 'principal' && collabPartner.source === 'yuno') {
+      setLocationName(''); setLocationAddress('');
+    }
+    if (isOrganizerScope && p?.kind === 'venue' && p.role === 'principal') {
+      setLocationName(p.name || locationName);
+      if (p.source === 'yuno') {
+        if (p.city) setLocationCity(p.city);
+        supabase.from('venues').select('address, city').eq('id', p.id).maybeSingle()
+          .then(({ data }) => {
+            const v = data as { address?: string | null; city?: string | null } | null;
+            if (v?.address) setLocationAddress(v.address);
+            if (v?.city) setLocationCity(v.city);
+          });
+      }
+    }
+    setCollabPartner(p);
+  };
   // Choisir un club comme lieu remplit l'adresse de la soirée avec la sienne.
   const onPartnersChange = (next: PartnerDraft[]) => {
     const p = next.find((d) => d.role === 'principal');
@@ -589,19 +620,22 @@ export default function OwnerEvents() {
    * rattache à l'acceptation, avec le mode et l'accord d'argent choisis ici.
    */
   const invitePartners = async (eventId: string | undefined) => {
-    if (!eventId || partnerDrafts.length === 0) return;
-    const drafts = partnerDrafts;
+    const v3 = !!collabPartner;
+    const drafts = collabPartner ? [collabPartner, ...partnerDrafts] : partnerDrafts;
+    if (!eventId || drafts.length === 0) return;
     const withPrincipal = drafts.some((d) => d.role === 'principal');
     // Le choix du lead, gardé sur la soirée : la page de la soirée rappelle la
     // suite (fixer les parts) ou se tait. Jamais bloquant.
-    supabase.from('events').update({ money_agreement: moneyAgreement } as never).eq('id', eventId)
+    supabase.from('events').update({ money_agreement: v3 ? 'external' : moneyAgreement } as never).eq('id', eventId)
       .then(({ error }) => { if (error) console.warn('[collab] money_agreement', error.message); });
     capturePosthog('collab_money_agreement_chosen', {
       event_id: eventId, agreement: moneyAgreement, club_partner: withPrincipal, cohosts: drafts.length,
     });
     const res = await sendPartnerInvites({
       eventId, drafts,
-      terms: principalTerms({ mode: principalMode, agreement: moneyAgreement, collectors, split: yunoSplit, lead }),
+      terms: v3
+        ? simplePrincipalTerms({ lead, moneyTo, handles: collabHandles })
+        : principalTerms({ mode: principalMode, agreement: moneyAgreement, collectors, split: yunoSplit, lead }),
       lang: language === 'en' ? 'en' : language === 'es' ? 'es' : 'fr',
       organizerUserId: isOrganizerScope ? organizerUserId : null,
       city: locationCity.trim() || null,
@@ -1104,7 +1138,9 @@ export default function OwnerEvents() {
           city: row.city ?? null,
           role: principal ? 'principal' : 'viewer',
         };
-        onPartnersChange([draft]);
+        // Parcours v3 : le lieu / l'organisateur va dans « Avec quel club ? », les autres en co-organisation.
+        if (principal) onCollabPartner(draft);
+        else { onPartnersChange([draft]); setShowOtherPartners(true); }
       }
     }
     setTimeout(() => document.getElementById('event-partners')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
@@ -1136,6 +1172,7 @@ export default function OwnerEvents() {
     // verrouillant l'édition dès qu'un contrat est engagé.
     setLiveContract(await fetchLiveEventAgreement(event.id));
     setPartnerDrafts([]); setMoneyAgreement('external'); setYunoSplit(DEFAULT_YUNO_SPLIT); setCollectorsTouched(false); setPartnerVisibilityChoice('full');
+    setCollabPartner(null); setCollabHandles(defaultHandles(isOrganizerScope ? 'organizer' : 'venue')); setMoneyTo('creator'); setShowOtherPartners(false);
     if (!isOrganizerScope) {
       const { data: ev } = await supabase
         .from('events')
@@ -1189,6 +1226,7 @@ export default function OwnerEvents() {
     setEventKind('public_event'); setPrincipalMode('co_event'); setPartnerVenueId(''); setPartnerOrganizerId(''); setLinkedPartner(null);
     setLiveContract(null);
     setPartnerDrafts([]); setMoneyAgreement('external'); setYunoSplit(DEFAULT_YUNO_SPLIT); setCollectorsTouched(false); setPartnerVisibilityChoice('full');
+    setCollabPartner(null); setCollabHandles(defaultHandles(isOrganizerScope ? 'organizer' : 'venue')); setMoneyTo('creator'); setShowOtherPartners(false);
     setLocationName(''); setLocationCity(''); setLocationAddress(''); locationLogo.reset(); setLocationLogoPreview(''); setLocationIsSecret(false); setRevealAddressInEmail(true);
   };
 
@@ -1655,8 +1693,36 @@ export default function OwnerEvents() {
                 l'invitation, aucun partenariat préalable n'est demandé. */}
             {!collabReadOnly && (
               <div id="event-partners" className="scroll-mt-4 rounded-xl p-4 space-y-3" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
+                {useV3Partner && (
+                  <>
+                    <div>
+                      <FieldLabel>{isOrganizerScope ? tl('Avec quel club ?', 'Which club?', '¿Con qué club?') : tl('Avec quel organisateur ?', 'Which organizer?', '¿Con qué organizador?')}</FieldLabel>
+                      <p style={{ color: T3, fontSize: 11.5, lineHeight: 1.45, marginTop: -2 }}>
+                        {tl('Facultatif. Il reçoit une invitation et rejoint la soirée en l’acceptant.',
+                          'Optional. They get an invitation and join the event by accepting it.',
+                          'Opcional. Recibe una invitación y se une al evento al aceptarla.')}
+                      </p>
+                    </div>
+                    <CollabPartnerBlock
+                      lead={lead}
+                      ctx={inviteCtx}
+                      partner={collabPartner}
+                      onPartner={onCollabPartner}
+                      handles={collabHandles}
+                      onHandles={setCollabHandles}
+                      moneyTo={moneyTo}
+                      onMoneyTo={setMoneyTo}
+                      guestLanguage={guestLanguageForEvent(formData.timezone, locationCity)}
+                      excludeKeys={[isOrganizerScope ? `org:${organizerUserId}` : `venue:${venueId}`]}
+                      onAddOther={showOtherPartners ? undefined : () => setShowOtherPartners(true)}
+                    />
+                  </>
+                )}
+                {(!useV3Partner || showOtherPartners) && (<>
                 <div>
-                  <FieldLabel>{tl('Avec qui fais-tu cette soirée ?', 'Who are you running this event with?', '¿Con quién haces este evento?')}</FieldLabel>
+                  <FieldLabel>{useV3Partner
+                    ? tl('Autres organisations', 'Other organizations', 'Otras organizaciones')
+                    : tl('Avec qui fais-tu cette soirée ?', 'Who are you running this event with?', '¿Con quién haces este evento?')}</FieldLabel>
                   <p style={{ color: T3, fontSize: 11.5, lineHeight: 1.45, marginTop: -2 }}>
                     {tl(
                       'Facultatif. Clubs et organisations, sur Yuno ou pas, autant que tu veux : chacun reçoit une invitation et rejoint la soirée en l’acceptant.',
@@ -1668,7 +1734,7 @@ export default function OwnerEvents() {
                 <EventPartnersField
                   drafts={partnerDrafts}
                   onChange={onPartnersChange}
-                  ctx={inviteCtx}
+                  ctx={useV3Partner ? { ...inviteCtx, principalOpen: false, hostOpen: false } : inviteCtx}
                   mode={principalMode}
                   onModeChange={setPrincipalMode}
                   guestLanguage={guestLanguageForEvent(formData.timezone, locationCity)}
@@ -1705,8 +1771,9 @@ export default function OwnerEvents() {
                     </>
                   ) : undefined}
                 />
+                </>)}
                 {/* Transparence : tout le monde voit les mêmes chiffres, sauf choix contraire. */}
-                {partnerDrafts.length > 0 && (
+                {partnerDrafts.length > 0 && !useV3Partner && (
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div className="min-w-0">
                       <p style={{ color: T1, fontSize: 12.5, fontWeight: 600 }}>
@@ -1739,7 +1806,7 @@ export default function OwnerEvents() {
             {/* Partage de l'argent : jamais obligatoire. « Réglé entre vous » garde
                 la vente ouverte ; « Encadré par Yuno » propose un contrat au lieu /
                 à l'organisateur invité, ou un accord de co-organisation. */}
-            {showMoneyChoice && (
+            {showMoneyChoice && !useV3Partner && (
               <div className="rounded-xl p-4" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
                 <FieldLabel>{tl('Partage de l’argent', 'Money split', 'Reparto del dinero')}</FieldLabel>
                 <MoneyAgreementPicker
@@ -2011,7 +2078,15 @@ function EventCard({ event, onEdit, onDelete, onToggle, onToggleTicketing, onTog
   organizerUserId: string | null;
 }) {
   const [showPresetPanel, setShowPresetPanel] = useState(false);
-  const [showLinks, setShowLinks] = useState(false);
+  // `?links=<soirée>&linkstab=partners` (page d'une soirée partagée, outils « Liens » et
+  // « Partenaires ») : ouvre les liens de CETTE soirée, sur le bon onglet.
+  const linksParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const openLinksHere = linksParam?.get('links') === event.id;
+  const [showLinks, setShowLinks] = useState(openLinksHere);
+  const linksCardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (openLinksHere) linksCardRef.current?.scrollIntoView({ block: 'center' });
+  }, [openLinksHere]);
   const [selectedPresetId, setSelectedPresetId] = useState('');
   const [showGuestListPanel, setShowGuestListPanel] = useState(false);
   const [selectedGuestPresetId, setSelectedGuestPresetId] = useState('');
@@ -2444,7 +2519,7 @@ function EventCard({ event, onEdit, onDelete, onToggle, onToggleTicketing, onTog
 
       {/* Tracked links — per-channel links + click/conversion/revenue attribution */}
       {!isPast && (
-        <div className="px-5 pb-5">
+        <div className="px-5 pb-5" ref={linksCardRef}>
           <button
             type="button"
             onClick={() => setShowLinks((v) => !v)}
@@ -2473,6 +2548,7 @@ function EventCard({ event, onEdit, onDelete, onToggle, onToggleTicketing, onTog
                   targetKind="event"
                   eventId={event.id}
                   eventTitle={event.title}
+                  initialTab={openLinksHere && linksParam?.get('linkstab') === 'partners' ? 'partners' : 'channels'}
                 />
               </motion.div>
             )}

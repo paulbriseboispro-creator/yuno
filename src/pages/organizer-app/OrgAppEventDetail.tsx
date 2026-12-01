@@ -1,10 +1,6 @@
-import CollabEventDetail from '@/components/collab/CollabEventDetail';
+import { CollabNightRoute } from '@/components/collab-space/CollabNightRoute';
 
-/**
- * Organizer event detail (/organizer-app/events/:eventId). Renders the shared
- * collaboration dashboard in organizer scope — the same page the club sees at
- * /owner/collab/event/:eventId, so both entities have identical transparency.
- */
+/** Page d'une soirée, Console Organisateur (/organizer-app/events/:eventId). Voir `CollabNightRoute`. */
 export default function OrgAppEventDetail() {
-  return <CollabEventDetail viewerRole="organizer" />;
+  return <CollabNightRoute side="organizer" />;
 }

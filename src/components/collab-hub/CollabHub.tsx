@@ -1,16 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookUser, Calendar, ChevronDown, Clock, Handshake, Loader2, Plus } from 'lucide-react';
+import { BookUser, Calendar, Handshake, Plus } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { translate } from '@/i18n/orgTranslate';
-import { OrgButton, OrgEmptyState, OrgSectionLabel, RED, T1, T2, T3, BORDER, F_BORDER, INNER_BG } from '@/components/org-ui';
+import { OrgButton, OrgEmptyState, RED, T1, T3, F_BORDER } from '@/components/org-ui';
 import { resolveCollabHubTab, type CollabHubTab } from '@/lib/collabHubNav';
 import type { CoorgScope } from '@/lib/coorg';
 import { useCollabNights } from './useCollabNights';
-import { CollabNightCard } from './CollabNightCard';
 import { CollabDirectory } from './CollabDirectory';
 import { GuestInvitations } from './GuestInvitations';
 import { NewCollabDialog, type CollabPreselect } from './NewCollabDialog';
+import { CollabHubNights } from '@/components/collab-space/CollabHubNights';
 
 type Side = 'venue' | 'organizer';
 
@@ -39,8 +39,8 @@ export function CollabHub({
   canStart: boolean;
   /** Faux pour un club au plan Collaboration : il reçoit des soirées, il n'en crée pas. */
   canCreate: boolean;
-  /** Ce qui attend une réponse ; reçoit `reload` pour rafraîchir la liste après une signature. */
-  todo: (reload: () => void) => ReactNode;
+  /** Ce qui attend une réponse ; reçoit `reload` et `onCount` (la zone « À traiter » se tait vide). */
+  todo: (reload: () => void, onCount: (key: string) => (n: number) => void) => ReactNode;
   /** Sous l'annuaire : les contrats-cadres des séries récurrentes (se taisent vides). */
   directoryExtra?: ReactNode;
 }) {
@@ -52,7 +52,6 @@ export function CollabHub({
 
   const [chooserOpen, setChooserOpen] = useState(false);
   const [preselect, setPreselect] = useState<CollabPreselect | null>(null);
-  const [showPast, setShowPast] = useState(false);
 
   const { nights, loading, reload } = useCollabNights(side, scope);
 
@@ -79,9 +78,6 @@ export function CollabHub({
   const setTab = (v: CollabHubTab) => setParams({ tab: v });
   const openChooser = (p: CollabPreselect | null = null) => { setPreselect(p); setChooserOpen(true); };
 
-  const now = Date.now();
-  const upcoming = nights.filter((n) => new Date(n.endAt).getTime() >= now);
-  const past = nights.filter((n) => new Date(n.endAt).getTime() < now);
 
   const TABS: { value: CollabHubTab; label: string; Icon: typeof Calendar }[] = [
     { value: 'nights', label: t('Soirées', 'Events', 'Eventos'), Icon: Calendar },
@@ -127,17 +123,19 @@ export function CollabHub({
       </div>
 
       {tab === 'nights' ? (
-        <div className="space-y-5">
-          {/* Ce qui attend une réponse : propositions, avenants, invitations de
-              co-organisation. Chaque boîte se tait quand elle est vide. */}
-          {todo(() => { void reload(); })}
-
-          {/* Invitations « Invité » (club / organisation sans compte) : envoyée → ouverte → compte. */}
-          <GuestInvitations side={side} scope={scope} />
-
-          {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" style={{ color: T3 }} /></div>
-          ) : nights.length === 0 ? (
+        <CollabHubNights
+          side={side}
+          nights={nights}
+          loading={loading}
+          onChanged={() => { void reload(); }}
+          inboxes={(onCount) => (
+            <>
+              {todo(() => { void reload(); }, onCount)}
+              {/* Invitations « espace invité » envoyées : leur suivi (envoyée → ouverte → compte). */}
+              <GuestInvitations side={side} scope={scope} />
+            </>
+          )}
+          emptyState={(
             <OrgEmptyState
               icon={Handshake}
               title={t('Aucune soirée à plusieurs pour l’instant', 'No shared event yet', 'Aún no hay eventos compartidos')}
@@ -152,43 +150,8 @@ export function CollabHub({
                 </OrgButton>
               ) : undefined}
             />
-          ) : (
-            <>
-              <section>
-                <div className="mb-2"><OrgSectionLabel>{t('À venir', 'Upcoming', 'Próximos')} ({upcoming.length})</OrgSectionLabel></div>
-                {upcoming.length === 0 ? (
-                  <p style={{ color: T3, fontSize: 12.5 }}>{t('Aucune soirée à venir.', 'No upcoming event.', 'Ningún evento próximo.')}</p>
-                ) : (
-                  <div className="grid gap-2.5 xl:grid-cols-2">
-                    {upcoming.map((n) => <CollabNightCard key={n.eventId} night={n} side={side} onChanged={reload} />)}
-                  </div>
-                )}
-              </section>
-              {past.length > 0 && (
-                <section>
-                  <button
-                    type="button"
-                    onClick={() => setShowPast((v) => !v)}
-                    className="flex w-full cursor-pointer items-center justify-between transition-all duration-150"
-                    style={{ padding: '10px 16px', borderRadius: 12, background: INNER_BG, border: `1px solid ${BORDER}`, color: T2, fontSize: 13 }}
-                  >
-                    <span className="flex items-center gap-2">
-                      <Clock className="h-4 w-4" style={{ color: T3 }} />
-                      {t('Soirées passées', 'Past events', 'Eventos pasados')}
-                      <span className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{past.length}</span>
-                    </span>
-                    <ChevronDown className={`h-4 w-4 transition-transform ${showPast ? 'rotate-180' : ''}`} style={{ color: T3 }} />
-                  </button>
-                  {showPast && (
-                    <div className="mt-2.5 grid gap-2.5 xl:grid-cols-2">
-                      {past.map((n) => <CollabNightCard key={n.eventId} night={n} side={side} onChanged={reload} />)}
-                    </div>
-                  )}
-                </section>
-              )}
-            </>
           )}
-        </div>
+        />
       ) : (
         <div className="space-y-6">
           <CollabDirectory scope={scope} canInvite={canStart && canCreate} onInvite={(p) => openChooser(p)} />
