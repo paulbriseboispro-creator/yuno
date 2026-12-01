@@ -73,7 +73,8 @@ export interface PeekLink {
   network: string;
   clicks: number;
   sales: number;
-  revenue: number;
+  /** null = la partie qui regarde n'a pas le droit de voir les montants. */
+  revenue: number | null;
 }
 
 /** Un partenaire fait à la main (lien + page de stats, sans compte Yuno). */

@@ -68,7 +68,7 @@ export function CollabNightSpace({ m, surface = 'console', onGuestTool }: {
   const live = m.phase === 'live' && !!m.night;
   const after = m.phase === 'after' && !!m.recap;
   const opsMine = m.holders.operations !== 'partner';
-  const money = after ? <AccountCard m={m} /> : <MoneyCard m={m} />;
+  const money = after && !m.hideMoney ? <AccountCard m={m} /> : <MoneyCard m={m} />;
   const left = live ? (
     <>
       <ArrivalsCard m={m} />
@@ -261,7 +261,8 @@ function KpiRow({ m }: { m: NightSpaceModel }) {
       <div className="grid gap-3 sm:grid-cols-3">
         <Kpi label="Ventes ce soir" value={eur.format(n.salesTonight)} hint="Billets et tables vendus depuis l’ouverture des portes" />
         <Kpi label="CA de la soirée" value={eur.format(revenue)} hint={`Dont ${eur.format(n.salesTonight)} vendus ce soir. Visible des deux côtés.`} />
-        <Kpi label="L’argent va à" value={receiverName} accent={m.receiver === 'me'} hint={`Refus à la porte : ${n.refused}`} />
+        <Kpi label="L’argent va à" value={receiverName} accent={m.receiver === 'me'}
+          hint={n.refused != null ? `Refus à la porte : ${n.refused}` : `${num.format(n.soldTonight ?? 0)} billets et tables vendus ce soir`} />
       </div>
     );
   }

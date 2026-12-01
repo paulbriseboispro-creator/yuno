@@ -97,11 +97,14 @@ export interface NightLive {
   updatedAgo: string;
   entered: { tickets: number; tables: number; guestlist: number };
   expected: { tickets: number; tables: number; guestlist: number };
-  refused: number;
+  /** null = la base ne garde pas les refus de la porte. */
+  refused: number | null;
   byHalfHour: { label: string; n: number }[];
-  lastScans: { name: string; kind: string; at: string; by: string }[];
+  lastScans: { name: string; kind: string; at: string; by: string | null }[];
   vip: { arrived: number; total: number };
   salesTonight: number;
+  /** Billets et tables vendus depuis le début de la soirée. */
+  soldTonight?: number;
 }
 
 export interface NightRecap {
@@ -111,12 +114,14 @@ export interface NightRecap {
   prev?: { title: string; entered: number; revenue: number };
   revenue: number;
   refunds: number;
+  /** Estimation : 1,5 % + 0,25 € par paiement en ligne. */
   stripeFees: number;
-  payoutDate: string;
+  payoutDate?: string;
   byParty: { name: string; me: boolean; clicks: number; tickets: number; tables: number; guestlist: number; revenue: number }[];
   newClients: number;
   returning: number;
-  guestlistNoShow: number;
+  /** null = porte non mesurée (moins de 10 entrées scannées). */
+  guestlistNoShow: number | null;
 }
 
 export interface TodoItem {

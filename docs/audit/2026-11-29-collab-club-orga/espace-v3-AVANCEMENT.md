@@ -217,3 +217,29 @@ la partie serveur du parcours d'invitation est à l'autre session. Chaque lot se
   bureau et téléphone : `captures-espace-v3/lot4/`. Types, lint, tests verts.
 - Écart à trancher avec Paul : la maquette promettait 4 onglets à l'invité, il en a 5 (« Mes liens » gardé : ce sont
   ses liens suivis, il en a besoin).
+
+## 01/12 — Lot 5 écrit et répété (NON appliqué : attend le go de Paul)
+- Migration `20261230100000_collab_night_space.sql` :
+  - `get_collab_night_space(soirée)` : UNE lecture pour la page (soirée, parties, ventes en CA club de fees.ts,
+    préparation des DEUX parties — liens et équipe de porte comptés par partie —, compte bancaire de l'encaisseur,
+    porte en direct à partir de 2 h avant le début, bilan après la fin : entrées, pic, CA, remboursements, frais
+    Stripe estimés 1,5 % + 0,25 €, inscrits guest list non venus sur porte mesurée (≥ 10 scans), nouveaux / déjà
+    venus chez l'une des deux parties, soirée précédente des mêmes deux parties).
+  - `get_collab_night_peek(soirée, door|links|partners)` : équipe de la porte des deux parties (videurs, hôtes VIP,
+    scanneurs, staff de la soirée, invités en attente), liens de partage et partenaires faits à la main de CHAQUE
+    partie avec clics et ventes.
+  - Portes = celles de `get_collab_party_breakdown` (partie principale, niveau ≥ 1 ; montants au niveau argent). Noms
+    « Prénom N. », jamais d'e-mail ni de téléphone. Sans table temporaire.
+- Répétée sur la prod dans une transaction annulée (rien gardé) : soirée démo passée « Yuno Electronic Body »
+  (25/09) = 442 billets, 4 tables, 37 guest list, 385 entrés, 8 430 € : les MÊMES chiffres que « Qui fait vendre ? ».
+  Inconnu refusé. 40 à 215 ms. Smoke rejouable : `scripts/crm-bench/smoke/collab-night-space.sql`.
+- Front : `loadNightSpace` lit la fonction ; tant qu'elle n'est pas en base, l'ancienne lecture du lot 1 prend le
+  relais (rien ne casse si le front part avant la migration). Volets Porte / Liens / Partenaires sur `…_peek`.
+  Bilan : « Ce que chacun a apporté » lit « Qui fait vendre ? » + une ligne « Sans lien suivi ni partenaire » pour
+  que le tableau tombe juste. Sans droit à l'argent, les montants disparaissent aussi du bilan.
+- Vérifié à l'écran avec la réponse RÉELLE de la fonction servie au navigateur : bilan (orga), soir J (club),
+  volets Porte et Liens : `captures-espace-v3/lot5/`.
+- Pas fait dans ce lot (à décider) : « Refaire cette soirée ensemble » (le bouton n'agit pas encore), le créateur
+  qui change « qui s'occupe de quoi » / qui encaisse, les montants de la soirée pour le club partenaire dans les
+  Analyses, « page de stats ouverte » d'un partenaire (la base ne l'enregistre pas), refus à la porte (pas gardés
+  en base : la ligne se tait).

@@ -8,9 +8,9 @@ import type { PeekData, PeekTicket, TicketState } from './peekModel';
  * Ce que montre le volet de lecture d'UN outil, lu dans la base (lot 2, 30/11).
  * Seulement des lectures que la RLS ouvre déjà aux deux parties d'une soirée
  * (billets, réservations, inscriptions, tarifs, formules, codes utilisés).
- * Ce que la base ne montre qu'à l'équipe qui l'a créé (liens, partenaires,
- * codes de l'autre partie) passe par « Qui fait vendre ? » (agrégats par partie)
- * en attendant la lecture serveur du lot 5.
+ * Ce que la RLS cache à l'autre partie (équipe de la porte, liens et
+ * partenaires de chaque partie) passe par `get_collab_night_peek` (lot 5) ;
+ * tant que cette fonction n'est pas en base, l'ancienne lecture prend le relais.
  */
 const PARIS = 'Europe/Paris';
 const dayKey = (iso: string) => new Intl.DateTimeFormat('fr-CA', { timeZone: PARIS }).format(new Date(iso));
@@ -141,15 +141,51 @@ async function loadPage(eventId: string): Promise<PeekData['page']> {
   };
 }
 
+/** Lecture serveur d'un volet ; `null` = fonction absente de la base (lot 5 pas encore appliqué) ou refus. */
+async function peekRpc<T>(eventId: string, tool: 'door' | 'links' | 'partners'): Promise<T | null> {
+  const { data, error } = await supabase.rpc('get_collab_night_peek' as never, { p_event_id: eventId, p_tool: tool } as never);
+  if (error) return null;
+  const d = data as ({ ok?: boolean } & T) | null;
+  return d?.ok ? d : null;
+}
+
+const NETWORK: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', whatsapp: 'WhatsApp', newsletter: 'Newsletter', facebook: 'Facebook', snapchat: 'Snapchat', x: 'X', email: 'E-mail', sms: 'SMS' };
+const nice = (s: string) => NETWORK[s.toLowerCase()] ?? s;
+const DOOR_ROLE: Record<string, string> = { bouncer: 'Videur', vip_host: 'Hôte VIP', scanner: 'Scanneur', door: 'Porte de la soirée' };
+const PARTNER_ROLE: Record<string, string> = { promoter: 'Promoteur', dj: 'DJ', artist: 'Artiste', ambassador: 'Ambassadeur', other: 'Partenaire', venue: 'Lieu' };
+
+type PeekRow = { owner: string; mine: boolean; label: string; network: string; role: string | null; clicks: number; sales: number; revenue: number | null };
+
+async function loadDoor(eventId: string): Promise<PeekData['door']> {
+  const d = await peekRpc<{ team: { name: string; role: string; from: string; status: 'accepted' | 'invited' }[] }>(eventId, 'door');
+  return { team: (d?.team ?? []).map((x) => ({ ...x, role: DOOR_ROLE[x.role] ?? x.role })) };
+}
+
+async function loadLinks(eventId: string): Promise<PeekData['links']> {
+  const d = await peekRpc<{ rows: PeekRow[] }>(eventId, 'links');
+  if (!d) return loadPartiesLinks(eventId);
+  return d.rows.map((x) => ({
+    owner: x.owner, label: x.label && x.label.toLowerCase() !== x.network.toLowerCase() ? x.label : nice(x.network || x.label),
+    network: nice(x.network), clicks: x.clicks, sales: x.sales, revenue: x.revenue == null ? null : Number(x.revenue),
+  }));
+}
+
 async function loadPartiesLinks(eventId: string): Promise<PeekData['links']> {
   const { data } = await supabase.rpc('get_collab_party_breakdown' as never, { p_event_id: eventId } as never);
   const b = data as { parties?: { name: string; clicks: number; tickets: number; tables: number; revenue: number | null }[] } | null;
   return (b?.parties ?? []).map((p) => ({
-    owner: p.name, label: `Liens de ${p.name}`, network: 'Tous ses liens suivis', clicks: p.clicks ?? 0, sales: (p.tickets ?? 0) + (p.tables ?? 0), revenue: Number(p.revenue ?? 0),
+    owner: p.name, label: `Liens de ${p.name}`, network: 'Tous ses liens suivis', clicks: p.clicks ?? 0, sales: (p.tickets ?? 0) + (p.tables ?? 0), revenue: p.revenue == null ? null : Number(p.revenue),
   }));
 }
 
 async function loadPartners(eventId: string): Promise<PeekData['partners']> {
+  const d = await peekRpc<{ rows: PeekRow[] }>(eventId, 'partners');
+  if (d) {
+    return d.rows.map((x) => ({
+      name: x.label, role: PARTNER_ROLE[x.role ?? 'other'] ?? 'Partenaire', owner: x.owner,
+      clicks: x.clicks, sales: x.sales, revenue: x.revenue == null ? null : Number(x.revenue),
+    }));
+  }
   const { data } = await supabase.from('tracked_links').select('id, partner_name, partner_role').eq('event_id', eventId).not('partner_name', 'is', null).is('archived_at', null);
   const rows = data ?? [];
   if (!rows.length) return [];
@@ -157,9 +193,8 @@ async function loadPartners(eventId: string): Promise<PeekData['partners']> {
     supabase.from('tickets').select('tracked_link_id, quantity').eq('event_id', eventId).in('status', ['paid', 'used']).in('tracked_link_id', rows.map((r) => r.id)),
     supabase.from('table_reservations').select('tracked_link_id').eq('event_id', eventId).in('status', ['paid', 'confirmed']).in('tracked_link_id', rows.map((r) => r.id)),
   ]);
-  const ROLE: Record<string, string> = { promoter: 'Promoteur', dj: 'DJ', artist: 'Artiste', ambassador: 'Ambassadeur', other: 'Partenaire', venue: 'Lieu' };
   return rows.map((r) => ({
-    name: r.partner_name as string, role: ROLE[r.partner_role ?? 'other'] ?? 'Partenaire', owner: '',
+    name: r.partner_name as string, role: PARTNER_ROLE[r.partner_role ?? 'other'] ?? 'Partenaire', owner: '',
     clicks: 0,
     sales: (tk ?? []).filter((t) => t.tracked_link_id === r.id).reduce((s, t) => s + (t.quantity || 1), 0) + (tr ?? []).filter((t) => t.tracked_link_id === r.id).length,
     revenue: null,
@@ -203,9 +238,9 @@ export function useToolPeek(m: NightSpaceModel | null, tool: ToolKey | null, clu
         }
         case 'tables': return { updatedAt, tables: await loadFormulas(id, clubId) };
         case 'vipservice': return { updatedAt, vip: await loadVip(id) };
-        case 'door': return { updatedAt, door: { team: [] } };
+        case 'door': return { updatedAt, door: await loadDoor(id) };
         case 'page': return { updatedAt, page: await loadPage(id) };
-        case 'links': return { updatedAt, links: await loadPartiesLinks(id) };
+        case 'links': return { updatedAt, links: await loadLinks(id) };
         case 'partners': return { updatedAt, partners: await loadPartners(id) };
         case 'promocodes': return { updatedAt, promos: await loadPromos(id) };
         default: return { updatedAt };

@@ -10,8 +10,8 @@ import { myOpenTodo, nightTurn, type NightSpaceModel, type SetKey, type Side } f
 import { loadNightSpace } from './useCollabNightSpace';
 import { SET_META } from './CollabNightSpace';
 
-/** Au-delà, la liste garde l'ancienne pastille (une lecture par soirée tant que le serveur n'en rend pas une seule). */
-const LIVE_READS = 12;
+/** Au-delà, la liste garde l'ancienne pastille (une lecture serveur, `get_collab_night_space`, par soirée à venir). */
+const LIVE_READS = 20;
 
 /**
  * Onglet « Soirées » du hub Collaborations (espace v3, lot 3) : UNE zone « À

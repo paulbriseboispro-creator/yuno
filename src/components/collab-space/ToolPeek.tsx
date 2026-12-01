@@ -333,7 +333,7 @@ function DoorPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
   const s = m.sales;
   return (
     <>
-      <Sum items={[{ label: 'Attendus', value: num.format(s.expected) }, { label: 'Entrés', value: m.phase === 'live' ? '—' : 'Le soir J' }, { label: 'Équipe', value: p.door.team.length || '—' }]} />
+      <Sum items={[{ label: 'Attendus', value: num.format(s.expected) }, { label: 'Entrés', value: m.night ? num.format(m.night.entered.tickets + m.night.entered.tables + m.night.entered.guestlist) : 'Le soir J' }, { label: 'Équipe', value: p.door.team.length || '—' }]} />
       <p className="mb-4" style={{ color: T3, fontSize: 12 }}>Le soir J : entrées en direct, par billet, table et guest list, et refus à la porte.</p>
       <Group title="Qui attend à la porte">
         <Mini label="Billets" value={num.format(s.tickets.count)} />
@@ -341,9 +341,9 @@ function DoorPeek({ p, m }: { p: PeekData; m: NightSpaceModel }) {
         <Mini label="Guest list" value={num.format(s.guestlist.count)} />
       </Group>
       <Group title="Équipe de la porte">
-        {p.door.team.length === 0 && <p style={{ color: T2, fontSize: 13 }}>{m.partner.name} gère son équipe de porte. Le soir J, ce volet montre les entrées en direct.</p>}
-        {p.door.team.map((x) => (
-          <div key={x.name} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
+        {p.door.team.length === 0 && <p style={{ color: T2, fontSize: 13 }}>Personne n’est encore invité à la porte. Le soir J, ce volet montre les entrées en direct.</p>}
+        {p.door.team.map((x, i) => (
+          <div key={`${x.name}-${i}`} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
             <div className="min-w-0 flex-1">
               <p className="truncate" style={{ color: T1, fontSize: 13.5, fontWeight: 600 }}>{x.name}</p>
               <p className="truncate" style={{ color: T3, fontSize: 12 }}>{x.role} · {x.from}</p>
@@ -418,7 +418,7 @@ function LinksPeek({ p }: { p: PeekData }) {
               </div>
               <div className="text-right">
                 <p className="tabular-nums" style={{ color: T1, fontSize: 13.5, fontWeight: 650 }}>{x.sales} ventes</p>
-                <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{eur.format(x.revenue)}</p>
+                {x.revenue != null && <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{eur.format(x.revenue)}</p>}
               </div>
             </div>
           ))}
@@ -435,15 +435,15 @@ function LinksPeek({ p }: { p: PeekData }) {
         if (!rows.length) return null;
         return (
           <Group key={owner} title={`Liens de ${owner}`}>
-            {rows.map((x) => (
-              <div key={x.label} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
+            {rows.map((x, i) => (
+              <div key={`${x.label}-${i}`} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
                 <div className="min-w-0 flex-1">
                   <p className="truncate" style={{ color: T1, fontSize: 13.5, fontWeight: 600 }}>{x.label}</p>
-                  <p className="truncate" style={{ color: T3, fontSize: 12 }}>{x.network} · {num.format(x.clicks)} clics</p>
+                  <p className="truncate" style={{ color: T3, fontSize: 12 }}>{x.network && x.network !== x.label ? `${x.network} · ` : ''}{num.format(x.clicks)} clics</p>
                 </div>
                 <div className="text-right">
                   <p className="tabular-nums" style={{ color: T1, fontSize: 13.5, fontWeight: 650 }}>{x.sales} ventes</p>
-                  <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{eur.format(x.revenue)}</p>
+                  {x.revenue != null && <p className="tabular-nums" style={{ color: T3, fontSize: 11.5 }}>{eur.format(x.revenue)}</p>}
                 </div>
               </div>
             ))}
