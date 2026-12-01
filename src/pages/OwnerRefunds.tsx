@@ -136,6 +136,8 @@ export default function OwnerRefunds() {
   // Ventes de la soirée encaissées par une AUTRE partie (partenaire, club
   // hôte…) : c'est son compte Stripe qui a reçu l'argent, elle seule rembourse.
   const [collectedElsewhere, setCollectedElsewhere] = useState<{ count: number; names: string[]; blocked: boolean }>({ count: 0, names: [], blocked: false });
+  // Tables encaissées par l'organisateur, que le club rembourse parce qu'il tient les tables (depuis le compte de l'orga).
+  const [onBehalfNames, setOnBehalfNames] = useState<string[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [globalRefundAnalytics, setGlobalRefundAnalytics] = useState<RefundAnalytics | null>(null);
   const [fetchingAnalytics, setFetchingAnalytics] = useState(false);
@@ -298,7 +300,7 @@ export default function OwnerRefunds() {
         body: { action: 'rights', event_id: selectedEventId },
       });
       if (rightsError) toast.error(t('refund.rightsError'));
-      const rights = ((rightsData as { rights?: Record<string, { allowed: boolean; collector: string | null }> } | null)?.rights) ?? {};
+      const rights = ((rightsData as { rights?: Record<string, { allowed: boolean; collector: string | null; on_behalf?: boolean }> } | null)?.rights) ?? {};
       const mine = refundable.filter((i) => rights[i.id]?.allowed);
       const elsewhere = refundable.filter((i) => !rights[i.id]?.allowed);
       setCollectedElsewhere({
@@ -306,6 +308,7 @@ export default function OwnerRefunds() {
         names: [...new Set(elsewhere.map((i) => rights[i.id]?.collector).filter((n): n is string => !!n))],
         blocked: (rightsData as { blocked?: string } | null)?.blocked === 'support_session',
       });
+      setOnBehalfNames([...new Set(mine.filter((i) => rights[i.id]?.on_behalf).map((i) => rights[i.id]?.collector).filter((n): n is string => !!n))]);
       setItems(mine);
       setRefundedItems(refunded);
       setSelectedIds(new Set());
@@ -385,6 +388,10 @@ export default function OwnerRefunds() {
         toast.success(`${successes} ${t('refund.refundedSuccess')}`);
       }
       for (const f of failures) {
+        if (f.error?.startsWith('refund_requested:')) {
+          toast.info(t('refund.requestSent').replace('{name}', f.error.slice('refund_requested:'.length)));
+          continue;
+        }
         toast.error(`${f.type} ${f.id.slice(0, 8)}: ${f.error}`);
       }
 
@@ -460,6 +467,11 @@ export default function OwnerRefunds() {
                     : collectedElsewhere.names.length > 0
                       ? t('refund.collectedBy').replace('{name}', collectedElsewhere.names.join(', '))
                       : t('refund.collectedByOther')}
+                </p>
+              )}
+              {!fetching && onBehalfNames.length > 0 && (
+                <p className="rounded-lg owner-list-item p-3 text-xs text-muted-foreground">
+                  {t('refund.onBehalf').split('{name}').join(onBehalfNames.join(', '))}
                 </p>
               )}
               {fetching ? (

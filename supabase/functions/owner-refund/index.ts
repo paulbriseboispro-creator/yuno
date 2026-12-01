@@ -5,7 +5,7 @@ import { restrictedCorsHeaders } from "../_shared/cors.ts";
 import { isSupportSessionToken } from "../_shared/support-session.ts";
 import { demoPreviewGuard } from "../_shared/demo-guard.ts";
 import {
-  alreadyRefundedCents, fromCents, isSaleKind, planRefund, refundAllowed, refundCapCents,
+  alreadyRefundedCents, fromCents, isSaleKind, operationsHolder, partnerOpsRefundAllowed, planRefund, refundAllowed, refundCapCents,
   saleCollector, saleParties, SALE_TABLE, tableCancelCapCents, toCents,
   type CollectorRights, type SaleAmounts, type SaleCollector, type SaleKind, type SaleParty,
 } from "../_shared/sale-refund.ts";
@@ -30,6 +30,8 @@ interface EventRow {
   partner_venue_id: string | null;
   organizer_user_id: string | null;
   partner_organizer_id: string | null;
+  event_mode: string | null;
+  collab_responsibilities: unknown;
 }
 
 /** Colonnes de la vente lues ici (`select *`) : plafond, paiement Stripe, client, état à rétablir. */
@@ -38,6 +40,7 @@ interface SaleRecord extends SaleAmounts {
   status: string | null;
   user_id: string | null;
   user_email: string | null;
+  full_name?: string | null;
   venue_id?: string | null;
   event_id?: string | null;
   stripe_payment_intent_id: string | null;
@@ -49,7 +52,7 @@ interface SaleRecord extends SaleAmounts {
 }
 
 /** Ce que l'écran demande pour une vente : puis-je la rembourser, et sinon qui l'a encaissée. */
-interface SaleRight { allowed: boolean; collector: string | null }
+interface SaleRight { allowed: boolean; collector: string | null; on_behalf?: boolean }
 
 const json = (cors: Record<string, string>, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { headers: { ...cors, "Content-Type": "application/json" }, status });
@@ -142,7 +145,7 @@ serve(async (req) => {
       if (!id) return null;
       if (!eventCache.has(id)) {
         const { data } = await supabaseAdmin.from("events")
-          .select("id, title, venue_id, partner_venue_id, organizer_user_id, partner_organizer_id")
+          .select("id, title, venue_id, partner_venue_id, organizer_user_id, partner_organizer_id, event_mode, collab_responsibilities")
           .eq("id", id).maybeSingle();
         eventCache.set(id, (data as EventRow | null) ?? null);
       }
@@ -173,6 +176,20 @@ serve(async (req) => {
     };
 
     const rightsCache = new Map<string, boolean>();
+    /** L'appelant rembourse-t-il pour ce club (propriétaire, ou manager « Remboursements ») ? */
+    const clubRefunderFor = async (venueId: string): Promise<boolean> => {
+      const key = `venue:${venueId}`;
+      if (!rightsCache.has(key)) {
+        let ok = (await venueInfo(venueId)).ownerId === user.id;
+        if (!ok) {
+          const { data } = await supabaseAdmin.from("manager_permissions")
+            .select("can_manage_refunds").eq("user_id", user.id).eq("venue_id", venueId).maybeSingle();
+          ok = data?.can_manage_refunds === true;
+        }
+        rightsCache.set(key, ok);
+      }
+      return rightsCache.get(key)!;
+    };
     const collectorRights = async (collector: SaleCollector | null): Promise<CollectorRights> => {
       const r: CollectorRights = { isAdmin, clubRefunder: false, orgRefunder: false };
       if (isAdmin || !collector) return r;
@@ -180,12 +197,7 @@ serve(async (req) => {
       if (!rightsCache.has(key)) {
         let ok = false;
         if (collector.party === "venue") {
-          ok = (await venueInfo(collector.id)).ownerId === user.id;
-          if (!ok) {
-            const { data } = await supabaseAdmin.from("manager_permissions")
-              .select("can_manage_refunds").eq("user_id", user.id).eq("venue_id", collector.id).maybeSingle();
-            ok = data?.can_manage_refunds === true;
-          }
+          ok = await clubRefunderFor(collector.id);
         } else {
           ok = collector.id === user.id;
           if (!ok) {
@@ -205,13 +217,66 @@ serve(async (req) => {
       kind: SaleKind,
       sale: { venue_id?: string | null; stripe_connected_account_id: string | null },
       ev: EventRow | null,
-    ): Promise<{ allowed: boolean; collector: SaleCollector | null; collectorName: string | null }> => {
+    ): Promise<{ allowed: boolean; collector: SaleCollector | null; collectorName: string | null; onBehalf: boolean; actingClubName: string | null }> => {
       const collector = saleCollector(kind, sale.stripe_connected_account_id, await partiesOf(kind, sale, ev));
-      const allowed = refundAllowed(collector, await collectorRights(collector));
+      let allowed = refundAllowed(collector, await collectorRights(collector));
       const collectorName = !collector
         ? null
         : collector.party === "venue" ? (await venueInfo(collector.id)).name : (await organizerInfo(collector.id)).name;
-      return { allowed, collector, collectorName };
+      // Le club qui tient les tables rembourse une table encaissée par l'organisateur,
+      // depuis le compte Stripe de l'organisateur (décision de Paul, 30/11).
+      let onBehalf = false;
+      let actingClubName: string | null = null;
+      if (!allowed && ev && kind === "table_reservation" && collector?.party === "organizer") {
+        for (const clubId of [ev.venue_id, ev.partner_venue_id]) {
+          if (!clubId || !(await clubRefunderFor(clubId))) continue;
+          if (partnerOpsRefundAllowed({
+            kind, collector, callerClubRefunder: true,
+            opsHolder: operationsHolder(ev.collab_responsibilities, ev.event_mode),
+          })) {
+            allowed = true; onBehalf = true; actingClubName = (await venueInfo(clubId)).name;
+            break;
+          }
+        }
+      }
+      return { allowed, collector, collectorName, onBehalf, actingClubName };
+    };
+
+    /**
+     * Prévient l'organisateur encaisseur quand le club a remboursé une de ses
+     * tables, ou lui DEMANDE de le faire quand Stripe a refusé de le faire
+     * depuis son compte (solde insuffisant, compte restreint…). Ne lève jamais.
+     */
+    const notifyCollectorOrganizer = async (p: {
+      organizerId: string; ev: EventRow | null; record: SaleRecord; clubName: string;
+      amountCents: number; ok: boolean; stripeError?: string; cancel: boolean;
+    }) => {
+      const amount = `${fromCents(p.amountCents).toFixed(2).replace(".", ",")} €`;
+      const who = p.record.full_name || p.record.user_email || "le client";
+      const night = p.ev?.title ? ` (« ${p.ev.title} »)` : "";
+      try {
+        await supabaseAdmin.rpc("emit_organizer_notification", {
+          p_organizer_user_id: p.organizerId,
+          p_type: p.ok ? "collab_refund_by_partner" : "collab_refund_request",
+          p_title: p.ok
+            ? `${p.clubName} a remboursé une table`
+            : `${p.clubName} te demande de rembourser une table`,
+          p_message: (p.ok
+            ? `${amount} rendus à ${who} depuis ton compte Stripe pour la table${night}${p.cancel ? ", annulée par le club" : ""}.`
+            : `Rembourse ${amount} à ${who} pour la table${night} depuis Remboursements. Le remboursement depuis ton compte n'a pas pu se faire${p.stripeError ? ` (${p.stripeError})` : ""}.`).slice(0, 480),
+          p_priority: p.ok ? "normal" : "high",
+          p_reference_type: "table_reservation",
+          p_reference_id: p.record.id,
+          p_event_id: p.ev?.id ?? null,
+          p_metadata: {
+            amount: fromCents(p.amountCents), customer_email: p.record.user_email, customer_name: p.record.full_name ?? null,
+            requested_by: user.id, club_name: p.clubName, cancel: p.cancel, stripe_error: p.stripeError ?? null,
+          },
+          p_dedup_key: p.ok ? null : `collab_refund_request:${p.record.id}:${p.amountCents}`,
+        });
+      } catch (e) {
+        console.error("[OWNER-REFUND] organizer notification error:", e);
+      }
     };
 
     // ── Lecture des droits (écran Remboursements, service VIP) ─────────────
@@ -238,7 +303,7 @@ serve(async (req) => {
       const rights: Record<string, SaleRight> = {};
       for (const row of rows) {
         const d = await decide(row.kind, row, await loadEvent(row.event_id));
-        rights[row.id] = { allowed: d.allowed, collector: d.collectorName };
+        rights[row.id] = { allowed: d.allowed, collector: d.collectorName, ...(d.onBehalf ? { on_behalf: true } : {}) };
       }
       return json(corsHeaders, { rights });
     }
@@ -287,7 +352,7 @@ serve(async (req) => {
 
       // ── Payée en ligne : encaisseur seul, tout est rendu ─────────────────
       const ev = await loadEvent(record.event_id);
-      const { allowed, collector, collectorName } = await decide(kind, record, ev);
+      const { allowed, collector, collectorName, onBehalf, actingClubName } = await decide(kind, record, ev);
       if (!allowed) {
         return fail(collectorName ? `Collected by ${collectorName}: only they can refund it` : "Unauthorized");
       }
@@ -376,7 +441,14 @@ serve(async (req) => {
           .eq("id", reservationId)
           .eq("refund_amount", fromCents(plan.cumulativeCents));
         logStep("Stripe refund error — claim released", { error: refund.error });
+        if (onBehalf && collector) {
+          await notifyCollectorOrganizer({ organizerId: collector.id, ev, record, clubName: actingClubName ?? "", amountCents: plan.amountCents, ok: false, stripeError: refund.error, cancel: true });
+          return fail(`refund_requested:${collectorName ?? ""}`);
+        }
         return fail(`Stripe: ${refund.error}`);
+      }
+      if (onBehalf && collector) {
+        await notifyCollectorOrganizer({ organizerId: collector.id, ev, record, clubName: actingClubName ?? "", amountCents: plan.amountCents, ok: true, cancel: true });
       }
       logStep("Stripe refund done (table cancelled, service fee included)", { paymentIntentId, amountCents: plan.amountCents, direct: !!connectedAccountId });
       // Charge directe : Stripe n'a rendu la commission Yuno qu'au prorata de CE remboursement. Après un remboursement
@@ -460,7 +532,7 @@ serve(async (req) => {
         if (!record) { results.push({ id: item.id, type: kind, success: false, error: "Not found" }); continue; }
 
         const ev = await loadEvent(record.event_id);
-        const { allowed, collector, collectorName } = await decide(kind, record, ev);
+        const { allowed, collector, collectorName, onBehalf, actingClubName } = await decide(kind, record, ev);
         if (!allowed) {
           results.push({
             id: item.id, type: kind, success: false,
@@ -565,8 +637,17 @@ serve(async (req) => {
             .eq("id", item.id)
             .eq("refund_amount", fromCents(plan.cumulativeCents));
           logStep("Stripe refund error — claim released", { error: refund.error });
+          if (onBehalf && collector) {
+            // Impossible depuis le compte de l'organisateur : il reçoit la demande, avec le montant et le client.
+            await notifyCollectorOrganizer({ organizerId: collector.id, ev, record, clubName: actingClubName ?? "", amountCents: plan.amountCents, ok: false, stripeError: refund.error, cancel: false });
+            results.push({ id: item.id, type: kind, success: false, error: `refund_requested:${collectorName ?? ""}` });
+            continue;
+          }
           results.push({ id: item.id, type: kind, success: false, error: `Stripe: ${refund.error}` });
           continue;
+        }
+        if (onBehalf && collector) {
+          await notifyCollectorOrganizer({ organizerId: collector.id, ev, record, clubName: actingClubName ?? "", amountCents: plan.amountCents, ok: true, cancel: false });
         }
         logStep("Stripe refund done", { paymentIntentId, amountCents: plan.amountCents, direct: !!connectedAccountId });
 

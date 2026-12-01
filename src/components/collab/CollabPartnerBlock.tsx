@@ -167,9 +167,9 @@ export function CollabPartnerBlock({
               {moneyTo === 'partner' && (
                 <p className="flex items-start gap-1.5" style={{ color: AMBER, fontSize: 11.5, lineHeight: 1.45 }}>
                   <TriangleAlert className="mt-0.5 h-3.5 w-3.5 flex-none" />
-                  {t(`La vente en ligne ouvre quand ${pName} a relié son compte bancaire (Stripe). Les tables réglées sur place se vendent sans attendre.`,
-                    `Online sales open once ${pName} has connected a bank account (Stripe). Tables paid on site sell right away.`,
-                    `La venta online se abre cuando ${pName} conecte su cuenta bancaria (Stripe). Las mesas pagadas en el local se venden sin esperar.`)}
+                  {t(`Jusqu’à son acceptation, les ventes te reviennent. Ensuite, la vente en ligne ouvre quand ${pName} a relié son compte bancaire (Stripe). Les tables réglées sur place se vendent sans attendre.`,
+                    `Until they accept, sales come to you. After that, online sales open once ${pName} has connected a bank account (Stripe). Tables paid on site sell right away.`,
+                    `Hasta que acepte, las ventas son para ti. Después, la venta online se abre cuando ${pName} conecte su cuenta bancaria (Stripe). Las mesas pagadas en el local se venden sin esperar.`)}
                 </p>
               )}
             </div>

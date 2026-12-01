@@ -157,6 +157,8 @@ export function vipErrorInfo(err: ErrLike | null | undefined): VipErrorInfo {
   if (status === 409 || has('state_mismatch')) return { key: 'tblg.err.stateMismatch', refresh: true };
   if (code === 'P0002' || has('reservation_not_found') || has('already cancelled')) return { key: 'tblg.err.notActive', refresh: true };
   if (code === '22023' || has('invalid_adjustment')) return { key: 'tblg.err.invalidAdjustment', refresh: false };
+  // Le club qui tient les tables : Stripe a refusé de rembourser depuis le compte de l'organisateur, qui a reçu la demande.
+  if (has('refund_requested')) return { key: 'tblg.err.refundRequested', refresh: true };
   if (has('collected by')) return { key: 'tblg.err.otherCollector', refresh: false };
   return { key: 'tblg.err.generic', refresh: true };
 }

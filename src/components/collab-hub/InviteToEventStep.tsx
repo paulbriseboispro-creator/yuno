@@ -13,7 +13,8 @@ import { MoneyAgreementPicker, type MoneyAgreement } from '@/components/collab/M
 import { sendPartnerInvites } from '@/components/collab/sendPartnerInvites';
 import { guestLanguageForEvent } from '@/lib/guestSpace';
 import { useCoorgErrorText } from '@/components/coorg/coorgUi';
-import { DEFAULT_YUNO_SPLIT, principalTerms, type CollabModeDb, type InviteContext, type PartnerDraft, type YunoSplit } from '@/lib/collabInvite';
+import { DEFAULT_YUNO_SPLIT, defaultHandles, principalTerms, simplePrincipalTerms, type CollabHandles, type CollabModeDb, type InviteContext, type MoneyTo, type PartnerDraft, type YunoSplit } from '@/lib/collabInvite';
+import { CollabPartnerBlock } from '@/components/collab/CollabPartnerBlock';
 import { defaultExternalCollectors, type ExternalCollector } from '@/lib/splitRules';
 import type { CoorgScope } from '@/lib/coorg';
 
@@ -47,6 +48,11 @@ export function InviteToEventStep({ eventId, scope, settingsHref, onBack, onDone
   const [collectors, setCollectors] = useState<{ tickets: ExternalCollector; tables: ExternalCollector }>(defaultExternalCollectors('co_event'));
   const [split, setSplit] = useState<YunoSplit>(DEFAULT_YUNO_SPLIT);
   const [sending, setSending] = useState(false);
+  // Parcours v3 : le lieu / l'organisateur, ce qu'il gère, qui reçoit l'argent.
+  const [partner, setPartner] = useState<PartnerDraft | null>(null);
+  const [handles, setHandles] = useState<CollabHandles>(() => defaultHandles(scope.venueId ? 'venue' : 'organizer'));
+  const [moneyTo, setMoneyTo] = useState<MoneyTo>('creator');
+  const [showOthers, setShowOthers] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -66,21 +72,25 @@ export function InviteToEventStep({ eventId, scope, settingsHref, onBack, onDone
     lead, principalOpen: ev.event_kind !== 'private_event' && !linked,
     hostOpen: lead === 'organizer' && !ev.partner_venue_id,
   };
+  const v3 = !linked && ctx.principalOpen;
+  const all = partner ? [partner, ...drafts] : drafts;
   const principal = drafts.find((d) => d.role === 'principal') ?? null;
   const principalName = principal ? (principal.name || (principal.source === 'email' ? principal.email : '')) : '';
   const dfLocale = language === 'en' ? enUS : language === 'es' ? es : fr;
 
   const send = async () => {
-    if (drafts.length === 0 || sending) return;
+    if (all.length === 0 || sending) return;
     setSending(true);
     try {
-      const withPrincipal = !!principal;
+      const withPrincipal = v3 ? partner?.role === 'principal' : !!principal;
       if (withPrincipal) {
-        await supabase.from('events').update({ money_agreement: agreement } as never).eq('id', ev.id);
+        await supabase.from('events').update({ money_agreement: v3 ? 'external' : agreement } as never).eq('id', ev.id);
       }
       const res = await sendPartnerInvites({
-        eventId: ev.id, drafts,
-        terms: principalTerms({ mode, agreement, collectors, split, lead }),
+        eventId: ev.id, drafts: all,
+        terms: v3
+          ? simplePrincipalTerms({ lead, moneyTo, handles })
+          : principalTerms({ mode, agreement, collectors, split, lead }),
         lang: language === 'en' ? 'en' : language === 'es' ? 'es' : 'fr',
         organizerUserId: scope.organizerUserId ?? null,
       });
@@ -112,10 +122,21 @@ export function InviteToEventStep({ eventId, scope, settingsHref, onBack, onDone
         </p>
       </div>
 
-      <EventPartnersField
+      {v3 && (
+        <CollabPartnerBlock
+          lead={lead} ctx={ctx} partner={partner}
+          onPartner={(d) => { setPartner(d); setMoneyTo('creator'); setHandles(defaultHandles(lead)); }}
+          handles={handles} onHandles={setHandles} moneyTo={moneyTo} onMoneyTo={setMoneyTo}
+          guestLanguage={guestLanguageForEvent(ev.timezone, ev.location_city)}
+          excludeKeys={[scope.venueId ? `venue:${scope.venueId}` : `org:${scope.organizerUserId}`]}
+          onAddOther={showOthers ? undefined : () => setShowOthers(true)}
+        />
+      )}
+
+      {(!v3 || showOthers) && <EventPartnersField
         drafts={drafts}
         onChange={setDrafts}
-        ctx={ctx}
+        ctx={v3 ? { ...ctx, principalOpen: false, hostOpen: false } : ctx}
         mode={mode}
         onModeChange={setMode}
         guestLanguage={guestLanguageForEvent(ev.timezone, ev.location_city)}
@@ -124,9 +145,9 @@ export function InviteToEventStep({ eventId, scope, settingsHref, onBack, onDone
           scope.venueId ? `venue:${scope.venueId}` : `org:${scope.organizerUserId}`,
           ...(linked ? [lead === 'organizer' ? `venue:${linked}` : `org:${linked}`] : []),
         ]}
-      />
+      />}
 
-      {principal && (
+      {principal && !v3 && (
         <div className="rounded-xl p-4" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
           <p className="mb-2" style={{ color: T1, fontSize: 12.5, fontWeight: 600 }}>{t('Partage de l’argent', 'Money split', 'Reparto del dinero')}</p>
           <MoneyAgreementPicker
@@ -141,10 +162,10 @@ export function InviteToEventStep({ eventId, scope, settingsHref, onBack, onDone
         <a href={settingsHref} className="inline-flex items-center gap-1.5" style={{ color: T3, fontSize: 12 }}>
           <ExternalLink className="h-3.5 w-3.5" /> {t('Ouvrir les réglages de la soirée', 'Open event settings', 'Abrir los ajustes del evento')}
         </a>
-        <OrgButton variant="primary" size="sm" disabled={drafts.length === 0 || sending} onClick={() => void send()}>
+        <OrgButton variant="primary" size="sm" disabled={all.length === 0 || sending} onClick={() => void send()}>
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          {drafts.length > 1
-            ? t(`Envoyer ${drafts.length} invitations`, `Send ${drafts.length} invitations`, `Enviar ${drafts.length} invitaciones`)
+          {all.length > 1
+            ? t(`Envoyer ${all.length} invitations`, `Send ${all.length} invitations`, `Enviar ${all.length} invitaciones`)
             : t('Envoyer l’invitation', 'Send invitation', 'Enviar invitación')}
         </OrgButton>
       </div>

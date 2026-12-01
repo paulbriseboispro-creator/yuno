@@ -101,3 +101,91 @@ Reste avant la mise en ligne (si Paul valide) :
 - `ClubInvitation.tsx` et `GuestInvitePage.tsx` l'utilisent. Nouveaux mots de l'espace invité dans
   `_shared/guest-space-words.ts` (`guestSpace.invite.badge|from|rowSpace|rowAccount`, 3 langues).
 - Captures 11 à 15 remplacées (avec et sans affiche, téléphone et bureau).
+
+## 30/11 — Étape 3 : le code (go de Paul : « Oui, continue »)
+Fait sur la branche, rien en ligne :
+- **Migration `20261230110000_collab_invite_responsibilities.sql`** (NON appliquée) : `_collab_principal_terms` garde
+  `responsibilities` (valeurs contrôlées) ; `_collab_promote_principal` l'applique à l'acceptation (sinon le préréglage du
+  mode, comme avant) ; `get_cohost_email_invite` rend `role` et `principal_terms`. Les trois partent des définitions
+  VIVANTES de la prod (lues le 30/11, identiques au dépôt). **Répétée sur la prod dans une transaction annulée** :
+  invitation simulée sur une soirée démo d'`organizer@womber.fr` avec le club démo, acceptation → répartition
+  `{design: organizer, operations: both}`, mode `co_event`, billets et tables 100 % organisateur. Vérifié ensuite que la
+  prod n'a pas changé.
+- **Fonction `accept-club-collab-invitation`** (NON déployée) : pose la répartition de l'invitation sur la soirée, ne la
+  recopie plus dans un contrat. `deno check` OK.
+- **Fonction `invite-club-collab` + `_shared/email-templates.ts`** (NON déployée) : l'e-mail d'une invitation v3 dit
+  « Vous gérez / L'argent », plus de « conditions » ni de « contrat ». `deno check` OK.
+- **Page `/accept-cohost`** (club → organisateur par e-mail) : même mise en page que les deux autres invitations, et
+  « Vous gérez / L'argent » quand c'est l'organisateur de la soirée (capture 16).
+- **Hub › Nouvelle collaboration › « Une soirée déjà créée »** (`InviteToEventStep`) : même bloc que le formulaire.
+- **Mode d'emploi** (3 langues) : `ohelp.ev.collab.s3b`, `ohelp.ev.collab.s11b`, `ohelp.org.collab.s3b`,
+  `ohelp.org.collab.s10b`, `ohelp.org.partners.s4b`, `ohelp.org.events.s3b`.
+  **Assistant Console** : articles collaborations, « qui fait quoi » et co-organisation (`console-help-articles.ts`).
+- **Contrôles** : types 0 erreur ; lint 0 erreur (335 avertissements, déjà là) ; 2 474 tests verts ; build OK.
+
+## Mise en ligne (à faire avec le go de Paul, dans CET ordre)
+1. Migration : `supabase db push --linked` (après `--dry-run` qui ne doit lister QUE `20261230110000`), puis
+   `supabase db lint --linked --level error`.
+2. Fonctions : `supabase functions deploy accept-club-collab-invitation invite-club-collab owner-assistant`
+   (`invite-organizer-collab` aussi : elle embarque `email-templates.ts`, inchangé pour elle mais à garder aligné).
+3. Le front (fusion sur main → Cloudflare). Si le front part AVANT la migration, une invitation envoyée entre-temps perd
+   sa répartition (le partenaire co-gère tout, comme aujourd'hui) : rien ne casse, mais faire la base d'abord.
+
+## Ce qui n'a PAS été essayé en vrai
+- Aucune vraie invitation envoyée ni acceptée (ni e-mail, ni compte créé). La répétition SQL prouve la base ; les pages du
+  partenaire ont été photographiées avec la réponse du serveur simulée.
+- « Le partenaire reçoit l'argent » : jamais vu un vrai paiement encaissé par le club dans ce mode.
+- Bloc « Ajouter une autre organisation » (co-organisation à plusieurs) : réutilise l'ancien champ, non rephotographié.
+- Reste connu, hors parcours : aucune notification à l'organisateur quand un club accepte par e-mail (bilan, point 4).
+
+## 30/11 — Double vérification demandée par Paul (rôles, argent) — prête, NON déployée
+Paul : « on ne déploie pas encore, on le fera avec le redesign de l'espace de gestion de la soirée collab ».
+
+**Rôles, rejoués sur la prod en transaction annulée** (fonctions de droits vivantes, en se mettant à la place de chacun) :
+| Cas | Résultat |
+|---|---|
+| A. Orga crée, club sur Yuno, club = Opérations, argent au créateur | club rattaché ; répartition `{design: organizer, operations: both}` ; club change l'affiche → REFUSÉ (« domaine design confié à l'autre partie ») ; club change les tables → OK ; orga change les deux → OK ; billets et tables 100 % orga |
+| D. Club crée, orga sur Yuno, orga = Promotion, argent au partenaire | orga rattaché ; `{design: both, operations: venue}` ; orga change l'affiche → OK ; orga change les tables → REFUSÉ ; club change les deux → OK ; billets et tables 100 % orga |
+Le créateur garde toujours la main (coché = « les deux », décoché = le créateur seul).
+Club par e-mail (fonction `accept-club-collab-invitation`) : rattachement + répartition + partage écrits en UNE mise à jour
+(rejouée sur la prod puis annulée : `agreement external` reconnu). Avant, le partage était une 2ᵉ écriture : son échec
+aurait bloqué toute vente en silence. Orga par e-mail : `accept_cohost_email_invite` → `respond_event_cohost_invitation`
+→ `_collab_promote_principal`, même chemin que A/D (lu dans la prod). Espace invité : la soirée reste à son créateur,
+aucun changement de droits ni d'argent.
+
+**Argent** (lu dans `payment-split.ts`, `payout-readiness.ts`, `create-ticket-checkout`, `create-table-checkout`) :
+« réglé entre vous » 100/0 ⇒ paiement DIRECT sur le seul compte Stripe de la partie choisie, billets comme tables ; la
+porte « paiements prêts » n'exige que ce compte. Nouveau test `collabInviteV3Payments.test.ts` (16 cas : 2 sens × 2 choix
+d'argent × billets/tables + comptes exigés). Une option de bar payée en plus pourrait faire toucher les deux parties
+(vente refusée proprement) : impossible aujourd'hui, le pilier boissons est en pause.
+Avant l'acceptation, la soirée est encore celle du créateur : ses ventes lui reviennent, même si l'argent doit aller au
+partenaire ensuite. L'écran le dit maintenant (avertissement orange).
+
+**Contrôles** : types 0 erreur ; lint 0 erreur ; 2 490 tests verts ; build OK ; `deno check` des 4 fonctions OK.
+
+**À trancher par Paul (existait déjà, devient plus visible)** :
+1. Par défaut l'argent va au créateur, donc à l'orga pour les TABLES, alors que le club tient les Opérations. Seul
+   l'encaisseur rembourse : le club ne pourra ni annuler ni rembourser une table payée en ligne (point 2 du bilan).
+2. « Le partenaire voit toutes les ventes et les revenus » est vrai sur les pages de la co-soirée et dans l'espace invité ;
+   dans les Analyses, un club qui accueille voit encore 0 € (point 6 du bilan) — à régler avec le redesign du tableau de bord.
+3. Aucune notification à l'organisateur quand un club accepte par e-mail (bilan, point 4).
+
+## 30/11 — Le club qui tient les tables rembourse une table encaissée par l'orga (demande de Paul) — NON déployé
+« Si le club gère les tables et demande un remboursement, que ça le fasse depuis le compte de l'orga ; si pas possible,
+une notif + une demande de remboursement du montant au client pour la commande. »
+- **Règle** (`_shared/sale-refund.ts`, testée : `partnerOpsRefund.test.ts`) : `partnerOpsRefundAllowed` = une TABLE,
+  encaissée par l'organisateur, le club a les Opérations (`operationsHolder`, miroir de `collab_domain_holder`), et
+  l'appelant rembourse pour ce club (propriétaire ou manager « Remboursements »). Les billets restent à leur encaisseur.
+- **`owner-refund`** (remboursement ET annulation de table) : autorisé « pour le compte de » l'organisateur. Le
+  remboursement passe sur la vente telle qu'elle a été payée, donc sur le compte Stripe de l'organisateur (même chemin,
+  même verrou, même plafond qu'un remboursement fait par lui).
+  - Réussi → notification `collab_refund_by_partner` à l'organisateur (montant, client, soirée).
+  - Refusé par Stripe → verrou rendu, notification `collab_refund_request` (priorité haute, montant + client + soirée,
+    lien vers Remboursements), et le club lit « la demande lui est envoyée » (pas une erreur rouge).
+- **Écrans** : Remboursements du club = ligne « Tables encaissées par X : vous les remboursez depuis son compte Stripe,
+  X est prévenu » ; annulation dans le Service VIP = message `tblg.err.refundRequested` en cas de refus. Notifications :
+  catalogue + lien vers Remboursements. Mode d'emploi (`ohelp.pg.refunds.s1b`, 3 langues) et article assistant.
+- Vérifié en base (transaction annulée) : le club partenaire voit bien les réservations de tables de la soirée.
+- Contrôles : types 0, lint 0 erreur, 2 493 tests, build OK, `deno check owner-refund owner-assistant` OK.
+- À déployer avec le reste : `owner-refund` (en plus de la liste ci-dessus).
+- Pas essayé en vrai : un remboursement réel sur le compte d'un organisateur depuis le club.

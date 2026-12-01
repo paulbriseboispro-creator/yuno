@@ -383,6 +383,9 @@ export interface CohostEmailInviteView {
   signed_in?: boolean; email_matches?: boolean;
   options?: { party: string; kind: PartyKind; name: string; exists: boolean }[];
   accepted_party?: string | null;
+  /** `principal` = l'organisateur de la soirée (parcours v3), sinon co-organisation. */
+  role?: 'principal' | 'cohost';
+  principal_terms?: PrincipalTerms | null;
 }
 
 export const getCohostEmailInvite = (token: string) =>

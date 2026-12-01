@@ -12,7 +12,7 @@ import { Wordmark } from '@/components/brand/Wordmark';
 export interface InvitationRow { label: string; value: ReactNode }
 
 export function InvitationLayout({
-  badge, kicker, title, meta, posterUrl, rows, stepsLabel, steps, primary, secondary, note, footnote, lang,
+  badge, kicker, title, meta, posterUrl, rows, stepsLabel, steps, extra, primary, secondary, note, footnote, lang,
 }: {
   /** Petit mot en haut à droite (« Invitation privée »). */
   badge: string;
@@ -25,6 +25,8 @@ export function InvitationLayout({
   rows: InvitationRow[];
   stepsLabel?: string;
   steps?: string[];
+  /** Juste au-dessus du bouton (choix « au nom de », message d'erreur). */
+  extra?: ReactNode;
   primary: { label: string; onClick: () => void; loading?: boolean; disabled?: boolean };
   secondary?: { label: string; onClick: () => void; disabled?: boolean };
   note?: ReactNode;
@@ -85,6 +87,8 @@ export function InvitationLayout({
             </ol>
           </section>
         )}
+
+        {extra && <div className="mt-8">{extra}</div>}
 
         <div className="mt-9">
           <button type="button" onClick={primary.onClick} disabled={primary.disabled || primary.loading}

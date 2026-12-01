@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { InvitationLayout, type InvitationRow } from '@/components/invitation/InvitationLayout';
 import { translate } from '@/i18n/orgTranslate';
 import { invalidateOrgMemberships, rememberActingOrganizer } from '@/hooks/useActingOrganizer';
 import {
@@ -146,94 +147,108 @@ export default function AcceptCohostInvitation() {
   if (inv.event.closed) return outcome(false, t('La soirée est terminée ou annulée.', 'The event is over or cancelled.', 'El evento terminó o fue cancelado.'));
 
   const options = inv.options ?? [];
-  return (
-    <div className={PAGE} style={PAGE_SAFE}>
-      <div className="w-full" style={{ maxWidth: 460 }}>
-        <header className="mb-7">
-          <p className="section-label-ruled mb-4">{t('Invitation à co-organiser', 'Co-organization invitation', 'Invitación a coorganizar')}</p>
-          <h1 className="font-display uppercase" style={{ color: WHITE, fontSize: 'clamp(30px, 8vw, 44px)', fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 0.95, wordBreak: 'break-word' }}>
-            {inv.event.title}
-          </h1>
-          <p className="font-mono uppercase mt-4" style={{ color: GRAY_2, fontSize: 11, letterSpacing: '0.1em' }}>
-            {fmtDate(inv.event.start_at)}{inv.event.venue_name ? ` · ${inv.event.venue_name}` : ''}{inv.event.city ? ` · ${inv.event.city}` : ''}
-          </p>
-        </header>
+  const inviter = inv.inviter_name ?? t('Un club', 'A club', 'Un club');
+  const terms = inv.role === 'principal' ? inv.principal_terms ?? null : null;
+  const resp = terms?.responsibilities ?? null;
+  const orgHas = (h?: string) => h === 'organizer' || h === 'both';
+  const orgGets = terms?.tickets === 'organizer' && terms?.tables === 'organizer';
+  const rows: InvitationRow[] = resp
+    ? [
+      { label: t('Vous gérez', 'You handle', 'Gestionáis'), value: [
+        orgHas(resp.design) ? t('La promotion : page, affiche, line-up, promoteurs', 'Promotion: page, poster, line-up, promoters', 'La promoción: página, cartel, line-up, promotores') : null,
+        orgHas(resp.operations) ? t('Les opérations : billets, tables VIP, porte', 'Operations: tickets, VIP tables, door', 'Las operaciones: entradas, mesas VIP, puerta') : null,
+      ].filter(Boolean).join(' · ') || t(`Vous suivez la soirée avec ${inviter}`, `You follow the night with ${inviter}`, `Seguís la noche con ${inviter}`) },
+      { label: t('L’argent', 'Money', 'El dinero'), value: orgGets
+        ? t(`Vous le recevez. ${inviter} voit toutes les ventes et les revenus.`, `You receive it. ${inviter} sees every sale and all revenue.`, `Lo recibís vosotros. ${inviter} ve todas las ventas e ingresos.`)
+        : t(`${inviter} le reçoit. Vous voyez toutes les ventes et les revenus.`, `${inviter} receives it. You see every sale and all revenue.`, `${inviter} lo recibe. Veis todas las ventas e ingresos.`) },
+    ]
+    : [{
+      label: inv.access === 'editor' ? t('Co-gestion', 'Co-manager', 'Cogestión') : t('Partenaire', 'Partner', 'Socio'),
+      value: t(
+        'La soirée apparaîtra dans ta Console, avec tes propres liens, tes ventes et tes emails à ta base.',
+        'The event will appear in your Console, with your own links, your sales and your emails to your list.',
+        'El evento aparecerá en tu Consola, con tus propios enlaces, tus ventas y tus emails a tu base.',
+      ),
+    }];
+  if (inv.message) rows.push({ label: t('Son mot', 'Their note', 'Su mensaje'), value: <span className="italic">« {inv.message} »</span> });
+  const meta = [fmtDate(inv.event.start_at), inv.event.venue_name, inv.event.city].filter(Boolean).join(' · ');
+  const common = {
+    lang: language,
+    badge: t('Invitation privée', 'Private invitation', 'Invitación privada'),
+    kicker: t(`${inviter} vous invite`, `${inviter} invites you`, `${inviter} os invita`),
+    title: inv.event.title,
+    meta,
+    posterUrl: inv.event.cover,
+    rows,
+  };
+  const errorLine = error ? <p style={{ color: RED, fontSize: 13.5 }}>{error}</p> : null;
 
-        <Panel>
-          <p style={{ color: GRAY_1, fontSize: 15, lineHeight: 1.6 }}>
+  if (!user) {
+    return (
+      <InvitationLayout {...common}
+        stepsLabel={t('La suite', 'What’s next', 'Lo que sigue')}
+        steps={[
+          t('Créez votre compte gratuit avec cette adresse (2 minutes).', 'Create your free account with this address (2 minutes).', 'Cread vuestra cuenta gratuita con esta dirección (2 minutos).'),
+          resp && orgGets
+            ? t('Reliez votre compte bancaire (Stripe) : la vente en ligne ouvre dès que c’est fait.', 'Connect your bank account (Stripe): online sales open as soon as it’s done.', 'Conectad vuestra cuenta bancaria (Stripe): la venta online se abre en cuanto esté hecho.')
+            : t('Rien à signer, rien à relier : vous arrivez directement sur la soirée.', 'Nothing to sign, nothing to connect: you land straight on the night.', 'Nada que firmar ni conectar: llegáis directamente a la noche.'),
+        ]}
+        extra={errorLine}
+        primary={{ label: t('Créer mon compte', 'Create my account', 'Crear mi cuenta'), onClick: () => navigate(authUrl(true)) }}
+        secondary={{ label: t('J’ai déjà un compte', 'I already have an account', 'Ya tengo una cuenta'), onClick: () => navigate(authUrl(false)) }}
+        note={<>{t('L’invitation est réservée à', 'The invitation is reserved for', 'La invitación está reservada a')} <span style={{ color: GRAY_1 }}>{inv.email}</span>.</>}
+      />
+    );
+  }
+  if (!inv.email_matches) {
+    return (
+      <InvitationLayout {...common}
+        extra={<>
+          <p style={{ color: GRAY_1, fontSize: 14, lineHeight: 1.55 }}>
             {t(
-              `${inv.inviter_name ?? 'Un organisateur'} t’invite à co-organiser cette soirée sur Yuno : elle apparaîtra dans ta Console, avec tes propres liens (lien direct, Instagram, WhatsApp…), tes ventes et tes emails à ta base. L’argent se règle entre vous, ou par un accord Yuno si vous le choisissez.`,
-              `${inv.inviter_name ?? 'An organizer'} invites you to co-organize this event on Yuno: it will appear in your Console, with your own links (direct link, Instagram, WhatsApp…), your sales and your emails to your list. Money is settled between you, or through a Yuno agreement if you choose.`,
-              `${inv.inviter_name ?? 'Un organizador'} te invita a coorganizar este evento en Yuno: aparecerá en tu Consola, con tus propios enlaces (enlace directo, Instagram, WhatsApp…), tus ventas y tus emails a tu base. El dinero lo arregláis entre vosotros, o con un acuerdo Yuno si lo elegís.`,
+              `Tu es connecté avec ${user.email}. Cette invitation est réservée à ${inv.email} : change de compte pour l’accepter.`,
+              `You are signed in as ${user.email}. This invitation is for ${inv.email}: switch account to accept it.`,
+              `Has iniciado sesión como ${user.email}. Esta invitación es para ${inv.email}: cambia de cuenta para aceptarla.`,
             )}
           </p>
-          {inv.message && <p className="mt-3" style={{ color: GRAY_2, fontSize: 14, fontStyle: 'italic' }}>« {inv.message} »</p>}
-          <div className="mt-5" style={{ border: '1px solid rgba(232,25,44,0.28)', borderRadius: 4, padding: '14px 16px', background: 'rgba(232,25,44,0.04)' }}>
-            <p className="font-mono uppercase" style={{ fontSize: 9, color: RED, letterSpacing: '0.14em', fontWeight: 600 }}>
-              {inv.access === 'editor' ? t('Co-gestion', 'Co-manager', 'Cogestión') : t('Partenaire', 'Partner', 'Socio')}
-            </p>
-            <p className="font-mono" style={{ fontSize: 11, color: GRAY_2, marginTop: 8, wordBreak: 'break-all' }}>{inv.email}</p>
-          </div>
-
-          {!user ? (
-            <>
-              <p className="mt-5" style={{ color: GRAY_2, fontSize: 13.5, lineHeight: 1.55 }}>
-                {t(
-                  'Crée ton compte gratuit avec cette adresse email (2 minutes), ou connecte-toi si tu en as déjà un. Aucun compte Stripe exigé.',
-                  'Create your free account with this email address (2 minutes), or sign in if you already have one. No Stripe account required.',
-                  'Crea tu cuenta gratuita con esta dirección de email (2 minutos), o inicia sesión si ya tienes una. Sin cuenta de Stripe.',
-                )}
-              </p>
-              <button className="btn btn--primary w-full mt-5" onClick={() => navigate(authUrl(true))}>{t('Créer mon compte', 'Create my account', 'Crear mi cuenta')}</button>
-              <button className="btn btn--ghost w-full mt-3" onClick={() => navigate(authUrl(false))}>{t('J’ai déjà un compte', 'I already have an account', 'Ya tengo una cuenta')}</button>
-            </>
-          ) : !inv.email_matches ? (
-            <>
-              <p className="mt-5" style={{ color: GRAY_1, fontSize: 14, lineHeight: 1.55 }}>
-                {t(
-                  `Tu es connecté avec ${user.email}. Cette invitation est réservée à ${inv.email} : change de compte pour l’accepter.`,
-                  `You are signed in as ${user.email}. This invitation is for ${inv.email}: switch account to accept it.`,
-                  `Has iniciado sesión como ${user.email}. Esta invitación es para ${inv.email}: cambia de cuenta para aceptarla.`,
-                )}
-              </p>
-              <button className="btn btn--primary w-full mt-5" onClick={signOutAndStay} disabled={busy}>{t('Changer de compte', 'Switch account', 'Cambiar de cuenta')}</button>
-            </>
-          ) : (
-            <>
-              {options.length > 1 && (
-                <fieldset className="mt-5 space-y-2">
-                  <legend className="font-mono uppercase mb-2" style={{ fontSize: 9.5, color: GRAY_2, letterSpacing: '0.12em' }}>
-                    {t('Rejoindre au nom de', 'Join as', 'Unirse como')}
-                  </legend>
-                  {options.map((o) => (
-                    <label key={o.party} className="flex cursor-pointer items-center gap-3" style={{ border: `1px solid ${party === o.party ? RED : BORDER}`, borderRadius: 4, padding: '10px 12px' }}>
-                      <input type="radio" name="party" checked={party === o.party} onChange={() => setParty(o.party)} />
-                      <span style={{ color: WHITE, fontSize: 14 }}>{o.name}</span>
-                      <span className="ml-auto font-mono uppercase" style={{ color: GRAY_2, fontSize: 9.5, letterSpacing: '0.1em' }}>
-                        {o.kind === 'venue' ? t('Club', 'Club', 'Club') : o.exists ? t('Organisateur', 'Organizer', 'Organizador') : t('Espace à créer', 'New space', 'Espacio nuevo')}
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-              {options.length === 1 && !options[0].exists && (
-                <p className="mt-5" style={{ color: GRAY_2, fontSize: 13.5, lineHeight: 1.55 }}>
-                  {t(
-                    `Ton espace organisateur « ${options[0].name} » sera créé en rejoignant la soirée.`,
-                    `Your organizer space "${options[0].name}" will be created when you join the event.`,
-                    `Tu espacio de organizador «${options[0].name}» se creará al unirte al evento.`,
-                  )}
-                </p>
-              )}
-              <button className="btn btn--primary w-full mt-5" onClick={accept} disabled={busy}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t('Rejoindre la soirée', 'Join the event', 'Unirme al evento')}
-              </button>
-              <button className="btn btn--ghost w-full mt-3" onClick={decline} disabled={busy}>{t('Décliner', 'Decline', 'Rechazar')}</button>
-            </>
-          )}
-          {error && <p className="mt-4" style={{ color: RED, fontSize: 13.5 }}>{error}</p>}
-        </Panel>
-      </div>
-    </div>
+          {errorLine}
+        </>}
+        primary={{ label: t('Changer de compte', 'Switch account', 'Cambiar de cuenta'), onClick: signOutAndStay, disabled: busy }}
+      />
+    );
+  }
+  return (
+    <InvitationLayout {...common}
+      extra={<>
+        {options.length > 1 && (
+          <fieldset className="space-y-2">
+            <legend className="font-mono uppercase mb-2" style={{ fontSize: 9.5, color: GRAY_2, letterSpacing: '0.12em' }}>
+              {t('Rejoindre au nom de', 'Join as', 'Unirse como')}
+            </legend>
+            {options.map((o) => (
+              <label key={o.party} className="flex cursor-pointer items-center gap-3" style={{ border: `1px solid ${party === o.party ? RED : BORDER}`, borderRadius: 4, padding: '10px 12px' }}>
+                <input type="radio" name="party" checked={party === o.party} onChange={() => setParty(o.party)} />
+                <span style={{ color: WHITE, fontSize: 14 }}>{o.name}</span>
+                <span className="ml-auto font-mono uppercase" style={{ color: GRAY_2, fontSize: 9.5, letterSpacing: '0.1em' }}>
+                  {o.kind === 'venue' ? t('Club', 'Club', 'Club') : o.exists ? t('Organisateur', 'Organizer', 'Organizador') : t('Espace à créer', 'New space', 'Espacio nuevo')}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {options.length === 1 && !options[0].exists && (
+          <p style={{ color: GRAY_2, fontSize: 13.5, lineHeight: 1.55 }}>
+            {t(
+              `Ton espace organisateur « ${options[0].name} » sera créé en rejoignant la soirée.`,
+              `Your organizer space "${options[0].name}" will be created when you join the event.`,
+              `Tu espacio de organizador «${options[0].name}» se creará al unirte al evento.`,
+            )}
+          </p>
+        )}
+        {errorLine}
+      </>}
+      primary={{ label: t('Rejoindre la soirée', 'Join the event', 'Unirme al evento'), onClick: accept, loading: busy }}
+      secondary={{ label: t('Décliner', 'Decline', 'Rechazar'), onClick: decline, disabled: busy }}
+    />
   );
 }
