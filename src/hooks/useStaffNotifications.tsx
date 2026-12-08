@@ -4,7 +4,8 @@ import { uniqueChannel } from '@/lib/realtime';
 
 export interface StaffNotification {
   id: string;
-  venueId: string;
+  /** null = notification portée par la soirée (soirée sans club, serveur VIP d'un organisateur). */
+  venueId: string | null;
   eventId?: string;
   targetRole: string;
   notificationType: string;
@@ -22,7 +23,7 @@ export interface StaffNotification {
 /** Ligne brute `staff_notifications` telle que lue (select * / Realtime). */
 interface StaffNotificationRow {
   id: string;
-  venue_id: string;
+  venue_id: string | null;
   event_id?: string;
   target_role: string;
   notification_type: string;
@@ -41,25 +42,60 @@ interface UseStaffNotificationsOptions {
   venueId: string | null;
   targetRole: string;
   autoPlay?: boolean;
+  /**
+   * Soirées dont on lit AUSSI les notifications portées par la soirée (venue_id NULL) : le serveur VIP d'un
+   * organisateur n'a pas de club (migration 20270101100000, porte is_event_vip_host côté base).
+   */
+  eventIds?: string[];
 }
 
-export function useStaffNotifications({ venueId, targetRole, autoPlay = true }: UseStaffNotificationsOptions) {
+const toNotification = (n: StaffNotificationRow): StaffNotification => ({
+  id: n.id,
+  venueId: n.venue_id,
+  eventId: n.event_id,
+  targetRole: n.target_role,
+  notificationType: n.notification_type,
+  title: n.title,
+  message: n.message,
+  referenceType: n.reference_type,
+  referenceId: n.reference_id,
+  priority: n.priority || 'normal',
+  createdAt: n.created_at,
+  readAt: n.read_at,
+  readBy: n.read_by,
+  metadata: n.metadata || {},
+});
+
+export function useStaffNotifications({ venueId, targetRole, autoPlay = true, eventIds }: UseStaffNotificationsOptions) {
   const [notifications, setNotifications] = useState<StaffNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  // Clé stable : un nouveau tableau à chaque rendu ne doit pas relancer la lecture.
+  const eventKey = (eventIds ?? []).filter(Boolean).join(',');
+  const hasScope = !!venueId || eventKey !== '';
 
   const fetchNotifications = useCallback(async () => {
-    if (!venueId) return;
+    if (!hasScope) {
+      setLoading(false);
+      return;
+    }
 
     try {
       // Fetch notifications from last 24 hours
       const yesterday = new Date();
       yesterday.setHours(yesterday.getHours() - 24);
 
-      const { data, error } = await supabase
+      let query = supabase
         .from('staff_notifications')
-        .select('*')
-        .eq('venue_id', venueId)
+        .select('*');
+      if (venueId && eventKey) {
+        query = query.or(`venue_id.eq.${venueId},and(venue_id.is.null,event_id.in.(${eventKey}))`);
+      } else if (venueId) {
+        query = query.eq('venue_id', venueId);
+      } else {
+        query = query.is('venue_id', null).in('event_id', eventKey.split(','));
+      }
+      const { data, error } = await query
         .eq('target_role', targetRole)
         .gte('created_at', yesterday.toISOString())
         .order('created_at', { ascending: false })
@@ -67,22 +103,7 @@ export function useStaffNotifications({ venueId, targetRole, autoPlay = true }: 
 
       if (error) throw error;
 
-      const mapped: StaffNotification[] = ((data || []) as unknown as StaffNotificationRow[]).map((n) => ({
-        id: n.id,
-        venueId: n.venue_id,
-        eventId: n.event_id,
-        targetRole: n.target_role,
-        notificationType: n.notification_type,
-        title: n.title,
-        message: n.message,
-        referenceType: n.reference_type,
-        referenceId: n.reference_id,
-        priority: n.priority || 'normal',
-        createdAt: n.created_at,
-        readAt: n.read_at,
-        readBy: n.read_by,
-        metadata: n.metadata || {},
-      }));
+      const mapped: StaffNotification[] = ((data || []) as unknown as StaffNotificationRow[]).map(toNotification);
 
       setNotifications(mapped);
       setUnreadCount(mapped.filter(n => !n.readAt).length);
@@ -91,7 +112,7 @@ export function useStaffNotifications({ venueId, targetRole, autoPlay = true }: 
     } finally {
       setLoading(false);
     }
-  }, [venueId, targetRole]);
+  }, [hasScope, venueId, eventKey, targetRole]);
 
   // Play notification sound
   const playNotificationSound = useCallback(() => {
@@ -127,84 +148,63 @@ export function useStaffNotifications({ venueId, targetRole, autoPlay = true }: 
 
   // Subscribe to realtime updates
   useEffect(() => {
-    if (!venueId) return;
+    if (!hasScope) return;
 
     fetchNotifications();
 
-    const channel = supabase
-      .channel(uniqueChannel(`staff_notifications_${venueId}_${targetRole}`))
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'staff_notifications',
-          filter: `venue_id=eq.${venueId}`,
-        },
-        (payload) => {
-          const newNotif = payload.new as StaffNotificationRow;
-          if (newNotif.target_role === targetRole) {
-            const mapped: StaffNotification = {
-              id: newNotif.id,
-              venueId: newNotif.venue_id,
-              eventId: newNotif.event_id,
-              targetRole: newNotif.target_role,
-              notificationType: newNotif.notification_type,
-              title: newNotif.title,
-              message: newNotif.message,
-              referenceType: newNotif.reference_type,
-              referenceId: newNotif.reference_id,
-              priority: newNotif.priority || 'normal',
-              createdAt: newNotif.created_at,
-              readAt: newNotif.read_at,
-              readBy: newNotif.read_by,
-              metadata: newNotif.metadata || {},
-            };
-
-            setNotifications(prev => [mapped, ...prev]);
-            setUnreadCount(prev => prev + 1);
-            
-            // Play sound for high priority
-            if (['high', 'urgent'].includes(mapped.priority)) {
-              playNotificationSound();
-            }
-          }
-        }
-      )
-      // Plusieurs hôtes : une notification traitée (lue) par un collègue
-      // doit s'éteindre ici aussi, sinon chacun croit qu'elle attend encore.
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'staff_notifications',
-          filter: `venue_id=eq.${venueId}`,
-        },
-        (payload) => {
-          const row = payload.new as { id: string; read_at: string | null; read_by: string | null };
-          if (!row?.read_at) return;
-          setNotifications(prev => {
-            let changed = false;
-            const next = prev.map(n => {
-              if (n.id !== row.id || n.readAt) return n;
-              changed = true;
-              return { ...n, readAt: row.read_at ?? undefined, readBy: row.read_by ?? undefined };
-            });
-            if (changed) setUnreadCount(c => Math.max(0, c - 1));
-            return changed ? next : prev;
-          });
-        }
-      )
-      .subscribe(status => {
-        // Reconnexion (écran verrouillé) : on rattrape ce qui est arrivé entre-temps.
-        if (status === 'SUBSCRIBED') fetchNotifications();
+    const onInsert = (payload: { new: unknown }) => {
+      const newNotif = payload.new as StaffNotificationRow;
+      if (newNotif.target_role !== targetRole) return;
+      // Pas de doublon : le filtre de la soirée écarte les lignes d'un club (elles arrivent par le filtre du club).
+      const mapped = toNotification(newNotif);
+      setNotifications(prev => [mapped, ...prev]);
+      setUnreadCount(prev => prev + 1);
+      // Play sound for high priority
+      if (['high', 'urgent'].includes(mapped.priority)) {
+        playNotificationSound();
+      }
+    };
+    // Plusieurs hôtes : une notification traitée (lue) par un collègue
+    // doit s'éteindre ici aussi, sinon chacun croit qu'elle attend encore.
+    const onUpdate = (payload: { new: unknown }) => {
+      const row = payload.new as { id: string; read_at: string | null; read_by: string | null };
+      if (!row?.read_at) return;
+      setNotifications(prev => {
+        let changed = false;
+        const next = prev.map(n => {
+          if (n.id !== row.id || n.readAt) return n;
+          changed = true;
+          return { ...n, readAt: row.read_at ?? undefined, readBy: row.read_by ?? undefined };
+        });
+        if (changed) setUnreadCount(c => Math.max(0, c - 1));
+        return changed ? next : prev;
       });
+    };
+
+    const filters: string[] = [];
+    if (venueId) filters.push(`venue_id=eq.${venueId}`);
+    if (eventKey) filters.push(`event_id=in.(${eventKey})`);
+
+    let channel = supabase.channel(uniqueChannel(`staff_notifications_${venueId ?? 'events'}_${targetRole}`));
+    for (const filter of filters) {
+      const isEventFilter = filter.startsWith('event_id');
+      channel = channel
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'staff_notifications', filter },
+          (payload) => {
+            if (isEventFilter && (payload.new as StaffNotificationRow).venue_id) return;
+            onInsert(payload);
+          })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'staff_notifications', filter }, onUpdate);
+    }
+    channel.subscribe(status => {
+      // Reconnexion (écran verrouillé) : on rattrape ce qui est arrivé entre-temps.
+      if (status === 'SUBSCRIBED') fetchNotifications();
+    });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [venueId, targetRole, fetchNotifications, playNotificationSound]);
+  }, [hasScope, venueId, eventKey, targetRole, fetchNotifications, playNotificationSound]);
 
   const markAsRead = async (notificationId: string) => {
     try {
@@ -230,7 +230,7 @@ export function useStaffNotifications({ venueId, targetRole, autoPlay = true }: 
   };
 
   const markAllAsRead = async () => {
-    if (!venueId) return;
+    if (!hasScope) return;
     
     try {
       const { data: { user } } = await supabase.auth.getUser();

@@ -48,6 +48,12 @@ export interface StaffIdentity {
    * d'aucun organisateur.
    */
   organizerUserId: string | null;
+  /**
+   * Organisations dont la personne est SERVEUR VIP (`org_staff.role = 'vip_host'`, invitation acceptée, depuis le
+   * 08/12). L'app du serveur VIP sert une soirée, pas un club : cette portée lui ouvre les soirées de ces
+   * organisations (porte SQL `is_event_vip_host`, liste `get_my_vip_events`).
+   */
+  vipOrganizerUserIds: string[];
   /** Soirées dont la personne tient la porte NOMMÉMENT (`event_door_staff`), encore ouvertes. */
   doorEventIds: string[];
   /** Les mêmes soirées, nommées : Yuno Pro dit à la personne QUELLE porte elle tient. */
@@ -125,6 +131,14 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
       .maybeSingle();
     organizerUserId = ownOrg?.user_id ?? null;
   }
+  // Serveur VIP d'une ou plusieurs organisations (un poste par organisation).
+  const { data: vipOrgRows } = await supabase
+    .from('org_staff')
+    .select('organizer_user_id')
+    .eq('user_id', user.id)
+    .eq('role', 'vip_host')
+    .eq('invitation_status', 'accepted');
+  const vipOrganizerUserIds = [...new Set((vipOrgRows ?? []).map((r) => r.organizer_user_id))];
   // Porte d'UNE soirée (staff du club invité sur la soirée d'un organisateur) :
   // la base ne rend que les soirées encore ouvertes (jusqu'à 6 h après la fin).
   const { data: doorRows } = await supabase.rpc('get_my_event_door_events' as never) as unknown as {
@@ -168,6 +182,7 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
     venueId: profile?.venue_id ?? null,
     venueName,
     organizerUserId,
+    vipOrganizerUserIds,
     doorEventIds,
     doorEvents,
     roles: staffRoles,
@@ -208,5 +223,6 @@ export function useStaffIdentity() {
     venueName: data?.venueName ?? null,
     organizerUserId: data?.organizerUserId ?? null,
     doorEventIds: data?.doorEventIds ?? NO_EVENTS,
+    vipOrganizerUserIds: data?.vipOrganizerUserIds ?? NO_EVENTS,
   };
 }

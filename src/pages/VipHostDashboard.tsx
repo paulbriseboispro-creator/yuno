@@ -57,13 +57,19 @@ export default function VipHostDashboard() {
   const { t } = useLanguage();
   const night = useVipNight();
   const {
-    venueId, loading, noVenue, connectionStale, activeEvent, events, selectedEventId, selectEvent,
+    venueId, scope, loading, noScope, connectionStale, activeEvent, events, selectedEventId, selectEvent,
     isPlanning, reservations, consumptions, orders, ordersByReservation, moments, floorPlan,
     menuItems, quickItems, zones, serviceInfo, doorQueue, refresh, createWalkin,
   } = night;
   const { venueName } = useStaffIdentity();
 
-  const { notifications, markAsRead } = useStaffNotifications({ venueId, targetRole: 'vip_host' });
+  // Notifications du club du serveur, plus celles portées par les soirées qu'il sert (soirée sans club, organisateur).
+  const servedEventIds = useMemo(() => events.map(e => e.id), [events]);
+  const { notifications, markAsRead } = useStaffNotifications({
+    venueId: scope.staffVenueId,
+    targetRole: 'vip_host',
+    eventIds: servedEventIds,
+  });
 
   const [tab, setTab] = useState<Tab>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -476,7 +482,7 @@ export default function VipHostDashboard() {
     );
   }
 
-  if (noVenue) {
+  if (noScope) {
     return (
       <div className="flex min-h-screen items-center justify-center px-6" style={{ background: '#000' }}>
         <div className="w-full max-w-sm text-center">
@@ -780,7 +786,7 @@ export default function VipHostDashboard() {
         consumptions={selected ? consumptions.get(selected.id) || [] : []}
         orders={selected ? ordersByReservation.get(selected.id) || [] : []}
         moments={moments}
-        venueId={venueId || ''}
+        venueId={venueId}
         currentUserId={currentUserId}
         busyOrderId={busyOrderId}
         disabled={connectionStale}
@@ -827,7 +833,7 @@ export default function VipHostDashboard() {
       <WalkinPosSheet
         open={pos.open}
         seedItemId={pos.seedItemId}
-        venueName={venueName}
+        venueName={activeEvent?.hostName ?? venueName}
         eventTitle={activeEvent?.title}
         menuItems={menuItems}
         reservations={reservations}

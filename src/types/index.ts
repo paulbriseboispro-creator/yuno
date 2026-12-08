@@ -225,7 +225,7 @@ export type VipReservation = {
 export type VipConsumption = {
   id: string;
   tableReservationId: string;
-  venueId: string;
+  venueId: string | null;
   eventId?: string;
   itemName: string;
   itemType: 'bottle' | 'extra' | 'service';

@@ -40,7 +40,8 @@ interface TableServiceSheetProps {
   consumptions: VipConsumption[];
   orders: ServiceOrder[];
   moments: ServiceMoment[];
-  venueId: string;
+  /** Club de la soirée ; null = soirée sans club (pas de fiche client de club). */
+  venueId: string | null;
   currentUserId: string | null;
   busyOrderId: string | null;
   disabled: boolean;
@@ -137,7 +138,8 @@ export function TableServiceSheet(props: TableServiceSheetProps) {
   const segments: { key: Segment; label: string; badge?: number }[] = [
     { key: 'orders', label: t('vipnight.tabOrders'), badge: info.pendingOrders + info.preorders },
     { key: 'ledger', label: t('vipnight.tabLedger'), badge: consumptions.length || undefined },
-    { key: 'guest', label: t('vipnight.tabGuest') },
+    // La fiche client est celle du CLUB (notes, historique) : une soirée sans club n'en a pas.
+    ...(venueId ? [{ key: 'guest' as Segment, label: t('vipnight.tabGuest') }] : []),
   ];
 
   return (
@@ -359,7 +361,7 @@ export function TableServiceSheet(props: TableServiceSheetProps) {
             </div>
           )}
 
-          {segment === 'guest' && (
+          {segment === 'guest' && venueId && (
             <GuestProfileCard venueId={venueId} userId={r.userId} email={r.userEmail} />
           )}
         </div>

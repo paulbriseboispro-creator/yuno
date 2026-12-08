@@ -5,7 +5,7 @@ import { uniqueChannel } from '@/lib/realtime';
 import { setTablePlacement, sendTableChangedEmail, type PlacementArgs, type PlacementResult } from '@/lib/vipTableApi';
 import type { Tables, TablesUpdate } from '@/integrations/supabase/types';
 import { VipConsumption, VenueFloorPlan } from '@/types';
-import { useStaffVenue } from './useStaffVenue';
+import { useStaffIdentity } from './useStaffIdentity';
 import {
   ServiceReservation, ServiceOrder, ServiceMenuItem, ServiceQuickItem, ServiceMoment,
   CartLine, TableServiceInfo, VipEventOption, buildServiceInfo, reservationPriority,
@@ -32,7 +32,34 @@ import {
 //
 // Un pur vip_host n'a le droit qu'aux colonnes de service (trigger
 // enforce_vip_host_reservation_columns).
+//
+// PORTÉE (S1, 08/12/2026) : l'app sert une SOIRÉE, pas un club. La personne
+// sert les soirées de son club (profiles.venue_id) et/ou celles des
+// organisations dont elle est serveur VIP (org_staff vip_host). La liste vient
+// de la RPC get_my_vip_events (porte SQL is_event_vip_host) ; tout le reste —
+// réservations, plan, carte, boutons rapides, zones, commandes, consos,
+// moments, temps réel — se lit sur la SOIRÉE choisie : d'abord ce qui est
+// propre à la soirée, le club de la soirée en repli (même règle que la page de
+// réservation publique et que vip_set_table_placement).
 // ─────────────────────────────────────────────────────────────────────────────
+
+/** Ce que la personne sert : son club, et les organisations dont elle est serveur VIP. */
+export interface VipHostScope {
+  staffVenueId: string | null;
+  organizerUserIds: string[];
+}
+
+interface MyVipEventRow {
+  event_id: string;
+  title: string | null;
+  start_at: string;
+  end_at: string | null;
+  venue_id: string | null;
+  organizer_user_id: string | null;
+  host_name: string | null;
+}
+
+const EIGHT_HOURS = 8 * 60 * 60 * 1000;
 
 /** Un collègue a déjà traité cette réservation / commande. */
 export class AlreadyHandledError extends Error {
@@ -115,11 +142,22 @@ const currentUserId = async (): Promise<string | null> => {
 };
 
 export function useVipNight() {
-  const { venueId, loading: venueLoading } = useStaffVenue();
+  const {
+    venueId: staffVenueId,
+    vipOrganizerUserIds,
+    loading: identityLoading,
+  } = useStaffIdentity();
+  // Clé stable : la liste d'organisations ne doit pas relancer la lecture à chaque rendu.
+  const orgKey = vipOrganizerUserIds.join(',');
+  const scope: VipHostScope = useMemo(
+    () => ({ staffVenueId, organizerUserIds: orgKey ? orgKey.split(',') : [] }),
+    [staffVenueId, orgKey],
+  );
+  const hasScope = !!scope.staffVenueId || scope.organizerUserIds.length > 0;
   const [data, setData] = useState<NightData>(EMPTY);
   const [menuItems, setMenuItems] = useState<ServiceMenuItem[]>([]);
   const [quickItems, setQuickItems] = useState<ServiceQuickItem[]>([]);
-  // Zones du club (pour créer un walk-in dans une zone précise).
+  // Zones de la soirée, sinon du club de la soirée (pour créer un walk-in dans une zone précise).
   const [zones, setZones] = useState<{ id: string; name: string; color: string }[]>([]);
 
   // Soirée choisie par l'hôte. Un ref double l'état pour que les refetch
@@ -159,43 +197,47 @@ export function useVipNight() {
   const fetchSeq = useRef(0);
 
   const fetchData = useCallback(async (preferEventId?: string) => {
-    if (!venueId) return;
+    if (!hasScope) return;
     const seq = ++fetchSeq.current;
     const stale = () => seq !== fetchSeq.current;
     try {
       const now = new Date();
       // Toutes les soirées que l'hôte peut préparer : en cours OU à venir (pas
-      // encore terminées), que le club soit lead ou hôte d'une co-soirée
-      // (partner_venue_id ; venue_id peut être NULL). On ne borne plus à 6 h —
-      // l'hôte VIP place ses tables et lit les pré-commandes des jours à
-      // l'avance. Tri chronologique, la plus proche d'abord.
-      const { data: eventRows } = await supabase
-        .from('events')
-        .select('id, title, start_at, end_at, venue_id')
-        .or(`venue_id.eq.${venueId},partner_venue_id.eq.${venueId}`)
-        .eq('is_active', true)
-        .gte('end_at', now.toISOString())
-        .order('start_at', { ascending: true })
-        .limit(30);
+      // encore terminées), que le club soit lead ou hôte d'une co-soirée, ou
+      // que la soirée soit celle d'une organisation dont il est serveur VIP
+      // (soirée sans club comprise). On ne borne plus à 6 h — l'hôte VIP place
+      // ses tables et lit les pré-commandes des jours à l'avance. Tri
+      // chronologique, la plus proche d'abord. La base décide (get_my_vip_events).
+      const { data: eventRows, error: eventsError } = await untyped.rpc('get_my_vip_events');
+      if (eventsError) throw eventsError;
 
-      const events: VipEventOption[] = (eventRows || []).map(e => ({
-        id: e.id,
-        title: e.title,
+      const events: VipEventOption[] = ((eventRows || []) as MyVipEventRow[]).map(e => ({
+        id: e.event_id,
+        title: e.title || '',
         startAt: e.start_at,
-        endAt: e.end_at,
+        endAt: e.end_at || new Date(new Date(e.start_at).getTime() + EIGHT_HOURS).toISOString(),
+        venueId: e.venue_id,
+        organizerUserId: e.organizer_user_id,
+        hostName: e.host_name,
       }));
 
       if (stale()) return;
       if (events.length === 0) {
-        // Vraiment aucune soirée à venir : on charge quand même le plan
-        // venue-level (filtre event_id IS NULL — un club avec co-events possède
-        // aussi des plans event-scoped et maybeSingle() 406 sinon).
-        const { data: planRow } = await supabase
-          .from('venue_floor_plans')
-          .select('*')
-          .eq('venue_id', venueId)
-          .is('event_id', null)
-          .maybeSingle();
+        // Vraiment aucune soirée à venir : un serveur de club voit quand même
+        // le plan de son club (filtre event_id IS NULL — un club avec co-events
+        // possède aussi des plans event-scoped et maybeSingle() 406 sinon). Un
+        // serveur d'organisateur n'a pas de salle hors soirée.
+        let planRow: Tables<'venue_floor_plans'> | null = null;
+        if (scope.staffVenueId) {
+          planRow = (
+            await supabase
+              .from('venue_floor_plans')
+              .select('*')
+              .eq('venue_id', scope.staffVenueId)
+              .is('event_id', null)
+              .maybeSingle()
+          ).data;
+        }
         if (stale()) return;
         setData({ ...EMPTY, events: [], floorPlan: mapFloorPlan(planRow), loading: false });
         return;
@@ -214,6 +256,8 @@ export function useVipNight() {
       }
       const ev = events.find(e => e.id === selectedId)!;
       const activeEvent: VipEventOption = ev;
+      // Club de la soirée (repli du plan) : jamais le club du serveur, qui peut servir une soirée d'organisateur.
+      const clubId = ev.venueId ?? null;
 
       const [resQ, planEventQ, ordersQ, momentsQ] = await Promise.all([
         supabase
@@ -233,6 +277,8 @@ export function useVipNight() {
           // (zones de la soirée, sans club) sur une soirée menée par lui chez ce club.
           .eq('event_id', ev.id),
         supabase.from('venue_floor_plans').select('*').eq('event_id', ev.id).maybeSingle(),
+        // Commandes de la SOIRÉE (par la réservation) : une précommande d'une soirée sans club n'a pas de venue_id,
+        // un filtre club la cachait alors que le canal temps réel l'entendait.
         supabase
           .from('vip_table_orders')
           .select(
@@ -242,14 +288,12 @@ export function useVipNight() {
                vip_menu_items(name, category)),
              table_reservations!inner(event_id)`
           )
-          .eq('venue_id', venueId)
           .eq('table_reservations.event_id', ev.id)
           .in('status', ['preorder', 'pending', 'confirmed', 'preparing', 'served'])
           .order('created_at', { ascending: false }),
         untyped
           .from('vip_service_moments')
           .select('id, table_reservation_id, kind, label, scheduled_at, status')
-          .eq('venue_id', venueId)
           .eq('event_id', ev.id)
           .neq('status', 'cancelled')
           .order('scheduled_at', { ascending: true }),
@@ -259,12 +303,12 @@ export function useVipNight() {
       // que la page de réservation publique (le host place sur la salle que le
       // client a réservée).
       let planRow = planEventQ.data;
-      if (!planRow) {
+      if (!planRow && clubId) {
         planRow = (
           await supabase
             .from('venue_floor_plans')
             .select('*')
-            .eq('venue_id', venueId)
+            .eq('venue_id', clubId)
             .is('event_id', null)
             .maybeSingle()
         ).data;
@@ -377,7 +421,7 @@ export function useVipNight() {
       console.error('Error fetching VIP night data:', error);
       if (!stale()) setData(prev => ({ ...prev, loading: false }));
     }
-  }, [venueId]);
+  }, [hasScope, scope.staffVenueId]);
 
   // Refetch débouncé : une rafale d'événements realtime → un seul fetch.
   const scheduleRefetch = useCallback(() => {
@@ -385,32 +429,56 @@ export function useVipNight() {
     refetchTimer.current = setTimeout(() => fetchData(), 300);
   }, [fetchData]);
 
-  // Carte + boutons rapides : par venue, indépendants du cycle realtime.
+  // Carte, boutons rapides et zones de la SOIRÉE affichée, indépendants du cycle realtime.
+  //  • Carte : celle du club de la soirée s'il y en a un, sinon celle de la soirée (règle de `_table_menu_scope`,
+  //    la même que la page de réservation ; prix complets ici, c'est le serveur qui encaisse).
+  //  • Boutons rapides : réglés par un club, inexistants sur une soirée sans club.
+  //  • Zones : celles de la soirée d'abord, sinon celles du club (même repli que le plan).
+  const activeEventId = data.activeEvent?.id ?? null;
+  const activeClubId = data.activeEvent?.venueId ?? null;
   useEffect(() => {
-    if (!venueId) return;
+    if (!activeEventId) {
+      setMenuItems([]);
+      setQuickItems([]);
+      setZones([]);
+      return;
+    }
     let cancelled = false;
     (async () => {
-      const [menuQ, quickQ, zonesQ] = await Promise.all([
-        supabase
-          .from('vip_menu_items')
-          .select('id, name, category, brand, volume_cl, price, image_url, needs_mixer, max_mixers, position')
-          .eq('venue_id', venueId)
-          .eq('is_active', true)
+      const menuBase = supabase
+        .from('vip_menu_items')
+        .select('id, name, category, brand, volume_cl, price, image_url, needs_mixer, max_mixers, position')
+        .eq('is_active', true);
+      const [menuQ, quickQ, eventZonesQ] = await Promise.all([
+        (activeClubId ? menuBase.eq('venue_id', activeClubId) : menuBase.eq('event_id', activeEventId))
           .order('position', { ascending: true }),
-        supabase
-          .from('vip_quick_items')
-          .select('id, name, item_type, default_price, position')
-          .eq('venue_id', venueId)
-          .eq('is_active', true)
-          .order('position', { ascending: true }),
+        activeClubId
+          ? supabase
+              .from('vip_quick_items')
+              .select('id, name, item_type, default_price, position')
+              .eq('venue_id', activeClubId)
+              .eq('is_active', true)
+              .order('position', { ascending: true })
+          : Promise.resolve({ data: [] as { id: string; name: string; item_type: string; default_price: number | null; position: number | null }[] }),
         supabase
           .from('table_zones')
           .select('id, name, color')
-          .eq('venue_id', venueId)
+          .eq('event_id', activeEventId)
           .order('name', { ascending: true }),
       ]);
+      let zoneRows = eventZonesQ.data || [];
+      if (zoneRows.length === 0 && activeClubId) {
+        zoneRows = (
+          await supabase
+            .from('table_zones')
+            .select('id, name, color')
+            .eq('venue_id', activeClubId)
+            .is('event_id', null)
+            .order('name', { ascending: true })
+        ).data || [];
+      }
       if (cancelled) return;
-      setZones((zonesQ.data || []).map((z: { id: string; name: string; color: string | null }) => ({ id: z.id, name: z.name, color: z.color || '#666' })));
+      setZones(zoneRows.map((z: { id: string; name: string; color: string | null }) => ({ id: z.id, name: z.name, color: z.color || '#666' })));
       setMenuItems(
         (menuQ.data || []).map(m => ({
           id: m.id,
@@ -437,31 +505,25 @@ export function useVipNight() {
     return () => {
       cancelled = true;
     };
-  }, [venueId]);
+  }, [activeEventId, activeClubId]);
 
-  // Hôte sans club rattaché : rien à charger, on le dit au lieu de spinner.
+  // Ni club ni organisation : rien à charger, on le dit au lieu de spinner.
   useEffect(() => {
-    if (venueLoading || venueId) return;
+    if (identityLoading || hasScope) return;
     setData(prev => (prev.loading ? { ...prev, loading: false } : prev));
-  }, [venueLoading, venueId]);
+  }, [identityLoading, hasScope]);
 
   // ─── Realtime ───────────────────────────────────────────────────────────────
 
+  // Santé de la socket : un canal sans abonnement de table, stable d'une soirée
+  // à l'autre. À chaque (re)connexion on relit tout : ce qu'un collègue a fait
+  // pendant la coupure (écran verrouillé, sous-sol sans réseau) arrive d'un coup.
   useEffect(() => {
-    if (!venueId) return;
+    if (!hasScope) return;
     fetchData();
 
-    // Commandes du club : le canal de référence pour la SANTÉ de la socket
-    // (filtré par club, stable d'une soirée à l'autre). À chaque (re)connexion
-    // on relit tout : ce qu'un collègue a fait pendant la coupure (écran
-    // verrouillé, sous-sol sans réseau) arrive d'un coup.
-    const ordersChannel = supabase
-      .channel(uniqueChannel('vip_night_orders'))
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'vip_table_orders', filter: `venue_id=eq.${venueId}` },
-        scheduleRefetch
-      )
+    const healthChannel = supabase
+      .channel(uniqueChannel('vip_night_health'))
       .subscribe(status => {
         if (status === 'SUBSCRIBED') {
           setRealtimeConnected(true);
@@ -475,25 +537,6 @@ export function useVipNight() {
         }
       });
 
-    const consumptionsChannel = supabase
-      .channel(uniqueChannel('vip_night_consumptions'))
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'vip_consumptions', filter: `venue_id=eq.${venueId}` },
-        scheduleRefetch
-      )
-      .subscribe();
-
-    // Moments de service (bottle parade, anniversaire) posés par un collègue.
-    const momentsChannel = supabase
-      .channel(uniqueChannel('vip_night_moments'))
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'vip_service_moments', filter: `venue_id=eq.${venueId}` },
-        scheduleRefetch
-      )
-      .subscribe();
-
     // Retour au premier plan : iOS coupe la socket écran verrouillé, on relit.
     const onVisible = () => {
       if (document.visibilityState === 'visible') scheduleRefetch();
@@ -505,50 +548,36 @@ export function useVipNight() {
       wasConnectedRef.current = false;
       setRealtimeConnected(false);
       document.removeEventListener('visibilitychange', onVisible);
-      supabase.removeChannel(ordersChannel);
-      supabase.removeChannel(consumptionsChannel);
-      supabase.removeChannel(momentsChannel);
+      supabase.removeChannel(healthChannel);
     };
-  }, [venueId, fetchData, scheduleRefetch]);
+  }, [hasScope, fetchData, scheduleRefetch]);
 
-  // Réservations : filtrées sur la SOIRÉE affichée (la table n'a pas de colonne
-  // club) — un achat pour une autre date ne relance plus la lecture de tous les
-  // téléphones. Le canal suit le changement de soirée.
-  const activeEventId = data.activeEvent?.id ?? null;
+  // Tout le service de la SOIRÉE affichée, filtré par event_id (réservations,
+  // commandes, grand livre, moments) : une soirée sans club n'a pas de venue_id,
+  // et un achat pour une autre date ne relance plus la lecture de tous les
+  // téléphones. Les canaux suivent le changement de soirée.
   useEffect(() => {
-    if (!venueId || !activeEventId) return;
-    const reservationsChannel = supabase
-      .channel(uniqueChannel('vip_night_reservations'))
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'table_reservations', filter: `event_id=eq.${activeEventId}` },
-        scheduleRefetch
-      )
-      .subscribe();
-    // Commandes de la soirée par event_id : une précommande d'une soirée sans club n'a pas de venue_id,
-    // le filtre venue_id du canal de référence ne la verrait jamais.
-    const eventOrdersChannel = supabase
-      .channel(uniqueChannel('vip_night_event_orders'))
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'vip_table_orders', filter: `event_id=eq.${activeEventId}` },
-        scheduleRefetch
-      )
-      .subscribe();
+    if (!activeEventId) return;
+    const filter = `event_id=eq.${activeEventId}`;
+    const channels = (['table_reservations', 'vip_table_orders', 'vip_consumptions', 'vip_service_moments'] as const).map(table =>
+      supabase
+        .channel(uniqueChannel(`vip_night_${table}`))
+        .on('postgres_changes', { event: '*', schema: 'public', table, filter }, scheduleRefetch)
+        .subscribe()
+    );
     return () => {
-      supabase.removeChannel(reservationsChannel);
-      supabase.removeChannel(eventOrdersChannel);
+      channels.forEach(ch => supabase.removeChannel(ch));
     };
-  }, [venueId, activeEventId, scheduleRefetch]);
+  }, [activeEventId, scheduleRefetch]);
 
   // Poll doux : attrape les transitions (planning → en cours), l'arrivée d'une
   // nouvelle soirée et l'expiration de la sélection (soirée terminée). Le
   // realtime couvre déjà les changements de résa pendant la nuit.
   useEffect(() => {
-    if (!venueId) return;
+    if (!hasScope) return;
     const id = setInterval(() => fetchData(), 60_000);
     return () => clearInterval(id);
-  }, [venueId, fetchData]);
+  }, [hasScope, fetchData]);
 
   // ─── Dérivés ────────────────────────────────────────────────────────────────
 
@@ -770,7 +799,7 @@ export function useVipNight() {
       lines: CartLine[],
       opts: { directServe: boolean; note?: string; requestId?: string }
     ) => {
-      if (!venueId || lines.length === 0) return;
+      if (lines.length === 0) return;
       const requestId = opts.requestId ?? crypto.randomUUID();
       if (opts.directServe) {
         const { error } = await untyped.rpc('vip_serve_items', {
@@ -794,7 +823,7 @@ export function useVipNight() {
       }
       await fetchData();
     },
-    [venueId, fetchData]
+    [fetchData]
   );
 
   // ─── Pipeline des commandes ────────────────────────────────────────────────
@@ -851,12 +880,13 @@ export function useVipNight() {
 
   const scheduleMoment = useCallback(
     async (reservationId: string, kind: string, label: string | null, scheduledAt: string) => {
-      if (!venueId) return;
       const uid = await currentUserId();
       const r = dataRef.current.reservations.find(x => x.id === reservationId);
+      const ev = dataRef.current.activeEvent;
+      // Le moment se range sur la soirée ; le club seulement si la soirée en a un (soirée sans club : venue_id NULL).
       const { error } = await untyped.from('vip_service_moments').insert({
-        venue_id: venueId,
-        event_id: r?.eventId || null,
+        venue_id: ev?.venueId ?? null,
+        event_id: r?.eventId || ev?.id || null,
         table_reservation_id: reservationId,
         kind,
         label,
@@ -867,7 +897,7 @@ export function useVipNight() {
       if (error) throw error;
       await fetchData();
     },
-    [venueId, fetchData]
+    [fetchData]
   );
 
   /** Un seul hôte clôt un moment : false si un collègue l'a déjà fait. */
@@ -936,9 +966,13 @@ export function useVipNight() {
   );
 
   return {
-    venueId,
-    loading: data.loading || venueLoading,
-    noVenue: !venueLoading && !venueId,
+    /** Club de la soirée affichée (null = soirée sans club) : fiche client du club, moments. */
+    venueId: data.activeEvent?.venueId ?? null,
+    /** Ce que la personne sert (son club, ses organisations). */
+    scope,
+    loading: data.loading || identityLoading,
+    /** Ni club ni organisation : l'écran le dit au lieu d'un plan vide. */
+    noScope: !identityLoading && !hasScope,
     connectionStale: !realtimeConnected || !isOnline,
     activeEvent: data.activeEvent,
     events: data.events,

@@ -18,6 +18,12 @@ export interface VipEventOption {
   title: string;
   startAt: string;
   endAt: string;
+  /** Club de la soirée (club qui la porte, sinon club partenaire) ; null = soirée sans club (organisateur seul). */
+  venueId?: string | null;
+  /** Organisateur qui mène la soirée, s'il y en a un. */
+  organizerUserId?: string | null;
+  /** Nom à afficher : le club, sinon l'organisation. */
+  hostName?: string | null;
 }
 
 export type OrderStatus = 'preorder' | 'pending' | 'confirmed' | 'preparing' | 'served' | 'cancelled';
