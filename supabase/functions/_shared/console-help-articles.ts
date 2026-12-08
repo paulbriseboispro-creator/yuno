@@ -119,7 +119,7 @@ export const CONSOLE_HELP_ARTICLES: Record<string, ConsoleHelpArticle> = {
     title: "Rôles du staff",
     keywords: ["staff", "employé", "barman", "bouncer", "videur", "manager", "vestiaire", "cloakroom", "rôle", "PIN"],
     path: "/owner/staff",
-    snippet: `Rôles disponibles : ${DRINKS_PILLAR_LIVE ? "Barman, " : ""}Bouncer, VIP Host, Vestiaire (Cloakroom), Manager. Chaque employé a un PIN à 6 chiffres. L'employé doit déjà avoir un compte Yuno. Le Manager a des permissions granulaires configurables. Tu peux mettre autant de personnes que tu veux sur le même rôle (${DRINKS_PILLAR_LIVE ? "plusieurs barmans, " : ""}plusieurs videurs) : chacun garde son compte, son PIN et ses propres statistiques. Une personne ne peut en revanche être rattachée qu'à un seul club à la fois.`,
+    snippet: `Rôles disponibles : ${DRINKS_PILLAR_LIVE ? "Barman, " : ""}Bouncer, VIP Host, Vestiaire (Cloakroom), Manager. Chaque employé a un PIN à 6 chiffres. L'employé doit déjà avoir un compte Yuno. Le Manager a des permissions granulaires configurables. Tu peux mettre autant de personnes que tu veux sur le même rôle (${DRINKS_PILLAR_LIVE ? "plusieurs barmans, " : ""}plusieurs videurs) : chacun garde son compte, son PIN et ses propres statistiques. Une personne ne peut en revanche être rattachée qu'à un seul club à la fois. Un organisateur (avec ou sans club) recrute aussi des Serveurs VIP depuis Réglages → Équipe → Staff Opérationnel : dans l'app Yuno Pro ils servent les tables de SES soirées (réservations, plan et carte de la soirée, commandes, walk-in, « Arrivée VIP »), sans jamais toucher aux montants.`,
   },
   "staff-account": {
     title: "Le compte personnel du staff",
