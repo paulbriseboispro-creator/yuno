@@ -57,7 +57,7 @@ export default function VipHostDashboard() {
   const { t } = useLanguage();
   const night = useVipNight();
   const {
-    venueId, scope, loading, noScope, connectionStale, activeEvent, events, selectedEventId, selectEvent,
+    guestProfileVenueId, scope, loading, noScope, connectionStale, activeEvent, events, selectedEventId, selectEvent,
     isPlanning, reservations, consumptions, orders, ordersByReservation, moments, floorPlan,
     menuItems, quickItems, zones, serviceInfo, doorQueue, refresh, createWalkin,
   } = night;
@@ -786,7 +786,7 @@ export default function VipHostDashboard() {
         consumptions={selected ? consumptions.get(selected.id) || [] : []}
         orders={selected ? ordersByReservation.get(selected.id) || [] : []}
         moments={moments}
-        venueId={venueId}
+        venueId={guestProfileVenueId}
         currentUserId={currentUserId}
         busyOrderId={busyOrderId}
         disabled={connectionStale}

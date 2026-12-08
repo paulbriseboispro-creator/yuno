@@ -170,6 +170,8 @@ export function useVipNight() {
   // Santé temps réel : socket down ou device offline → données potentiellement
   // périmées, écritures bloquées par l'UI.
   const [realtimeConnected, setRealtimeConnected] = useState(false);
+  // Les quatre canaux de la soirée (réservations, commandes, consos, moments) : un seul en erreur suffit.
+  const [eventChannelsOk, setEventChannelsOk] = useState(true);
   const [isOnline, setIsOnline] = useState(
     typeof navigator === 'undefined' ? true : navigator.onLine
   );
@@ -197,7 +199,8 @@ export function useVipNight() {
   const fetchSeq = useRef(0);
 
   const fetchData = useCallback(async (preferEventId?: string) => {
-    if (!hasScope) return;
+    // La portée entière (club + organisations) : un nouveau poste chez un organisateur relit tout de suite.
+    if (!scope.staffVenueId && scope.organizerUserIds.length === 0) return;
     const seq = ++fetchSeq.current;
     const stale = () => seq !== fetchSeq.current;
     try {
@@ -421,7 +424,7 @@ export function useVipNight() {
       console.error('Error fetching VIP night data:', error);
       if (!stale()) setData(prev => ({ ...prev, loading: false }));
     }
-  }, [hasScope, scope.staffVenueId]);
+  }, [scope]);
 
   // Refetch débouncé : une rafale d'événements realtime → un seul fetch.
   const scheduleRefetch = useCallback(() => {
@@ -433,7 +436,7 @@ export function useVipNight() {
   //  • Carte : celle du club de la soirée s'il y en a un, sinon celle de la soirée (règle de `_table_menu_scope`,
   //    la même que la page de réservation ; prix complets ici, c'est le serveur qui encaisse).
   //  • Boutons rapides : réglés par un club, inexistants sur une soirée sans club.
-  //  • Zones : celles de la soirée d'abord, sinon celles du club (même repli que le plan).
+  //  • Zones : celles de la soirée, plus celles du club de la soirée.
   const activeEventId = data.activeEvent?.id ?? null;
   const activeClubId = data.activeEvent?.venueId ?? null;
   useEffect(() => {
@@ -466,9 +469,10 @@ export function useVipNight() {
           .eq('event_id', activeEventId)
           .order('name', { ascending: true }),
       ]);
+      // Zones de la soirée ET zones du club : une soirée peut avoir ses zones propres tout en vendant celles du club.
       let zoneRows = eventZonesQ.data || [];
-      if (zoneRows.length === 0 && activeClubId) {
-        zoneRows = (
+      if (activeClubId) {
+        const clubZones = (
           await supabase
             .from('table_zones')
             .select('id, name, color')
@@ -476,6 +480,7 @@ export function useVipNight() {
             .is('event_id', null)
             .order('name', { ascending: true })
         ).data || [];
+        zoneRows = [...zoneRows, ...clubZones.filter(z => !zoneRows.some(e => e.id === z.id))];
       }
       if (cancelled) return;
       setZones(zoneRows.map((z: { id: string; name: string; color: string | null }) => ({ id: z.id, name: z.name, color: z.color || '#666' })));
@@ -559,14 +564,26 @@ export function useVipNight() {
   useEffect(() => {
     if (!activeEventId) return;
     const filter = `event_id=eq.${activeEventId}`;
-    const channels = (['table_reservations', 'vip_table_orders', 'vip_consumptions', 'vip_service_moments'] as const).map(table =>
+    // Un canal de la soirée en erreur = données possiblement périmées : l'écran passe en « connexion perdue »
+    // comme pour la socket (connectionStale), et se relit à la reprise.
+    const failed = new Set<string>();
+    const tables = ['table_reservations', 'vip_table_orders', 'vip_consumptions', 'vip_service_moments'] as const;
+    const channels = tables.map(table =>
       supabase
         .channel(uniqueChannel(`vip_night_${table}`))
         .on('postgres_changes', { event: '*', schema: 'public', table, filter }, scheduleRefetch)
-        .subscribe()
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') {
+            if (failed.delete(table)) scheduleRefetch();
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            failed.add(table);
+          }
+          setEventChannelsOk(failed.size === 0);
+        })
     );
     return () => {
       channels.forEach(ch => supabase.removeChannel(ch));
+      setEventChannelsOk(true);
     };
   }, [activeEventId, scheduleRefetch]);
 
@@ -966,14 +983,20 @@ export function useVipNight() {
   );
 
   return {
-    /** Club de la soirée affichée (null = soirée sans club) : fiche client du club, moments. */
+    /** Club de la soirée affichée (null = soirée sans club). */
     venueId: data.activeEvent?.venueId ?? null,
+    /**
+     * Club dont la personne peut ouvrir la fiche client (notes, historique) : le club de la soirée SI c'est le sien.
+     * Un serveur d'organisateur chez un club partenaire ne l'a pas (get_vip_guest_profile le refuserait).
+     */
+    guestProfileVenueId:
+      data.activeEvent?.venueId && data.activeEvent.venueId === scope.staffVenueId ? data.activeEvent.venueId : null,
     /** Ce que la personne sert (son club, ses organisations). */
     scope,
     loading: data.loading || identityLoading,
     /** Ni club ni organisation : l'écran le dit au lieu d'un plan vide. */
     noScope: !identityLoading && !hasScope,
-    connectionStale: !realtimeConnected || !isOnline,
+    connectionStale: !realtimeConnected || !eventChannelsOk || !isOnline,
     activeEvent: data.activeEvent,
     events: data.events,
     selectedEventId: data.activeEvent?.id ?? null,
