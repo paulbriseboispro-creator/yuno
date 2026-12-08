@@ -21,8 +21,9 @@ type RequestBody = Record<string, unknown>;
 // cap forbids creating brand-new functions — updating an existing one is allowed.
 const ALL_LINK_ROLES = ['owner', 'organizer', 'barman', 'bouncer', 'cloakroom', 'vip_host', 'manager', 'dj', 'promoter'];
 const STAFF_ROLES = new Set(['barman', 'bouncer', 'cloakroom', 'vip_host', 'manager']);
-const VENUE_ONLY_STAFF = new Set(['vip_host', 'manager']);
-const ORG_STAFF_ROLES = new Set(['barman', 'bouncer', 'cloakroom']);
+const VENUE_ONLY_STAFF = new Set(['manager']);
+// vip_host : serveur VIP d'un organisateur (org_staff, porte SQL is_event_vip_host), depuis le 08/12.
+const ORG_STAFF_ROLES = new Set(['barman', 'bouncer', 'cloakroom', 'vip_host']);
 const SUPERADMIN_ROLES = new Set(['owner', 'organizer']);
 const REDIRECTS: Record<string, string> = {
   owner: '/owner', organizer: '/organizer-app', dj: '/dj', promoter: '/promoter',

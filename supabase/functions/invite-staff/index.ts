@@ -64,8 +64,11 @@ Deno.serve(async (req) => {
 
     const isOrganizerScope = !!organizer_user_id && !venue_id;
 
-    // vip_host / manager only exist in the club (venue) context.
-    if (isOrganizerScope && (role === 'vip_host' || role === 'manager')) {
+    // manager only exists in the club (venue) context. vip_host is open to an
+    // organizer since 08/12 (S1 app hôte VIP) : the VIP app serves an EVENT, and
+    // the only real seller of tables is an organizer in a club without a Yuno
+    // account. Gate: is_event_vip_host (SQL).
+    if (isOrganizerScope && role === 'manager') {
       return new Response(JSON.stringify({ error: 'Ce rôle n\'est disponible que pour les clubs.' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

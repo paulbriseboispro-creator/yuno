@@ -835,7 +835,7 @@ async function handleStaffNotification(supabase: SupabaseClient, body: { notific
 
   const { data: notif } = await supabase
     .from('staff_notifications')
-    .select('id, venue_id, target_role, notification_type, metadata')
+    .select('id, venue_id, event_id, target_role, notification_type, metadata')
     .eq('id', notificationId)
     .maybeSingle();
   if (!notif) return json({ message: 'notification not found', sent: 0 });
@@ -843,12 +843,29 @@ async function handleStaffNotification(supabase: SupabaseClient, body: { notific
   const url = ROLE_DEEPLINK[notif.target_role];
   if (!url) return json({ message: `role ${notif.target_role} not in the Pro app`, sent: 0 });
 
-  // Destinataires : le staff de CE club qui porte CE rôle. Le rattachement
-  // staff↔club vit sur profiles.venue_id (user_roles ne porte pas de venue_id) —
-  // même source de vérité que useStaffVenue() côté app.
-  const { data: staffRows } = await supabase
-    .from('profiles').select('id, preferred_language').eq('venue_id', notif.venue_id);
-  const staff = staffRows ?? [];
+  // Notification portée par la SOIRÉE (venue_id NULL, migration 20270101100000) :
+  // soirée sans club, ou organisateur qui a ses propres serveurs VIP. Les
+  // destinataires sont les serveurs VIP de l'organisateur (org_staff), lus par
+  // vip_event_host_user_ids — jamais le staff d'un club.
+  let staff: { id: string; preferred_language: string | null }[];
+  if (!notif.venue_id) {
+    if (!notif.event_id || notif.target_role !== 'vip_host') {
+      return json({ message: 'event-scoped notification without event or for another role', sent: 0 });
+    }
+    const { data: hostRows } = await supabase.rpc('vip_event_host_user_ids', { p_event_id: notif.event_id });
+    const hostIds = ((hostRows ?? []) as { user_id: string }[]).map((r) => r.user_id);
+    if (!hostIds.length) return json({ message: 'no event vip host', sent: 0 });
+    const { data: hostProfiles } = await supabase
+      .from('profiles').select('id, preferred_language').in('id', hostIds);
+    staff = hostProfiles ?? [];
+  } else {
+    // Destinataires : le staff de CE club qui porte CE rôle. Le rattachement
+    // staff↔club vit sur profiles.venue_id (user_roles ne porte pas de venue_id) —
+    // même source de vérité que useStaffVenue() côté app.
+    const { data: staffRows } = await supabase
+      .from('profiles').select('id, preferred_language').eq('venue_id', notif.venue_id);
+    staff = staffRows ?? [];
+  }
 
   // Résolution des destinataires.
   //  • cas normal : le staff de ce club qui porte CE rôle.
@@ -856,7 +873,9 @@ async function handleStaffNotification(supabase: SupabaseClient, body: { notific
   //    confondus, + le patron (souvent rattaché via venues.owner_id plutôt que
   //    profiles.venue_id) — sans filtre de rôle.
   let recipients: Set<string>;
-  if (notif.target_role === 'all_staff') {
+  if (!notif.venue_id) {
+    recipients = new Set<string>(staff.map((s) => s.id));
+  } else if (notif.target_role === 'all_staff') {
     const { data: venue } = await supabase
       .from('venues').select('owner_id').eq('id', notif.venue_id).maybeSingle();
     if (venue?.owner_id && !staff.some((s: { id: string }) => s.id === venue.owner_id)) {
@@ -902,7 +921,7 @@ async function handleStaffNotification(supabase: SupabaseClient, body: { notific
     if (res === 'ok') sent++; else failed++;
   }
 
-  console.log(`[StaffPush] ${notif.notification_type} → ${notif.target_role}@${notif.venue_id}: ${sent}/${subscriptions.length}`);
+  console.log(`[StaffPush] ${notif.notification_type} → ${notif.target_role}@${notif.venue_id ?? `event:${notif.event_id}`}: ${sent}/${subscriptions.length}`);
   return json({ success: true, sent, failed, total: subscriptions.length });
 }
 
