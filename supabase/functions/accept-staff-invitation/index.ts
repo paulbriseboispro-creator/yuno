@@ -325,7 +325,11 @@ async function handleRedeemOnboardingLink(req: Request, supabase: SupabaseClient
 
   // Per-role grant (idempotent). Mirrors the accept-* functions.
   if (STAFF_ROLES.has(role)) {
-    await supabase.from('user_roles').upsert({ user_id: userId, role, email: userEmail }, { onConflict: 'user_id,role' });
+    // Serveur VIP d'un organisateur : le poste org_staff SEUL. Le rôle global `vip_host` ouvrirait le club inscrit sur
+    // le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
+    if (!(isOrgScope && role === 'vip_host')) {
+      await supabase.from('user_roles').upsert({ user_id: userId, role, email: userEmail }, { onConflict: 'user_id,role' });
+    }
     if (isOrgScope) {
       await supabase.from('org_staff').upsert({
         organizer_user_id: orgId, user_id: userId, email: userEmail,
@@ -898,9 +902,13 @@ Deno.serve(async (req) => {
     };
 
     // Assign the role (idempotent). NO PIN is set — the employee sets it after login.
-    const { error: roleError } = await supabase.from('user_roles')
-      .upsert({ user_id: userId, role: invitation.role, email: userEmail.toLowerCase() }, { onConflict: 'user_id,role' });
-    if (roleError) return linkFailed('user_roles', roleError.message);
+    // Serveur VIP d'un organisateur : le poste org_staff SEUL, jamais le rôle global `vip_host`, qui ouvrirait le club
+    // inscrit sur le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
+    if (!(isOrganizerScope && invitation.role === 'vip_host')) {
+      const { error: roleError } = await supabase.from('user_roles')
+        .upsert({ user_id: userId, role: invitation.role, email: userEmail.toLowerCase() }, { onConflict: 'user_id,role' });
+      if (roleError) return linkFailed('user_roles', roleError.message);
+    }
 
     if (isOrganizerScope) {
       // Link the org staff membership (no pin_hash).

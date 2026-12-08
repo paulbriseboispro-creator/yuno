@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Martini, ShieldCheck, Shirt, Crown, Megaphone, Disc3, LogOut, Bell, Loader2, ChevronRight, ArrowRight, Monitor, Moon, Ticket, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { withOrgVipHostRole } from '@/lib/orgVipHostRole';
 import { useAuth } from '@/hooks/useAuth';
 import { useStaffIdentity } from '@/hooks/useStaffIdentity';
 import { useActingOrganizer } from '@/hooks/useActingOrganizer';
@@ -134,7 +135,10 @@ export default function ProHome() {
       .from('user_roles')
       .select('role')
       .eq('user_id', user.id)
-      .then(({ data }) => setRoles((data || []).map((r: { role: string }) => r.role)));
+      .then(async ({ data }) => {
+        // Serveur VIP d'un organisateur : poste org_staff, sans rôle global (voir orgVipHostRole.ts).
+        setRoles(await withOrgVipHostRole(user.id, (data || []).map((r: { role: string }) => r.role)));
+      });
   }, [user]);
 
   const staffRoles = useMemo(

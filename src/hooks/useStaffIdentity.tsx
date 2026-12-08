@@ -146,6 +146,8 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
   };
   const doorEvents = (doorRows ?? []).map((e) => ({ id: e.event_id, title: e.title ?? '', startAt: e.start_at }));
   const doorEventIds = doorEvents.map((e) => e.id);
+  // Serveur VIP d'un organisateur : un poste org_staff, sans rôle global (voir orgVipHostRole.ts).
+  if (vipOrganizerUserIds.length > 0 && !allRoles.includes('vip_host')) allRoles.push('vip_host');
   const staffRoles = allRoles.filter((r): r is StaffRole =>
     ['barman', 'bouncer', 'cloakroom', 'vip_host', 'manager'].includes(r)
   );

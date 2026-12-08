@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { hasOrgVipHostPost } from '@/lib/orgVipHostRole';
 
 interface RequireStaffSessionProps {
   children: React.ReactNode;
@@ -51,6 +52,11 @@ export function RequireStaffSession({ children, allowedRoles, loginPath, allowOr
         // porte sait scanner hors ligne, et la base refuse de toute façon ce
         // que le compte n'a pas le droit de faire. Seul un refus LU ferme.
         if (error || !roles || roles.length > 0) { if (!cancelled) setState('ok'); return; }
+        // Serveur VIP d'un organisateur : un poste org_staff, sans rôle global (voir orgVipHostRole.ts).
+        if (rolesKey.split(',').includes('vip_host') && await hasOrgVipHostPost(user.id)) {
+          if (!cancelled) setState('ok');
+          return;
+        }
         if (allowOrganizerDoor) {
           const { data: access, error: accessError } = await supabase.rpc('get_my_pro_access' as never);
           const reasons = ((access as { reasons?: string[] } | null)?.reasons) ?? [];

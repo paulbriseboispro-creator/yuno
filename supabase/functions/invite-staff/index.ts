@@ -119,7 +119,8 @@ Deno.serve(async (req) => {
     if (userId) {
       const { data: existingRole } = await supabase
         .from('user_roles').select('user_id').eq('user_id', userId).eq('role', role).limit(1);
-      const hasRole = !!existingRole && existingRole.length > 0;
+      // Serveur VIP d'un organisateur : pas de rôle global (poste org_staff seul), on regarde le poste directement.
+      const hasRole = (!!existingRole && existingRole.length > 0) || (isOrganizerScope && role === 'vip_host');
       let linkedInScope = false;
       if (hasRole) {
         if (isOrganizerScope) {
