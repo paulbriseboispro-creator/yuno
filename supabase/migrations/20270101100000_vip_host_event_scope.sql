@@ -10,20 +10,25 @@
 --       propriétaire, son manager « tables » — exactement les droits d'avant ;
 --    b) le serveur VIP d'un organisateur (`org_staff.role = 'vip_host'`, invitation acceptée) : l'organisateur qui mène,
 --       le titulaire des tables, l'organisateur partenaire quand il tient les opérations de la collab ;
---    c) toute personne qui gère les tables de la soirée (`can_manage_event_vip_tables` : organisateur, équipe éditeur+,
---       club qui tient les opérations, co-hôte éditeur, super admin).
---    Modèle : `is_event_door_staff` pour la porte.
+--    Modèle : `is_event_door_staff` pour la porte. Les gérants (organisateur, équipe, co-hôte) gardent LEURS droits
+--    d'avant : la porte ne leur ouvre rien de plus (revue S1 bis, B1).
+--    Écriture directe : `is_event_org_vip_host(soirée)` = le serveur VIP de l'organisateur SEUL (lit auth.uid()), les
+--    clubs et gérants gardent leurs policies d'avant. Colonnes bornées par trigger sur les réservations
+--    (enforce_vip_host_reservation_columns) ET sur les commandes (guard_vip_table_order_service_write).
 -- 2. `org_staff.role` accepte `vip_host` (l'edge `invite-staff` l'ouvre en portée organisateur).
 -- 3. Conso, moment, notification d'une soirée sans club : `venue_id` facultatif, avec la soirée obligatoire.
 -- 4. Policies ADDITIVES (aucune policy existante n'est retirée : un serveur de club garde son comportement) :
 --    table_reservations (lecture + écriture de service, colonnes bornées par enforce_vip_host_reservation_columns),
---    vip_table_orders, vip_table_order_items, vip_consumptions, vip_service_moments, staff_notifications.
+--    vip_table_orders, vip_table_order_items, vip_consumptions, vip_service_moments, staff_notifications, toutes
+--    réservées au serveur VIP d'organisateur (`is_event_org_vip_host`).
 -- 5. RPC du service patchées sur leur définition VIVANTE (remplacement ciblé, échec si le texte attendu manque) :
 --    vip_create_table_order, vip_serve_items, vip_serve_table_order, _can_manage_table_reservation (donc
 --    vip_set_table_placement), create_manual_table_reservation, enforce_vip_host_reservation_columns.
--- 6. `notify_vip_host_on_arrival` prévient aussi le serveur VIP d'une soirée sans club (ou celui de l'organisateur chez
---    un club) : une ligne `staff_notifications` portée par la SOIRÉE (venue_id NULL). Push : send-push-notification lit
---    `vip_event_host_user_ids`.
+-- 6. `notify_vip_host_on_arrival` et `private.notify_vip_order_request` préviennent aussi le serveur VIP de
+--    l'organisateur : une ligne `staff_notifications` portée par la SOIRÉE (venue_id NULL), lue par lui seul (le
+--    serveur du club garde SA ligne, une seule par personne). Push : send-push-notification lit `vip_event_host_user_ids`.
+-- 8. `org_staff.vip_host` ne pose PAS de rôle global `vip_host` (edge accept-staff-invitation) : un poste chez un
+--    organisateur n'ouvre jamais le club inscrit sur le profil de la personne (revue S1 bis, I1).
 -- 7. Lectures de l'app : `get_my_vip_events()` (soirées que la personne sert, en cours ou à venir).
 
 -- ─── 1. Porte ────────────────────────────────────────────────────────────────
@@ -79,8 +84,6 @@ AS $function$
          )
          -- b) Serveur VIP de l'organisateur.
          OR public._is_event_org_vip_staff(_user_id, e.id)
-         -- c) Gestion des tables de la soirée.
-         OR public.can_manage_event_vip_tables(_user_id, e.id)
        )
       FROM public.events e
      WHERE e.id = _event_id
@@ -91,8 +94,23 @@ REVOKE ALL ON FUNCTION public.is_event_vip_host(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.is_event_vip_host(uuid, uuid) TO authenticated, service_role;
 
 COMMENT ON FUNCTION public.is_event_vip_host(uuid, uuid) IS
-  'Porte unique de l''app du serveur VIP : cette personne sert les tables VIP de cette soirée (club de la soirée, '
-  'serveur VIP de l''organisateur, gestion des tables). Modèle : is_event_door_staff. S1 du 08/12/2026.';
+  'Porte de l''app du serveur VIP : cette personne sert les tables VIP de cette soirée (club de la soirée, '
+  'serveur VIP de l''organisateur). Lecture de la liste des soirées ; l''écriture directe passe par '
+  'is_event_org_vip_host. Modèle : is_event_door_staff. S1 du 08/12/2026.';
+
+-- Écriture / lecture directe du serveur VIP d'organisateur : ne renseigne que sur l'appelant (auth.uid()).
+CREATE OR REPLACE FUNCTION public.is_event_org_vip_host(p_event_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+  SELECT auth.uid() IS NOT NULL AND p_event_id IS NOT NULL
+     AND public._is_event_org_vip_staff(auth.uid(), p_event_id)
+$function$;
+
+REVOKE ALL ON FUNCTION public.is_event_org_vip_host(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_event_org_vip_host(uuid) TO authenticated, service_role;
 
 -- Destinataires d'une notification portée par la soirée (venue_id NULL) : les serveurs VIP de l'organisateur.
 CREATE OR REPLACE FUNCTION public.vip_event_host_user_ids(p_event_id uuid)
@@ -153,25 +171,25 @@ CREATE INDEX IF NOT EXISTS idx_org_staff_vip_host ON public.org_staff (user_id) 
 DROP POLICY IF EXISTS "Event VIP hosts view event reservations" ON public.table_reservations;
 CREATE POLICY "Event VIP hosts view event reservations" ON public.table_reservations
   FOR SELECT TO authenticated
-  USING (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id));
+  USING (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id));
 
 -- Écriture de service : les colonnes restent bornées par enforce_vip_host_reservation_columns.
 DROP POLICY IF EXISTS "Event VIP hosts update event reservations" ON public.table_reservations;
 CREATE POLICY "Event VIP hosts update event reservations" ON public.table_reservations
   FOR UPDATE TO authenticated
-  USING (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id))
-  WITH CHECK (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id));
+  USING (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id))
+  WITH CHECK (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id));
 
 DROP POLICY IF EXISTS "Event VIP hosts view event orders" ON public.vip_table_orders;
 CREATE POLICY "Event VIP hosts view event orders" ON public.vip_table_orders
   FOR SELECT TO authenticated
-  USING (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id));
+  USING (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id));
 
 DROP POLICY IF EXISTS "Event VIP hosts update event orders" ON public.vip_table_orders;
 CREATE POLICY "Event VIP hosts update event orders" ON public.vip_table_orders
   FOR UPDATE TO authenticated
-  USING (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id))
-  WITH CHECK (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id));
+  USING (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id))
+  WITH CHECK (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id));
 
 DROP POLICY IF EXISTS "Order items visible to event VIP hosts" ON public.vip_table_order_items;
 CREATE POLICY "Order items visible to event VIP hosts" ON public.vip_table_order_items
@@ -180,13 +198,13 @@ CREATE POLICY "Order items visible to event VIP hosts" ON public.vip_table_order
     SELECT 1 FROM public.vip_table_orders o
      WHERE o.id = vip_table_order_items.order_id
        AND o.event_id IS NOT NULL
-       AND public.is_event_vip_host(auth.uid(), o.event_id)
+       AND public.is_event_org_vip_host(o.event_id)
   ));
 
 DROP POLICY IF EXISTS "Event VIP hosts view event consumptions" ON public.vip_consumptions;
 CREATE POLICY "Event VIP hosts view event consumptions" ON public.vip_consumptions
   FOR SELECT TO authenticated
-  USING (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id));
+  USING (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id));
 
 -- Annuler sa propre conso dans les 15 minutes (miroir de la policy club « VIP hosts can delete their own recent consumptions »).
 DROP POLICY IF EXISTS "Event VIP hosts delete own recent consumptions" ON public.vip_consumptions;
@@ -196,16 +214,16 @@ CREATE POLICY "Event VIP hosts delete own recent consumptions" ON public.vip_con
     event_id IS NOT NULL
     AND served_by = auth.uid()
     AND served_at > now() - interval '15 minutes'
-    AND public.is_event_vip_host(auth.uid(), event_id)
+    AND public.is_event_org_vip_host(event_id)
   );
 
 DROP POLICY IF EXISTS "Event VIP hosts manage event moments" ON public.vip_service_moments;
 CREATE POLICY "Event VIP hosts manage event moments" ON public.vip_service_moments
   FOR ALL TO authenticated
-  USING (event_id IS NOT NULL AND public.is_event_vip_host(auth.uid(), event_id))
+  USING (event_id IS NOT NULL AND public.is_event_org_vip_host(event_id))
   WITH CHECK (
     event_id IS NOT NULL
-    AND public.is_event_vip_host(auth.uid(), event_id)
+    AND public.is_event_org_vip_host(event_id)
     -- Un moment ne se range jamais chez un club qui n'est pas celui de la soirée.
     AND (venue_id IS NULL OR EXISTS (
       SELECT 1 FROM public.events e
@@ -219,15 +237,15 @@ DROP POLICY IF EXISTS "Event VIP hosts read event notifications" ON public.staff
 CREATE POLICY "Event VIP hosts read event notifications" ON public.staff_notifications
   FOR SELECT TO authenticated
   USING (venue_id IS NULL AND event_id IS NOT NULL AND target_role = 'vip_host'
-         AND public.is_event_vip_host(auth.uid(), event_id));
+         AND public.is_event_org_vip_host(event_id));
 
 DROP POLICY IF EXISTS "Event VIP hosts mark event notifications" ON public.staff_notifications;
 CREATE POLICY "Event VIP hosts mark event notifications" ON public.staff_notifications
   FOR UPDATE TO authenticated
   USING (venue_id IS NULL AND event_id IS NOT NULL AND target_role = 'vip_host'
-         AND public.is_event_vip_host(auth.uid(), event_id))
+         AND public.is_event_org_vip_host(event_id))
   WITH CHECK (venue_id IS NULL AND event_id IS NOT NULL AND target_role = 'vip_host'
-              AND public.is_event_vip_host(auth.uid(), event_id));
+              AND public.is_event_org_vip_host(event_id));
 
 -- ─── 5. RPC du service : remplacement ciblé sur la définition vivante ────────
 
@@ -265,7 +283,7 @@ $b$  SELECT tr.id, tr.user_id, tr.status, tr.vip_status, tr.event_id,
   IF NOT FOUND OR (v_res.venue_id IS NULL AND v_res.event_id IS NULL) THEN$b$,
 $a$  v_staff := public.can_run_vip_service(v_uid, v_res.venue_id, false);$a$,
 $b$  v_staff := public.can_run_vip_service(v_uid, v_res.venue_id, false)
-             OR COALESCE(public.is_event_vip_host(v_uid, v_res.event_id), false);$b$,
+             OR COALESCE(public._is_event_org_vip_staff(v_uid, v_res.event_id), false);$b$,
 $a$     WHERE id = NULLIF(v_item->>'menu_item_id', '')::uuid
        AND venue_id = v_res.venue_id
        AND is_active;$a$,
@@ -292,7 +310,7 @@ $b$  SELECT tr.id, tr.event_id, tr.status, COALESCE(tz.venue_id, e.venue_id, e.p
   IF NOT FOUND OR (v_res.venue_id IS NULL AND v_res.event_id IS NULL) THEN$b$,
 $a$  IF NOT public.can_run_vip_service(v_uid, v_res.venue_id, false) THEN$a$,
 $b$  IF NOT (public.can_run_vip_service(v_uid, v_res.venue_id, false)
-          OR COALESCE(public.is_event_vip_host(v_uid, v_res.event_id), false)) THEN$b$,
+          OR COALESCE(public._is_event_org_vip_staff(v_uid, v_res.event_id), false)) THEN$b$,
 $a$       WHERE id = (v_item->>'menu_item_id')::uuid AND venue_id = v_res.venue_id AND is_active;$a$,
 $b$       WHERE id = (v_item->>'menu_item_id')::uuid AND is_active
          AND ((venue_id IS NOT NULL AND venue_id = v_res.venue_id)
@@ -307,7 +325,7 @@ $b$     WHERE id = NULLIF(v_item->>'menu_item_id', '')::uuid AND is_active
 SELECT pg_temp.yuno_patch('public.vip_serve_table_order(uuid)'::regprocedure, ARRAY[
 $a$  IF NOT public.can_run_vip_service(v_uid, v_order.venue_id, true) THEN$a$,
 $b$  IF NOT (public.can_run_vip_service(v_uid, v_order.venue_id, true)
-          OR COALESCE(public.is_event_vip_host(v_uid, v_order.event_id), false)) THEN$b$
+          OR COALESCE(public._is_event_org_vip_staff(v_uid, v_order.event_id), false)) THEN$b$
 ]);
 
 -- _can_manage_table_reservation (porte de vip_set_table_placement) : serveur VIP de la soirée quand l'appel l'autorise.
@@ -476,3 +494,126 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.get_my_vip_events() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_my_vip_events() TO authenticated;
+
+-- ─── 9. Commandes : un serveur VIP n'écrit que « confirmée » ou « annulée » (revue S1 bis, B1) ─────────────────
+-- Les seuls gestes directs de l'app (useVipNight : confirmOrder, cancelOrder). « Servie », le grand livre et les
+-- montants passent par les RPC SECURITY DEFINER (current_user = propriétaire : ce garde ne s'applique pas). Les gérants
+-- (propriétaire du club, gestion des tables de la soirée, super admin) et le reste du staff (bar) gardent leurs droits.
+CREATE OR REPLACE FUNCTION public.guard_vip_table_order_service_write()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF current_user <> 'authenticated' THEN
+    RETURN NEW;
+  END IF;
+  IF NOT (public.has_role(auth.uid(), 'vip_host') OR public.is_event_org_vip_host(NEW.event_id)) THEN
+    RETURN NEW;
+  END IF;
+  IF public.is_super_admin()
+     OR (NEW.venue_id IS NOT NULL AND public.is_venue_owner(auth.uid(), NEW.venue_id))
+     OR (NEW.event_id IS NOT NULL AND public.can_manage_event_vip_tables(auth.uid(), NEW.event_id)) THEN
+    RETURN NEW;
+  END IF;
+  IF (to_jsonb(NEW) - ARRAY['status', 'confirmed_at', 'confirmed_by'])
+       IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['status', 'confirmed_at', 'confirmed_by'])
+     OR NOT (
+       NEW.status IS NOT DISTINCT FROM OLD.status
+       OR (NEW.status = 'confirmed' AND OLD.status IN ('preorder', 'pending'))
+       OR (NEW.status = 'cancelled' AND OLD.status IN ('preorder', 'pending', 'confirmed', 'preparing'))
+     ) THEN
+    RAISE EXCEPTION 'A VIP host may only confirm or cancel an order; serving goes through vip_serve_table_order.'
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.guard_vip_table_order_service_write() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_guard_vip_table_order_service_write ON public.vip_table_orders;
+CREATE TRIGGER trg_guard_vip_table_order_service_write
+  BEFORE UPDATE ON public.vip_table_orders
+  FOR EACH ROW EXECUTE FUNCTION public.guard_vip_table_order_service_write();
+
+-- ─── 10. Demande de commande d'un client : aussi au serveur VIP de l'organisateur (revue S1 bis, I3) ───────────
+CREATE OR REPLACE FUNCTION private.notify_vip_order_request()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'private'
+AS $function$
+DECLARE
+  r record;
+  v_msg text;
+  v_meta jsonb;
+BEGIN
+  SELECT tr.full_name, tr.guest_count, tr.event_id, z.name AS zone_name
+    INTO r
+    FROM public.table_reservations tr
+    LEFT JOIN public.table_zones z ON z.id = tr.zone_id
+   WHERE tr.id = NEW.table_reservation_id;
+
+  v_msg := COALESCE(r.full_name, 'Table VIP') || ' vient de passer une commande' || COALESCE(' — ' || r.zone_name, '');
+  v_meta := jsonb_build_object(
+    'guest_name', r.full_name,
+    'zone_name', r.zone_name,
+    'total_amount', COALESCE(NEW.total_amount, 0)
+  );
+
+  -- Le club de la commande (inchangé), ou la soirée quand elle n'a pas de club.
+  INSERT INTO public.staff_notifications (
+    venue_id, event_id, target_role, notification_type, title, message,
+    reference_type, reference_id, priority, metadata
+  ) VALUES (
+    NEW.venue_id, r.event_id, 'vip_host', 'vip_order_request', 'Demande de commande', v_msg,
+    'vip_table_order', NEW.id, 'high', v_meta
+  );
+
+  -- Soirée d'organisateur CHEZ un club : ses serveurs VIP lisent une ligne portée par la soirée (une seule chacun).
+  IF NEW.venue_id IS NOT NULL AND r.event_id IS NOT NULL
+     AND EXISTS (SELECT 1 FROM public.vip_event_host_user_ids(r.event_id)) THEN
+    INSERT INTO public.staff_notifications (
+      venue_id, event_id, target_role, notification_type, title, message,
+      reference_type, reference_id, priority, metadata
+    ) VALUES (
+      NULL, r.event_id, 'vip_host', 'vip_order_request', 'Demande de commande', v_msg,
+      'vip_table_order', NEW.id, 'high', v_meta
+    );
+  END IF;
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.notify_vip_order_request() FROM PUBLIC, anon, authenticated;
+
+-- ─── 11. Notification portée par la soirée : le serveur ne change que « lue » (revue S1 bis, M7) ───────────────
+CREATE OR REPLACE FUNCTION public.guard_event_staff_notification_write()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF current_user = 'authenticated' AND OLD.venue_id IS NULL
+     AND (to_jsonb(NEW) - ARRAY['read_at', 'read_by']) IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['read_at', 'read_by']) THEN
+    RAISE EXCEPTION 'Only read_at / read_by can change on an event notification.' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.guard_event_staff_notification_write() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_guard_event_staff_notification_write ON public.staff_notifications;
+CREATE TRIGGER trg_guard_event_staff_notification_write
+  BEFORE UPDATE ON public.staff_notifications
+  FOR EACH ROW WHEN (OLD.venue_id IS NULL)
+  EXECUTE FUNCTION public.guard_event_staff_notification_write();
+
+-- L'API doit voir get_my_vip_events / is_event_org_vip_host tout de suite (sinon 404 le temps du rechargement).
+NOTIFY pgrst, 'reload schema';

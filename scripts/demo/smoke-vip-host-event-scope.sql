@@ -4,10 +4,16 @@
 -- (la répétition avant mise en prod l'a joué dans la même transaction que la migration, voir S1.md).
 --
 -- Rôles joués (comptes démo) :
---   org_host  = alex.door@womber.fr, fait ici serveur VIP de l'organisateur démo (org_staff vip_host)
---   club_host = viphost@womber.fr, serveur VIP du club démo « womber »
+--   org_host   = alex.door@womber.fr, serveur VIP de l'organisateur démo (org_staff vip_host, SANS rôle global :
+--                c'est ce que pose accept-staff-invitation depuis la revue S1 bis)
+--   org_host_b = promo.tom@womber.fr, même poste, mais avec le club womber sur son profil (I1 : aucun accès au club)
+--   club_host  = viphost@womber.fr, serveur VIP du club démo « womber »
+--   manager    = promo.chloe@womber.fr, manager « tables » de womber        ┐ B1 : aucune écriture directe
+--   editor     = promo.karim@womber.fr, éditeur de l'équipe de l'organisateur ├ d'une colonne d'argent, droits
+--   cohost     = bde@womber.fr, co-hôte ÉDITEUR de Rooftop                    ┘ d'avant inchangés
 -- Soirées : « Rooftop Session » (organisateur seul, sans club) ; « Nuit de l'Asso » (une AUTRE organisation) ;
---           la dernière soirée du club womber qui a une table payée.
+--           la dernière soirée du club womber qui a une table payée ; « Disco Sundae » (soirée de l'organisateur
+--           CHEZ womber, I2 / I3 : une seule notification par personne, demande de commande reçue des deux côtés).
 DO $smoke$
 DECLARE
   c_rooftop  constant uuid := 'c0ffee00-25a9-4d3e-9c1a-0000000000a1';
@@ -15,13 +21,19 @@ DECLARE
   c_org      constant uuid := 'ef75f0ee-5c1a-4c6b-9659-81aa63d9fce9'; -- organizer@womber.fr
   c_org_host constant uuid := 'c240b1d1-9cba-4cb5-ae2e-321f60d506e5'; -- alex.door@womber.fr
   c_club_host constant uuid := '95958e40-117d-4302-960d-652864d1bb9b'; -- viphost@womber.fr
+  c_org_host_b constant uuid := '78f1eb52-367a-454f-8775-059e3389ec12'; -- promo.tom@womber.fr
+  c_manager  constant uuid := '691b2c8c-a4ca-4c13-9b90-ea26fd8a736a'; -- promo.chloe@womber.fr
+  c_editor   constant uuid := 'f20e1515-aebb-4780-ac21-d370be215262'; -- promo.karim@womber.fr
+  c_cohost   constant uuid := '2462e2f2-661c-491e-a5a9-9330f1d47503'; -- bde@womber.fr
+  c_disco    constant uuid := '8f4a3b34-9a82-4a53-963b-c77c4e004b51'; -- Disco Sundae (organisateur chez womber)
+  v_disco_res uuid; v_disco_order uuid; v_club_order uuid; v_club_zone uuid;
   v_club_event uuid;
   v_zone uuid; v_zone2 uuid;
   v_res1 uuid; v_res2 uuid; v_other_res uuid; v_walkin uuid;
   v_table uuid := gen_random_uuid();
   v_menu uuid;
   v_order uuid;
-  v_n int; v_j jsonb; v_ok boolean; v_err text;
+  v_n int; v_ok_n int; v_j jsonb; v_ok boolean; v_err text;
   v_log text := '';
   v_old_list text; v_new_list text;
   v_club_res_old int; v_club_res_new int;
@@ -48,12 +60,34 @@ BEGIN
     jsonb_build_object('id', v_table, 'name', 'S1', 'zoneId', v_zone, 'x', 10, 'y', 10, 'seats', 6))));
   INSERT INTO vip_menu_items (event_id, name, category, price, is_active, position)
   VALUES (c_rooftop, 'Smoke Champagne', 'champagne', 120, true, 0) RETURNING id INTO v_menu;
-  -- Alex devient serveur VIP de l'organisateur démo (comme après invite-staff + accept-staff-invitation).
-  INSERT INTO user_roles (user_id, role, email) VALUES (c_org_host, 'vip_host', 'alex.door@womber.fr')
-    ON CONFLICT (user_id, role) DO NOTHING;
+  -- Alex et Tom deviennent serveurs VIP de l'organisateur démo, comme après invite-staff + accept-staff-invitation :
+  -- le poste org_staff SEUL, aucun rôle global. Tom a le club womber sur son profil (un ancien poste suffit).
+  IF EXISTS (SELECT 1 FROM user_roles WHERE user_id IN (c_org_host, c_org_host_b) AND role = 'vip_host') THEN
+    RAISE EXCEPTION 'SMOKE_SETUP un serveur d''organisateur démo a déjà le rôle global vip_host';
+  END IF;
   INSERT INTO org_staff (organizer_user_id, user_id, email, display_name, role, invitation_status)
-  VALUES (c_org, c_org_host, 'alex.door@womber.fr', 'Alex (smoke)', 'vip_host', 'accepted')
+  VALUES (c_org, c_org_host, 'alex.door@womber.fr', 'Alex (smoke)', 'vip_host', 'accepted'),
+         (c_org, c_org_host_b, 'promo.tom@womber.fr', 'Tom (smoke)', 'vip_host', 'accepted')
     ON CONFLICT (organizer_user_id, email, role) DO UPDATE SET invitation_status = 'accepted', user_id = EXCLUDED.user_id;
+  UPDATE profiles SET venue_id = 'womber' WHERE id = c_org_host_b;
+  -- Les gérants des droits d'avant : manager « tables » du club, éditeur d'équipe, co-hôte éditeur.
+  INSERT INTO manager_permissions (venue_id, user_id, can_manage_tables) VALUES ('womber', c_manager, true)
+    ON CONFLICT (user_id, venue_id) DO UPDATE SET can_manage_tables = true;
+  INSERT INTO org_members (organizer_user_id, member_user_id, member_email, role, invited_by, invitation_token,
+                           invitation_status, expires_at, accepted_at)
+  VALUES (c_org, c_editor, 'promo.karim@womber.fr', 'editor', c_org, gen_random_uuid(), 'accepted', now() + interval '1 day', now());
+  UPDATE event_cohosts SET access = 'editor', status = 'accepted', ended_at = NULL
+   WHERE event_id = c_rooftop AND organizer_user_id = c_cohost;
+  IF NOT FOUND THEN
+    INSERT INTO event_cohosts (event_id, organizer_user_id, access, status, role)
+    VALUES (c_rooftop, c_cohost, 'editor', 'accepted', 'cohost');
+  END IF;
+  -- Disco Sundae a lieu maintenant, avec une table payée dans une zone du club.
+  UPDATE events SET start_at = now() - interval '1 hour', end_at = now() + interval '5 hours' WHERE id = c_disco;
+  SELECT id INTO v_club_zone FROM table_zones WHERE venue_id = 'womber' AND event_id IS NULL ORDER BY name LIMIT 1;
+  INSERT INTO table_reservations (event_id, zone_id, status, full_name, user_email, guest_count, total_price, deposit, purchase_source)
+  VALUES (c_disco, v_club_zone, 'paid', 'Smoke Disco', 'smoke-disco@demo.womber.fr', 2, 0, 0, 'manual')
+  RETURNING id INTO v_disco_res;
 
   -- Référence « avant » pour le serveur du club : les règles d'AVANT, évaluées à la main.
   SELECT string_agg(id::text, ',' ORDER BY start_at, id) INTO v_old_list FROM events
@@ -114,6 +148,23 @@ BEGIN
   IF v_n <> 1 THEN RAISE EXCEPTION 'SMOKE_FAIL lignes de commande invisibles'; END IF;
   v_j := vip_serve_table_order(v_order);
   IF NOT COALESCE((v_j->>'served')::boolean, false) THEN RAISE EXCEPTION 'SMOKE_FAIL servir la commande : %', v_j; END IF;
+  -- B1 : une commande ne s'écrit pas en direct (montant, « servie ») ; confirmer / annuler reste possible.
+  BEGIN
+    UPDATE vip_table_orders SET total_amount = 1 WHERE id = v_order;
+    RAISE EXCEPTION 'SMOKE_FAIL org_host a écrit le montant d''une commande';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  v_club_order := vip_create_table_order(p_reservation_id => v_res2,
+                    p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_menu, 'quantity', 1)));
+  BEGIN
+    UPDATE vip_table_orders SET status = 'served', served_at = now() WHERE id = v_club_order;
+    RAISE EXCEPTION 'SMOKE_FAIL org_host a servi une commande hors RPC';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  UPDATE vip_table_orders SET status = 'cancelled' WHERE id = v_club_order AND status = 'confirmed';
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  IF v_n <> 1 THEN RAISE EXCEPTION 'SMOKE_FAIL org_host ne peut pas annuler une commande'; END IF;
+  v_log := v_log || ' commande_bornée=ok';
   v_n := vip_serve_items(p_reservation_id => v_res2,
            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_menu, 'quantity', 1)),
            p_note => NULL, p_request_id => gen_random_uuid());
@@ -187,6 +238,90 @@ BEGIN
   IF v_n <> 1 THEN RAISE EXCEPTION 'SMOKE_FAIL org_host ne peut pas marquer lu'; END IF;
   v_log := v_log || ' arrivée=ok';
 
+  -- ── B1 : les gérants gardent EXACTEMENT leurs droits d'avant (aucune écriture directe d'argent) ──────────
+  PERFORM set_config('role', 'postgres', true);
+  SELECT r.id INTO v_res1 FROM table_reservations r JOIN table_zones z ON z.id = r.zone_id
+   WHERE r.event_id = v_club_event AND r.status = 'paid' AND z.venue_id = 'womber' LIMIT 1;
+  -- manager « tables » du club
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', c_manager, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', c_manager::text, true);
+  PERFORM set_config('role', 'authenticated', true);
+  UPDATE table_reservations SET minimum_spend = 999, collab_split = '{}'::jsonb WHERE id = v_res1;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  IF v_n <> 0 THEN RAISE EXCEPTION 'SMOKE_FAIL manager « tables » écrit une réservation en direct'; END IF;
+  IF is_event_org_vip_host(v_club_event) THEN RAISE EXCEPTION 'SMOKE_FAIL manager vu comme serveur d''organisateur'; END IF;
+  -- éditeur d'équipe de l'organisateur, co-hôte éditeur : sur Rooftop
+  FOREACH v_err IN ARRAY ARRAY[c_editor::text, c_cohost::text] LOOP
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_err, 'role', 'authenticated')::text, true);
+    PERFORM set_config('request.jwt.claim.sub', v_err, true);
+    -- Droits d'AVANT (préexistants, hors S1) : la policy « Door staff can scan organizer reservations »
+    -- (is_event_door_staff : équipe admin / éditeur / scanner, co-hôte éditeur) et « Event table managers update event
+    -- orders » (can_manage_event_vip_tables). S1 ne doit RIEN y ajouter : on attend exactement ces lignes-là.
+    SELECT count(*) INTO v_ok_n FROM table_reservations r
+     WHERE r.event_id = c_rooftop AND is_event_door_staff(v_err::uuid, r.event_id);
+    UPDATE table_reservations SET minimum_spend = 999, collab_split = '{}'::jsonb, newsletter_opt_in = true
+     WHERE event_id = c_rooftop;
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    IF v_n <> v_ok_n THEN RAISE EXCEPTION 'SMOKE_FAIL % écrit % réservation(s) de Rooftop (droits d''avant : %)', v_err, v_n, v_ok_n; END IF;
+    v_log := v_log || format(' %s:résas_avant=%s', left(v_err, 4), v_ok_n);
+    SELECT count(*) INTO v_ok_n FROM vip_table_orders o
+     WHERE o.event_id = c_rooftop AND can_manage_event_vip_tables(v_err::uuid, o.event_id);
+    UPDATE vip_table_orders SET notes = notes WHERE event_id = c_rooftop;
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    IF v_n <> v_ok_n THEN RAISE EXCEPTION 'SMOKE_FAIL % écrit % commande(s) de Rooftop (droits d''avant : %)', v_err, v_n, v_ok_n; END IF;
+    IF is_event_org_vip_host(c_rooftop) THEN RAISE EXCEPTION 'SMOKE_FAIL % vu comme serveur d''organisateur', v_err; END IF;
+  END LOOP;
+  v_log := v_log || ' gérants_inchangés=ok';
+
+  -- ── I1 : un poste chez un organisateur n'ouvre pas le club du profil ──────────────────────────────────────
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', c_org_host_b, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', c_org_host_b::text, true);
+  IF NOT is_event_org_vip_host(c_rooftop) THEN RAISE EXCEPTION 'SMOKE_FAIL org_host_b pas serveur de sa soirée'; END IF;
+  IF is_event_vip_host(c_org_host_b, v_club_event) THEN RAISE EXCEPTION 'SMOKE_FAIL org_host_b serveur du club de son profil'; END IF;
+  SELECT count(*) INTO v_n FROM table_reservations WHERE event_id = v_club_event;
+  IF v_n <> 0 THEN RAISE EXCEPTION 'SMOKE_FAIL org_host_b lit % réservation(s) du club de son profil', v_n; END IF;
+  SELECT count(*) INTO v_n FROM get_my_vip_events() g WHERE g.event_id = v_club_event;
+  IF v_n <> 0 THEN RAISE EXCEPTION 'SMOKE_FAIL soirée du club listée pour org_host_b'; END IF;
+  SELECT count(*) INTO v_n FROM vip_quick_items WHERE venue_id = 'womber';
+  IF v_n <> 0 THEN RAISE EXCEPTION 'SMOKE_FAIL boutons rapides du club lisibles par org_host_b'; END IF;
+  SELECT count(*) INTO v_n FROM vip_consumptions WHERE venue_id = 'womber';
+  IF v_n <> 0 THEN RAISE EXCEPTION 'SMOKE_FAIL consos du club lisibles par org_host_b'; END IF;
+  UPDATE table_reservations SET vip_status = vip_status WHERE id = v_res1;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  IF v_n <> 0 THEN RAISE EXCEPTION 'SMOKE_FAIL org_host_b écrit une réservation du club'; END IF;
+  BEGIN
+    PERFORM vip_serve_items(p_reservation_id => v_res1,
+              p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_menu, 'quantity', 1)));
+    RAISE EXCEPTION 'SMOKE_FAIL org_host_b sert une table du club';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM create_manual_table_reservation(p_event_id => v_club_event, p_zone_id => v_club_zone, p_full_name => 'X');
+    RAISE EXCEPTION 'SMOKE_FAIL org_host_b crée un walk-in au club';
+  EXCEPTION WHEN insufficient_privilege OR invalid_parameter_value THEN NULL;
+  END;
+  v_log := v_log || ' club_du_profil_fermé=ok';
+
+  -- ── I2 / I3 : soirée de l'organisateur CHEZ un club ──────────────────────────────────────────────────────
+  PERFORM set_config('role', 'postgres', true);
+  PERFORM set_config('request.jwt.claims', '', true);
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  UPDATE table_reservations SET entry_scanned = true, checked_in_at = now() WHERE id = v_disco_res;      -- la porte
+  INSERT INTO vip_table_orders (table_reservation_id, venue_id, status, total_amount, notes)           -- le client
+  VALUES (v_disco_res, 'womber', 'pending', 10, 'smoke') RETURNING id INTO v_disco_order;
+  PERFORM set_config('role', 'authenticated', true);
+  FOREACH v_err IN ARRAY ARRAY[c_org_host::text, c_club_host::text] LOOP
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_err, 'role', 'authenticated')::text, true);
+    PERFORM set_config('request.jwt.claim.sub', v_err, true);
+    SELECT count(*) INTO v_n FROM staff_notifications
+     WHERE reference_id = v_disco_res AND notification_type = 'vip_entry' AND target_role = 'vip_host';
+    IF v_n <> 1 THEN RAISE EXCEPTION 'SMOKE_FAIL % lit % arrivée(s) VIP pour une seule table', v_err, v_n; END IF;
+    SELECT count(*) INTO v_n FROM staff_notifications
+     WHERE reference_id = v_disco_order AND notification_type = 'vip_order_request' AND target_role = 'vip_host';
+    IF v_n <> 1 THEN RAISE EXCEPTION 'SMOKE_FAIL % lit % demande(s) de commande', v_err, v_n; END IF;
+  END LOOP;
+  v_log := v_log || ' une_notif_par_personne=ok demande_commande_orga=ok';
+
   -- ── Serveur VIP du club : même comportement ───────────────────────────────
   PERFORM set_config('request.jwt.claims', json_build_object('sub', c_club_host, 'role', 'authenticated')::text, true);
   PERFORM set_config('request.jwt.claim.sub', c_club_host::text, true);
@@ -214,6 +349,16 @@ BEGIN
     v_n := vip_serve_items(p_reservation_id => v_res1,
              p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_menu, 'quantity', 1)));
     IF v_n < 1 THEN RAISE EXCEPTION 'SMOKE_FAIL serveur de club ne sert plus'; END IF;
+    v_club_order := vip_create_table_order(p_reservation_id => v_res1,
+                      p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_menu, 'quantity', 1)));
+    BEGIN
+      UPDATE vip_table_orders SET total_amount = 1 WHERE id = v_club_order;
+      RAISE EXCEPTION 'SMOKE_FAIL serveur de club écrit le montant d''une commande';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    UPDATE vip_table_orders SET status = 'cancelled' WHERE id = v_club_order AND status = 'confirmed';
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    IF v_n <> 1 THEN RAISE EXCEPTION 'SMOKE_FAIL serveur de club ne peut plus annuler une commande'; END IF;
     v_log := v_log || ' club_sert=ok';
   ELSE
     v_log := v_log || ' club_sert=sans_donnée';
