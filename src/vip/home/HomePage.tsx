@@ -19,7 +19,8 @@ import { vipHref, type VipPage } from '../lib/routes';
 import { toPlanV2 } from '../lib/plan';
 import type { VipOverviewEvent, VipScope } from '../lib/types';
 import { isPlacementRequest } from '../reservations/rules';
-import { AMBER, Bar, BORDER, Btn, CARD, GREEN, ink, RED, SectionTitle, useClock, useMoney } from '../reservations/ui';
+import { Bar, Btn, SectionTitle } from '../reservations/ui';
+import { AMBER, BORDER, CARD, GREEN, ink, RED, useClock, useMoney } from '../reservations/tokens';
 import { buildTodo, featuredEvent, setupComplete, setupSteps, takenRatio, type TodoItem } from './rules';
 
 function href(prefix: VipScope['prefix'], page: VipPage, eventId: string | null, params?: Record<string, string>) {

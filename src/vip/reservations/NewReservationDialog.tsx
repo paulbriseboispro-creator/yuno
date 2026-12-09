@@ -15,7 +15,8 @@ import { tableNumber } from '../lib/plan';
 import type { PlanTable } from '../lib/types';
 import type { CategoryPrice } from './rules';
 import { ResaError } from './actions';
-import { BORDER, Btn, ink, Pill, useMoney } from './ui';
+import { Btn, Pill } from './ui';
+import { BORDER, ink, useMoney } from './tokens';
 
 export interface NewReservationProps {
   open: boolean;

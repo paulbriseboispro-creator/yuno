@@ -1,11 +1,11 @@
 /**
  * Gestes de la page Réservations. Rien n'est réécrit : le placement passe par la règle existante
  * (vip_set_table_placement, via src/lib/vipTableApi.ts : verrou de la table, état attendu, ajustement D3, e-mail
- * « ta table change » décidé par le serveur), l'annulation par owner-refund (D1 / D10, avoirs D15), arrivé / absent par
+ * « ta table change » décidé par le serveur), la table voisine par vip_set_extra_table, l'annulation par owner-refund (D1 / D10, avoirs D15), arrivé / absent par
  * les gestes du socle (rejouables). Chaque fonction LÈVE une erreur lisible par <VipConfirm> (VipRpcError).
  */
 import { cancelTable, sendTableChangedEmail, setTablePlacement, saveReservationNote, type VipApiError } from '@/lib/vipTableApi';
-import { VipRpcError, vipGestures, vipRpc } from '../lib/rpc';
+import { VipRpcError, vipGestures } from '../lib/rpc';
 
 /** Erreur dont la clé de traduction est choisie ici (les anciennes clés `tblg.err.*` restent les bonnes pour leurs codes). */
 export class ResaError extends VipRpcError {
@@ -85,28 +85,12 @@ export async function cancelReservation(reservationId: string): Promise<number> 
   return res.amount;
 }
 
-/**
- * Combiner : la table voisine est TENUE pour la soirée au nom du groupe. En attendant un vrai lien en base (demandé au
- * socle), elle est bloquée pour la soirée (vip_set_table_block), avec un motif qui nomme le groupe et sa table : elle ne
- * se vend plus, le plan la montre hachurée, et la retirer la remet en vente. Un seul endroit à remplacer.
- */
-export const COMBINE_PREFIX = '⧉ ';
-
-export function combineReason(guestName: string, mainTableLabel: string): string {
-  return `${COMBINE_PREFIX}${guestName} · ${mainTableLabel}`.slice(0, 120);
+/** « + Table voisine » : la table voisine est tenue au nom du groupe (vip_set_extra_table, rejouable). */
+export function combineTable(reservationId: string, tableId: string, requestId: string) {
+  return vipGestures.setExtraTable(reservationId, tableId, true, requestId);
 }
 
-/** Le blocage est-il une combinaison posée par cette page ? (Rend le nom du groupe et sa table, sinon null.) */
-export function parseCombineReason(reason: string | null | undefined): { guest: string; table: string } | null {
-  if (!reason || !reason.startsWith(COMBINE_PREFIX)) return null;
-  const [guest, table] = reason.slice(COMBINE_PREFIX.length).split(' · ');
-  return guest && table ? { guest, table } : null;
-}
-
-export async function combineTable(eventId: string, tableId: string, guestName: string, mainTableLabel: string): Promise<void> {
-  await vipRpc('vip_set_table_block', { p_event_id: eventId, p_table_id: tableId, p_blocked: true, p_reason: combineReason(guestName, mainTableLabel) });
-}
-
-export async function uncombineTable(eventId: string, tableId: string): Promise<void> {
-  await vipRpc('vip_set_table_block', { p_event_id: eventId, p_table_id: tableId, p_blocked: false, p_reason: null });
+/** « Séparer » : la voisine redevient libre et se revend. */
+export function uncombineTable(reservationId: string, tableId: string, requestId: string) {
+  return vipGestures.setExtraTable(reservationId, tableId, false, requestId);
 }

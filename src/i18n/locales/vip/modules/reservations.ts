@@ -103,6 +103,8 @@ const dict: Record<string, Triple> = {
   'vip.reservations.act.order_accepted': ['Order accepted', 'Commande acceptée', 'Pedido aceptado'],
   'vip.reservations.act.order_refused': ['Order refused', 'Commande refusée', 'Pedido rechazado'],
   'vip.reservations.act.order_delivered': ['Order delivered', 'Commande livrée', 'Pedido entregado'],
+  'vip.reservations.act.combined': ['Next table {table} added', 'Table voisine {table} ajoutée', 'Mesa contigua {table} añadida'],
+  'vip.reservations.act.uncombined': ['Next table {table} released', 'Table voisine {table} libérée', 'Mesa contigua {table} liberada'],
   'vip.reservations.act.call': ['Called a server', 'A appelé un serveur', 'Llamó a un camarero'],
   'vip.reservations.act.bill': ['Asked for the bill', 'A demandé l’addition', 'Pidió la cuenta'],
 

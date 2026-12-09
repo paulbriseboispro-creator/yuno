@@ -2,11 +2,9 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { reservationStage, type ReservationStage } from '../lib/states';
 import type { VipReservation } from '../lib/types';
 import { isPlacementRequest, paysOnSite } from './rules';
-import { AMBER, BLUE, BORDER, CARD, GREEN, ink, RED, TableBadge, useMoney } from './ui';
+import { TableBadge } from './ui';
+import { AMBER, BLUE, BORDER, CARD, GREEN, ink, RED, useMoney, STAGE_DOT } from './tokens';
 
-export const STAGE_DOT: Record<ReservationStage, string> = {
-  to_place: 'var(--acc-f2b23c)', placed: ink(0.9), arrived: BLUE, seated: GREEN, done: ink(0.35), cancelled: RED, no_show: ink(0.35),
-};
 
 export interface CardCategory { name: string; color: string }
 

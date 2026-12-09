@@ -19,9 +19,9 @@ import { orderStage, reservationStage } from '../lib/states';
 import type { PlanTable, VipActivity, VipOrder, VipReservation } from '../lib/types';
 import { cancelReservation, markArrived, markNoShow, placeOnArrival, uncombineTable } from './actions';
 import { isPlacementRequest, resaActions, type CategoryPrice } from './rules';
-import { STAGE_DOT } from './ReservationCard';
 import { useReservationGuests } from './useReservationsData';
-import { AMBER, BLUE, BORDER, Btn, CARD, ink, SectionTitle, TableBadge, useClock, useMoney } from './ui';
+import { Btn, SectionTitle, TableBadge } from './ui';
+import { AMBER, BLUE, BORDER, CARD, ink, useClock, useMoney, STAGE_DOT } from './tokens';
 
 type Simple = 'arrived' | 'no_show' | 'unplace' | 'on_arrival' | 'cancel' | { uncombine: PlanTable };
 
@@ -245,7 +245,7 @@ export function ReservationDetail(p: Props) {
           else if (c === 'no_show') { await markNoShow(r.id, requestId); afterGesture(t('vip.reservations.toast.noShow').replace('{name}', name)); }
           else if (c === 'unplace' || c === 'on_arrival') { const out = await placeOnArrival(r.id, r.placement_status); afterGesture(t('vip.reservations.toast.unplaced').replace('{name}', name), out); }
           else if (c === 'cancel') { const amount = await cancelReservation(r.id); afterGesture(amount > 0 ? t('vip.reservations.toast.refunded').replace('{amount}', money(amount)) : t('vip.reservations.toast.cancelled')); }
-          else { await uncombineTable(p.eventId, c.uncombine.id); afterGesture(t('vip.reservations.toast.uncombined').replace('{table}', tableNumber(c.uncombine))); }
+          else { await uncombineTable(r.id, c.uncombine.id, requestId); afterGesture(t('vip.reservations.toast.uncombined').replace('{table}', tableNumber(c.uncombine))); }
         }}
       />
     </div>

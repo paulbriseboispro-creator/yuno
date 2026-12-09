@@ -7,10 +7,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { VipConfirm, type VipConfirmRow } from '../shared/VipConfirm';
 import { tableNumber } from '../lib/plan';
+import { newRequestId } from '../lib/rpc';
 import type { PlanTable, VipReservation } from '../lib/types';
 import { placementPreview, type CategoryPrice } from './rules';
 import { combineTable, placeReservation, type GestureOutcome } from './actions';
-import { BORDER, ink, Pill, useMoney } from './ui';
+import { Pill } from './ui';
+import { BORDER, ink, useMoney } from './tokens';
 
 export type PlaceMode = 'place' | 'move' | 'request' | 'combine';
 
@@ -40,11 +42,13 @@ export function PlaceConfirm({ open, onOpenChange, mode, eventId, reservation: r
   const [choice, setChoice] = useState<'upgrade_free' | 'pay_on_site' | null>(null);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
+  const [requestId, setRequestId] = useState(newRequestId);
   useEffect(() => {
     if (!open) return;
     setChoice(p.needsAdjustment && p.cheaper ? 'upgrade_free' : null);
     setAmount(p.difference > 0 ? String(p.difference) : '0');
     setNote('');
+    setRequestId(newRequestId());
   }, [open, p.needsAdjustment, p.cheaper, p.difference]);
 
   const name = r.short_name || r.full_name || t('vip.reservations.noName');
@@ -83,7 +87,7 @@ export function PlaceConfirm({ open, onOpenChange, mode, eventId, reservation: r
   };
   const run = async () => {
     if (combine) {
-      await combineTable(eventId, table.id, name, currentTable ? tableNumber(currentTable) : num);
+      await combineTable(r.id, table.id, requestId);
       onDone({});
       return;
     }

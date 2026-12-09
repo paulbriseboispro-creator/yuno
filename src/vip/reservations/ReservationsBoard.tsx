@@ -13,18 +13,18 @@ import { VipFloorPlan, VipPlanLegend } from '../shared/VipFloorPlan';
 import { VipEmptyState, VipLoadError, VipShellSkeleton } from '../shared/VipPageShell';
 import { useVipInvalidate } from '../lib/hooks';
 import { tableNumber } from '../lib/plan';
-import { groupReservations, sortReservations, tablesThatFit, fitsWell, onSiteDue, type ReservationSort } from '../lib/rules';
+import { groupReservations, neighborTables, sortReservations, tablesThatFit, fitsWell, onSiteDue, type ReservationSort } from '../lib/rules';
 import { reservationAtTable, reservationNeedsAttention, tableState } from '../lib/states';
 import { vipHref } from '../lib/routes';
 import type { PlanTable, VipReservation, VipScope } from '../lib/types';
-import { parseCombineReason } from './actions';
 import { NewReservationDialog } from './NewReservationDialog';
 import { PlaceConfirm, type PlaceMode } from './PlaceConfirm';
 import { ReservationCard } from './ReservationCard';
 import { ReservationDetail } from './ReservationDetail';
 import { filterCounts, visibleReservations, type ResaFilter } from './rules';
 import { useReservationsData } from './useReservationsData';
-import { Bar, BORDER, Btn, CARD, GREEN, ink, Pill, SectionTitle, Stat, useMoney } from './ui';
+import { Bar, Btn, Pill, SectionTitle, Stat } from './ui';
+import { BORDER, CARD, GREEN, ink, useMoney } from './tokens';
 
 type Filter = ResaFilter | 'preorders';
 const FILTERS: Filter[] = ['all', 'to_place', 'requests', 'online', 'on_site', 'preorders', 'arrived', 'cancelled'];
@@ -82,20 +82,8 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
   const ctx = useMemo(() => ({ reservations, blockedIds }), [reservations, blockedIds]);
   const labelOf = useCallback((r: VipReservation) => (r.assigned_table_id ? (tablesById.get(r.assigned_table_id) ? tableNumber(tablesById.get(r.assigned_table_id)!) : '?') : null), [tablesById]);
 
-  // Tables voisines tenues par un groupe (combinaison, posée comme un blocage de la soirée).
-  const combined = useMemo(() => {
-    const byResa = new Map<string, PlanTable[]>();
-    const combineIds = new Set<string>();
-    for (const b of data?.blocks ?? []) {
-      const c = parseCombineReason(b.reason);
-      const tb = tablesById.get(b.table_id);
-      if (!c || !tb) continue;
-      combineIds.add(b.table_id);
-      const owner = reservations.find((r) => (r.short_name || r.full_name) === c.guest && labelOf(r) === c.table);
-      if (owner) byResa.set(owner.id, [...(byResa.get(owner.id) ?? []), tb]);
-    }
-    return { byResa, combineIds };
-  }, [data?.blocks, tablesById, reservations, labelOf]);
+  // Tables voisines (« + Table voisine ») : extra_table_ids de chaque réservation.
+  const extrasOf = useCallback((r: VipReservation) => (r.extra_table_ids ?? []).map((id) => tablesById.get(id)).filter((x): x is PlanTable => !!x), [tablesById]);
 
   const preorderIds = useMemo(() => new Set(orders.filter((o) => o.status === 'preorder').map((o) => o.reservation_id)), [orders]);
   const counts = useMemo(() => ({ ...filterCounts(reservations), preorders: reservations.filter((r) => preorderIds.has(r.id)).length }), [reservations, preorderIds]);
@@ -114,9 +102,10 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
   const fits = useMemo(() => (pickResa ? tablesThatFit(pickResa, plan.tables, ctx) : []), [pickResa, plan.tables, ctx]);
   const highlight = useMemo(() => {
     if (!pick) return [];
-    if (pick.mode === 'combine' || pick.wide) return fits.map((f) => f.table.id);
+    if (pick.mode === 'combine') return pickResa ? neighborTables(pickResa, plan.tables, ctx, { limit: 8 }).map((n) => n.table.id) : [];
+    if (pick.wide) return fits.map((f) => f.table.id);
     return fits.filter(fitsWell).map((f) => f.table.id);
-  }, [pick, fits]);
+  }, [pick, fits, pickResa, plan.tables, ctx]);
   const freeTables = useMemo(() => plan.tables.filter((tb) => tableState(tb, ctx) === 'free'), [plan.tables, ctx]);
 
   // Choisir une réservation à placer = entrer directement dans le choix de la table.
@@ -128,7 +117,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
   const onTableClick = (tb: PlanTable) => {
     if (pick) {
       const st = tableState(tb, ctx);
-      if (st !== 'free' && !(st === 'blocked' && !combined.combineIds.has(tb.id) && pick.mode !== 'combine')) {
+      if (st !== 'free' && !(st === 'blocked' && pick.mode !== 'combine')) {
         toast.error(t('vip.err.table_taken'));
         return;
       }
@@ -201,7 +190,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
             {g.items.map((r) => (
               <ReservationCard key={r.id} r={r} tableLabel={labelOf(r)} category={catById.get(r.zone_id ?? '') ?? null}
                 selected={r.id === selectedId} attention={reservationNeedsAttention(r.id, orders, requests)}
-                combinedLabels={(combined.byResa.get(r.id) ?? []).map(tableNumber)} moneyVisible={data.money_visible}
+                combinedLabels={extrasOf(r).map(tableNumber)} moneyVisible={data.money_visible}
                 onClick={() => { onSelect(r); if (!tablet && !r.assigned_table_id) setMobileView('plan'); }} />
             ))}
           </div>
@@ -245,7 +234,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
       eventId={eventId} timezone={tz} r={selected} detail={details?.get(selected.id)}
       table={selected.assigned_table_id ? tablesById.get(selected.assigned_table_id) ?? null : null}
       requestedTable={selected.requested_table_id ? tablesById.get(selected.requested_table_id) ?? null : null}
-      combined={combined.byResa.get(selected.id) ?? []}
+      combined={extrasOf(selected)}
       category={catById.get(selected.zone_id ?? '') ?? null}
       orders={orders.filter((o) => o.reservation_id === selected.id)}
       activity={data.activity.filter((a) => a.reservation_id === selected.id)}
