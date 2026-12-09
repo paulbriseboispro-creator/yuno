@@ -15,6 +15,7 @@ import { reservationAtTable, tableState, type TableState } from '../lib/states';
 import type { PlanTable, PlanV2, VipActivity, VipOrder, VipRequest, VipReservation, VipTonight } from '../lib/types';
 import { applyOptimistic, applyPending } from './overlay';
 import { serverTableLabels } from './labels';
+import { isColleagueConflict } from './conflict';
 import { GestureRejected, type FlushReport, type Optimistic, type QueueState } from './queue';
 import { useOutbox } from './useOutbox';
 import { useServerNight, type ServerEvent, type ServerMenuItem } from './useServerNight';
@@ -66,8 +67,6 @@ export interface GestureSpec {
 
 export type ActResult<T> = { status: 'done'; result: T } | { status: 'queued' } | { status: 'conflict' };
 
-/** Codes où « un collègue est passé avant » : rien à refaire, l'écran se remet à jour. */
-const CONFLICT_CODES = new Set(['order_state', 'reservation_not_active', 'table_taken']);
 
 const SOUND_KEY = 'yuno:vip-server:sound';
 const VIBRATE_KEY = 'yuno:vip-server:vibrate';
@@ -210,7 +209,7 @@ function useServerState() {
       return r;
     } catch (e) {
       if (e instanceof GestureRejected) {
-        if (CONFLICT_CODES.has(e.code)) {
+        if (isColleagueConflict(e.code)) {
           buzz('error');
           await explainConflict(spec);
           return { status: 'conflict' };

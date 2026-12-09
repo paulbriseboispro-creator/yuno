@@ -231,6 +231,13 @@ const dict: Record<string, Triple> = {
 
   // ── Fiche d'une table ──
   'vip.server.table.aria': ['Table', 'Table', 'Mesa'],
+  'vip.server.table.extras': ['Neighbor tables', 'Tables voisines', 'Mesas vecinas'],
+  'vip.server.table.extraOf': ['{table}, joined to {main}', '{table}, jointe à la {main}', '{table}, unida a la {main}'],
+  'vip.server.act.separate': ['Separate', 'Séparer', 'Separar'],
+  'vip.server.act.separateTable': ['Give back {table}', 'Rendre la {table}', 'Devolver la {table}'],
+  'vip.server.confirm.separate.title': ['Separate {table} from {main}?', 'Séparer la {table} de la {main} ?', '¿Separar la {table} de la {main}?'],
+  'vip.server.change.stayAt': ['The guests stay at {table}.', 'Les clients restent à la {table}.', 'Los clientes se quedan en la {table}.'],
+  'vip.server.done.separated': ['{table} given back', 'La {table} est rendue', 'La {table} devuelta'],
   'vip.server.table.free': ['Free table', 'Table libre', 'Mesa libre'],
   'vip.server.table.blocked': ['Blocked table', 'Table bloquée', 'Mesa bloqueada'],
   'vip.server.table.blockedTitle': ['Not sold tonight', 'Pas vendue ce soir', 'No se vende esta noche'],

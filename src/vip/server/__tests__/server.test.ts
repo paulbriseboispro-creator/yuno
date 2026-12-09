@@ -249,3 +249,25 @@ describe('serverTableLabels', () => {
     expect(m.get('d')).toBe('G2');
   });
 });
+
+describe('collègue passé avant', () => {
+  it('le refus « état changé » de la base est un conflit, rejeté une fois, jamais gardé ni renvoyé', async () => {
+    const { isColleagueConflict } = await import('../conflict');
+    let calls = 0;
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } };
+    // B a ouvert sa confirmation avant que A accepte : sa demande part et la base répond `order_state`.
+    const box = new GestureOutbox({ storage, key: 'b', isOnline: () => true, send: async () => { calls += 1; throw new Error('order_state'); } });
+    let code: string | null = null;
+    try { await box.run(gesture('req-b', 'Commande de la S5 acceptée')); } catch (e) { code = e instanceof GestureRejected ? e.code : null; }
+    expect(code).toBe('order_state');
+    expect(isColleagueConflict(code)).toBe(true);
+    expect(calls).toBe(1);
+    expect(box.snapshot.pending).toHaveLength(0);
+    expect(await box.flush()).toEqual({ sent: 0, rejected: 0, stillPending: 0 });
+    expect(isColleagueConflict('table_taken')).toBe(true);
+    expect(isColleagueConflict('reservation_not_active')).toBe(true);
+    expect(isColleagueConflict('not_allowed')).toBe(false);
+    expect(isColleagueConflict(null)).toBe(false);
+  });
+});

@@ -10,6 +10,7 @@ import {
 import { reservationStage } from '../lib/states';
 import type { PlanTable, VipReservation } from '../lib/types';
 import { addition, gauge } from './money';
+import { newRequestId } from '../lib/rpc';
 import { useServer } from './ServerContext';
 import { useTableConsumptions, useTableGuests } from './useServerNight';
 import { minutesSince } from './todo';
@@ -107,6 +108,7 @@ function ReservationView({ r, seg: initialSeg }: { r: VipReservation; seg?: Seg 
       </div>
       <div className="vs-sb">
         {stage === 'seated' && <Account r={r} />}
+        <ExtraTables r={r} />
         {stage === 'seated' && code && (
           <div className="vs-box">
             <div className="h">
@@ -339,4 +341,37 @@ function Footer({ r }: { r: VipReservation }) {
   }, [stage, r, s, a, table]);
   if (!actions) return null;
   return <div className="vs-foot">{actions}</div>;
+}
+
+/** Tables voisines tenues en plus de la principale : « Séparer » rend la table (double validation, vip_set_extra_table). */
+function ExtraTables({ r }: { r: VipReservation }) {
+  const s = useServer();
+  const extras = r.extra_table_ids ?? [];
+  if (!extras.length) return null;
+  const main = s.tableLabel(r.assigned_table_id);
+  const separate = (tableId: string) => {
+    const label = s.tableLabel(tableId);
+    const requestId = newRequestId();
+    s.ask({
+      title: s.tx('vip.server.confirm.separate.title', { table: label, main }),
+      summary: [{ label: s.t('vip.server.sum.client'), value: s.name(r) }, { label: s.t('vip.server.sum.table'), value: `${main} + ${label}`, tone: 'strong' }],
+      changes: [s.tx('vip.server.change.freed', { table: label }), s.tx('vip.server.change.stayAt', { table: main })],
+      confirmLabel: s.tx('vip.server.act.separateTable', { table: label }),
+      onConfirm: async () => {
+        const res = await s.act({ fn: 'vip_set_extra_table', requestId, args: { p_reservation_id: r.id, p_table_id: tableId, p_on: false }, label: s.tx('vip.server.done.separated', { table: label }) });
+        if (res.status === 'done') s.done(s.tx('vip.server.done.separated', { table: label }));
+      },
+    });
+  };
+  return (
+    <div className="vs-box">
+      <div className="a">{s.t('vip.server.table.extras')}</div>
+      {extras.map((id) => (
+        <div key={id} className="flex items-center gap-3 pt-2">
+          <b className="vs-n flex-1">{s.tx('vip.server.table.extraOf', { table: s.tableLabel(id), main })}</b>
+          <button type="button" className="vs-pill gh" onClick={() => separate(id)}>{s.t('vip.server.act.separate')}</button>
+        </div>
+      ))}
+    </div>
+  );
 }
