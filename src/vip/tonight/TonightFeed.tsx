@@ -32,7 +32,7 @@ export function TonightFeed({ data, hosts, hostsLoading, brief, canEditBrief, on
   hosts: HostRow[];
   hostsLoading: boolean;
   brief: NightBrief | null | undefined;
-  /** Seul le club a une consigne (staff_briefs est par club) ; false = pas de champ, on le dit. */
+  /** Consigne du soir (vip_set_event_brief) : club et organisateur ; false = lecture seule. */
   canEditBrief: boolean;
   onSaveBrief: (body: string) => Promise<void>;
   staffHref: string;

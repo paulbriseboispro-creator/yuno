@@ -18,7 +18,7 @@ import { vipHref } from '../lib/routes';
 import { isLiveReservation, reservationStage, tableState } from '../lib/states';
 import type { PlanTable, VipReservation, VipScope, VipTonight } from '../lib/types';
 import { fill, fmtClock } from './format';
-import { saveBrief, useConnectionNotice, useNightBrief, useNow, useOnline, useVipTeam } from './hooks';
+import { saveBrief, useConnectionNotice, useNow, useOnline, useVipTeam } from './hooks';
 import { isStale, tonightPhase, waitingItems } from './rules';
 import { staffHref } from './links';
 import { TableSheet } from './TableSheet';
@@ -93,9 +93,9 @@ function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope:
 
   const team = useVipTeam(data.event.id, dataUpdatedAt, now);
   const hosts = team.data ?? [];
-  const venueId = data.event.venue_id;
-  const canEditBrief = scope.mode !== 'organizer' && !!venueId;
-  const brief = useNightBrief(scope, venueId);
+  // Consigne du soir : celle de la soirée (club ET organisateur sans club, `vip_event_briefs`), sinon celle du club.
+  const canEditBrief = true;
+  const brief = { data: data.brief ?? null };
 
   const openTable = (id: string) => { setUnplaced(null); setTableId(id); if (!wide) setTab('plan'); };
   const openReservation = (r: VipReservation) => { if (r.assigned_table_id && tableById.has(r.assigned_table_id)) openTable(r.assigned_table_id); else { setTableId(null); setUnplaced(r); } };
@@ -110,7 +110,7 @@ function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope:
 
   const feed = (
     <TonightFeed data={data} hosts={hosts} hostsLoading={team.isLoading} brief={brief.data} canEditBrief={canEditBrief}
-      onSaveBrief={async (body) => { if (venueId) { await saveBrief(venueId, body); await qc.invalidateQueries({ queryKey: ['vip', 'brief'] }); } }}
+      onSaveBrief={async (body) => { await saveBrief(data.event.id, body); await qc.invalidateQueries({ queryKey: ['vip', 'tonight', data.event.id] }); }}
       staffHref={staffHref(scope.prefix)} onOpenTable={openTable} categoryNames={categoryNames} now={now} />
   );
   const todo = (
