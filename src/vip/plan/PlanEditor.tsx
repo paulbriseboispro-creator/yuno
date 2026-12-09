@@ -25,7 +25,7 @@ import {
   moveItems, pruneSelection, renumberPatch, setBackground, takenNumbers, updateTables, type EditorCategory, type EditorDoc, type Selection,
 } from './doc';
 import { alignDeltas, distributeDeltas, rescaleBackground, snapVec, DEFAULT_SERIES_GAP, DEFAULT_TABLE_SIZE, GRID_STEP, type AlignMode, type Box, type Vec } from './geometry';
-import { nextNumbers, sequenceNumbers, compareNumbers } from './numbers';
+import { nextNumbers, sequenceNumbers, compareNumbers, sharedPrefix } from './numbers';
 import { blockingIssues, heldTables, planDiff, planIssues, type PlanIssue } from './checks';
 import { cancel, commit, initHistory, preview, push, redo, undo, type History } from './history';
 import {
@@ -241,16 +241,20 @@ export function PlanEditor(p: PlanEditorProps) {
     setNotice(null);
   }, [selection, doc, change, t, tableWord]);
 
+  /** Lettre de la série : celle que le pro a tapée, sinon celle que portent déjà les tables de la catégorie. */
+  const seriesPrefix = useCallback((cfg: SeriesConfig) => cfg.prefix
+    || sharedPrefix(doc.plan.tables.filter((tb) => tb.zoneId === cfg.categoryId).map((tb) => tableNumber(tb))), [doc.plan.tables]);
+
   const startSeries = useCallback((cfg: SeriesConfig) => { setSelection([]); setTool({ kind: 'tables', cfg }); setNotice(null); }, []);
 
   const placeSeries = useCallback((centers: Vec[], angle: number) => {
     if (tool.kind !== 'tables') return;
     const cat = editorCats.find((c) => c.zone_id === tool.cfg.categoryId) ?? null;
-    const nums = nextNumbers(takenNumbers(doc.plan), centers.length, tool.cfg.prefix);
+    const nums = nextNumbers(takenNumbers(doc.plan), centers.length, seriesPrefix(tool.cfg));
     const { doc: next, refs } = addTables(doc, centers.map((c, i) => ({ center: c, number: nums[i], shape: tool.cfg.shape, rotation: angle })), cat, tableWord);
     change(next);
     setSelection(refs);
-  }, [tool, editorCats, doc, change, tableWord]);
+  }, [tool, editorCats, doc, change, tableWord, seriesPrefix]);
 
   const finishWall = useCallback((pts: Vec[]) => {
     const { doc: next, ref } = addWall(doc, pts);
@@ -333,7 +337,7 @@ export function PlanEditor(p: PlanEditorProps) {
   const allSold = doc.plan.tables.reduce((s, tb) => s + (tb.blocked ? 0 : catById.get(tb.zoneId ?? '')?.price ?? 0), 0);
 
   const canvasTool: CanvasTool = tool.kind === 'tables'
-    ? { kind: 'tables', count: tool.cfg.count, spacing: DEFAULT_TABLE_SIZE + DEFAULT_SERIES_GAP, shape: tool.cfg.shape, color: colorOf(tool.cfg.categoryId), numbers: nextNumbers(takenNumbers(doc.plan), tool.cfg.count, tool.cfg.prefix) }
+    ? { kind: 'tables', count: tool.cfg.count, spacing: DEFAULT_TABLE_SIZE + DEFAULT_SERIES_GAP, shape: tool.cfg.shape, color: colorOf(tool.cfg.categoryId), numbers: nextNumbers(takenNumbers(doc.plan), tool.cfg.count, seriesPrefix(tool.cfg)) }
     : tool;
 
   const toolCat = tool.kind === 'tables' ? catById.get(tool.cfg.categoryId) : null;

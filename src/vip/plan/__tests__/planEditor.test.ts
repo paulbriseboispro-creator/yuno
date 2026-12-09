@@ -4,7 +4,7 @@ import {
   alignDeltas, backgroundRect, boxFromCorners, constrainAngle, distanceToPolyline, distributeDeltas, fitBox, nearestPoint,
   normAngle, rescaleBackground, rotatePoint, seriesCenters, snap, zoomView,
 } from '../geometry';
-import { compareNumbers, duplicateNumbers, nextNumbers, numberKey, sequenceNumbers, splitNumber } from '../numbers';
+import { compareNumbers, duplicateNumbers, nextNumbers, numberKey, sequenceNumbers, sharedPrefix, splitNumber } from '../numbers';
 import {
   addElement, addLabel, addTables, addWall, deleteItems, docFromLayout, duplicateItems, insertWallPoint, isNumberTaken,
   itemBox, moveEach, moveItems, recategorizePatch, removeWallPoint, renumberPatch, rotateItem, selectionBox, setBackground,
@@ -98,6 +98,13 @@ describe('géométrie', () => {
 });
 
 describe('numéros', () => {
+  it('une série continue la lettre de sa catégorie', () => {
+    expect(sharedPrefix(['M1', 'm2', 'M4'])).toBe('M');
+    expect(sharedPrefix(['1', '2'])).toBe('');
+    expect(sharedPrefix(['M1', 'V2'])).toBe('');
+    expect(sharedPrefix([])).toBe('');
+    expect(nextNumbers(['M1', 'M2', 'M3', 'M4'], 3, sharedPrefix(['M1', 'M2', 'M3', 'M4']))).toEqual(['M5', 'M6', 'M7']);
+  });
   it('découpe et compare', () => {
     expect(splitNumber('U12')).toEqual({ prefix: 'U', n: 12 });
     expect(splitNumber('Bar')).toEqual({ prefix: 'Bar', n: null });

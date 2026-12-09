@@ -61,3 +61,20 @@ export function compareNumbers(a: string, b: string): number {
   if (x.n !== null && y.n !== null) return x.n - y.n;
   return a.localeCompare(b);
 }
+
+/**
+ * Lettre que portent déjà toutes les tables numérotées d'une catégorie (« M » pour M1…M4),
+ * ou '' quand elles n'en ont pas ou n'ont pas toutes la même : une série posée dans la
+ * catégorie continue alors en M5, M6… au lieu de repartir à 1.
+ */
+export function sharedPrefix(numbers: Iterable<string>): string {
+  let found: string | null = null;
+  for (const v of numbers) {
+    const { prefix, n } = splitNumber(v);
+    if (n == null) continue;
+    const p = prefix.trim().toUpperCase();
+    if (found === null) found = p;
+    else if (found !== p) return '';
+  }
+  return found ?? '';
+}
