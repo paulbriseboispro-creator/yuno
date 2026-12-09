@@ -35,7 +35,7 @@ Fichiers : `src/vip/tonight/*`, `src/i18n/locales/vip/modules/tonight.ts`, scrip
   la pastille « appelle le serveur » / « commande à relire » apparaît puis disparaît. Captures `captures-ce-soir/`.
 - **Geste de la Console** : « Accepter » sur la commande du QR → fenêtre de résumé → confirmation → `vip_table_orders.status` `confirmed`,
   fil « Commande acceptée » par Paul.
-- Types, `eslint` (0 avertissement sur mes fichiers), `vitest` (règles pures : 10 tests).
+- Types, `eslint` (0 problème), `vitest run src/vip` (32 verts, dont 10 règles pures de Ce soir), `npm run build` OK. Captures : ordinateur clair et sombre, téléphone sombre (téléphone clair non capturé).
 
 ## Pas prouvé
 
