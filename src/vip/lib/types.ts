@@ -164,6 +164,8 @@ export interface VipReservation {
   status: string;
   vip_status: VipStatus;
   assigned_table_id: string | null;
+  /** Tables VOISINES tenues en plus de la principale (« + Table voisine »). Absent avant 20270103100000. */
+  extra_table_ids?: string[];
   requested_table_id: string | null;
   placement_status: string | null;
   placement_adjustment: string | null;
@@ -368,5 +370,16 @@ export interface VipInstallResult {
   session_id: string;
   code: string;
   preorders_to_deliver?: number;
+  replayed?: boolean;
+}
+
+/** Réponse de vip_set_extra_table (combiner / séparer une table voisine). */
+export interface VipCombineResult {
+  reservation_id: string;
+  table_id: string;
+  table_label: string;
+  extra_table_ids: string[];
+  extra_tables: { id: string; label: string }[];
+  changed: boolean;
   replayed?: boolean;
 }

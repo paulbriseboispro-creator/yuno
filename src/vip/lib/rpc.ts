@@ -4,7 +4,7 @@
  * Gestes : `vipGesture` ajoute un identifiant d'envoi (rejouable : même id = même réponse, rien fait deux fois).
  */
 import { supabase } from '@/integrations/supabase/client';
-import type { VipInstallResult } from './types';
+import type { VipCombineResult, VipInstallResult } from './types';
 
 type RpcFn = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
 const rpcRaw = supabase.rpc.bind(supabase) as unknown as RpcFn;
@@ -30,7 +30,7 @@ export class VipRpcError extends Error {
 const KNOWN = new Set([
   'not_allowed', 'reservation_not_found', 'reservation_not_active', 'table_required', 'table_taken', 'table_unknown',
   'formula_change_requires_adjustment', 'order_state', 'orders_open', 'vip_plan_changed', 'vip_table_held',
-  'vip_category_has_tables', 'vip_category_invalid', 'request_id_reused', 'network',
+  'vip_category_has_tables', 'vip_category_invalid', 'request_id_reused', 'table_is_main', 'network',
 ]);
 
 /** « orders_open:2 » → {code: orders_open, detail: 2} ; message inconnu → generic. Pur, testé. */
@@ -70,7 +70,7 @@ export function vipGesture<T = Record<string, unknown>>(fn: VipGestureName, args
 export type VipGestureName =
   | 'vip_install_table' | 'vip_mark_arrived' | 'vip_mark_no_show' | 'vip_finish_table' | 'vip_reopen_table'
   | 'vip_regenerate_table_code' | 'vip_open_walkin' | 'vip_take_order' | 'vip_accept_order' | 'vip_refuse_order'
-  | 'vip_cancel_order' | 'vip_deliver_order' | 'vip_update_request';
+  | 'vip_cancel_order' | 'vip_deliver_order' | 'vip_update_request' | 'vip_set_extra_table';
 
 /** Raccourcis typés des gestes les plus courants (arguments = ceux des RPC, préfixe p_). */
 export const vipGestures = {
@@ -89,6 +89,9 @@ export const vipGestures = {
   refuseOrder: (orderId: string, reason?: string, requestId?: string) => vipGesture('vip_refuse_order', { p_order_id: orderId, p_reason: reason ?? null }, requestId),
   cancelOrder: (orderId: string, reason?: string, requestId?: string) => vipGesture('vip_cancel_order', { p_order_id: orderId, p_reason: reason ?? null }, requestId),
   deliverOrder: (orderId: string, requestId?: string) => vipGesture('vip_deliver_order', { p_order_id: orderId }, requestId),
+  /** « + Table voisine » : `on = true` combine, `false` sépare. Erreurs : table_taken, table_is_main, table_required, table_unknown, reservation_not_active. */
+  setExtraTable: (reservationId: string, tableId: string, on: boolean, requestId?: string) =>
+    vipGesture<VipCombineResult>('vip_set_extra_table', { p_reservation_id: reservationId, p_table_id: tableId, p_on: on }, requestId),
   updateRequest: (requestRowId: string, status: 'ack' | 'done' | 'cancelled', requestId?: string) =>
     vipGesture('vip_update_request', { p_request: requestRowId, p_status: status }, requestId),
 };
