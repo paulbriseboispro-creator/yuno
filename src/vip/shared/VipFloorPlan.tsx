@@ -10,7 +10,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerE
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { isRoundShape, planBounds, tableCenter, tableNumber, toPlanV2 } from '../lib/plan';
-import { reservationNeedsAttention, reservationAtTable, tableColors, tableState, VIP_STATE_COLORS, type TableState } from '../lib/states';
+import { isExtraTableOf, isLiveReservation, reservationNeedsAttention, reservationAtTable, tableColors, tableState, VIP_STATE_COLORS, type TableState } from '../lib/states';
 import type { PlanTable, PlanV2, VipOrder, VipRequest, VipReservation } from '../lib/types';
 
 export interface VipFloorPlanCategory {
@@ -74,6 +74,21 @@ export function VipFloorPlan({
   const blocked = useMemo(() => new Set(blockedIds ?? []), [blockedIds]);
   const highlight = useMemo(() => new Set(highlightIds ?? []), [highlightIds]);
   const ctx = useMemo(() => ({ reservations, blockedIds: blocked }), [reservations, blocked]);
+  const links = useMemo(() => {
+    const byId = new Map(plan.tables.map((tb) => [tb.id, tb]));
+    const out: { key: string; a: { x: number; y: number }; b: { x: number; y: number }; color: string }[] = [];
+    for (const r of reservations) {
+      const main = r.assigned_table_id ? byId.get(r.assigned_table_id) : undefined;
+      if (!main || !r.extra_table_ids?.length || !isLiveReservation(r)) continue;
+      const st = tableState(main, ctx);
+      const color = st === 'seated' ? VIP_STATE_COLORS.seated : st === 'arrived' ? VIP_STATE_COLORS.arrived : VIP_STATE_COLORS.reserved;
+      for (const id of r.extra_table_ids) {
+        const other = byId.get(id);
+        if (other) out.push({ key: `${r.id}:${id}`, a: tableCenter(main), b: tableCenter(other), color });
+      }
+    }
+    return out;
+  }, [plan, reservations, ctx]);
 
   const frame = useRef<HTMLDivElement>(null);
   const [aspect, setAspect] = useState(1.5);
@@ -257,6 +272,12 @@ export function VipFloorPlan({
             transform={l.rotation ? `rotate(${l.rotation} ${l.x} ${l.y})` : undefined}>{l.text.toUpperCase()}</text>
         ))}
 
+        {/* Tables combinées (« + Table voisine ») : un trait de la table principale à chaque voisine, sous les tables. */}
+        {links.map((l) => (
+          <line key={l.key} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke={l.color} strokeWidth={3}
+            strokeLinecap="round" opacity={mode === 'pick' ? 0.35 : 0.9} />
+        ))}
+
         {tables.map((tb) => {
           const state = tableState(tb, ctx);
           const catColor = colorOf.get(tb.zoneId ?? '') ?? tb.zoneColor ?? '#A1A1AA';
@@ -269,7 +290,9 @@ export function VipFloorPlan({
           const dimmed = mode === 'pick' && !highlight.has(tb.id) && tb.id !== selectedId;
           const ring = (mode === 'pick' && highlight.has(tb.id)) || tb.id === selectedId;
           const num = tableNumber(tb);
-          const name = showNames && res ? (res.short_name || res.full_name || '') : '';
+          // Le nom se lit sous la table principale seulement ; le trait suffit à relier la voisine.
+          const extra = !!res && isExtraTableOf(tb.id, res);
+          const name = showNames && res && !extra ? (res.short_name || res.full_name || '') : '';
           const shapeProps = { fill: col.hatched ? `url(#${hatchId})` : col.fill, stroke: col.stroke, strokeWidth: state === 'free' ? 1.8 : 1 };
           const clickable = !!onTableClick && !dimmed;
           return (

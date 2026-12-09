@@ -243,3 +243,111 @@ le doigt. Manque : écrans de l'app.
 Retirer d'abord chaque `<VipSoonCard>` (il renvoie vers l'ancienne page, qui redirigerait vers la nouvelle une fois
 l'interrupteur ouvert : boucle). `vipLegacyTarget` est testée ; `VipLegacyRoute` enveloppe déjà les quatre anciennes
 routes.
+
+---
+
+## Complément du 09/12 : combiner deux tables (« + Table voisine »)
+
+Demandé par vip-reservations via l'orchestrateur. Migration `20270103100000_vip_extra_tables.sql` (additive, après les
+cinq déjà appliquées), smoke `scripts/demo/smoke-vip-extra-tables.sql`. Répété en transaction annulée sur la prod :
+`SMOKE_OK serveur=ok conflit=refusé orga=ok vente_voisine=refusée qr=même_code déplacer+retirer+libérer+annuler=ok
+fil=5 club=ok` ; les smokes du socle et de S1 repassent derrière. Rien d'appliqué.
+
+**Modèle.** `table_reservations.extra_table_ids text[] NOT NULL DEFAULT '{}'` : les tables voisines tenues en plus de la
+table principale (`assigned_table_id`). Une seule garde, le déclencheur `trg_vip_extra_tables` (BEFORE INSERT / UPDATE),
+sous le même verrou `événement:table` que la vente, l'ajout manuel et le placement :
+- aucune table n'est principale, demandée ou voisine de deux réservations vivantes (vente en ligne, ajout manuel,
+  placement, installation, walk-in : les fonctions existantes ne sont pas réécrites, la garde les couvre toutes) ;
+- une réservation qui ne vit plus (libérée, absente, refusée, annulée, remboursée) rend ses voisines ;
+- déplacer la table principale garde les voisines, sauf celle qui devient la principale (retirée de la liste).
+Un client n'écrit jamais `extra_table_ids` en direct (`protect_table_reservation_immutable_fields`) ; le serveur VIP
+d'un organisateur passe par la RPC (colonne ajoutée à sa liste blanche).
+
+**La RPC.** `vip_set_extra_table(p_reservation_id uuid, p_table_id text, p_on boolean, p_request_id uuid) → jsonb`
+- Mêmes portes que `vip_install_table` (`_can_manage_table_reservation`, serveur compris), rejouable par `p_request_id`
+  (gestes `combine` / `uncombine`), fil d'activité `combined` / `uncombined` (table voisine, `detail.main_table_id`,
+  `detail.main_label`). `p_on = false` sur une table qui n'est pas voisine : `changed = false`, pas d'erreur.
+- Réponse : `{reservation_id, table_id (principale), table_label, extra_table_ids: [id…], extra_tables: [{id, label}…],
+  changed: boolean, replayed?: true}`.
+- Erreurs (message = code) : `not_allowed` 42501 · `reservation_not_found` P0002 · `reservation_not_active` YU008
+  (pas payée / confirmée, ou finie / absente / refusée) · `table_required` 22023 (pas encore de table principale) ·
+  `table_is_main` 22023 · `table_unknown` YU009 (pas un id du plan de la soirée) · `table_taken` YU007 (tenue par un
+  autre groupe : principale, demandée ou voisine) · `request_id_required` / `request_id_reused` 22023 ·
+  `invalid_action` 22023 (`p_on` NULL).
+- Front : `vipGestures.setExtraTable(reservationId, tableId, on, requestId?)` → `VipCombineResult` ; message par
+  `vip.err.<code>` (`table_is_main` ajouté).
+
+**Ce qui la lit.** `get_event_table_availability` rend une ligne par voisine (`assigned_table_id` = la voisine,
+`placement_status = 'combined'`, `zone_id` / `pack_id` NULL pour ne pas compter une place de plus dans la catégorie) :
+la page de soirée et le paiement la voient prise sans changement de front. `vip_set_table_block` refuse de bloquer une
+voisine (`vip_table_held`). `_vip_event_figures` compte les voisines dans `tables_taken` (donc `vip_tonight` et
+`vip_overview`). `vip_tonight.reservations[].extra_table_ids`. **QR d'une table voisine : il ouvre la session de la table
+principale, donc le même code à 3 chiffres** (`_vip_qr_resolve`) ; une table libre n'ouvre rien.
+
+**Front partagé.** `VipReservation.extra_table_ids?` ; `reservationAtTable` / `tableState` : une voisine est dans l'état
+de sa réservation ; `isExtraTableOf(tableId, r)` ; `neighborTables(r, tables, ctx, {limit})` (tables libres les plus
+proches de la principale, `adjacent` d'abord) ; `VipFloorPlan` trace le trait principale → voisine (couleur de l'état,
+sous les tables) et n'écrit le nom que sous la principale. Tests dans `src/vip/lib/__tests__/socle.test.ts`.
+
+**Pour les sessions.** vip-reservations : bouton « + Table voisine » = `neighborTables` puis `setExtraTable` derrière
+`VipConfirm`. vip-ce-soir et vip-app-serveur : rien à faire pour l'affichage (états et trait suivent), « Séparer » =
+`setExtraTable(…, false)`. Rappel : une voisine se sépare toute seule quand la table est libérée.
+
+---
+
+## Correctif : la règle D3 sur un plan à catégories (09/12)
+
+Constat de vip-reservations sur la démo : déplacer une réservation vers une autre catégorie avec « différence à régler
+au club » réussissait sans rien enregistrer (`placement_adjustment` NULL), parce que `vip_set_table_placement`
+n'exigeait l'ajustement que pour une table du plan liée à une AUTRE formule (`packId`). Les tables du nouveau plan
+(numéro + catégorie) et celles du club démo n'ont qu'un `zoneId`.
+
+Migration `20270104100000_vip_placement_category_d3.sql` (patch ciblé de la définition vivante, non appliquée) : table
+sans `packId` dont la catégorie diffère de celle de la réservation = changement de formule (formule cible :
+`_vip_zone_default_pack`), `p_adjustment` exigé comme avant (`formula_change_requires_adjustment`, YU005 ;
+`'upgrade_free'` | `'pay_on_site'` + montant), mêmes colonnes écrites, donc même écran et même e-mail
+(`send-vip-confirmation`). Même catégorie, ou table sans catégorie : libre. Table avec `packId` : inchangé.
+`vip_install_table` passe par cette fonction (couvert) ; `vip_open_walkin` crée une réservation dans la catégorie
+choisie, ce n'est pas un déplacement. **Sens du prix** : D3 ne distingue pas (« vers une autre : le pro choisit »),
+donc vers une catégorie moins chère le choix est aussi demandé (« surclassement offert » sans montant). Si Paul veut
+laisser libre la descente, il faudra comparer les prix des formules : décision à prendre.
+
+Smoke `scripts/demo/smoke-vip-placement-d3.sql`, joué SANS la migration (il échoue : « autre catégorie sans ajustement
+acceptée », le trou est réel) puis AVEC : `SMOKE_OK même_catégorie=libre autre_catégorie_sans_choix=refusé(YU005)
+différence_200=enregistrée offert=enregistré retour=libre packId=inchangé`. Les smokes de S1, du socle et des tables
+voisines repassent derrière (trois corrigés pour la démo d'aujourd'hui : plan déjà posé sur Rooftop Session, jauge de
+zone pleine, et le client du club installé désormais sur une table de SA catégorie).
+
+**Effet pour les écrans** : un déplacement vers une autre catégorie qui passait en silence rend maintenant YU005 ;
+l'écran doit proposer le choix (offert / différence) puis rappeler la RPC avec `p_adjustment`. Message existant :
+`vip.err.formula_change_requires_adjustment`.
+
+### Même migration : l'ajout à l'avance naît en attente
+
+`create_manual_table_reservation` pose `vip_status = 'active'` : un client ajouté pour plus tard apparaissait « installé »,
+sans bouton Placer ni code. **Choix : une RPC neuve, pas de changement de l'existante.** Ses appelants actuels (ancienne
+Console `ManualReservationDialog` via `src/lib/vipTableApi.ts`, ancienne app hôte `useVipNight`, et `vip_open_walkin`)
+gardent exactement leur comportement ; aucune surcharge ambiguë.
+
+`vip_add_reservation(p_event_id uuid, p_full_name text, p_guest_count integer, p_request_id uuid, p_zone_id uuid DEFAULT
+NULL, p_table_id text DEFAULT NULL, p_phone text DEFAULT NULL, p_email text DEFAULT NULL, p_pack_id uuid DEFAULT NULL,
+p_total_price numeric DEFAULT 0, p_minimum_spend numeric DEFAULT 0, p_remarks text DEFAULT NULL, p_send_confirmation
+boolean DEFAULT false) → jsonb`
+- Appelle `create_manual_table_reservation` (mêmes droits, catégorie, formule, jauge, table libre, tables voisines
+  comprises), puis remet `vip_status = 'waiting'` : placée si `p_table_id`, à placer sinon. Catégorie = `p_zone_id`,
+  sinon celle de la table sur le plan. Rejouable (`p_request_id`, geste `add`), fil d'activité `added`. « Installée »
+  seulement par `vip_install_table` (qui crée le code).
+- Réponse : `{reservation_id, table_id | null, table_label | null, zone_id, vip_status: 'waiting', placement_status
+  ('approved' avec table, 'none' sans), reference_code, replayed?}`.
+- Erreurs : celles de `create_manual_table_reservation` (`not authenticated` / `forbidden` 42501, `zone not found`
+  P0002, `guest_count_out_of_range:1:50` YU011, `email_required` 22023, zone pleine 23514 en texte, `table_not_found`
+  23503, « Cette table est déjà prise. » 23505, `pack_not_in_event` / `pack_not_in_zone` 22023), plus `table_unknown`
+  YU009 (id illisible, ou ni catégorie ni table), `vip_add_invalid:name` 22023 (nom vide ou > 120), `request_id_*` 22023.
+- L'e-mail de confirmation reste à envoyer par le front (`send-vip-confirmation`), comme l'ancienne Console.
+- Front : `vipGestures.addReservation({eventId, fullName, guestCount, zoneId?, tableId?, phone?, email?, packId?,
+  totalPrice?, minimumSpend?, remarks?, sendConfirmation?}, requestId?)` → `VipAddResult` ; messages
+  `vip.err.vip_add_invalid`, `vip.err.email_required`.
+
+Smoke (même fichier) : `SMOKE_OK … ajout=en_attente(placé|à_placer) rejeu=ok installer_ensuite=code
+ancienne_fonction=inchangée`. Vérifié : `npx vitest run src/vip` (22) et eslint des fichiers touchés ; pas de build ni de
+suite complète (une autre session tourne).
