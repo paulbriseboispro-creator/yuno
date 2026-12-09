@@ -1,7 +1,8 @@
 /**
  * « Nouvelle réservation » : un client qui appelle. Prénom et nom, téléphone (PhoneInputWithCountry), e-mail facultatif
  * (et confirmation avec QR si coché), personnes, catégorie, table facultative, montant réglé au club. Formulaire puis
- * résumé (double validation), puis la RPC existante create_manual_table_reservation (vipTableApi).
+ * résumé (double validation), puis vipGestures.addReservation (RPC vip_add_reservation, « à placer » sans table) ;
+ * l'e-mail de confirmation part ensuite par send-vip-confirmation, comme l'ancienne Console.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -9,12 +10,12 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { PhoneInputWithCountry } from '@/components/PhoneInputWithCountry';
-import { createManualReservation } from '@/lib/vipTableApi';
+import { sendVipEmail } from '@/lib/vipTableApi';
+import { newRequestId, vipGestures } from '../lib/rpc';
 import { VipConfirm } from '../shared/VipConfirm';
 import { tableNumber } from '../lib/plan';
 import type { PlanTable } from '../lib/types';
 import type { CategoryPrice } from './rules';
-import { ResaError } from './actions';
 import { Btn, Pill } from './ui';
 import { BORDER, ink, useMoney } from './tokens';
 
@@ -47,6 +48,7 @@ export function NewReservationDialog(p: NewReservationProps) {
   const [amount, setAmount] = useState('');
   const [touched, setTouched] = useState(false);
   const [review, setReview] = useState(false);
+  const [requestId, setRequestId] = useState(newRequestId);
 
   useEffect(() => {
     if (!p.open) return;
@@ -80,13 +82,20 @@ export function NewReservationDialog(p: NewReservationProps) {
   const fullName = `${first.trim()} ${last.trim()}`.trim();
 
   const submit = async () => {
-    const res = await createManualReservation({
-      eventId: p.eventId, zoneId: zone, packId: cat?.default_pack_id ?? null, tableId: table || null,
-      fullName, phone, email: email.trim() || undefined, guestCount: n, totalPrice: total, minimumSpend: total,
-      sendConfirmation: send && !!email.trim(),
-    });
-    if (!res.ok) throw new ResaError(res.error?.key ?? 'tblm.err.generic');
-    p.onCreated(res.email);
+    const wantsEmail = send && !!email.trim();
+    // Erreurs : VipRpcError, que VipConfirm affiche. Même jeton tant que la fenêtre est ouverte : un double clic
+    // ou une réponse perdue rejoue la même création (`replayed`), jamais deux réservations.
+    const res = await vipGestures.addReservation({
+      eventId: p.eventId, fullName, guestCount: n, zoneId: zone, tableId: table || null,
+      phone: phone.trim() || null, email: email.trim() || null, packId: cat?.default_pack_id ?? null,
+      totalPrice: total, minimumSpend: total, sendConfirmation: wantsEmail,
+    }, requestId);
+    let mail: 'none' | 'sent' | 'queued' | 'failed' = 'none';
+    if (wantsEmail && res?.reservation_id && !res.replayed) {
+      const sent = await sendVipEmail(res.reservation_id, 'confirmed');
+      mail = sent.error ? 'failed' : sent.queued ? 'queued' : 'sent';
+    }
+    p.onCreated(mail);
     p.onOpenChange(false);
   };
 
@@ -137,7 +146,7 @@ export function NewReservationDialog(p: NewReservationProps) {
       <p className="text-[12px]" style={{ color: ink(0.5) }}>{t('vip.reservations.new.payHint')}</p>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Btn onClick={() => p.onOpenChange(false)}>{t('vip.confirm.back')}</Btn>
-        <Btn tone="primary" onClick={() => { setTouched(true); if (valid) setReview(true); }}>{t('vip.reservations.new.continue')}</Btn>
+        <Btn tone="primary" onClick={() => { setTouched(true); if (valid) { setRequestId(newRequestId()); setReview(true); } }}>{t('vip.reservations.new.continue')}</Btn>
       </div>
     </div>
   );
