@@ -34,6 +34,7 @@ BEGIN
   UPDATE table_reservations SET assigned_table_id = NULL, requested_table_id = NULL, placement_status = 'none',
          vip_status = 'waiting', checked_in_at = NULL, total_price = 600
    WHERE id = v_res1;
+  DELETE FROM venue_floor_plans WHERE event_id = c_rooftop;  -- la soirée démo peut déjà porter un plan (annulé avec le reste)
   INSERT INTO venue_floor_plans (venue_id, event_id, layout)
   VALUES (NULL, c_rooftop, jsonb_build_object('version', 2, 'canvas', jsonb_build_object('width', 600, 'height', 400),
     'walls', jsonb_build_array(jsonb_build_object('id', 'w1', 'points', '[[0,0],[600,0],[600,400]]'::jsonb)),
@@ -160,7 +161,7 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', '', true);
   PERFORM set_config('role', 'anon', true);
   v_k := vip_qr_open(v_token);
-  IF NOT (v_k->>'can_order')::boolean OR v_k::text LIKE '%' || v_code || '%' THEN RAISE EXCEPTION 'SMOKE_FAIL qr_open %', v_k; END IF;
+  IF NOT (v_k->>'can_order')::boolean OR v_k::text LIKE '%"' || v_code || '"%' THEN RAISE EXCEPTION 'SMOKE_FAIL qr_open %', v_k; END IF;
   IF EXISTS (SELECT 1 FROM jsonb_array_elements(v_k->'menu') m WHERE m->>'id' = v_hidden::text) THEN
     RAISE EXCEPTION 'SMOKE_FAIL bouteille cachée visible au client';
   END IF;
