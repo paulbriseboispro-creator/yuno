@@ -21,8 +21,11 @@ BEGIN
   SELECT id INTO v_res2 FROM table_reservations WHERE event_id = c_rooftop AND status = 'paid' AND id <> v_res1 ORDER BY created_at LIMIT 1;
   SELECT zone_id INTO v_zone FROM table_reservations WHERE id = v_res1;
   SELECT id INTO v_club_res FROM table_reservations WHERE event_id = c_club_ev AND status = 'paid' ORDER BY created_at LIMIT 1;
-  SELECT t->>'id' INTO ca FROM jsonb_array_elements(_vip_event_layout(c_club_ev)->'tables') WITH ORDINALITY AS a(t, n) WHERE n = 1;
-  SELECT t->>'id' INTO cb FROM jsonb_array_elements(_vip_event_layout(c_club_ev)->'tables') WITH ORDINALITY AS a(t, n) WHERE n = 2;
+  -- Deux tables de la catégorie de la réservation (D3 : une autre catégorie demanderait un ajustement).
+  SELECT t->>'id' INTO ca FROM jsonb_array_elements(_vip_event_layout(c_club_ev)->'tables') t
+   WHERE t->>'zoneId' = (SELECT zone_id::text FROM table_reservations WHERE id = v_club_res) ORDER BY t->>'id' LIMIT 1;
+  SELECT t->>'id' INTO cb FROM jsonb_array_elements(_vip_event_layout(c_club_ev)->'tables') t
+   WHERE t->>'zoneId' = (SELECT zone_id::text FROM table_reservations WHERE id = v_club_res) AND t->>'id' <> ca ORDER BY t->>'id' LIMIT 1;
   IF v_res1 IS NULL OR v_res2 IS NULL OR v_club_res IS NULL OR ca IS NULL OR cb IS NULL THEN
     RAISE EXCEPTION 'SMOKE_SETUP données démo absentes (% % % % %)', v_res1, v_res2, v_club_res, ca, cb;
   END IF;
