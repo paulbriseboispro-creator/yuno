@@ -248,7 +248,7 @@ export const PlanCanvas = forwardRef<PlanCanvasHandle, PlanCanvasProps>(function
 
   const onPointerDown = (e: RPointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('[data-canvas-ui]')) return;
-    frame.current?.setPointerCapture?.(e.pointerId);
+    try { frame.current?.setPointerCapture?.(e.pointerId); } catch { /* pointeur synthétique : pas de capture */ }
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pointers.current.size === 2) {

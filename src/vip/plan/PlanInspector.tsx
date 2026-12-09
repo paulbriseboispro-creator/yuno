@@ -247,6 +247,19 @@ function MultiInspector(p: PlanInspectorProps & { close: ReactNode }) {
               <Chip onClick={() => p.onChange(updateTables(p.doc, tableIds, (x) => setShapePatch(x, 'square')))}>{t('vip.plan.shape.square')}</Chip>
             </div>
           </Field>
+          {p.fullEditing && (
+            <Field label={t('vip.plan.insp.sizeAll')}>
+              <input type="range" min={12} max={60} aria-label={t('vip.plan.insp.sizeAll')} className="w-full accent-[#E8192C]"
+                value={Math.round(Math.max(...tables.map((x) => Math.max(x.width, x.height))))}
+                onChange={(e) => {
+                  const s = Number(e.target.value);
+                  p.onChange(updateTables(p.doc, tableIds, (x) => {
+                    const m = Math.max(x.width, x.height) || 1; const w = Math.round((x.width / m) * s * 100) / 100; const hh = Math.round((x.height / m) * s * 100) / 100;
+                    return { width: w, height: hh, x: Math.round((x.x + x.width / 2 - w / 2) * 100) / 100, y: Math.round((x.y + x.height / 2 - hh / 2) * 100) / 100 };
+                  }), 'size-multi');
+                }} />
+            </Field>
+          )}
           <Field label={t('vip.plan.insp.renumber')} hint={t('vip.plan.insp.renumberHint')}>
             <div className="flex items-center gap-2">
               <TextInput value={prefix} maxLength={3} aria-label={t('vip.plan.series.prefix')} placeholder={t('vip.plan.series.prefixShort')} className="!w-16 text-center"
