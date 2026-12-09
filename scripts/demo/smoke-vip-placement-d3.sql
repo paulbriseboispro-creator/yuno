@@ -1,4 +1,4 @@
--- Smoke de la règle D3 par catégorie (migration 20270104100000). ANNULÉ (RAISE EXCEPTION 'SMOKE_OK …'). Répétition :
+-- Smoke de la migration 20270104100000 : règle D3 par catégorie, et ajout à l'avance « en attente » (vip_add_reservation). ANNULÉ (RAISE EXCEPTION 'SMOKE_OK …'). Répétition :
 --   node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-vip-placement-d3.sql 20270104100000_vip_placement_category_d3.sql
 -- Club démo womber, soirée « Yuno Reggaeton Party », propriétaire du club. Le plan du club n'a que des catégories
 -- (Silver, Gold, Platinium, Diamond), aucune table liée à une formule : c'est le cas qui ne disait rien.
@@ -8,7 +8,7 @@ DECLARE
   c_owner constant uuid := 'a810aed8-1b10-4e41-b325-4bf07f657d72';
   v_res uuid; v_zone uuid; v_pack uuid; v_layout jsonb;
   t_same text; t_other text; t_other2 text; t_third text; z_other uuid; z_third uuid; v_other_pack uuid;
-  v_j jsonb; v_r table_reservations%ROWTYPE; v_log text := '';
+  v_j jsonb; v_r table_reservations%ROWTYPE; v_log text := ''; v_rq uuid := gen_random_uuid(); v_id uuid; t_free text;
 BEGIN
   -- ── Préparation (postgres) ────────────────────────────────────────────────────────────────────────────────────────
   SELECT id, zone_id, pack_id INTO v_res, v_zone, v_pack FROM table_reservations
@@ -94,6 +94,51 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'YU005' THEN NULL;
   END;
   v_log := v_log || ' packId=inchangé';
+
+  -- ── 6. Ajout à l'avance : naît en attente (avec table = placée, sans = à placer), installé seulement ensuite ────────
+  PERFORM set_config('role', 'postgres', true);
+  SELECT t->>'id' INTO t_free FROM jsonb_array_elements(v_layout->'tables') t
+   WHERE (t->>'zoneId')::uuid = v_zone AND t->>'id' NOT IN (t_same, t_other2) ORDER BY t->>'id' DESC LIMIT 1;
+  UPDATE table_zones SET tables_count = 50 WHERE id = v_zone;  -- la démo se remplit : on teste l'état, pas la jauge
+  PERFORM set_config('role', 'authenticated', true);
+  v_j := vip_add_reservation(c_ev, 'Smoke Avance', 4, v_rq, v_zone, t_free, '+33600000000', NULL, v_pack, 800, 800);
+  IF v_j->>'vip_status' <> 'waiting' OR v_j->>'table_id' <> t_free OR v_j->>'placement_status' <> 'approved'
+     OR v_j->>'table_label' IS NULL THEN
+    RAISE EXCEPTION 'SMOKE_FAIL ajout avec table %', v_j;
+  END IF;
+  IF NOT COALESCE((vip_add_reservation(c_ev, 'Smoke Avance', 4, v_rq, v_zone, t_free)->>'replayed')::boolean, false) THEN
+    RAISE EXCEPTION 'SMOKE_FAIL rejeu de l''ajout';
+  END IF;
+  v_id := (v_j->>'reservation_id')::uuid;
+  PERFORM set_config('role', 'postgres', true);
+  SELECT * INTO v_r FROM table_reservations WHERE id = v_id;
+  IF v_r.vip_status <> 'waiting' OR v_r.checked_in_at IS NOT NULL OR v_r.status <> 'paid'
+     OR EXISTS (SELECT 1 FROM vip_table_sessions WHERE reservation_id = v_id) THEN
+    RAISE EXCEPTION 'SMOKE_FAIL ajout pas en attente %', row_to_json(v_r);
+  END IF;
+  PERFORM set_config('role', 'authenticated', true);
+  v_j := vip_add_reservation(c_ev, 'Smoke Plus Tard', 2, gen_random_uuid(), v_zone);
+  IF v_j->>'vip_status' <> 'waiting' OR v_j->>'table_id' IS NOT NULL OR v_j->>'placement_status' <> 'none' THEN
+    RAISE EXCEPTION 'SMOKE_FAIL ajout sans table %', v_j;
+  END IF;
+  BEGIN
+    PERFORM vip_add_reservation(c_ev, 'Smoke', 2, gen_random_uuid(), NULL, NULL);
+    RAISE EXCEPTION 'SMOKE_FAIL ajout sans catégorie ni table';
+  EXCEPTION WHEN SQLSTATE 'YU009' THEN NULL;
+  END;
+  -- Installer ensuite : là seulement, « installée » et un code.
+  v_j := vip_install_table(v_id, gen_random_uuid());
+  IF v_j->>'code' IS NULL THEN RAISE EXCEPTION 'SMOKE_FAIL installation après ajout %', v_j; END IF;
+  -- L'ancienne fonction garde son comportement (ancienne Console, ancienne app hôte).
+  v_id := create_manual_table_reservation(c_ev, v_zone, 'Smoke Ancien', NULL, NULL, 2);
+  PERFORM set_config('role', 'postgres', true);
+  IF (SELECT vip_status FROM table_reservations WHERE id = v_id) <> 'active' THEN
+    RAISE EXCEPTION 'SMOKE_FAIL create_manual_table_reservation a changé';
+  END IF;
+  IF (SELECT count(*) FROM vip_activity WHERE event_id = c_ev AND kind = 'added' AND created_at >= now() - interval '1 minute') <> 2 THEN
+    RAISE EXCEPTION 'SMOKE_FAIL fil « added »';
+  END IF;
+  v_log := v_log || ' ajout=en_attente(placé|à_placer) rejeu=ok installer_ensuite=code ancienne_fonction=inchangée';
 
   PERFORM set_config('role', 'postgres', true);
   RAISE EXCEPTION 'SMOKE_OK%', v_log;
