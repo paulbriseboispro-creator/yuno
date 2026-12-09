@@ -109,3 +109,59 @@ false, bill_due: 200}`. À l'écran : aucun consommé, aucune formule ; seuls le
   appel, session, fil, points de fidélité remis à 697) ; commande QR du club et de la soirée remises à faux ; consigne
   de Rooftop retirée. Restent : les notifications in-app du club nées du test, et le palier de fidélité « gold » du
   client de relecture (son palier d'avant n'était pas noté).
+
+## 5. Parité avec les anciennes pages
+
+Anciennes pages : Console Club `OwnerTables` (`/owner/tables`) et `OwnerVipService` (`/owner/vip-service`, onglets
+Vue d'ensemble, Réservations, Placement, Carte, Staff, Paramètres) ; Console Organisateur `OrgAppTables` et
+`OrgAppVipService` ; Manager `/manager/tables`, `/manager/vip-service`.
+
+| Ancien | Nouveau | État |
+|---|---|---|
+| Liste des réservations, recherche, filtres, export porte / complet / Excel | Réservations | fait |
+| Placer, déplacer, demandes de placement, note, e-mail « ta table change », D3 | Réservations (fiche + `PlaceConfirm`) | fait |
+| Arrivé, absent, annuler-rembourser (flux existant), convives, argent | Réservations (fiche) | fait ; remboursement à rejouer en prod (CORS localhost) |
+| Ajout manuel | « Nouvelle réservation » (`vip_add_reservation`) | fait |
+| Plan en direct (onglet Placement) | Ce soir + plan de Réservations | fait |
+| Zones, formules, tables par zone, modèles de prix | Tables et tarifs (catégories + mode avancé) | fait |
+| Prix d'une soirée (pourcentage) / formule fermée / « Complet » / ouvrir la vente | Tables et tarifs › soirées | fait |
+| Éditeur de plan (3D) | Plan de salle (2D) | fait |
+| Salles VIP de l'organisateur (`organizer_vip_rooms`, rejouer une salle) | Plan de salle › Mes plans enregistrés | fait (plans enregistrés du socle ; les anciennes salles ne sont PAS converties, voir D-I4) |
+| Carte des bouteilles (`VipMenuManager`) | Carte des bouteilles | fait |
+| Équipe : liste des hôtes VIP, « Gérer le staff » | Ce soir › En direct + « Inviter un serveur » | fait |
+| **« Placement par les clients »** (club : `venues.vip_placement_enabled` ; orga : mode basic / élite) | Tables et tarifs › « Les clients choisissent leur table sur le plan » | **ajouté par l'intégration** |
+| Consigne du soir | Ce soir (club ET organisateur) | fait (l'organisateur n'en avait pas) |
+| **Articles rapides** (`vip_quick_items` : bouteille / extra / service à prix fixe, onglet Staff) | rien : la nouvelle app serveur encaisse sur la carte et à montant libre (`vip_record_sale`) | **manque** — D-I1 |
+| **QR du menu VIP** (`VipQRCodeSection`, Paramètres) | QR par TABLE (impression depuis Plan de salle) | remplacé ; l'ancien QR pointe sur `/vip-menu`, route du pilier boissons en pause |
+| **Remboursement PARTIEL** (`RefundReasonDialog`) | fiche : annulation + remboursement total seulement | **manque** — D-I2 |
+| **« Lever le minimum »** / modifier le minimum d'une réservation | rien | **manque** — D-I2 |
+| Vue d'ensemble : top clients, heures de pointe, CA tables | Analyses (règle « pas de chiffre calculé au front ») | volontairement hors des pages VIP |
+| Tuile manager « Service VIP » | tuile « VIP » (ouverte aussi au manager Service VIP) | fait par l'intégration |
+
+## 6. Plan de bascule (préparé, NON fait : `VIP_REFONTE_LIVE` reste à `false`)
+
+Prérequis : D-I1 et D-I2 tranchés (ou acceptés comme manques), un vrai paiement de table à 1 € rejoué en prod après
+le déploiement du front (le socle le demande depuis le début), un compte manager démo pour voir les trois Consoles.
+
+1. **Le geste** : `src/vip/lib/flags.ts` → `export const VIP_REFONTE_LIVE = true;` (un seul fichier). Effets déjà câblés :
+   - groupe « VIP » visible de tous (club, orga, manager), sans pastille « aperçu » ;
+   - entrées « Tables VIP » + « Service VIP » retirées des barres latérales (`app-shared.tsx` l. 182, `org-sidebar.tsx`
+     l. 126) et tuiles manager « Tables VIP » / « Service VIP » retirées (`ManagerDashboard.tsx`) ;
+   - `VipLegacyRoute` redirige les six anciennes adresses (`/owner|/organizer-app|/manager` × `/tables`, `/vip-service`)
+     par `vipLegacyTarget` (testée) : `?tab=overview` → Vue d'ensemble, `reservations` / `placement` → Réservations,
+     `menu` → Carte, `staff` → Ce soir, `settings` → Tables et tarifs ; Tables VIP `events|zones|packs|presets` →
+     Tables et tarifs, `rooms` → Plan de salle ; `?event=` et les autres paramètres gardés. Les liens écrits en dur
+     ailleurs (notifications `notifications.ts` l. 418 / 546, `collabTrail.ts`, onboarding, `OwnerEvents`,
+     `planFeatures.ts`, `GetStarted`, `OrgEventTablesPanel`, assistant, aide) passent donc par la redirection : aucun
+     lien mort, à réécrire ensuite à loisir.
+2. **Même livraison** : mode d'emploi et articles d'assistant de la section 8 (ils décrivent les nouvelles pages),
+   redéploiement d'`owner-assistant` et `yuno-assistant`.
+3. **Deux semaines après, si rien ne remonte** (commit à part, dans cet ordre) : supprimer `OwnerTables.tsx`,
+   `OwnerVipService.tsx`, `organizer-app/OrgAppTables.tsx`, `organizer-app/OrgAppVipService.tsx`, et ce qu'ils sont
+   seuls à utiliser (`components/owner/vip/*` sauf ce que `src/vip` importe — `TableMoneyBlock`, `PlacementAdjustmentLine`
+   —, `OrgEventTablesPanel`, `FloorPlanEditor` 3D, `VipQRCodeSection`, `VipMenuManager`) ; remplacer les routes par des
+   `<Navigate>` permanents (garder `vipLegacyTarget`) ; réécrire les liens en dur vers les nouvelles adresses ; retirer
+   les clés i18n `owner.vip*`, `vipHost.*`, `tblp.*` qui n'ont plus de lecteur (vérifier par recherche, jamais à
+   l'aveugle). Ne PAS toucher `src/lib/vipTableApi.ts` (Réservations s'en sert) ni `ServiceFloorPlan` /
+   `serviceTypes` (`CollabTablesPreview`).
+4. **Retour arrière** : remettre `VIP_REFONTE_LIVE = false` (un fichier, OTA possible) tant que l'étape 3 n'est pas faite.
