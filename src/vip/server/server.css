@@ -96,7 +96,7 @@
 .vs-stats .l { font-size: 11px; color: var(--vs-t3); margin-top: 2px; }
 
 /* Salle */
-.vs-salle { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: calc(var(--vs-top) + 6px); }
+.vs-salle { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: calc(var(--vs-top) + 6px); overflow-y: auto; scrollbar-width: none; }
 .vs-stop { padding: 0 18px; flex-shrink: 0; }
 .vs-stop .r1 { display: flex; align-items: center; gap: 10px; }
 .vs-stop .ti { flex: 1; min-width: 0; }
@@ -107,7 +107,7 @@
 .vs-zones button { flex-shrink: 0; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--vs-f1); border: 1px solid var(--vs-bd2); font-size: 12.5px; font-weight: 550; color: var(--vs-t2); display: flex; align-items: center; gap: 6px; }
 .vs-zones button i { width: 7px; height: 7px; border-radius: 50%; }
 .vs-zones button.on { background: #fff; color: #000; border-color: #fff; }
-.vs-planwrap { position: relative; flex: 1 1 auto; min-height: 280px; margin: 10px 0 0; }
+.vs-planwrap { position: relative; flex: 0 0 auto; height: clamp(300px, 56vh, 520px); margin: 10px 0 0; }
 .vs-fbtn { position: absolute; z-index: 5; height: 36px; padding: 0 12px; border-radius: 999px; background: rgba(18,18,20,.88); border: 1px solid var(--vs-bd2); font-size: 12px; font-weight: 550; color: var(--vs-t2); display: flex; align-items: center; gap: 6px; backdrop-filter: blur(10px); }
 .vs-under { flex-shrink: 0; padding: 8px 18px calc(var(--vs-bottom) + 150px); }
 .vs-dl { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 14px; background: var(--vs-card); border: 1px solid var(--vs-bd); margin-bottom: 7px; width: 100%; text-align: left; min-height: 56px; }
@@ -265,6 +265,19 @@
 .vs-scanok .who { font-size: 18px; font-weight: 600; }
 .vs-scanok .box { margin: 14px 0; border-radius: 14px; background: rgba(0,0,0,.08); padding: 12px; font-size: 14px; }
 .vs-scanok .vs-btn.dk { background: #1a1300; color: #fff; } .vs-scanok .vs-btn.lt { background: rgba(0,0,0,.08); color: inherit; }
+
+/* Recherche, scan */
+.vs-ovl { position: fixed; inset: 0; z-index: 45; background: var(--vs-bg, #0A0A0A); display: flex; flex-direction: column; padding-top: calc(var(--vs-top) + 8px); }
+.vs-ovl > .vs-sb { flex: 1; overflow-y: auto; padding: 0 18px calc(var(--vs-bottom) + 24px); }
+.vs-ovl-hd { display: flex; align-items: center; gap: 10px; padding: 0 14px 10px; flex-shrink: 0; }
+.vs-searchbox { flex: 1; min-width: 0; height: 46px; border-radius: 14px; background: var(--vs-f1); border: 1px solid var(--vs-bd2); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.vs-searchbox input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font-size: 16px; }
+.vs-searchbox button { width: 36px; height: 36px; display: grid; place-items: center; color: var(--vs-t2); }
+.vs-scan-cam { position: relative; width: min(320px, 82vw); aspect-ratio: 1; margin: 8px auto 0; border-radius: 24px; overflow: hidden; background: #0a0a0a; }
+.vs-scan-cam .frame { position: absolute; inset: 0; width: auto; margin: 0; background: none; pointer-events: none; }
+.vs-scan .vs-scanok { margin-top: 16px; }
+.vs-scan .vs-scanok .k { font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.vs-scan .vs-scanok .vs-btn.gh { background: rgba(0,0,0,.1); color: inherit; }
 
 /* Pavé numérique */
 .vs-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
