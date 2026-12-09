@@ -20,6 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CATEGORY_COLORS, CategoryCard } from './CategoryCard';
 import { EventsRates } from './EventsRates';
 import { CategoryOrder } from './CategoryOrder';
+import { ClientPickSetting } from './ClientPickSetting';
 import { useEventHasClub } from './useEventHost';
 import { VButton, VCard, VHeading } from './ui';
 
@@ -101,6 +102,8 @@ function RatesBody({ scope }: { scope: VipScope }) {
           )}
         </div>
       </section>
+
+      <ClientPickSetting scope={scope} eventId={orga ? eventId : null} />
 
       <section className="space-y-3">
         <VHeading title={t('vip.rates.events.title')} lead={t('vip.rates.events.lead')} />
