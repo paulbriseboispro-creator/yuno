@@ -5,22 +5,7 @@
  */
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-
-export const INK = (a: number) => `rgb(var(--ink)/${a})`;
-export const SURFACE = 'var(--sf-0a0a0c)';
-export const BORDER = INK(0.085);
-export const RED = '#E8192C';
-
-/** t() avec variables : « {n} tables » → « 4 tables ». */
-export function useT() {
-  const { t, language } = useLanguage();
-  const tf = (key: string, vars?: Record<string, string | number>) => {
-    let s = t(key);
-    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
-    return s;
-  };
-  return { t: tf, language };
-}
+import { BORDER, INK, RED, SURFACE } from './format';
 
 export function SecLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (

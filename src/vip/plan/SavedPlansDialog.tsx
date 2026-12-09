@@ -7,14 +7,15 @@ import { useMemo, useState } from 'react';
 import { Check, Loader2, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { toPlanV2, planToLayout } from '../lib/plan';
+import { toPlanV2 } from '../lib/plan';
 import { VipRpcError } from '../lib/rpc';
 import type { VipScope } from '../lib/types';
 import type { VipEventOption } from '../lib/hooks';
 import { VipConfirm } from '../shared/VipConfirm';
 import type { EditorDoc } from './doc';
 import { applySavedPlan, deleteSavedPlan, fetchTargetPlan, saveSavedPlan, targetKey, useInvalidatePlan, useSavedPlans, type PlanTarget, type SavedPlan } from './usePlanData';
-import { Btn, INK, TextInput, useT, BORDER, SURFACE } from './ui';
+import { Btn, TextInput } from './ui';
+import { cleanLayout, INK, useT, BORDER, SURFACE } from './format';
 
 export interface SavedPlansDialogProps {
   open: boolean;
@@ -208,9 +209,4 @@ export function SavedPlansDialog(p: SavedPlansDialogProps) {
       )}
     </>
   );
-}
-
-/** Ce qu'on enregistre : le plan v2, sans étiquette vide. */
-export function cleanLayout(doc: EditorDoc): Record<string, unknown> {
-  return planToLayout({ ...doc.plan, labels: doc.plan.labels.filter((l) => l.text.trim()) });
 }

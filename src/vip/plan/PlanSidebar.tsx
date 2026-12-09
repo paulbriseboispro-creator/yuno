@@ -10,7 +10,8 @@ import { Camera, Eye, EyeOff, LayoutTemplate, Loader2, Move, Plus, Square, Trash
 import type { PlanElementKind, VipCategory } from '../lib/types';
 import { vipHref } from '../lib/routes';
 import type { VipScope } from '../lib/types';
-import { Btn, Chip, INK, Panel, SecLabel, Stepper, TextInput, useT, BORDER, SURFACE } from './ui';
+import { Btn, Chip, Panel, SecLabel, Stepper, TextInput } from './ui';
+import { categoryLine, INK, useT, BORDER, SURFACE } from './format';
 import type { SeriesConfig } from './PlanEditor';
 
 const MAIN_ELEMENTS: PlanElementKind[] = ['bar', 'dj', 'stage'];
@@ -179,15 +180,3 @@ function StartCard({ icon, label, on, onClick, disabled }: { icon: React.ReactNo
     </button>
   );
 }
-
-export function categoryLine(c: VipCategory, t: (k: string, v?: Record<string, string | number>) => string, money: (n: number) => string): string {
-  const parts: string[] = [];
-  if (c.capacity) parts.push(t('vip.plan.side.pers', { n: c.capacity }));
-  if (c.price != null) parts.push(money(c.price));
-  if (c.payment_mode === 'on_site') parts.push(t('vip.plan.side.onSite'));
-  else if (c.deposit != null && c.deposit > 0 && c.deposit_type === 'percentage' && c.deposit < 100) parts.push(t('vip.plan.side.deposit', { v: `${c.deposit} %` }));
-  else if (c.deposit != null && c.deposit > 0 && c.deposit_type !== 'percentage' && c.price != null && c.deposit < c.price) parts.push(t('vip.plan.side.deposit', { v: money(c.deposit) }));
-  else if (c.price != null) parts.push(t('vip.plan.side.fullOnline'));
-  return parts.join(' · ');
-}
-

@@ -172,7 +172,9 @@ describe('document', () => {
     expect(del.plan.walls).toHaveLength(1);
   });
   it('plie et redresse un mur point par point', () => {
-    let { doc, ref } = addWall(docFromLayout(null, null), [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 80 }]);
+    const w0 = addWall(docFromLayout(null, null), [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 80 }]);
+    const ref = w0.ref;
+    let doc = w0.doc;
     doc = insertWallPoint(doc, ref.id, 0, { x: 50, y: 20 });
     expect(doc.plan.walls[0].points).toHaveLength(4);
     doc = removeWallPoint(doc, ref.id, 1);
@@ -181,7 +183,9 @@ describe('document', () => {
     expect(doc.plan.walls).toHaveLength(0);
   });
   it('éléments inclinés et étiquettes', () => {
-    let { doc, ref } = addElement(docFromLayout(null, null), 'dj', { x: 100, y: 100 }, 'DJ');
+    const e0 = addElement(docFromLayout(null, null), 'dj', { x: 100, y: 100 }, 'DJ');
+    const ref = e0.ref;
+    let doc = e0.doc;
     doc = rotateItem(doc, ref, -50);
     expect(doc.plan.elements[0].rotation).toBe(-50);
     const box = itemBox(doc.plan, ref)!;

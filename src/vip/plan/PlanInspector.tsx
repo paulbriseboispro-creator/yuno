@@ -18,8 +18,8 @@ import {
 } from './doc';
 import type { AlignMode } from './geometry';
 import type { HeldReservation } from './checks';
-import { categoryLine } from './PlanSidebar';
-import { Btn, Chip, Field, INK, Panel, SecLabel, TextInput, Toggle, useT, BORDER } from './ui';
+import { Btn, Chip, Field, Panel, SecLabel, TextInput, Toggle } from './ui';
+import { categoryLine, INK, useT, BORDER } from './format';
 
 export interface PlanInspectorProps {
   doc: EditorDoc;

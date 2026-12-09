@@ -108,19 +108,21 @@ export function useHeldReservations(target: PlanTarget | null) {
       if (!events.length) return [];
       const byId = new Map(events.map((e) => [e.id, e]));
       const { data: res, error } = await supabase.from('table_reservations')
-        .select('id, full_name, assigned_table_id, requested_table_id, placement_status, status, vip_status, event_id')
+        .select('id, full_name, assigned_table_id, requested_table_id, extra_table_ids, placement_status, status, vip_status, event_id')
         .in('event_id', events.map((e) => e.id))
         .in('status', ['paid', 'confirmed', 'pending']);
       if (error) throw error;
+      type ResRow = { full_name: string | null; assigned_table_id: string | null; requested_table_id: string | null; extra_table_ids?: string[] | null; placement_status: string | null; vip_status: string | null; event_id: string };
       const out: HeldReservation[] = [];
-      for (const r of res ?? []) {
+      for (const r of (res ?? []) as unknown as ResRow[]) {
         if (['finished', 'no_show', 'denied'].includes(r.vip_status ?? '')) continue;
-        const ev = byId.get(r.event_id as string);
+        const ev = byId.get(r.event_id);
         const push = (tableId: string | null) => {
           if (tableId) out.push({ tableId: String(tableId), guestName: r.full_name ?? null, eventTitle: ev?.title ?? null, eventStart: ev?.start_at ?? null });
         };
-        push(r.assigned_table_id as string | null);
-        if (r.requested_table_id && r.requested_table_id !== r.assigned_table_id && ['requested', 'approved'].includes(r.placement_status ?? '')) push(r.requested_table_id as string);
+        push(r.assigned_table_id);
+        for (const extra of r.extra_table_ids ?? []) push(extra);
+        if (r.requested_table_id && r.requested_table_id !== r.assigned_table_id && ['requested', 'approved'].includes(r.placement_status ?? '')) push(r.requested_table_id);
       }
       return out;
     },
@@ -261,6 +263,10 @@ export class PlanSaveError extends VipRpcError {
 export function toPlanSaveError(e: unknown): unknown {
   if (!(e instanceof VipRpcError) || e instanceof PlanSaveError) return e;
   const raw = e.detail ?? e.message;
+  if (e.code === 'vip_plan_duplicate_number' || /duplicate_number/.test(e.message)) {
+    const n = (e.code === 'vip_plan_duplicate_number' ? e.detail : e.message.split('duplicate_number:')[1]) ?? '';
+    return new PlanSaveError('vip.plan.err.duplicate', n.trim());
+  }
   const held = heldTableFromError(e.message) ?? heldTableFromError(raw);
   if (held) return new PlanSaveError('vip.plan.err.held', raw, held);
   const reason = planInvalidReason(e.message) ?? planInvalidReason(raw);
