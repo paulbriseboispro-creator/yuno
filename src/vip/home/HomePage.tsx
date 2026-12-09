@@ -162,7 +162,7 @@ function Hero({ scope, ev, layout, tonight, money, clock }: {
         <VipFloorPlan layout={layout} categories={tonight?.categories ?? []} reservations={tonight?.reservations ?? []}
           orders={tonight?.orders ?? []} requests={tonight?.requests ?? []}
           blockedIds={(tonight?.blocks ?? []).map((b) => b.table_id)} interactive={false} height={300}
-          overlay={<span className="absolute bottom-3 right-3 inline-flex items-center gap-1 text-[12.5px] font-medium" style={{ color: 'rgba(255,255,255,0.8)' }}>{t('vip.home.openPlan')} <ArrowRight className="h-3.5 w-3.5" /></span>} />
+          overlay={<span data-theme-island="dark" className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-medium text-snow" style={{ background: 'var(--sf-0a0a0a)', boxShadow: '0 0 0 1px rgb(var(--ink) / 0.14)' }}>{t('vip.home.openPlan')} <ArrowRight className="h-3.5 w-3.5" /></span>} />
       </Link>
     </section>
   );
