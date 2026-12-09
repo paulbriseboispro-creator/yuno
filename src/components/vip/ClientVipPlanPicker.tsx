@@ -15,7 +15,7 @@ import { useLanguage, useLocaleSection } from '@/contexts/LanguageContext';
 import { capturePosthog } from '@/lib/posthog';
 import type { FloorPlanTable, VenueFloorPlan } from '@/types';
 import { VipFloorPlan } from '@/vip/shared/VipFloorPlan';
-import { clientTableAction, toPlanV2 } from '@/vip/lib/plan';
+import { clientTableAction, planBounds, toPlanV2 } from '@/vip/lib/plan';
 import type { PlanTable } from '@/vip/lib/types';
 import { VIP_STATE_COLORS } from '@/vip/lib/states';
 
@@ -38,12 +38,15 @@ interface ClientVipPlanPickerProps {
   packNames?: Record<string, string>;
   /** Cadre cette catégorie sur le plan. */
   focusZone?: { zoneId: string; nonce: number } | null;
+  /** Noms ACTUELS des catégories (zone → nom) : le plan garde le nom écrit au moment de l'enregistrement (« Silver »
+   *  après un renommage en « Floor »), il ne fait pas foi. */
+  zoneNames?: Record<string, string>;
 }
 
 
 export function ClientVipPlanPicker({
   floorPlan, eventId, unavailableTableIds, selectedTableId, onSelectTable, onSkip, primaryZoneId, onUpsellTable,
-  guestCount, packId, packNames, focusZone,
+  guestCount, packId, packNames, focusZone, zoneNames,
 }: ClientVipPlanPickerProps) {
   useLocaleSection('vip');
   const { t } = useLanguage();
@@ -52,7 +55,9 @@ export function ClientVipPlanPicker({
   }, [eventId]);
 
   const plan = useMemo(() => toPlanV2(floorPlan.layout), [floorPlan.layout]);
-  const rawTables = useMemo(() => (floorPlan.layout?.tables || []) as ClientTable[], [floorPlan.layout]);
+  const rawTables = useMemo(() => ((floorPlan.layout?.tables || []) as ClientTable[]).map((tb) => (
+    tb.zoneId && zoneNames?.[tb.zoneId] ? { ...tb, zoneName: zoneNames[tb.zoneId] } : tb
+  )), [floorPlan.layout, zoneNames]);
   const ctx = useMemo(() => ({ unavailable: unavailableTableIds, primaryZoneId, packId, packNames, guestCount }),
     [unavailableTableIds, primaryZoneId, packId, packNames, guestCount]);
   const { highlight, pickable } = useMemo(() => {
@@ -83,6 +88,11 @@ export function ClientVipPlanPicker({
   const selected = rawTables.find((tb) => tb.id === selectedTableId);
   const selectedPack = selected?.packId ? packNames?.[selected.packId] : undefined;
   const showBackground = plan.background?.visible !== false;
+  // Le cadre prend les proportions de la salle (bornées) : une salle en long ne flotte plus au milieu d'un cadre haut.
+  const ratio = useMemo(() => {
+    const b = planBounds(plan, 24);
+    return b.width > 0 && b.height > 0 ? Math.min(2.2, Math.max(0.75, b.width / b.height)) : 1;
+  }, [plan]);
 
   return (
     <div className="space-y-4">
@@ -112,7 +122,7 @@ export function ClientVipPlanPicker({
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-[10px] border border-white/[0.08]" style={{ height: 'min(70vh, 520px)', minHeight: 260 }}>
+      <div className="relative overflow-hidden rounded-[10px] border border-white/[0.08]" style={{ aspectRatio: String(ratio), maxHeight: 'min(70vh, 520px)', minHeight: 260 }}>
         <VipFloorPlan
           layout={floorPlan.layout}
           blockedIds={blockedIds}

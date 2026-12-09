@@ -230,6 +230,7 @@ export default function TableCheckout() {
   // lire la formule fixée d'une table du plan et à basculer dessus.
   const allPacks = useMemo(() => Object.values(packsByZone).flat(), [packsByZone]);
   const packNames = useMemo(() => Object.fromEntries(allPacks.map((p) => [p.id, p.name])), [allPacks]);
+  const zoneNames = useMemo(() => Object.fromEntries(allZones.map((z) => [z.id, z.name])), [allZones]);
   // Formules encore proposables à la bascule de zone : une formule marquée
   // complète ne s'offre pas en alternative (le serveur la refuserait).
   const sellablePacksByZone = useMemo(() => {
@@ -1292,6 +1293,7 @@ export default function TableCheckout() {
                         primaryZoneId={zoneId || undefined}
                         packId={pack.id}
                         packNames={packNames}
+                        zoneNames={zoneNames}
                         onUpsellTable={handleTableUpsell}
                         guestCount={guestCount}
                         focusZone={focusZone}
