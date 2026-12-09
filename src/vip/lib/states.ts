@@ -55,18 +55,26 @@ export function orderStage(status: VipOrderStatus): OrderStage {
 
 export interface TableStateContext {
   /** Réservations de la soirée (toutes : la règle ne garde que les vivantes). */
-  reservations: Pick<VipReservation, 'id' | 'status' | 'vip_status' | 'assigned_table_id' | 'checked_in_at' | 'entry_scanned'>[];
+  reservations: Pick<VipReservation, 'id' | 'status' | 'vip_status' | 'assigned_table_id' | 'extra_table_ids' | 'checked_in_at' | 'entry_scanned'>[];
   /** Tables bloquées pour la soirée (vip_table_blocks) ; une table `blocked` du plan l'est aussi. */
   blockedIds: ReadonlySet<string>;
 }
 
-/** La réservation vivante assise / promise à une table (une seule par la règle de placement). */
+/** Cette table est-elle une VOISINE de la réservation (et pas sa table principale) ? */
+export function isExtraTableOf(tableId: string, r: Pick<VipReservation, 'assigned_table_id' | 'extra_table_ids'>): boolean {
+  return r.assigned_table_id !== tableId && (r.extra_table_ids ?? []).includes(tableId);
+}
+
+/**
+ * La réservation vivante assise / promise à une table, principale OU voisine (une seule par la garde de la base :
+ * trg_vip_extra_tables). Une voisine prend l'état de sa réservation.
+ */
 export function reservationAtTable<R extends TableStateContext['reservations'][number]>(tableId: string, reservations: R[]): R | undefined {
   let best: R | undefined;
   let bestRank = -1;
   const rank: Record<ReservationStage, number> = { seated: 4, arrived: 3, placed: 2, to_place: 1, done: 0, cancelled: 0, no_show: 0 };
   for (const r of reservations) {
-    if (r.assigned_table_id !== tableId || !isLiveReservation(r)) continue;
+    if ((r.assigned_table_id !== tableId && !(r.extra_table_ids ?? []).includes(tableId)) || !isLiveReservation(r)) continue;
     const k = rank[reservationStage(r)];
     if (k > bestRank) { best = r; bestRank = k; }
   }

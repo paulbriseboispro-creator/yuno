@@ -7,9 +7,11 @@ import { useLocation } from 'react-router-dom';
 export function OfflineBanner() {
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const { t } = useLanguage();
-  // La Console CRM a son propre bandeau de connexion (src/crm/errors/OfflineBar.tsx).
+  // La Console CRM a son propre bandeau de connexion (src/crm/errors/OfflineBar.tsx). L'app du serveur VIP (/vip-host)
+  // garde ses gestes hors réseau et les envoie au retour : « les actions ne seront pas enregistrées » y serait faux.
   const { pathname } = useLocation();
   const inCrm = pathname === '/crm' || pathname.startsWith('/crm/');
+  const inVipHost = pathname === '/vip-host' || pathname.startsWith('/vip-host/');
 
   useEffect(() => {
     const handleOffline = () => setIsOffline(true);
@@ -24,7 +26,7 @@ export function OfflineBanner() {
 
   return (
     <AnimatePresence>
-      {isOffline && !inCrm && (
+      {isOffline && !inCrm && !inVipHost && (
         <motion.div
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
