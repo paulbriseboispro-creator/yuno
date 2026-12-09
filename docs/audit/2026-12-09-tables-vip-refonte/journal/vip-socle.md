@@ -395,10 +395,10 @@ table, note ouverte, règlement d'une collab (`collab_table_settlement_lines`) ;
 n'est donc pas dans le décompte collab des tables (à décider : D-P3-1). Front : `vipGestures.recordSale({eventId,
 reservationId?, items?, freeAmount?, freeLabel?, paymentMethod?, note?}, requestId?)` → `VipSaleResult`.
 
-**4. Numéros.** `vip_plan_check` (donc `vip_save_floor_plan`, `vip_save_saved_plan`, `vip_apply_saved_plan`) refuse deux
+**4. Numéros.** `vip_plan_check` (donc `vip_save_floor_plan` et `vip_save_saved_plan`) refuse deux
 tables au même numéro : `vip_plan_invalid:duplicate_number:<numéro>` (22023). Numéro = `number`, sinon le nom sans
 « Table / Mesa », comparé sans casse ni espaces (`_vip_table_number` ⇄ `tableNumber`). Les plans existants restent
-lisibles ; appliquer un plan enregistré qui a des doublons est refusé. Front : `parseVipError` →
+lisibles ; `vip_apply_saved_plan` ne le contrôle pas (un plan enregistré avant reste applicable tel quel). Front : `parseVipError` →
 `vip_plan_duplicate_number` (détail = le numéro), message `vip.err.vip_plan_duplicate_number`. À dire à vip-plan.
 
 **5. `VipFloorPlan`** : prop `focusZoneIds?: Iterable<string> | null` (s'ajoute à `focusZoneId`) ; aucune table dans les
