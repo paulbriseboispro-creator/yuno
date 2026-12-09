@@ -351,3 +351,84 @@ boolean DEFAULT false) → jsonb`
 Smoke (même fichier) : `SMOKE_OK … ajout=en_attente(placé|à_placer) rejeu=ok installer_ensuite=code
 ancienne_fonction=inchangée`. Vérifié : `npx vitest run src/vip` (22) et eslint des fichiers touchés ; pas de build ni de
 suite complète (une autre session tourne).
+
+---
+
+## Troisième passe (demandes de vip-app-serveur et vip-reservations, 09/12)
+
+Migration `20270105100000_vip_service_pass3.sql` (additive, patchs ciblés des définitions vivantes, NON appliquée),
+smoke `scripts/demo/smoke-vip-pass3.sql` : `SMOKE_OK engagement=500(300+200) moments=créer+rejouer+modifier
+push=moment+attente+appel+addition(sans_rafale, clés_éteintes) moment_vu=ok encaisser=table(300)+comptoir(500,card)+rejeu+refus
+numéros=doublon_refusé(code)+lecture_ok`. Les smokes de S1, du socle, des tables voisines et de D3 repassent derrière
+(celui du socle corrigé : son code de table à 3 chiffres tiré au hasard pouvait valoir « 120 », le prix du champagne de
+test, échec aléatoire préexistant). Vérifié : `npx vitest run src/vip`, `tsc`, eslint, `deno check send-push-notification`,
+`npm run build`.
+
+**1. Engagement.** `vip_tonight.reservations[]` rend `placement_adjustment_amount` et `commitment` = `total_price` +
+différence à régler sur place (`placement_adjustment = 'pay_on_site'`) ; un surclassement offert n'ajoute rien. Même
+règle que `tableMoney` de l'app. Type : `VipReservation.commitment?`, `placement_adjustment_amount?`.
+
+**2. Moments.** `vip_save_moment(p_reservation_id uuid, p_kind text, p_scheduled_at timestamptz, p_request_id uuid,
+p_label text DEFAULT NULL, p_moment_id uuid DEFAULT NULL) → jsonb` (créer si `p_moment_id` NULL, sinon modifier un
+moment `scheduled`) ; `vip_set_moment_status(p_moment_id uuid, p_status text, p_request_id uuid) → jsonb` (`done` =
+« vu », `cancelled`, `scheduled` le rouvre ; même statut = sans effet). Réponse : `{id, reservation_id, event_id, kind,
+label, scheduled_at, status, created_at, done_at, replayed?}`. Portes = `_vip_lock_reservation` (serveur compris),
+réservation vivante. Erreurs : `vip_moment_invalid:kind|time|status` 22023, `vip_moment_state:<statut>` YU010,
+`vip_moment_not_found` P0002, `reservation_not_active` YU008, `not_allowed` 42501, `request_id_*`. Fil : `moment_planned`,
+`moment_updated`, `moment_done`, `moment_cancelled`. `vip_tonight.moments[]` (prévus et faits). Front :
+`vipGestures.saveMoment(reservationId, kind, scheduledAt, label?, momentId?, requestId?)`,
+`vipGestures.setMomentStatus(momentId, status, requestId?)` → `VipMoment`. L'app peut cesser d'écrire
+`vip_service_moments` en direct.
+
+**3. Encaisser.** Un seul grand livre, `vip_consumptions` : une vente au comptoir VIP est une ligne SANS réservation
+(`table_reservation_id` NULL, `event_id` posé, `source = 'counter'`) ; colonne `payment_method` (`cash` | `card` |
+`other`, NULL = réglé avec la table). `vip_record_sale(p_event_id uuid, p_request_id uuid, p_reservation_id uuid DEFAULT
+NULL, p_items jsonb DEFAULT '[]', p_free_amount numeric DEFAULT NULL, p_free_label text DEFAULT NULL, p_payment_method text
+DEFAULT NULL, p_note text DEFAULT NULL) → {reservation_id | null, counter, lines, total, payment_method, replayed?}`.
+À une table : les articles passent par `vip_serve_items` (inchangé, même format : carte, boutons rapides, mixers), plus
+une ligne à montant libre. Au comptoir : articles de la carte de la soirée (bouteilles cachées aux clients comprises) et /
+ou montant libre ; portes = gère les tables de la soirée, ou service VIP du club, ou serveur VIP de l'organisateur.
+Erreurs : `vip_sale_empty`, `vip_sale_invalid:items|amount|method` 22023, `menu item unavailable` 22023,
+`reservation_not_active` YU008, `not_allowed` 42501. Fil : `sale`. La soirée le voit : `vip_tonight.counter[]` et
+`figures.counter_sales` (sous la règle de l'argent). Ce qui ne le voit PAS (lectures par réservation) : dépense d'une
+table, note ouverte, règlement d'une collab (`collab_table_settlement_lines`) ; une vente au comptoir d'une co-soirée
+n'est donc pas dans le décompte collab des tables (à décider : D-P3-1). Front : `vipGestures.recordSale({eventId,
+reservationId?, items?, freeAmount?, freeLabel?, paymentMethod?, note?}, requestId?)` → `VipSaleResult`.
+
+**4. Numéros.** `vip_plan_check` (donc `vip_save_floor_plan`, `vip_save_saved_plan`, `vip_apply_saved_plan`) refuse deux
+tables au même numéro : `vip_plan_invalid:duplicate_number:<numéro>` (22023). Numéro = `number`, sinon le nom sans
+« Table / Mesa », comparé sans casse ni espaces (`_vip_table_number` ⇄ `tableNumber`). Les plans existants restent
+lisibles ; appliquer un plan enregistré qui a des doublons est refusé. Front : `parseVipError` →
+`vip_plan_duplicate_number` (détail = le numéro), message `vip.err.vip_plan_duplicate_number`. À dire à vip-plan.
+
+**5. `VipFloorPlan`** : prop `focusZoneIds?: Iterable<string> | null` (s'ajoute à `focusZoneId`) ; aucune table dans les
+catégories visées = toute la salle.
+
+**6. `OfflineBanner`** : rien sur `/vip-host` (comme `/crm`).
+
+**7. Push du serveur VIP.** Même circuit que `vip_entry` / `vip_order_request` : une ligne `staff_notifications` (rôle
+`vip_host`, club de la soirée ET soirée elle-même pour les serveurs d'un organisateur) → `trg_staff_notification_push`
+→ `send-push-notification` (action `staff_notification`, app Pro seulement). Types et clés du registre (semées ÉTEINTES,
+`platform_notification_settings`, `/admin/system`) : `vip_client_call` → `vip_host_call` (appel au QR) ;
+`vip_bill_request` → `vip_host_bill` ; `vip_arrived_waiting` → `vip_host_waiting` (entré à la porte depuis 10 min, pas
+installé, une fois par réservation) ; `vip_moment_soon` → `vip_host_moment` (5 à 10 min avant, une fois par moment).
+Appel / addition : un push par table et par type toutes les 3 min au plus (déclencheur sur `vip_table_requests`) ; les
+deux autres : cron SQL `vip-host-push-sweep` toutes les 5 min. Jamais pour la démo (`is_demo_event_id`). Textes FR/EN/ES
+dans `AUTO_PUSH` (audience `pro`), suivis par `auto_push_events`. **Lien profond** : tout push du serveur VIP (y compris
+`vip_entry` et `vip_order_request`) ouvre `/vip-host?event=<soirée>&reservation=<id>` ou `&order=<id>` ; c'est à l'app
+de lire ces paramètres (vip-app-serveur). Limite : un moment reprogrammé après son push ne repart pas.
+**À redéployer : `send-push-notification` seulement** (elle embarque `_shared/auto-push.ts` ; les autres fonctions qui
+l'embarquent n'ont pas changé de comportement, aucune clé lue par elles n'a bougé).
+
+**8. Signal « sans réservation » à la porte.** Il n'existe PAS de signal structuré. Ce qui existe : l'appel entre postes
+`staff_station_call(p_target_role, p_call_kind)` avec `vip_arrival` (« Arrivée VIP à la porte »), que le videur peut
+envoyer au serveur VIP : club seulement (staff rattaché par `profiles.venue_id`, pas d'organisateur), sans nom, sans
+taille de groupe, et il ne dit pas « sans réservation ». Rien de plus n'est inventé.
+
+**Constaté en passant, non corrigé (hors des 8 points) : D-8 de vip-app-serveur.** `vip_add_reservation` et
+`vip_open_walkin` passent par `create_manual_table_reservation`, qui écrit `status = 'paid'` ; le verrou du partage d'une
+collab (« 1re vente payée ») se pose donc sur un ajout manuel (constaté sur Amore Night, `split_locked_at` posé). C'est un
+comportement de l'ancienne fonction, à trancher avec l'argent des collabs : je ne l'ai pas touché.
+
+**Décisions pour Paul.** D-P3-1 : une vente au comptoir d'une co-soirée entre-t-elle dans le décompte collab ? D-P3-2 :
+push « client à installer » à 10 min et « moment » à 5-10 min : seuils à confirmer. D-P3-3 : D-8 ci-dessus.
