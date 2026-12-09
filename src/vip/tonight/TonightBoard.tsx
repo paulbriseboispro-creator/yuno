@@ -13,21 +13,22 @@ import { VipFloorPlan } from '../shared/VipFloorPlan';
 import { VipPlanLegend } from '../shared/VipFloorPlan';
 import { VipLoadError, VipShellSkeleton } from '../shared/VipPageShell';
 import { useVipTonight, type VipEventOption } from '../lib/hooks';
-import { toPlanV2, tableNumber } from '../lib/plan';
+import { toPlanV2 } from '../lib/plan';
 import { vipHref } from '../lib/routes';
 import { isLiveReservation, reservationStage, tableState } from '../lib/states';
 import type { PlanTable, VipReservation, VipScope, VipTonight } from '../lib/types';
 import { fill, fmtClock } from './format';
-import { useConnectionNotice, useNightBrief, useNow, useOnline, useVipTeam } from './hooks';
+import { saveBrief, useConnectionNotice, useNightBrief, useNow, useOnline, useVipTeam } from './hooks';
 import { isStale, tonightPhase, waitingItems } from './rules';
 import { staffHref } from './links';
 import { TableSheet } from './TableSheet';
-import { TonightFeed, saveBrief } from './TonightFeed';
+import { TonightFeed } from './TonightFeed';
 import { TonightStats, type TableCounts } from './TonightStats';
 import { AfterSummary, BeforeBanner, ConnectionBanner, NoTonight } from './TonightStates';
 import { TonightTodo } from './TonightTodo';
 import { TonightActionHost, type TonightAction } from './useTonightActions';
-import { Card, Dot, INK } from './ui';
+import { INK } from './tokens';
+import { Card, Dot } from './ui';
 import { orderStage } from '../lib/states';
 
 type Tab = 'plan' | 'todo' | 'feed';
@@ -86,7 +87,7 @@ function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope:
     return c;
   }, [plan.tables, data.reservations, blockedIds]);
 
-  const consumed = useMemo(() => data.reservations.filter((r) => reservationStage(r) !== 'cancelled').reduce((s, r) => s + (Number(r.consumed) || 0), 0), [data.reservations]);
+  const consumed = useMemo(() => data.reservations.filter((r) => reservationStage(r) !== 'cancelled').reduce((s, r) => s + (Number(r.consumed) || 0), 0) + (Number(data.figures.counter_sales) || 0), [data.reservations, data.figures.counter_sales]);
   const waits = useMemo(() => waitingItems(data, now), [data, now]);
   const lateCount = waits.filter((w) => w.late).length;
 
@@ -227,4 +228,3 @@ function UnplacedSheet({ res, scope, eventId, categoryName, onClose }: { res: Vi
   );
 }
 
-export { tableNumber };

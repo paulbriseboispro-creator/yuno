@@ -5,13 +5,12 @@ import { Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useNumberFormat } from '@/components/analytics/kitFormat';
-import { supabase } from '@/integrations/supabase/client';
 import type { VipActivity, VipTonight } from '../lib/types';
-import { fill, fmtClock } from './format';
+import { fill, fmtClock, orderSummary } from './format';
 import { feedActors, feedTables, filterFeed, sortFeed, type FeedFilter, type HostRow } from './rules';
 import type { NightBrief } from './hooks';
-import { orderSummary } from './useTonightActions';
-import { Card, Chip, Dot, INK, SectionTitle } from './ui';
+import { INK } from './tokens';
+import { Card, Chip, Dot, SectionTitle } from './ui';
 import { VIP_STATE_COLORS } from '../lib/states';
 
 /** Ce que dit une ligne du fil : le geste, la commande quand il y en a une, le montant seulement pour qui voit l'argent. */
@@ -143,9 +142,4 @@ export function TonightFeed({ data, hosts, hostsLoading, brief, canEditBrief, on
       </div>
     </div>
   );
-}
-
-export async function saveBrief(venueId: string, body: string): Promise<void> {
-  const { error } = await supabase.rpc('upsert_staff_brief', { p_venue_id: venueId, p_body: body });
-  if (error) throw error;
 }

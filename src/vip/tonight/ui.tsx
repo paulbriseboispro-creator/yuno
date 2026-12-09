@@ -1,10 +1,7 @@
 /** Primitives visuelles de Ce soir (cartes, étiquettes, pastilles) — tokens de la surface pro, thème clair et sombre. */
 import type { CSSProperties, ReactNode } from 'react';
+import { CARD, INK, RED_TEXT } from './tokens';
 
-export const INK = (a: number) => `rgb(var(--ink)/${a})`;
-export const CARD: CSSProperties = { background: 'var(--sf-0a0a0c)', border: `1px solid ${INK(0.085)}` };
-export const RED_TEXT = 'var(--acc-ff5c63)';
-export const AMBER_TEXT = 'var(--acc-fbbf24)';
 
 export function Card({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   return <div className={`rounded-[18px] ${className}`} style={{ ...CARD, ...style }}>{children}</div>;

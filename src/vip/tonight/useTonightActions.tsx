@@ -9,26 +9,26 @@ import { VipConfirm, type VipConfirmRow } from '../shared/VipConfirm';
 import { newRequestId, vipGestures } from '../lib/rpc';
 import { useVipInvalidate } from '../lib/hooks';
 import type { VipOrder, VipReservation } from '../lib/types';
-import { fill } from './format';
+import { fill, orderSummary } from './format';
 
 export type TonightAction =
   | { kind: 'install'; res: VipReservation; tableId: string; tableLabel: string; categoryName: string | null }
   | { kind: 'arrived'; res: VipReservation; tableLabel: string }
   | { kind: 'accept' | 'refuse' | 'deliver'; res: VipReservation; order: VipOrder; tableLabel: string }
-  | { kind: 'finish'; res: VipReservation; tableLabel: string; openOrders: number };
+  | { kind: 'finish'; res: VipReservation; tableLabel: string; openOrders: number }
+  | { kind: 'uncombine'; res: VipReservation; tableId: string; tableLabel: string };
 
 const who = (r: VipReservation) => r.short_name || r.full_name || '—';
 
-export function orderSummary(o: VipOrder): string {
-  return o.items.filter((i) => !i.parent_order_item_id).map((i) => `${i.quantity} × ${i.name ?? '?'}`).join(', ') || '—';
-}
 
 /** Fenêtre de confirmation du geste choisi ; `null` = rien d'ouvert. `money` = l'appelant voit l'argent. */
 export function TonightActionHost({ action, money, onClose }: { action: TonightAction | null; money: boolean; onClose: () => void }) {
   const { t } = useLanguage();
   const { eur } = useNumberFormat();
   const invalidate = useVipInvalidate();
-  const requestId = useMemo(() => newRequestId(), [action]);
+  const key = action ? `${action.kind}:${action.res.id}:${'order' in action ? action.order.id : ''}:${'tableId' in action ? action.tableId : ''}` : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- un identifiant par geste choisi (rejouable après une erreur)
+  const requestId = useMemo(() => newRequestId(), [key]);
   const [reason, setReason] = useState('');
   const [force, setForce] = useState(false);
   const a = action;
@@ -73,7 +73,13 @@ export function TonightActionHost({ action, money, onClose }: { action: TonightA
       summary = [...base, { label: k('order'), value: orderSummary(a.order) }, ...(money && a.order.total_amount != null ? [{ label: k('amount'), value: eur(a.order.total_amount), tone: 'strong' as const }] : [])];
       changes = [money && a.order.total_amount != null ? fill(k('deliver.c1money'), { amount: eur(a.order.total_amount) }) : k('deliver.c1')];
       run = () => vipGestures.deliverOrder(a.order.id, requestId);
-    } else {
+    } else if (a.kind === 'uncombine') {
+      title = fill(k('uncombine.title'), { table: a.tableLabel, name: who(a.res) });
+      confirmLabel = k('uncombine.confirm');
+      summary = base;
+      changes = [k('uncombine.c1')];
+      run = () => vipGestures.setExtraTable(a.res.id, a.tableId, false, requestId);
+    } else if (a.kind === 'finish') {
       title = fill(k('finish.title'), { table: a.tableLabel });
       confirmLabel = k('finish.confirm');
       const consumed = Number(a.res.consumed) || 0;

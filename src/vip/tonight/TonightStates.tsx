@@ -9,7 +9,8 @@ import type { VipScope, VipTonight } from '../lib/types';
 import { VipEmptyState } from '../shared/VipPageShell';
 import { analysesHref } from './links';
 import { fill, fmtClock, fmtDay } from './format';
-import { Card, INK } from './ui';
+import { INK } from './tokens';
+import { Card } from './ui';
 
 export function ConnectionBanner({ state, since }: { state: 'lost' | 'recovered'; since?: string }) {
   const { t } = useLanguage();

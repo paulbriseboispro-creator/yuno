@@ -1,3 +1,4 @@
+import type { VipOrder } from '../lib/types';
 /** Petits formats de la page Ce soir : texte à trous, heure dans le fuseau de la soirée. Purs. */
 
 /** « Il y a {n} min » : remplace chaque `{clé}` par sa valeur. */
@@ -35,4 +36,8 @@ export function fmtDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`;
+}
+
+export function orderSummary(o: VipOrder): string {
+  return o.items.filter((i) => !i.parent_order_item_id).map((i) => `${i.quantity} × ${i.name ?? '?'}`).join(', ') || '—';
 }

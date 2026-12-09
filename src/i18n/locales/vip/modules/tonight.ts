@@ -166,6 +166,19 @@ const dict: Record<string, Triple> = {
   'vip.tonight.fk.bill_done': ['Bill brought', 'Addition apportée', 'Cuenta entregada'],
   'vip.tonight.fk.bill_cancelled': ['Bill request cancelled', 'Demande d’addition annulée', 'Petición de cuenta cancelada'],
 
+  'vip.tonight.fk.combined': ['Neighbour table added', 'Table voisine ajoutée', 'Mesa vecina añadida'],
+  'vip.tonight.fk.uncombined': ['Neighbour table separated', 'Table voisine séparée', 'Mesa vecina separada'],
+  'vip.tonight.fk.added': ['Reservation added', 'Réservation ajoutée', 'Reserva añadida'],
+  'vip.tonight.fk.sale': ['Sale at the counter', 'Vente encaissée', 'Venta cobrada'],
+  'vip.tonight.fk.moment_planned': ['Moment planned', 'Moment prévu', 'Momento previsto'],
+  'vip.tonight.fk.moment_updated': ['Moment changed', 'Moment modifié', 'Momento modificado'],
+  'vip.tonight.fk.moment_done': ['Moment done', 'Moment fait', 'Momento hecho'],
+  'vip.tonight.fk.moment_cancelled': ['Moment cancelled', 'Moment annulé', 'Momento cancelado'],
+  'vip.tonight.sheet.uncombine': ['Separate this neighbour table', 'Séparer cette table voisine', 'Separar esta mesa vecina'],
+  'vip.tonight.act.uncombine.title': ['Separate table {table} from {name}', 'Séparer la table {table} de {name}', 'Separar la mesa {table} de {name}'],
+  'vip.tonight.act.uncombine.confirm': ['Separate', 'Séparer', 'Separar'],
+  'vip.tonight.act.uncombine.c1': ['The table becomes free again on the plan; the main table stays seated.', 'La table redevient libre sur le plan ; la table principale reste installée.', 'La mesa vuelve a quedar libre en el plano; la mesa principal sigue sentada.'],
+
   // ── Gestes depuis la Console (double validation) ──
   'vip.tonight.act.client': ['Guest', 'Client', 'Cliente'],
   'vip.tonight.act.table': ['Table', 'Table', 'Mesa'],

@@ -3,7 +3,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useNumberFormat } from '@/components/analytics/kitFormat';
 import type { VipTonight } from '../lib/types';
 import { fill } from './format';
-import { Card, INK } from './ui';
+import { INK } from './tokens';
+import { Card } from './ui';
 
 export interface TableCounts { seated: number; expected: number; free: number; total: number }
 

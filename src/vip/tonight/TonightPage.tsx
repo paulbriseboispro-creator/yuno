@@ -10,7 +10,7 @@ import { VipPageShell } from '../shared/VipPageShell';
 import { useVipScope } from '../lib/hooks';
 import { staffHref } from './links';
 import { TonightBoard } from './TonightBoard';
-import { INK } from './ui';
+import { INK } from './tokens';
 
 export default function TonightPage() {
   const { t } = useLanguage();

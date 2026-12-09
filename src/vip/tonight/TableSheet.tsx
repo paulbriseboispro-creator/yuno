@@ -4,16 +4,16 @@ import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useNumberFormat } from '@/components/analytics/kitFormat';
 import { tableNumber } from '../lib/plan';
-import { orderStage, reservationAtTable, reservationStage, tableState, VIP_STATE_COLORS } from '../lib/states';
+import { isExtraTableOf, orderStage, reservationAtTable, reservationStage, tableState, VIP_STATE_COLORS } from '../lib/states';
 import { includedLeft } from '../lib/rules';
 import { VipRpcError, vipGestures } from '../lib/rpc';
 import { useVipInvalidate } from '../lib/hooks';
 import type { PlanTable, VipOrder, VipTonight } from '../lib/types';
-import { fill, fmtClock, fmtDuration } from './format';
+import { fill, fmtClock, fmtDuration, orderSummary } from './format';
 import { minutesSince } from './rules';
 import type { TonightAction } from './useTonightActions';
-import { orderSummary } from './useTonightActions';
-import { AMBER_TEXT, Card, Dot, INK, PrimaryButton, RED_TEXT, SectionTitle, TableBadge } from './ui';
+import { AMBER_TEXT, INK, RED_TEXT } from './tokens';
+import { Card, Dot, PrimaryButton, SectionTitle, TableBadge } from './ui';
 
 const STATE_COLOR = { free: INK(0.4), reserved: VIP_STATE_COLORS.reserved, arrived: VIP_STATE_COLORS.arrived, seated: VIP_STATE_COLORS.seated, blocked: VIP_STATE_COLORS.blocked } as const;
 
@@ -169,6 +169,7 @@ export function TableSheet({ table, data, now, canAct, onAct, onClose }: {
           {(stage === 'arrived' || stage === 'placed') && res.assigned_table_id === table.id && (
             <PrimaryButton tone="go" onClick={() => onAct({ kind: 'install', res, tableId: table.id, tableLabel: label, categoryName: cat?.name ?? null })}>{fill(k('install'), { n: label })}</PrimaryButton>
           )}
+          {isExtraTableOf(table.id, res) && <PrimaryButton tone="ghost" onClick={() => onAct({ kind: 'uncombine', res, tableId: table.id, tableLabel: label })}>{k('uncombine')}</PrimaryButton>}
           {stage === 'placed' && <PrimaryButton tone="ghost" onClick={() => onAct({ kind: 'arrived', res, tableLabel: label })}>{k('markArrived')}</PrimaryButton>}
           {stage === 'seated' && <PrimaryButton tone="ghost" onClick={() => onAct({ kind: 'finish', res, tableLabel: label, openOrders: orders.filter((o) => ['review', 'deliver'].includes(orderStage(o.status))).length })}>{k('finish')}</PrimaryButton>}
         </div>

@@ -97,3 +97,8 @@ export function useNightBrief(scope: VipScope, clubId: string | null | undefined
     },
   });
 }
+
+export async function saveBrief(venueId: string, body: string): Promise<void> {
+  const { error } = await supabase.rpc('upsert_staff_brief', { p_venue_id: venueId, p_body: body });
+  if (error) throw error;
+}

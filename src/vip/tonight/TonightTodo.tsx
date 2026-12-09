@@ -6,7 +6,8 @@ import type { PlanTable, VipReservation } from '../lib/types';
 import { tableNumber } from '../lib/plan';
 import { fill, fmtDuration } from './format';
 import type { WaitItem } from './rules';
-import { AMBER_TEXT, Card, Dot, INK, RED_TEXT, SectionTitle, TableBadge } from './ui';
+import { AMBER_TEXT, INK, RED_TEXT } from './tokens';
+import { Card, Dot, SectionTitle, TableBadge } from './ui';
 
 const nameOf = (r: VipReservation) => r.short_name || r.full_name || '—';
 
