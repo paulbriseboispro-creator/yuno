@@ -183,6 +183,11 @@ describe('erreurs des RPC', () => {
     expect(parseVipError('boom').code).toBe('generic');
     expect(parseVipError('vip_add_invalid:name')).toEqual({ code: 'vip_add_invalid', detail: 'name' });
     expect(parseVipError('table_is_main').code).toBe('table_is_main');
+    expect(parseVipError('vip_plan_invalid:duplicate_number:12')).toEqual({ code: 'vip_plan_duplicate_number', detail: '12' });
+    expect(parseVipError('vip_plan_invalid:too_many_tables').code).toBe('vip_plan_invalid');
+    expect(parseVipError('vip_moment_state:done').code).toBe('vip_moment_invalid');
+    expect(parseVipError('vip_sale_invalid:method')).toEqual({ code: 'vip_sale_invalid', detail: 'method' });
+    expect(parseVipError('menu item unavailable').code).toBe('vip_menu_item_unavailable');
   });
 });
 

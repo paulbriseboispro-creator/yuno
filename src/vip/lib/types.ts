@@ -169,6 +169,10 @@ export interface VipReservation {
   requested_table_id: string | null;
   placement_status: string | null;
   placement_adjustment: string | null;
+  /** Différence à régler sur place (D3, 'pay_on_site'). Absent avant 20270105100000. */
+  placement_adjustment_amount?: number | null;
+  /** Engagement = prix de la table + différence à régler sur place (vip_tonight, 20270105100000). */
+  commitment?: number;
   checked_in_at: string | null;
   entry_scanned: boolean;
   entry_scanned_at: string | null;
@@ -282,6 +286,8 @@ export interface VipFigures {
   /** NULL quand l'appelant ne voit pas l'argent. */
   paid_online: number | null;
   on_site_due: number | null;
+  /** Ventes au comptoir VIP (sans table), NULL sans l'accès à l'argent. Absent avant 20270105100000. */
+  counter_sales?: number | null;
   by_category: VipCategoryFigure[];
 }
 
@@ -319,6 +325,10 @@ export interface VipTonight {
   orders: VipOrder[];
   requests: VipRequest[];
   sessions: VipSession[];
+  /** Moments de service prévus ou faits (20270105100000). */
+  moments?: VipMoment[];
+  /** Ventes au comptoir VIP, sans table (20270105100000). */
+  counter?: VipCounterSale[];
   activity: VipActivity[];
   my_sections: string[] | null;
   figures: VipFigures;
@@ -393,5 +403,43 @@ export interface VipAddResult {
   vip_status: 'waiting';
   placement_status: string;
   reference_code: string | null;
+  replayed?: boolean;
+}
+
+/** Moment de service (anniversaire, bouteille à 1 h…) : vip_save_moment / vip_set_moment_status. */
+export interface VipMoment {
+  id: string;
+  reservation_id: string;
+  event_id: string;
+  kind: string;
+  label: string | null;
+  scheduled_at: string | null;
+  status: 'scheduled' | 'done' | 'cancelled';
+  created_at: string;
+  done_at: string | null;
+  replayed?: boolean;
+}
+
+export type VipPaymentMethod = 'cash' | 'card' | 'other';
+
+/** Ligne vendue au comptoir VIP (vip_consumptions sans réservation). */
+export interface VipCounterSale {
+  id: string;
+  item_name: string;
+  quantity: number;
+  total_price: number;
+  payment_method: VipPaymentMethod | null;
+  menu_item_id: string | null;
+  served_by: string | null;
+  served_at: string;
+}
+
+/** Réponse de vip_record_sale. */
+export interface VipSaleResult {
+  reservation_id: string | null;
+  counter: boolean;
+  lines: number;
+  total: number;
+  payment_method: VipPaymentMethod | null;
   replayed?: boolean;
 }
