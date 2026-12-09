@@ -87,6 +87,7 @@ const dict: Record<string, Triple> = {
   'vip.menu.col.bottle': ['Bottle', 'Bouteille', 'Botella'],
   'vip.menu.col.price': ['Price', 'Prix', 'Precio'],
   'vip.menu.col.visible': ['Visible to clients', 'Visible aux clients', 'Visible para clientes'],
+  'vip.menu.col.visibleShort': ['Visible', 'Visible', 'Visible'],
   'vip.menu.col.stock': ['In stock', 'En stock', 'En stock'],
   'vip.menu.col.ordered': ['Ordered this month', 'Commandée ce mois', 'Pedida este mes'],
   'vip.menu.orderedTimes': ['{n} times', '{n} fois', '{n} veces'],
@@ -210,6 +211,12 @@ const dict: Record<string, Triple> = {
   'vip.menu.copy.changes': ['The other event’s menu is not changed.', 'La carte de l’autre soirée n’est pas modifiée.', 'La carta de la otra noche no cambia.'],
   'vip.menu.copy.confirm': ['Copy the menu', 'Recopier la carte', 'Copiar la carta'],
   'vip.menu.copy.done': ['Menu copied.', 'Carte recopiée.', 'Carta copiada.'],
+  'vip.menu.club.title': ['This event takes place in a club', 'Cette soirée se déroule dans un club', 'Esta noche se celebra en un club'],
+  'vip.menu.club.body': [
+    'Its menu is the club’s: the club sets it, not you here.',
+    'Sa carte est celle du club : c’est le club qui la règle, pas toi ici.',
+    'Su carta es la del club: la ajusta el club, no tú aquí.',
+  ],
 };
 
 export default dict;

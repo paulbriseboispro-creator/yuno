@@ -20,6 +20,7 @@ import { MenuSettings } from './MenuSettings';
 import { BottleList } from './BottleList';
 import { ClientPreview } from './ClientPreview';
 import { insertBottle } from './menuWrites';
+import { useEventHasClub } from '../rates/useEventHost';
 
 export default function MenuPage() {
   return <VipPageShell page="menu">{({ scope }) => <MenuBody scope={scope} />}</VipPageShell>;
@@ -43,13 +44,25 @@ function MenuBody({ scope }: { scope: VipScope }) {
   const eventsQuery = useVipEvents(scope, { includeClosed: true });
   const events = eventsQuery.data ?? [];
   const [eventId, setEventId] = useVipSelectedEvent(eventsQuery.data);
-  const menu = useVipMenuAdmin(scope, orga ? eventId : null);
+  const hasClub = useEventHasClub(eventId, orga);
+  const menu = useVipMenuAdmin(scope, orga && !hasClub.data ? eventId : null);
   const display = useDisplayMode(scope.venueId);
   const [copyOpen, setCopyOpen] = useState(false);
   const version = useMemo(() => JSON.stringify((menu.data?.items ?? []).map((i) => [i.id, i.name, i.price, i.image_url, i.is_active, i.hidden_from_clients, i.category, i.position])) + JSON.stringify(menu.data?.settings), [menu.data]);
 
+  if (orga && eventId && hasClub.data) {
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-end">{<VipEventPicker events={events} value={eventId} onChange={setEventId} />}</div>
+        <VCard className="px-6 py-12 text-center">
+          <h2 className="text-[16px] font-semibold" style={{ color: 'rgb(var(--ink)/0.95)' }}>{t('vip.menu.club.title')}</h2>
+          <p className="mx-auto mt-1.5 max-w-md text-[13px]" style={{ color: 'rgb(var(--ink)/0.55)' }}>{t('vip.menu.club.body')}</p>
+        </VCard>
+      </div>
+    );
+  }
   if (eventsQuery.isError || menu.isError) return <VipLoadError onRetry={() => { eventsQuery.refetch(); menu.refetch(); }} />;
-  if (eventsQuery.isLoading || (menu.isLoading && (!orga || !!eventId))) return <div className="space-y-3"><Skeleton className="h-52 rounded-[18px]" /><Skeleton className="h-72 rounded-[18px]" /></div>;
+  if (eventsQuery.isLoading || (menu.isLoading && (!orga || !!eventId)) || (orga && !!eventId && hasClub.isLoading)) return <div className="space-y-3"><Skeleton className="h-52 rounded-[18px]" /><Skeleton className="h-72 rounded-[18px]" /></div>;
   if (orga && (events.length === 0 || !eventId)) {
     return <VCard className="px-6 py-14 text-center"><h2 className="text-[16px] font-semibold" style={{ color: 'rgb(var(--ink)/0.95)' }}>{t('vip.rates.noEvent.title')}</h2>
       <p className="mx-auto mt-1.5 max-w-md text-[13px]" style={{ color: 'rgb(var(--ink)/0.55)' }}>{t('vip.menu.noEvent.body')}</p></VCard>;

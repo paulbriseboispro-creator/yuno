@@ -19,6 +19,7 @@ import { VipConfirm } from '../shared/VipConfirm';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CATEGORY_COLORS, CategoryCard } from './CategoryCard';
 import { EventsRates } from './EventsRates';
+import { useEventHasClub } from './useEventHost';
 import { VButton, VCard, VHeading } from './ui';
 
 export default function RatesPage() {
@@ -31,13 +32,25 @@ function RatesBody({ scope }: { scope: VipScope }) {
   const eventsQuery = useVipEvents(scope, { includeClosed: true });
   const events = eventsQuery.data ?? [];
   const [eventId, setEventId] = useVipSelectedEvent(eventsQuery.data);
-  const cats = useVipCategories(scope, orga ? eventId : null);
+  const hasClub = useEventHasClub(eventId, orga);
+  const cats = useVipCategories(scope, orga && !hasClub.data ? eventId : null);
   const [adding, setAdding] = useState(false);
   const [copyFrom, setCopyFrom] = useState(false);
   const list = useMemo(() => (cats.data ?? []).filter((c) => c.is_active), [cats.data]);
 
+  if (orga && eventId && hasClub.data) {
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-end"><VipEventPicker events={events} value={eventId} onChange={setEventId} /></div>
+        <VCard className="px-6 py-12 text-center">
+          <h2 className="text-[16px] font-semibold" style={{ color: 'rgb(var(--ink)/0.95)' }}>{t('vip.rates.club.title')}</h2>
+          <p className="mx-auto mt-1.5 max-w-md text-[13px]" style={{ color: 'rgb(var(--ink)/0.55)' }}>{t('vip.rates.club.body')}</p>
+        </VCard>
+      </div>
+    );
+  }
   if (eventsQuery.isError || cats.isError) return <VipLoadError onRetry={() => { eventsQuery.refetch(); cats.refetch(); }} />;
-  if (eventsQuery.isLoading || (cats.isLoading && (!orga || !!eventId))) return <div className="space-y-3"><Skeleton className="h-64 rounded-[18px]" /><Skeleton className="h-40 rounded-[18px]" /></div>;
+  if (eventsQuery.isLoading || (cats.isLoading && (!orga || !!eventId)) || (orga && !!eventId && hasClub.isLoading)) return <div className="space-y-3"><Skeleton className="h-64 rounded-[18px]" /><Skeleton className="h-40 rounded-[18px]" /></div>;
   if (orga && events.length === 0) {
     return (
       <VCard className="px-6 py-14 text-center">

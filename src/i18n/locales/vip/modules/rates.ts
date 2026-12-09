@@ -224,6 +224,12 @@ const dict: Record<string, Triple> = {
   'vip.rates.copy.changes': ['The other event is not changed.', 'L’autre soirée n’est pas modifiée.', 'La otra noche no cambia.'],
   'vip.rates.copy.confirm': ['Copy the categories', 'Recopier les catégories', 'Copiar las categorías'],
   'vip.rates.copy.done': ['Categories copied.', 'Catégories recopiées.', 'Categorías copiadas.'],
+  'vip.rates.club.title': ['This event takes place in a club', 'Cette soirée se déroule dans un club', 'Esta noche se celebra en un club'],
+  'vip.rates.club.body': [
+    'Its categories and prices are the club’s: they are set by the club, not here.',
+    'Ses catégories et ses tarifs sont ceux du club : c’est le club qui les règle, pas toi ici.',
+    'Su categorías y sus tarifas son los del club: los ajusta el club, no tú aquí.',
+  ],
 };
 
 export default dict;

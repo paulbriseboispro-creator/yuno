@@ -40,37 +40,33 @@ export function BottleList({ scope, eventId, items }: { scope: VipScope; eventId
         </VCard>
       ) : (
         <VCard className="overflow-hidden">
-          <div className="hidden grid-cols-[56px_1fr_110px_90px_90px_110px_72px] items-center gap-3 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.07em] lg:grid" style={{ color: 'rgb(var(--ink)/0.4)' }}>
-            <span>{t('vip.menu.col.photo')}</span><span>{t('vip.menu.col.bottle')}</span><span>{t('vip.menu.col.price')}</span>
-            <span>{t('vip.menu.col.visible')}</span><span>{t('vip.menu.col.stock')}</span><span>{t('vip.menu.col.ordered')}</span><span />
-          </div>
           {groups.map((g) => (
             <div key={g.family}>
               <div className="px-4 pb-1 pt-4 text-[11.5px] font-semibold uppercase tracking-[0.08em]" style={{ color: 'rgb(var(--ink)/0.45)' }}>{famLabel(g.family)}</div>
               {g.items.map((b, i) => (
-                <div key={b.id} className="grid grid-cols-[56px_1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-2.5 lg:grid-cols-[56px_1fr_110px_90px_90px_110px_72px]"
+                <div key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3"
                   style={{ borderTop: '1px solid rgb(var(--ink)/0.06)', opacity: b.is_active ? 1 : 0.6 }}>
                   <button type="button" onClick={() => setEditing(b)} aria-label={t(b.image_url ? 'vip.menu.edit.changePhoto' : 'vip.menu.edit.addPhoto')}
-                    className="flex h-[52px] w-[44px] items-center justify-center overflow-hidden rounded-[8px]"
+                    className="flex h-[52px] w-[44px] shrink-0 items-center justify-center overflow-hidden rounded-[8px]"
                     style={{ background: 'rgb(var(--ink)/0.05)', border: b.image_url ? '1px solid rgb(var(--ink)/0.1)' : '1.5px dashed rgb(var(--ink)/0.2)', color: 'rgb(var(--ink)/0.45)' }}>
                     {b.image_url ? <img src={b.image_url} alt="" className="h-full w-full object-contain" loading="lazy" /> : <ImagePlus className="h-4 w-4" />}
                   </button>
-                  <div className="min-w-0">
-                    <div className="truncate text-[14.5px] font-semibold" style={{ color: 'rgb(var(--ink)/0.95)' }}>{b.name}</div>
-                    <div className="flex flex-wrap items-center gap-x-2 text-[12px]" style={{ color: 'rgb(var(--ink)/0.5)' }}>
+                  <div className="min-w-[170px] flex-1">
+                    <div className="text-[14.5px] font-semibold leading-snug" style={{ color: 'rgb(var(--ink)/0.95)' }}>{b.name}</div>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]" style={{ color: 'rgb(var(--ink)/0.5)' }}>
                       {[b.brand, b.volume_cl ? `${b.volume_cl} cl` : null].filter(Boolean).join(' · ')}
                       {b.hidden_from_clients && <VTag tone="amber">{t('vip.menu.hiddenTag')}</VTag>}
                       {!b.is_active && <VTag tone="red">{t('vip.menu.outTag')}</VTag>}
                     </div>
                   </div>
                   <PriceCell value={b.price} locale={locale} onSave={(v) => patch(b.id, { price: v })} />
-                  <div className="flex items-center gap-2 lg:block"><span className="text-[12px] lg:hidden" style={{ color: 'rgb(var(--ink)/0.5)' }}>{t('vip.menu.col.visible')}</span>
-                    <VToggle on={!b.hidden_from_clients} label={t('vip.menu.visible')} onChange={(v) => patch(b.id, { hidden_from_clients: !v })} /></div>
-                  <div className="flex items-center gap-2 lg:block"><span className="text-[12px] lg:hidden" style={{ color: 'rgb(var(--ink)/0.5)' }}>{t('vip.menu.col.stock')}</span>
-                    <VToggle on={b.is_active} label={t('vip.menu.inStock')} onChange={(v) => patch(b.id, { is_active: v })} /></div>
-                  <div className="text-[12.5px]" style={{ color: 'rgb(var(--ink)/0.55)' }}>
+                  <label className="flex items-center gap-2 text-[12.5px]" style={{ color: 'rgb(var(--ink)/0.6)' }}>
+                    <VToggle on={!b.hidden_from_clients} label={t('vip.menu.visible')} onChange={(v) => patch(b.id, { hidden_from_clients: !v })} />{t('vip.menu.col.visibleShort')}</label>
+                  <label className="flex items-center gap-2 text-[12.5px]" style={{ color: 'rgb(var(--ink)/0.6)' }}>
+                    <VToggle on={b.is_active} label={t('vip.menu.inStock')} onChange={(v) => patch(b.id, { is_active: v })} />{t('vip.menu.col.stock')}</label>
+                  <div className="w-[88px] text-[12.5px]" style={{ color: 'rgb(var(--ink)/0.55)' }}>
                     {b.ordered_this_month > 0 ? t('vip.menu.orderedTimes').replace('{n}', String(b.ordered_this_month)) : t('vip.menu.neverOrdered')}</div>
-                  <div className="flex items-center justify-end gap-0.5">
+                  <div className="ml-auto flex items-center justify-end gap-0.5">
                     <button type="button" aria-label={t('vip.menu.moveUp')} disabled={i === 0} onClick={() => move(g.items, b.id, -1)} className="rounded-full p-1.5 disabled:opacity-25" style={{ color: 'rgb(var(--ink)/0.6)' }}><ArrowUp className="h-3.5 w-3.5" /></button>
                     <button type="button" aria-label={t('vip.menu.moveDown')} disabled={i === g.items.length - 1} onClick={() => move(g.items, b.id, 1)} className="rounded-full p-1.5 disabled:opacity-25" style={{ color: 'rgb(var(--ink)/0.6)' }}><ArrowDown className="h-3.5 w-3.5" /></button>
                     <button type="button" aria-label={t('vip.menu.edit.titleEdit')} onClick={() => setEditing(b)} className="rounded-full p-1.5" style={{ color: 'rgb(var(--ink)/0.6)' }}><Pencil className="h-3.5 w-3.5" /></button>

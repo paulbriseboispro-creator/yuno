@@ -22,7 +22,6 @@ export function ClientPreview({ eventId, version, shown, displayMode, right }: {
           ) : (
             <>
               <VipMenuPreview key={`${eventId}:${version}:${displayMode}`} eventId={eventId} displayMode={displayMode} />
-              <p className="mt-3 text-[11.5px]" style={{ color: 'rgb(255 255 255/0.4)' }}>{t('vip.menu.preview.empty')}</p>
             </>
           )}
         </div>
