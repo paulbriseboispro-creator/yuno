@@ -163,10 +163,10 @@ function useNotifications() {
       s.buzz('light');
       if (n.notificationType === 'vip_order_request') {
         const orderId = (n.metadata?.order_id as string | undefined) ?? (n.referenceType === 'order' ? n.referenceId : undefined);
-        s.info(n.title || s.t('vip.server.notif.order'), n.message, orderId ? { label: s.t('vip.server.notif.review'), onClick: () => { s.setTab('orders'); s.setSheet({ kind: 'review', orderId }); } } : undefined);
+        s.info(n.title || s.t('vip.server.notif.order'), n.message, orderId ? { label: s.t('vip.server.notif.review'), run: () => { s.setTab('orders'); s.setSheet({ kind: 'review', orderId }); } } : undefined);
       } else {
         const resId = n.referenceId;
-        s.info(n.title || s.t('vip.server.notif.entry'), n.message, resId ? { label: s.t('vip.server.notif.see'), onClick: () => s.openTable({ reservationId: resId }) } : undefined);
+        s.info(n.title || s.t('vip.server.notif.entry'), n.message, resId ? { label: s.t('vip.server.notif.see'), run: () => s.openTable({ reservationId: resId }) } : undefined);
       }
     }
   }, [notifications, s]);

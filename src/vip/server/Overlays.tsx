@@ -21,14 +21,14 @@ function norm(x: string | null | undefined): string {
 export function SearchOverlay() {
   const s = useServer();
   const [q, setQ] = useState('');
-  const rs = s.tonight?.reservations ?? [];
+  const rs = useMemo(() => s.tonight?.reservations ?? [], [s.tonight]);
   const nq = norm(q);
   const digits = q.replace(/\D/g, '');
   const res = useMemo(() => {
     if (!nq) return [];
     return rs.filter((r) => {
       const st = reservationStage(r);
-      if (st === 'finished' || st === 'no_show') return false;
+      if (st === 'done' || st === 'cancelled' || st === 'no_show') return false;
       return norm(r.full_name).includes(nq) || norm(s.tableLabel(r.assigned_table_id)) === nq || (digits.length >= 4 && (r.phone ?? '').replace(/\D/g, '').includes(digits));
     }).slice(0, 20);
   }, [rs, nq, digits, s]);
