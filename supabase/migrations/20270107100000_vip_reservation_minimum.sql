@@ -113,11 +113,14 @@ SELECT pg_temp.vip_patch('public.vip_tonight(uuid, integer)'::regprocedure, ARRA
         ''minimum_override'', CASE WHEN v_money THEN r.minimum_override END,
         ''commitment_default'', CASE WHEN v_money THEN round(GREATEST(COALESCE(r.total_price, 0), 0)']);
 
--- ── 5. Page QR : le reste inclus vient de la balance ──────────────────────────────────────────────────────────────────
+-- ── 5. Page QR : le reste inclus vient de la balance ; minimum_lifted (aucun montant) pour ne pas dire « atteint » ──────────────────────────────────────────────────────────────────
 SELECT pg_temp.vip_patch('public.vip_qr_status(text)'::regprocedure, ARRAY[
   'v_left := COALESCE(r.total_price, 0)
           - COALESCE((SELECT sum(total_price) FROM public.vip_consumptions WHERE table_reservation_id = c.reservation_id), 0);',
-  'v_left := COALESCE((public._vip_table_balance(c.reservation_id) ->> ''included_left'')::numeric, 0);']);
+  'v_left := COALESCE((public._vip_table_balance(c.reservation_id) ->> ''included_left'')::numeric, 0);',
+  '''included_left'', CASE WHEN v_left > 0 THEN round(v_left, 2) END,',
+  '''included_left'', CASE WHEN v_left > 0 THEN round(v_left, 2) END,
+    ''minimum_lifted'', COALESCE((public._vip_table_balance(c.reservation_id) ->> ''minimum_lifted'')::boolean, false),']);
 
 -- ── 6. Le geste ───────────────────────────────────────────────────────────────────────────────────────────────────────
 -- p_minimum : NULL = revenir à la règle normale, 0 = lever, > 0 = ce minimum. Qui gère les tables de la soirée ET voit

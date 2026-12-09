@@ -8,6 +8,7 @@
  *     différence à régler sur place quand la catégorie change, D3).
  *   - Encaisser : une bouteille servie et réglée à une table (entre au compte), double validation.
  */
+import { guestKey } from './plural';
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Info, Minus, Pencil, Plus, RotateCcw, X } from 'lucide-react';
 import { VipFloorPlan } from '../shared/VipFloorPlan';
@@ -128,7 +129,7 @@ export function WalkinFlow({ initialTable }: { initialTable?: string }) {
         ...(blocked ? [{ label: s.t('vip.state.blocked'), value: s.t('vip.server.walkin.blockedWarn'), tone: 'warn' as const }] : []),
       ],
       changes: [s.t('vip.server.change.walkin'), s.t('vip.server.change.codeCreated'), minimum > 0 ? s.tx('vip.server.change.minimumDue', { amount: a.eur(minimum) }) : s.t('vip.server.change.consosOnly')],
-      confirmLabel: s.tx('vip.server.act.installAt', { table: label }),
+      confirmLabel: s.tx(guestKey('vip.server.act.installAt', guests), { table: label }),
       onConfirm: async () => {
         const res = await s.act<{ reservation_id?: string; code?: string }>({
           fn: 'vip_open_walkin', requestId,
@@ -174,7 +175,7 @@ export function WalkinFlow({ initialTable }: { initialTable?: string }) {
   return (
     <FlowShell kicker={kicker} step={3} steps={3} title={s.t('vip.server.walkin.who')} onBack={() => setStep(2)} onClose={close}
       footer={<>
-        <button type="button" className="vs-btn red" disabled={!nameOk || !table || !emailOk} onClick={submit}><Check className="h-[18px] w-[18px]" />{s.tx('vip.server.act.installAt', { table: s.tableLabel(tableId) })}</button>
+        <button type="button" className="vs-btn red" disabled={!nameOk || !table || !emailOk} onClick={submit}><Check className="h-[18px] w-[18px]" />{s.tx(guestKey('vip.server.act.installAt', guests), { table: s.tableLabel(tableId) })}</button>
         <p className="text-center text-[12px]" style={{ color: 'var(--vs-t3)' }}>{s.t('vip.server.walkin.nameWhy')}</p>
       </>}>
       <div className="vs-fl" style={{ marginTop: 0 }}>{s.t('vip.server.walkin.name')}</div>
@@ -391,7 +392,7 @@ export function MoveFlow({ reservationId, toTableId, install }: { reservationId?
   return (
     <FlowShell kicker={kicker} step={3} steps={3} title={s.t('vip.server.move.go')} onBack={() => setStep(2)} onClose={close}
       footer={<button type="button" className="vs-btn red" disabled={!table || (choice && !adj)} onClick={doIt}>
-        <ArrowLeftRight className="h-[18px] w-[18px]" />{s.tx(placeOnly ? 'vip.server.act.placeAt' : install || stage !== 'seated' ? 'vip.server.act.installAt' : 'vip.server.act.moveTo', { table: s.tableLabel(tableId) })}
+        <ArrowLeftRight className="h-[18px] w-[18px]" />{s.tx(guestKey(placeOnly ? 'vip.server.act.placeAt' : install || stage !== 'seated' ? 'vip.server.act.installAt' : 'vip.server.act.moveTo', r.guest_count), { table: s.tableLabel(tableId) })}
       </button>}>
       <p className="text-center text-[14px]" style={{ color: 'var(--vs-t2)' }}>{s.name(r)} · {s.tx('vip.server.pers', { n: r.guest_count ?? 1 })}</p>
       <div className="vs-arrow">

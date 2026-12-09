@@ -129,6 +129,8 @@ export interface QrStatus {
   tableOpen: boolean;
   /** > 0 ou null : jamais un cumul au-delà du crédit. */
   includedLeft: number | null;
+  /** L'équipe a levé le minimum de la table (20270107100000) : ni crédit ni « minimum atteint » à afficher. */
+  minimumLifted: boolean;
   orders: QrOrder[];
   requests: QrRequestState[];
 }
@@ -169,6 +171,7 @@ export function parseStatus(raw: unknown): { ok: true; status: QrStatus } | { ok
       tableLabel: typeof o.table_label === 'string' && o.table_label ? o.table_label : null,
       tableOpen: o.table_open !== false,
       includedLeft: Number.isFinite(left) && left > 0 ? left : null,
+      minimumLifted: o.minimum_lifted === true,
       orders,
       requests,
     },

@@ -106,6 +106,12 @@ describe('statut', () => {
     const z = parseStatus({ ok: true, included_left: 0 });
     expect(z.ok && z.status.includedLeft).toBe(null);
   });
+  it('minimum levé par l’équipe : lu tel quel, faux par défaut', () => {
+    const l = parseStatus({ ok: true, included_left: null, minimum_lifted: true });
+    expect(l.ok && l.status.minimumLifted).toBe(true);
+    const n = parseStatus({ ok: true, included_left: 100 });
+    expect(n.ok && n.status.minimumLifted).toBe(false);
+  });
   it('session fermée = refus lisible', () => {
     expect(parseStatus({ ok: false, reason: 'session_closed' })).toEqual({ ok: false, reason: 'session_closed' });
     expect(parseStatus(undefined)).toEqual({ ok: false, reason: 'generic' });

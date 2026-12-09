@@ -4,6 +4,7 @@
  * « C'est fait », ouvrir une fiche) partent directement. Toujours par une RPC du socle et un identifiant d'envoi tiré
  * UNE fois à l'ouverture de la confirmation (rejouable, file hors réseau).
  */
+import { guestKey } from './plural';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { newRequestId, VipRpcError } from '../lib/rpc';
@@ -49,6 +50,7 @@ export function useTodoActions() {
     if (!moneyHidden(r)) return tx('vip.server.review.consumed', { consumed: eur(r.consumed), credit: eur(r.total_price) });
     if (r.balance?.minimum_reached) return t('vip.server.table.reached');
     if (r.balance?.included_left != null) return tx('vip.server.table.leftIncluded', { left: eur(r.balance.included_left) });
+    if (r.balance?.minimum_lifted) return t('vip.server.table.minimumLifted');
     return t('vip.server.change.noMinimum');
   }, [t, tx, eur]);
 
@@ -88,7 +90,7 @@ export function useTodoActions() {
         ...(preorders.length ? [tx('vip.server.change.preorders', { n: preorders.length })] : []),
         ...(r.assigned_table_id && r.assigned_table_id !== tableId ? [tx('vip.server.change.freed', { table: s.tableLabel(r.assigned_table_id) })] : []),
       ],
-      confirmLabel: tx('vip.server.act.installAt', { table: label }),
+      confirmLabel: tx(guestKey('vip.server.act.installAt', r.guest_count), { table: label }),
       onConfirm: async () => {
         const res = await s.act<{ code?: string }>({
           fn: 'vip_install_table', requestId,

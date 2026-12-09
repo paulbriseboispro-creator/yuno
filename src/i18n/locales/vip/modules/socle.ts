@@ -92,6 +92,7 @@ const dict: Record<string, Triple> = {
   ],
 
   // ── Erreurs stables des RPC (codes de src/vip/lib/rpc.ts) ──
+  'vip.err.vip_minimum_invalid': ['Enter an amount between 0 and 1,000,000 €.', 'Entre un montant entre 0 et 1 000 000 €.', 'Introduce un importe entre 0 y 1 000 000 €.'],
   'vip.err.not_allowed': ['You are not allowed to do this here.', 'Tu n’as pas les droits pour faire ça ici.', 'No tienes permiso para hacer esto aquí.'],
   'vip.err.reservation_not_found': ['This reservation no longer exists.', 'Cette réservation n’existe plus.', 'Esta reserva ya no existe.'],
   'vip.err.reservation_not_active': [

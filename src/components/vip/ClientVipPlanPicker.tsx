@@ -41,12 +41,14 @@ interface ClientVipPlanPickerProps {
   /** Noms ACTUELS des catégories (zone → nom) : le plan garde le nom écrit au moment de l'enregistrement (« Silver »
    *  après un renommage en « Floor »), il ne fait pas foi. */
   zoneNames?: Record<string, string>;
+  /** Couleurs ACTUELLES des catégories (zone → couleur) : même raison que zoneNames, pour le dessin et la légende. */
+  zoneColors?: Record<string, string>;
 }
 
 
 export function ClientVipPlanPicker({
   floorPlan, eventId, unavailableTableIds, selectedTableId, onSelectTable, onSkip, primaryZoneId, onUpsellTable,
-  guestCount, packId, packNames, focusZone, zoneNames,
+  guestCount, packId, packNames, focusZone, zoneNames, zoneColors,
 }: ClientVipPlanPickerProps) {
   useLocaleSection('vip');
   const { t } = useLanguage();
@@ -70,6 +72,17 @@ export function ClientVipPlanPicker({
     }
     return { highlight: h, pickable: p };
   }, [plan.tables, ctx]);
+  // Légende : les catégories PRÉSENTES sur le plan, dans l'ordre où elles apparaissent, avec leur couleur actuelle.
+  const legendCategories = useMemo(() => {
+    const seen = new Map<string, { zone_id: string; name: string; color: string }>();
+    for (const tb of rawTables) {
+      if (!tb.zoneId || seen.has(tb.zoneId)) continue;
+      const name = zoneNames?.[tb.zoneId] ?? tb.zoneName;
+      const color = zoneColors?.[tb.zoneId] ?? tb.zoneColor;
+      if (name && color) seen.set(tb.zoneId, { zone_id: tb.zoneId, name, color });
+    }
+    return [...seen.values()];
+  }, [rawTables, zoneNames, zoneColors]);
   const blockedIds = useMemo(() => plan.tables.filter((tb) => tb.blocked).map((tb) => tb.id), [plan.tables]);
 
   const onTableClick = (tb: PlanTable) => {
@@ -125,6 +138,7 @@ export function ClientVipPlanPicker({
       <div className="relative overflow-hidden rounded-[10px] border border-white/[0.08]" style={{ width: '100%', aspectRatio: String(ratio), maxHeight: 'min(70vh, 520px)' }}>
         <VipFloorPlan
           layout={floorPlan.layout}
+          categories={legendCategories}
           blockedIds={blockedIds}
           takenIds={unavailableTableIds}
           mode="pick"
@@ -137,6 +151,17 @@ export function ClientVipPlanPicker({
           showBackground={showBackground}
         />
       </div>
+
+      {legendCategories.length > 0 && (
+        <div className="flex flex-wrap gap-x-3 gap-y-2 px-1 font-mono uppercase" style={{ fontSize: '9px', letterSpacing: '0.06em' }}>
+          {legendCategories.map((c) => (
+            <span key={c.zone_id} className="flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded-full border-2" style={{ borderColor: c.color }} />
+              <span className="text-[var(--tx-9a9a9a)]">{c.name}</span>
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-x-3 gap-y-2 px-1 font-mono uppercase" style={{ fontSize: '9px', letterSpacing: '0.06em' }}>
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2" style={{ borderColor: '#FFFFFF', background: VIP_STATE_COLORS.freeFill }} /><span className="text-[var(--tx-9a9a9a)]">{t('vipCheckout.available')}</span></span>

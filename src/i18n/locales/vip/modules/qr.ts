@@ -70,6 +70,7 @@ const dict: Record<string, Triple> = {
   'vip.qr.menu.none': ['No bottle found', 'Aucune bouteille trouvée', 'Ninguna botella encontrada'],
   'vip.qr.menu.empty': ['The menu isn’t available right now.', 'La carte n’est pas disponible pour le moment.', 'La carta no está disponible ahora mismo.'],
   'vip.qr.menu.add': ['Add {name}', 'Ajouter {name}', 'Añadir {name}'],
+  'vip.qr.price.included': ['Included', 'Inclus', 'Incluido'],
   'vip.qr.menu.minus': ['Remove one {name}', 'Retirer un {name}', 'Quitar un {name}'],
   'vip.qr.menu.refs': ['{n} items', '{n} réf.', '{n} ref.'],
   'vip.qr.cat.all': ['All', 'Tout', 'Todo'],

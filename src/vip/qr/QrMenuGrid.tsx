@@ -87,7 +87,7 @@ export function QrMenuGrid({ t, language, items, cart, canOrder, locked, onCart 
                         <div className="truncate text-[11px] text-white/40">{[it.brand, it.volume_cl ? `${it.volume_cl} cl` : null].filter(Boolean).join(' · ')}</div>
                       )}
                       <div className="mt-2 flex min-h-[28px] items-center justify-between gap-2">
-                        <span className="text-[13px] tabular-nums text-white/80">{it.price === null ? '' : formatEuro(it.price, language)}</span>
+                        <span className="text-[13px] tabular-nums text-white/80">{it.price === null ? '' : it.price === 0 ? t('price.included') : formatEuro(it.price, language)}</span>
                         {canOrder && (
                           n > 0 ? (
                             <span className="flex items-center gap-1.5">

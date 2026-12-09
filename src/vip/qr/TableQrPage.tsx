@@ -212,7 +212,7 @@ function Connected({ t, language, qr, onAsk }: { t: QrT; language: string; qr: R
           <div className="mt-0.5 text-[22px] font-bold leading-tight">{t('credit.left', { amount: formatEuro(credit.amount, language) })}</div>
           <div className="mt-1 text-[12px] text-white/45">{t('credit.hint')}</div>
         </div>
-      ) : (
+      ) : status.minimumLifted ? null : (
         <div className="mt-3 rounded-2xl border border-[#22C55E]/35 bg-[#22C55E]/[0.07] p-4">
           <div className="text-[14px] font-semibold text-[#4ade80]">{t('reached.title')}</div>
           <div className="mt-0.5 text-[12px] text-white/55">{t('reached.body')}</div>

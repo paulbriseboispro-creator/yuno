@@ -3,6 +3,7 @@
  * QR, commandes, consos, invités entrés (un QR par personne), client, moment ; addition et « Réglé, libérer » ; table
  * libre ; table bloquée ; client attendu ou à l'entrée.
  */
+import { guestKey } from './plural';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight, BellRing, Check, CircleSlash, Clock, Info, Lock, Phone, Receipt, RefreshCw, RotateCcw, Smartphone, Star, UserPlus, Users, Wine,
@@ -335,7 +336,7 @@ function Footer({ r }: { r: VipReservation }) {
     if (stage === 'arrived' || stage === 'placed' || stage === 'to_place') return (
       <>
         {r.assigned_table_id
-          ? <button type="button" className="vs-btn red" onClick={() => a.install(r)}><Check className="h-[18px] w-[18px]" />{s.tx('vip.server.act.installAt', { table })}</button>
+          ? <button type="button" className="vs-btn red" onClick={() => a.install(r)}><Check className="h-[18px] w-[18px]" />{s.tx(guestKey('vip.server.act.installAt', r.guest_count), { table })}</button>
           : <button type="button" className="vs-btn red" onClick={() => a.otherTable(r)}>{s.t('vip.server.act.chooseTable')}</button>}
         <div className="vs-acts">
           <button type="button" className="vs-ac" onClick={() => a.otherTable(r)}><ArrowLeftRight className="h-[18px] w-[18px]" />{s.t('vip.server.act.otherTable')}</button>

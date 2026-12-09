@@ -4,7 +4,7 @@
  * Gestes : `vipGesture` ajoute un identifiant d'envoi (rejouable : même id = même réponse, rien fait deux fois).
  */
 import { supabase } from '@/integrations/supabase/client';
-import type { VipAddResult, VipBrief, VipCategory, VipCombineResult, VipEventHost, VipInstallResult, VipMoment, VipPaymentMethod, VipSaleResult } from './types';
+import type { VipAddResult, VipBrief, VipCategory, VipCombineResult, VipEventHost, VipInstallResult, VipMoment, VipPaymentMethod, VipSaleResult, VipTableBalance } from './types';
 
 type RpcResult = { data: unknown; error: { message: string; code?: string } | null };
 type RpcBuilder = PromiseLike<RpcResult> & { setHeader?: (name: string, value: string) => RpcBuilder };
@@ -45,7 +45,7 @@ const KNOWN = new Set([
   'vip_category_has_tables', 'vip_category_invalid', 'request_id_reused', 'table_is_main', 'email_required', 'vip_moment_not_found', 'vip_sale_empty', 'network',
   'vip_rates_invalid', 'vip_category_not_found', 'vip_brief_invalid', 'order_not_found', 'request_not_found', 'request_id_required',
   'vip_saved_plan_not_found', 'vip_saved_plan_scope', 'vip_scope_required', 'vip_sections_invalid', 'vip_walkin_invalid',
-  'vip_order_invalid', 'invalid_status', 'invalid_action',
+  'vip_order_invalid', 'invalid_status', 'invalid_action', 'vip_minimum_invalid',
 ]);
 
 /** « orders_open:2 » → {code: orders_open, detail: 2} ; message inconnu → generic. Pur, testé. */
@@ -94,7 +94,7 @@ export function vipGesture<T = Record<string, unknown>>(fn: VipGestureName, args
 export type VipGestureName =
   | 'vip_install_table' | 'vip_mark_arrived' | 'vip_mark_no_show' | 'vip_finish_table' | 'vip_reopen_table'
   | 'vip_regenerate_table_code' | 'vip_open_walkin' | 'vip_take_order' | 'vip_accept_order' | 'vip_refuse_order'
-  | 'vip_cancel_order' | 'vip_deliver_order' | 'vip_update_request' | 'vip_set_extra_table' | 'vip_add_reservation' | 'vip_save_moment' | 'vip_set_moment_status' | 'vip_record_sale';
+  | 'vip_cancel_order' | 'vip_deliver_order' | 'vip_update_request' | 'vip_set_extra_table' | 'vip_add_reservation' | 'vip_save_moment' | 'vip_set_moment_status' | 'vip_record_sale' | 'vip_set_reservation_minimum';
 
 /** Raccourcis typés des gestes les plus courants (arguments = ceux des RPC, préfixe p_). */
 export const vipGestures = {
@@ -105,6 +105,9 @@ export const vipGestures = {
     }, requestId),
   arrived: (reservationId: string, requestId?: string) => vipGesture('vip_mark_arrived', { p_reservation_id: reservationId }, requestId),
   noShow: (reservationId: string, requestId?: string) => vipGesture('vip_mark_no_show', { p_reservation_id: reservationId }, requestId),
+  /** Minimum d'une réservation : NULL = règle normale, 0 = levé, > 0 = ce minimum (qui voit l'argent, 20270107100000). */
+  setMinimum: (reservationId: string, minimum: number | null, requestId?: string) =>
+    vipGesture<{ commitment: number; minimum_override: number | null; balance: VipTableBalance }>('vip_set_reservation_minimum', { p_reservation_id: reservationId, p_minimum: minimum }, requestId),
   finish: (reservationId: string, force = false, requestId?: string) => vipGesture('vip_finish_table', { p_reservation_id: reservationId, p_force: force }, requestId),
   reopen: (reservationId: string, requestId?: string) => vipGesture<{ code: string }>('vip_reopen_table', { p_reservation_id: reservationId }, requestId),
   newCode: (reservationId: string, requestId?: string) => vipGesture<{ code: string }>('vip_regenerate_table_code', { p_reservation_id: reservationId }, requestId),

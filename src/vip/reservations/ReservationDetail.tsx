@@ -20,6 +20,7 @@ import type { PlanTable, VipActivity, VipOrder, VipReservation } from '../lib/ty
 import { cancelReservation, markArrived, markNoShow, placeOnArrival, uncombineTable } from './actions';
 import { isPlacementRequest, resaActions, type CategoryPrice } from './rules';
 import { useReservationGuests } from './useReservationsData';
+import { MoneyGestures } from './MoneyGestures';
 import { Btn, SectionTitle, TableBadge } from './ui';
 import { AMBER, BLUE, BORDER, CARD, ink, useClock, useMoney, STAGE_DOT } from './tokens';
 
@@ -144,6 +145,8 @@ export function ReservationDetail(p: Props) {
           )}
           {r.consumed > 0 && <p className="text-[12.5px]" style={{ color: ink(0.6) }}>{t('vip.reservations.consumed').replace('{amount}', money(r.consumed))}</p>}
           <TableCreditNotes reservationId={r.id} />
+          <MoneyGestures r={r} detail={detail} moneyVisible={p.moneyVisible} name={name} people={people} label={label}
+            onDone={(msg) => afterGesture(msg)} />
         </div>
       )}
 

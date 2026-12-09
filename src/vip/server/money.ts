@@ -6,7 +6,7 @@ import type { VipOrder, VipOrderItem, VipReservation } from '../lib/types';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-type Money = Pick<VipReservation, 'minimum_spend' | 'total_price' | 'consumed'> & Pick<Partial<VipReservation>, 'balance'>;
+type Money = Pick<VipReservation, 'minimum_spend' | 'total_price' | 'consumed'> & Pick<Partial<VipReservation>, 'balance' | 'commitment'>;
 
 /**
  * Le compte ne voit pas l'argent de la soirée (`money_visible` faux, 20270106100000) : la base rend NULL à la place de
@@ -22,8 +22,12 @@ export function orderTotal(o: Pick<VipOrder, 'total_amount' | 'items'>): number 
   return o.total_amount != null ? Number(o.total_amount) || 0 : linesTotal(o.items);
 }
 
-/** Minimum de la table : `minimum_spend`, sinon le prix de la formule (règle du crédit D-S7). */
-export function tableMinimum(r: Pick<VipReservation, 'minimum_spend' | 'total_price'>): number {
+/**
+ * Minimum de la table : l'engagement rendu par la base quand elle le rend (règle unique, minimum levé = 0 ou modifié
+ * compris, 20270107100000), sinon `minimum_spend`, sinon le prix de la formule (règle du crédit D-S7).
+ */
+export function tableMinimum(r: Pick<VipReservation, 'minimum_spend' | 'total_price'> & Pick<Partial<VipReservation>, 'commitment'>): number {
+  if (r.commitment !== null && r.commitment !== undefined) return Math.max(0, Number(r.commitment) || 0);
   const m = Number(r.minimum_spend) || 0;
   return m > 0 ? m : Number(r.total_price) || 0;
 }
@@ -107,7 +111,8 @@ export function addition(r: Money & Pick<VipReservation, 'deposit' | 'payment_mo
   const consumed = round2(Number(r.consumed) || 0);
   const formula = round2(Number(r.total_price) || 0);
   const minimum = tableMinimum(r);
-  const gross = round2(Math.max(consumed, formula));
+  // Avec l'engagement de la base, ce qu'on doit est max(consommé, engagement) (minimum levé : le consommé seul).
+  const gross = round2(Math.max(consumed, r.commitment !== null && r.commitment !== undefined ? minimum : formula));
   const deposit = knownDeposit(r);
   return {
     consumed, formula, minimum,

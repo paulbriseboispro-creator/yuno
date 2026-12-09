@@ -3,6 +3,7 @@
  * dessus de chaque ligne, une phrase qui se comprend seule), la nuit en chiffres, à venir. Avant l'ouverture : ce qu'il
  * reste à préparer.
  */
+import { guestKey } from './plural';
 import { useMemo, type ReactNode } from 'react';
 import { BellRing, CalendarClock, ChevronRight, Clock, DoorOpen, Receipt, Search, Star, Wine } from 'lucide-react';
 import { reservationStage } from '../lib/states';
@@ -92,7 +93,7 @@ function NowCard({ item, now }: { item: TodoItem; now: number }) {
       title = s.tx('vip.server.now.arrival', { name: s.name(r) });
       sub = [r.assigned_table_id ? s.tx('vip.server.now.yourTable', { table }) : s.t('vip.server.now.noTable'), cat?.name, s.tx('vip.server.pers', { n: r.guest_count ?? 1 }), s.tx('vip.server.atDoorSince', { n: mins })].filter(Boolean).join(' · ');
       actions = r.assigned_table_id
-        ? <><button type="button" className="vs-btn red" style={{ flex: 1.6 }} onClick={() => a.install(r)}>{s.tx('vip.server.act.installAt', { table })}</button>
+        ? <><button type="button" className="vs-btn red" style={{ flex: 1.6 }} onClick={() => a.install(r)}>{s.tx(guestKey('vip.server.act.installAt', r.guest_count), { table })}</button>
           <button type="button" className="vs-btn gh" style={{ flex: 1 }} onClick={() => a.otherTable(r)}>{s.t('vip.server.act.otherTable')}</button></>
         : <button type="button" className="vs-btn red" onClick={() => a.otherTable(r)}>{s.t('vip.server.act.chooseTable')}</button>;
       break;

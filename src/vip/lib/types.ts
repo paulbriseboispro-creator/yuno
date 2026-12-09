@@ -179,6 +179,9 @@ export interface VipReservation {
   placement_adjustment_amount?: number | null;
   /** Engagement = prix de la table + différence à régler sur place (vip_tonight, 20270105100000). NULL sans droit d'argent. */
   commitment?: number | null;
+  /** Minimum choisi par l'équipe (0 = levé, NULL = règle normale) et engagement normal, pour qui voit l'argent (20270107100000). */
+  minimum_override?: number | null;
+  commitment_default?: number | null;
   /** Ce que tout le service voit d'une table, sans le chiffre d'affaires (20270106100000). */
   balance?: VipTableBalance;
   checked_in_at: string | null;
@@ -302,12 +305,14 @@ export interface VipFigures {
 /**
  * Balance d'une table, lisible par tout le service (D-S6) : jamais négatif.
  * included_left = engagement − consommé (NULL sans engagement) ; minimum_reached (NULL sans engagement) ;
- * bill_due = à régler sur place = max(consommé, engagement) − payé en ligne.
+ * bill_due = à régler sur place = max(consommé, engagement) − payé en ligne net (acompte − remboursé, 20270107100000).
+ * minimum_lifted = l'équipe a levé le minimum (absent avant 20270107100000).
  */
 export interface VipTableBalance {
   included_left: number | null;
   minimum_reached: boolean | null;
   bill_due: number;
+  minimum_lifted?: boolean;
 }
 
 /** Consigne du soir : celle de la soirée, sinon celle du club pour la nuit de la soirée. */

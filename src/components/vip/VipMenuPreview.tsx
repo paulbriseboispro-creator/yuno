@@ -93,6 +93,8 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
   });
   const catLabel = (c: string) => { const l = CAT_LABEL[c]; return l ? tt(l[0], l[1], l[2]) : c; };
   const fmt = (n: number) => (n % 1 === 0 ? `${n}€` : `${n.toFixed(2)}€`);
+  // Un article à 0 € ne montre jamais « 0 € » : il est inclus (décision du 10/12, même règle que la page QR).
+  const priceText = (n: number) => (Number(n) === 0 ? tt('Inclus', 'Included', 'Incluido') : fmt(n));
 
   const bump = (id: string, delta: number) => setQty(prev => bumpBottleQty(prev, id, delta));
   const removeItem = (id: string) => {
@@ -131,7 +133,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
   // Contrôle de droite en mode texte : stepper (pré-commande) ou prix / inclus / sur place
   const rowControl = (it: MenuItem) => (preorderMode && !isIncluded(it)) ? (
     <span className="flex-none flex items-center gap-2">
-      <span className="text-[12px] tabular-nums text-white/70 w-14 text-right">{fmt(priceOf(it))}</span>
+      <span className="text-[12px] tabular-nums text-white/70 w-14 text-right">{priceText(priceOf(it))}</span>
       {stepperFor(it)}
     </span>
   ) : (
@@ -139,7 +141,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
       {isIncluded(it)
         ? <span className="font-mono uppercase text-[9px] font-bold tracking-[0.08em] text-primary">{tt('Inclus', 'Included', 'Incluido')}</span>
         : showPrices
-          ? <span className="text-white/70">{fmt(priceOf(it))}</span>
+          ? <span className="text-white/70">{priceText(priceOf(it))}</span>
           : <span className="text-white/30 font-mono text-[10px] tracking-[0.06em]">{tt('sur place', 'in venue', 'en el local')}</span>}
     </span>
   );
@@ -188,7 +190,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
       <div className="min-w-0 flex-1">
         <div className="text-[13px] text-white/90 font-medium truncate">{it.name}</div>
         <div className="text-[11px] tabular-nums text-white/45">
-          {fmt(priceOf(it))} × {qty[it.id]} = <span className="text-white/75">{fmt(priceOf(it) * (qty[it.id] || 0))}</span>
+          {priceOf(it) === 0 ? <>{priceText(0)} × {qty[it.id]}</> : <>{fmt(priceOf(it))} × {qty[it.id]} = <span className="text-white/75">{fmt(priceOf(it) * (qty[it.id] || 0))}</span></>}
         </div>
       </div>
       {stepperFor(it)}
@@ -285,7 +287,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
                           <div className="flex items-center justify-between mt-2 gap-2">
                             {isIncluded(it)
                               ? <span className="font-mono uppercase text-[9px] font-bold tracking-[0.08em] text-primary">{tt('Inclus', 'Included', 'Incluido')}</span>
-                              : <span className="text-[13px] tabular-nums text-white/80">{fmt(priceOf(it))}</span>}
+                              : <span className="text-[13px] tabular-nums text-white/80">{priceText(priceOf(it))}</span>}
                             {preorderMode && !isIncluded(it) && stepperFor(it)}
                           </div>
                         </div>
