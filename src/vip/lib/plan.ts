@@ -131,3 +131,27 @@ export function planBounds(plan: PlanV2, margin = 16): { x: number; y: number; w
 export function tableCenter(t: Pick<PlanTable, 'x' | 'y' | 'width' | 'height'>): { x: number; y: number } {
   return { x: t.x + t.width / 2, y: t.y + t.height / 2 };
 }
+
+/**
+ * Taille du texte d'un élément (« VESTIAIRE », « ESCALIER ») qui tient dans sa boîte : au plus 42 % de la hauteur et
+ * 14, et assez petite pour que le mot entier tienne dans 88 % de la largeur (capitales grasses ≈ 0,62 em + 0,12 em
+ * d'espacement). Jamais sous 4. Pur, testé.
+ */
+export function elementLabelSize(label: string, width: number, height: number): number {
+  const n = Math.max(1, [...label].length);
+  const byHeight = Math.min(height * 0.42, 14);
+  const byWidth = (width * 0.88) / (n * 0.74);
+  return Math.max(4, Math.min(byHeight, byWidth));
+}
+
+/** Ce que le client peut faire d'une table. Pur, testé. */
+export function clientTableAction(
+  table: Pick<PlanTable, 'id' | 'zoneId' | 'packId' | 'capacity' | 'maxExtraPersons' | 'blocked'>,
+  ctx: { unavailable: ReadonlySet<string>; primaryZoneId?: string; packId?: string; packNames?: Record<string, string>; guestCount?: number },
+): 'none' | 'select' | 'upsell' | 'too_small' {
+  if (table.blocked || ctx.unavailable.has(table.id)) return 'none';
+  if (ctx.guestCount && ctx.guestCount > (table.capacity || 99) + (table.maxExtraPersons || 0)) return 'too_small';
+  if (ctx.packId && table.packId && table.packId !== ctx.packId && ctx.packNames?.[table.packId]) return 'upsell';
+  if (ctx.primaryZoneId && table.zoneId && table.zoneId !== ctx.primaryZoneId) return 'upsell';
+  return 'select';
+}

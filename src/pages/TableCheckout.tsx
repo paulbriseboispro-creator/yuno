@@ -26,7 +26,7 @@ import {
   useMarketingConsent, usePlatformMarketingConsent,
   recordConsentGrant, recordPlatformConsentGrant, marketingConsentWording,
 } from '@/hooks/useMarketingConsent';
-import { ClientFloorPlanPicker } from '@/components/vip/ClientFloorPlanPicker';
+import { ClientVipPlanPicker } from '@/components/vip/ClientVipPlanPicker';
 import { VipMenuPreview, type PreorderSelection } from '@/components/vip/VipMenuPreview';
 import { toPreorderPayload } from '@/lib/tableBottles';
 import { VipTableWaitlistDialog } from '@/components/vip/VipTableWaitlistDialog';
@@ -1282,7 +1282,7 @@ export default function TableCheckout() {
                         </button>
                       </div>
                     ) : (
-                      <ClientFloorPlanPicker
+                      <ClientVipPlanPicker
                         eventId={eventId}
                         floorPlan={floorPlan}
                         unavailableTableIds={unavailableTableIds}

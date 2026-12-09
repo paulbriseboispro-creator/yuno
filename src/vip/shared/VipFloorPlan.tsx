@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { isRoundShape, planBounds, tableCenter, tableNumber, toPlanV2 } from '../lib/plan';
+import { elementLabelSize, isRoundShape, planBounds, tableCenter, tableNumber, toPlanV2 } from '../lib/plan';
 import { isExtraTableOf, isLiveReservation, reservationNeedsAttention, reservationAtTable, tableColors, tableState, VIP_STATE_COLORS, type TableState } from '../lib/states';
 import type { PlanTable, PlanV2, VipOrder, VipRequest, VipReservation } from '../lib/types';
 
@@ -28,6 +28,16 @@ export interface VipFloorPlanProps {
   requests?: Pick<VipRequest, 'reservation_id' | 'status'>[];
   /** Tables bloquées pour la soirée (vip_table_blocks). */
   blockedIds?: Iterable<string>;
+  /**
+   * Tables prises vues d'un CLIENT (page publique : il n'a pas les réservations) : dessinées « prise » (comme réservée),
+   * jamais cliquables.
+   */
+  takenIds?: Iterable<string>;
+  /**
+   * Mode « choisir » : tables cliquables sans être entourées (autre catégorie à proposer, table trop petite à expliquer),
+   * à demi estompées au lieu d'être effacées.
+   */
+  pickableIds?: Iterable<string>;
   /** Afficher le nom du client sous chaque table tenue (« Voir les noms »). */
   showNames?: boolean;
   /** Mode « choisir une table » : les tables de `highlightIds` sont entourées, les autres s'effacent. */
@@ -66,8 +76,9 @@ function fitView(plan: PlanV2, focusZones: ReadonlySet<string>, aspect: number):
 
 const ELEMENT_FILLED = new Set(['dj', 'stage']);
 
+
 export function VipFloorPlan({
-  layout, categories = [], reservations = [], orders = [], requests = [], blockedIds, showNames = false,
+  layout, categories = [], reservations = [], orders = [], requests = [], blockedIds, takenIds, pickableIds, showNames = false,
   mode = 'view', highlightIds, selectedId = null, onTableClick, focusZoneId = null, focusZoneIds = null, backgroundUrl = null,
   showBackground = false, interactive = true, height = '100%', className = '', overlay,
 }: VipFloorPlanProps) {
@@ -79,6 +90,8 @@ export function VipFloorPlan({
   const colorOf = useMemo(() => new Map(categories.map((c) => [c.zone_id, c.color])), [categories]);
   const blocked = useMemo(() => new Set(blockedIds ?? []), [blockedIds]);
   const highlight = useMemo(() => new Set(highlightIds ?? []), [highlightIds]);
+  const taken = useMemo(() => new Set(takenIds ?? []), [takenIds]);
+  const pickable = useMemo(() => new Set(pickableIds ?? []), [pickableIds]);
   const ctx = useMemo(() => ({ reservations, blockedIds: blocked }), [reservations, blocked]);
   const links = useMemo(() => {
     const byId = new Map(plan.tables.map((tb) => [tb.id, tb]));
@@ -246,10 +259,8 @@ export function VipFloorPlan({
             opacity={plan.background?.opacity ?? 0.35} preserveAspectRatio="xMidYMid meet" />
         )}
 
-        {plan.zoneAreas.map((a) => (
-          <rect key={a.id} x={a.x} y={a.y} width={a.width} height={a.height} rx={a.borderRadius ?? 0}
-            fill={colorOf.get(a.zoneId) ?? '#ffffff'} fillOpacity={Math.min(a.fillOpacity ?? 0.05, 0.12)} />
-        ))}
+        {/* Les rectangles de zone v1 (zoneAreas) ne sont plus dessinés : l'éditeur ne les montre plus, le client ne doit
+            pas voir ce que le pro ne voit pas. La catégorie se lit à la couleur des tables. */}
 
         {plan.walls.map((w) => (
           <polyline key={w.id} points={w.points.map(([x, y]) => `${x},${y}`).join(' ')} fill="none"
@@ -260,13 +271,16 @@ export function VipFloorPlan({
           const filled = ELEMENT_FILLED.has(el.kind);
           const cx = el.x + el.width / 2;
           const cy = el.y + el.height / 2;
-          const label = (el.label || el.kind).toUpperCase();
+          const kindKey = `vip.plan.el.${el.kind}`;
+          const kindText = t(kindKey);
+          const label = (el.label || (kindText !== kindKey ? kindText : el.kind)).toUpperCase();
+          const fontSize = elementLabelSize(label, el.width, el.height);
           return (
             <g key={el.id} transform={el.rotation ? `rotate(${el.rotation} ${cx} ${cy})` : undefined}>
               <rect x={el.x} y={el.y} width={el.width} height={el.height} rx={3}
                 fill={filled ? '#EDEDED' : 'rgba(255,255,255,0.03)'} stroke={filled ? 'none' : '#71717A'} strokeWidth={1.5} />
               <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central"
-                fontSize={Math.max(6, Math.min(el.height * 0.42, 14))} fontWeight={700} letterSpacing="0.12em"
+                fontSize={fontSize} fontWeight={700} letterSpacing="0.12em"
                 fill={filled ? '#0A0A0A' : '#A1A1AA'}>{label}</text>
             </g>
           );
@@ -285,7 +299,8 @@ export function VipFloorPlan({
         ))}
 
         {tables.map((tb) => {
-          const state = tableState(tb, ctx);
+          const base = tableState(tb, ctx);
+          const state: TableState = base === 'free' && taken.has(tb.id) ? 'reserved' : base;
           const catColor = colorOf.get(tb.zoneId ?? '') ?? tb.zoneColor ?? '#A1A1AA';
           const col = tableColors(state, catColor);
           const res = reservationAtTable(tb.id, reservations);
@@ -293,7 +308,8 @@ export function VipFloorPlan({
           const { x: cx, y: cy } = tableCenter(tb);
           const round = isRoundShape(tb.shape);
           const r = Math.min(tb.width, tb.height) / 2;
-          const dimmed = mode === 'pick' && !highlight.has(tb.id) && tb.id !== selectedId;
+          const soft = mode === 'pick' && !highlight.has(tb.id) && tb.id !== selectedId && pickable.has(tb.id) && !taken.has(tb.id);
+          const dimmed = mode === 'pick' && !highlight.has(tb.id) && tb.id !== selectedId && !soft;
           const ring = (mode === 'pick' && highlight.has(tb.id)) || tb.id === selectedId;
           const num = tableNumber(tb);
           // Le nom se lit sous la table principale seulement ; le trait suffit à relier la voisine.
@@ -302,7 +318,7 @@ export function VipFloorPlan({
           const shapeProps = { fill: col.hatched ? `url(#${hatchId})` : col.fill, stroke: col.stroke, strokeWidth: state === 'free' ? 1.8 : 1 };
           const clickable = !!onTableClick && !dimmed;
           return (
-            <g key={tb.id} opacity={dimmed ? 0.3 : 1}
+            <g key={tb.id} opacity={dimmed ? 0.3 : soft ? 0.6 : 1}
               role={clickable ? 'button' : undefined}
               aria-label={t('vip.plan.tableAria').replace('{n}', num).replace('{state}', t(`vip.state.${state}`))}
               tabIndex={clickable ? 0 : undefined}

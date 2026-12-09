@@ -3,7 +3,8 @@ import { planBounds, tableNumber, toPlanV2, isRoundShape } from '../plan';
 import { isExtraTableOf, orderStage, reservationAtTable, reservationStage, tableState, reservationNeedsAttention, tableColors, VIP_STATE_COLORS } from '../states';
 import { groupReservations, includedLeft, neighborTables, onSiteDue, sortReservations, tablesThatFit, fitsWell } from '../rules';
 import { vipHref, vipLegacyHref, vipLegacyTarget, vipPageOf, consolePrefixOf } from '../routes';
-import { parseVipError } from '../rpc';
+import { parseVipError, vipSurfaceFor } from '../rpc';
+import { clientTableAction, elementLabelSize } from '../plan';
 import { defaultVipEvent } from '../hooks';
 import type { VipReservation } from '../types';
 
@@ -176,6 +177,10 @@ describe('routes', () => {
 describe('erreurs des RPC', () => {
   it('codes stables', () => {
     expect(parseVipError('orders_open:2')).toEqual({ code: 'orders_open', detail: '2' });
+    expect(parseVipError('vip_rates_invalid:price').code).toBe('vip_rates_invalid');
+    expect(parseVipError('vip_category_not_found').code).toBe('vip_category_not_found');
+    expect(parseVipError('vip_brief_invalid:length').code).toBe('vip_brief_invalid');
+    expect(parseVipError('vip_sections_invalid:zone').code).toBe('vip_sections_invalid');
     expect(parseVipError('order_state:served').code).toBe('order_state');
     expect(parseVipError('vip_category_invalid:deposit').code).toBe('vip_category_invalid');
     expect(parseVipError('TypeError: Failed to fetch').code).toBe('network');
@@ -240,5 +245,32 @@ describe('tables voisines', () => {
     expect(n[0].sameCategory).toBe(true);
     expect(neighborTables(resa({ id: 'x' }), tables, ctx)).toEqual([]);
     expect(neighborTables(g, tables, ctx, { limit: 1 })).toHaveLength(1);
+  });
+});
+
+describe('vipSurfaceFor', () => {
+  it('l\'app du serveur n\'envoie pas l\'en-tête Console', () => {
+    expect(vipSurfaceFor('/vip-host')).toBe('host');
+    expect(vipSurfaceFor('/vip-host/table/3')).toBe('host');
+    expect(vipSurfaceFor('/owner/vip/tonight')).toBe('console');
+    expect(vipSurfaceFor('/vip-hostess')).toBe('console');
+  });
+});
+
+describe('plan : texte des éléments et choix du client', () => {
+  it('« VESTIAIRE » tient dans une boîte étroite, un mot court garde sa taille', () => {
+    const s = elementLabelSize('VESTIAIRE', 60, 30);
+    expect(s * 0.74 * 9).toBeLessThanOrEqual(60 * 0.88 + 1e-9);
+    expect(elementLabelSize('DJ', 200, 30)).toBeCloseTo(12.6);
+    expect(elementLabelSize('ESCALIER', 4, 4)).toBe(4);
+  });
+  it('choix du client : prise, trop petite, autre catégorie, sa catégorie', () => {
+    const ctx = { unavailable: new Set(['t-taken']), primaryZoneId: 'floor', guestCount: 6 };
+    expect(clientTableAction({ id: 't-taken', zoneId: 'floor', capacity: 8 }, ctx)).toBe('none');
+    expect(clientTableAction({ id: 't-off', zoneId: 'floor', capacity: 8, blocked: true }, ctx)).toBe('none');
+    expect(clientTableAction({ id: 't-small', zoneId: 'floor', capacity: 4 }, ctx)).toBe('too_small');
+    expect(clientTableAction({ id: 't-vip', zoneId: 'vip', capacity: 8 }, ctx)).toBe('upsell');
+    expect(clientTableAction({ id: 't-ok', zoneId: 'floor', capacity: 4, maxExtraPersons: 2 }, ctx)).toBe('select');
+    expect(clientTableAction({ id: 't-pack', zoneId: 'floor', capacity: 8, packId: 'p2' }, { ...ctx, packId: 'p1', packNames: { p2: 'Magnum' } })).toBe('upsell');
   });
 });
