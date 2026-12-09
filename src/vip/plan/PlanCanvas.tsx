@@ -97,8 +97,10 @@ export const PlanCanvas = forwardRef<PlanCanvasHandle, PlanCanvasProps>(function
   const plan = doc.plan;
   const frame = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [aspect, setAspect] = useState(1.5);
-  const [measured, setMeasured] = useState(false);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const aspect = size ? size.w / size.h : 1.5;
+  const measured = !!size;
+  const prevSize = useRef<{ w: number; h: number } | null>(null);
   const [view, setView] = useState<View>(() => fitBox(planBounds(plan), 1.5));
   const [hover, setHover] = useState<Vec | null>(null);
   const [wallPts, setWallPts] = useState<Vec[]>([]);
@@ -116,21 +118,30 @@ export const PlanCanvas = forwardRef<PlanCanvasHandle, PlanCanvasProps>(function
     if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height: h } = entry.contentRect;
-      if (width > 0 && h > 0) { setAspect(width / h); setMeasured(true); }
+      if (width > 0 && h > 0) setSize((cur) => (cur && Math.abs(cur.w - width) < 0.5 && Math.abs(cur.h - h) < 0.5 ? cur : { w: width, h }));
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  // Les proportions de la vue suivent celles du cadre (même centre) : un pixel vaut la même chose en x et en y.
+  // Quand le cadre change de taille (panneau de réglages qui s'ouvre ou se ferme, fenêtre redimensionnée), la vue
+  // garde son CENTRE et son ZOOM : une unité du plan vaut toujours le même nombre de pixels, rien ne saute.
+  // Premier relevé : la vue prend seulement les proportions du cadre.
   useEffect(() => {
+    if (!size) return;
+    const prev = prevSize.current;
+    prevSize.current = size;
     setView((v) => {
-      const h = v.w / aspect;
-      if (Math.abs(h - v.h) < 0.01) return v;
-      const cy = v.y + v.h / 2;
-      return { x: v.x, y: cy - h / 2, w: v.w, h };
+      const cx = v.x + v.w / 2; const cy = v.y + v.h / 2;
+      if (!prev) {
+        const h = v.w / (size.w / size.h);
+        return Math.abs(h - v.h) < 0.01 ? v : { x: v.x, y: cy - h / 2, w: v.w, h };
+      }
+      const pxPerUnit = prev.w / v.w;
+      const w = size.w / pxPerUnit; const h = size.h / pxPerUnit;
+      return { x: cx - w / 2, y: cy - h / 2, w, h };
     });
-  }, [aspect]);
+  }, [size]);
 
   const fit = useCallback(() => {
     const b = planBounds(plan, 0);

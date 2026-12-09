@@ -32,7 +32,7 @@ import {
   checkPlan, fetchTargetPlan, imageSize, saveFloorPlan, setTableBlock, uploadPlanPhoto, useEventBlocks, useHeldReservations, useInvalidatePlan,
   PlanSaveError, type PlanTarget, type TargetPlan,
 } from './usePlanData';
-import { Btn, Kbd, SecLabel } from './ui';
+import { Btn, Kbd } from './ui';
 
 export interface SeriesConfig {
   categoryId: string;
@@ -348,6 +348,20 @@ export function PlanEditor(p: PlanEditorProps) {
 
   const savedIds = useMemo(() => new Set(base.doc.plan.tables.map((x) => x.id)), [base.doc.plan.tables]);
   const hasSelection = selection.length > 0;
+  // Bouton de souris / doigt appuyé sur le plan : le panneau attend qu'on relâche pour s'ouvrir.
+  const [pressing, setPressing] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  useEffect(() => {
+    if (!pressing) return;
+    const up = () => setPressing(false);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => { window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+  }, [pressing]);
+  useEffect(() => {
+    // Ouvrir ou fermer change la largeur du plan : jamais pendant un geste (lasso, glisser), seulement au relâchement.
+    if (!pressing) setPanelOpen(hasSelection);
+  }, [hasSelection, pressing]);
 
   const saveSummary = [
     { label: t('vip.plan.save.target'), value: p.targetLabel },
@@ -446,12 +460,13 @@ export function PlanEditor(p: PlanEditorProps) {
         </div>
       )}
 
-      {/* La colonne de droite est TOUJOURS là sur ordinateur : si elle n'apparaissait qu'avec une sélection,
-          le canevas rétrécirait au moment où l'on attrape une table et la table partirait loin du curseur. */}
-      <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)_300px]">
+      {/* Le panneau de réglages n'existe que s'il y a quelque chose à régler. Il s'ouvre au RELÂCHEMENT du clic
+          (jamais pendant qu'on fait glisser une table : le plan rétrécirait sous le curseur), et le plan garde son centre
+          et son zoom quand sa largeur change (PlanCanvas). */}
+      <div className={`grid gap-3 ${panelOpen ? 'lg:grid-cols-[290px_minmax(0,1fr)_300px]' : 'lg:grid-cols-[290px_minmax(0,1fr)]'}`}>
         <aside className="order-3 lg:order-1 lg:max-h-[calc(100dvh-250px)] lg:min-h-[560px] lg:overflow-y-auto lg:pr-1">{sidebar}</aside>
 
-        <div className="order-1 min-w-0 lg:order-2">
+        <div className="order-1 min-w-0 lg:order-2" onPointerDownCapture={() => setPressing(true)}>
           <PlanCanvas ref={canvas} doc={doc} selection={selection} tool={canvasTool} colorOf={colorOf} imageSize={imgSize} snapOn={snapOn}
             showBackground={showBg} flaggedIds={flagged} blockedIds={blockedIds} fullEditing={fullEditing}
             onSelect={setSelection} onPreview={previewDoc} onCommit={commitGesture} onCancelGesture={cancelGesture} onChange={change}
@@ -497,6 +512,7 @@ export function PlanEditor(p: PlanEditorProps) {
           </PlanCanvas>
           {fullEditing && (
             <p className="mt-2 hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] lg:flex" style={{ color: INK(0.45) }}>
+              {!hasSelection && <span>{t('vip.plan.insp.emptyHint')}</span>}
               <span><Hand className="mr-1 inline h-3 w-3" /><Kbd>{t('vip.plan.keys.space')}</Kbd> {t('vip.plan.keys.pan')}</span>
               <span><Kbd>⇧</Kbd> {t('vip.plan.keys.shift')}</span>
               <span><Kbd>⌥</Kbd> {t('vip.plan.keys.alt')}</span>
@@ -510,14 +526,11 @@ export function PlanEditor(p: PlanEditorProps) {
           )}
         </div>
 
-        <aside className={`order-2 rounded-[18px] p-4 lg:order-3 lg:max-h-[calc(100dvh-250px)] lg:min-h-[560px] lg:overflow-y-auto ${hasSelection ? '' : 'hidden lg:block'}`} style={{ background: SURFACE, border: `1px solid ${BORDER}` }}>
-          {hasSelection ? inspector : (
-            <div className="space-y-2 pt-1">
-              <SecLabel>{t('vip.plan.insp.emptyTitle')}</SecLabel>
-              <p className="text-[13px] leading-snug" style={{ color: INK(0.6) }}>{t('vip.plan.insp.emptyHint')}</p>
-            </div>
-          )}
-        </aside>
+        {panelOpen && (
+          <aside className="order-2 rounded-[18px] p-4 lg:order-3 lg:max-h-[calc(100dvh-250px)] lg:min-h-[560px] lg:overflow-y-auto" style={{ background: SURFACE, border: `1px solid ${BORDER}` }}>
+            {inspector}
+          </aside>
+        )}
       </div>
 
       {/* Pied : quel plan on modifie */}
