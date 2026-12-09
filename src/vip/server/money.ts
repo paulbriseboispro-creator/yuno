@@ -77,6 +77,14 @@ export function upgradeDifference(fromMinimum: number | null | undefined, toMini
   return round2((Number(toMinimum) || 0) - (Number(fromMinimum) || 0));
 }
 
+/**
+ * La table choisie est liée (plan) à une AUTRE formule que celle du client : la base exige un choix (D3,
+ * `vip_set_table_placement`) — surclassement offert ou différence à régler sur place. Miroir exact de la règle SQL.
+ */
+export function placementNeedsChoice(r: { pack_id: string | null }, table: { packId?: string | null }): boolean {
+  return !!r.pack_id && !!table.packId && table.packId !== r.pack_id;
+}
+
 /** « 1 380 € », sans centimes quand ils sont nuls. */
 export function euro(n: number | null | undefined, locale = 'fr-FR'): string {
   const v = Number(n) || 0;
