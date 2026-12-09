@@ -50,7 +50,7 @@ export function TablesTab() {
         <TableChip label={s.tableLabel(r.assigned_table_id)} state="seated" />
         <div className="mid">
           <div className="a">{s.name(r)}</div>
-          <div className="b">{s.tx('vip.server.guestsIn', { in: r.guests_in, total: r.guests_total || r.guest_count || 0 })}{att && <> · <span style={{ color: att.color }}>{att.text}</span></>}</div>
+          <div className="b">{s.entered(r)}{att && <> · <span style={{ color: att.color }}>{att.text}</span></>}</div>
           <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,.07)', marginTop: 7 }}>
             <div style={{ width: `${Math.round(g * 100)}%`, height: 3, borderRadius: 2, background: g >= 1 ? 'var(--vs-green)' : 'var(--vs-amber)' }} />
           </div>

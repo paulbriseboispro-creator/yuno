@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { vipRpc } from '../lib/rpc';
-import { GestureOutbox, type FlushReport, type QueueState } from './queue';
+import { EMPTY_QUEUE, GestureOutbox, type FlushReport, type QueueState } from './queue';
 
 const boxes = new Map<string, GestureOutbox>();
 
@@ -40,7 +40,7 @@ export function useOnline(): boolean {
 export function useOutbox(userId: string | null, onFlushed?: (r: FlushReport) => void) {
   const box = useMemo(() => (userId ? boxFor(userId) : null), [userId]);
   const subscribe = useCallback((cb: () => void) => (box ? box.subscribe(cb) : () => undefined), [box]);
-  const getSnapshot = useCallback((): QueueState => box?.snapshot ?? { pending: [], rejected: [] }, [box]);
+  const getSnapshot = useCallback((): QueueState => box?.snapshot ?? EMPTY_QUEUE, [box]);
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const online = useOnline();
 

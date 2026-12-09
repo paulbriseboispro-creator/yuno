@@ -74,7 +74,7 @@ function ResultRow({ r }: { r: VipReservation }) {
       <TableChip label={s.tableLabel(r.assigned_table_id) || '—'} state={state} />
       <div className="mid">
         <div className="a">{r.full_name || s.name(r)}</div>
-        <div className="b">{s.t(`vip.stage.${st}`)} · {s.tx('vip.server.guestsInShort', { n: `${r.guests_in}/${r.guests_total || r.guest_count || 0}` })}</div>
+        <div className="b">{s.t(`vip.stage.${st}`)} · {s.entered(r, true)}</div>
       </div>
     </button>
   );
@@ -151,7 +151,7 @@ export function ScanOverlay() {
               <div className="k">VIP · {s.tableLabel(hit.r.assigned_table_id) || s.t('vip.server.scan.noTable')}</div>
               <b className="text-[22px]">{hit.guestName || hit.r.full_name || s.name(hit.r)}</b>
               {hit.kind === 'guest' && hit.guestName && hit.guestName !== hit.r.full_name && <p className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{s.tx('vip.server.scan.guestOf', { name: s.name(hit.r) })}</p>}
-              <p className="vs-n text-[14px]">{s.tx('vip.server.guestsIn', { in: hit.r.guests_in, total: hit.r.guests_total || hit.r.guest_count || 0 })}</p>
+              <p className="vs-n text-[14px]">{s.entered(hit.r)}</p>
             </>
           )}
           <div className="vs-duo mt-3">

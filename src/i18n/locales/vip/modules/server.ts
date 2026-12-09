@@ -13,6 +13,7 @@ const dict: Record<string, Triple> = {
   'vip.server.guestsInShort': ['{n} in', '{n} entrés', '{n} dentro'],
   'vip.server.atDoorSince': ['at the door for {n} min', 'à la porte depuis {n} min', 'en la puerta hace {n} min'],
   'vip.server.min': ['{n} min', '{n} min', '{n} min'],
+  'vip.server.justNow': ['just now', 'à l\'instant', 'ahora mismo'],
   'vip.server.minAgo': ['{n} min ago', 'il y a {n} min', 'hace {n} min'],
   'vip.server.since': ['since {time}', 'depuis {time}', 'desde las {time}'],
   'vip.server.expected': ['Expected', 'Attendu', 'Esperado'],
@@ -127,6 +128,8 @@ const dict: Record<string, Triple> = {
   'vip.server.prep.rowPreorders': ['Pre-orders to get ready', 'Précommandes à préparer', 'Pedidos anticipados por preparar'],
   'vip.server.prep.rowMoments': ['Planned moments', 'Moments prévus', 'Momentos previstos'],
   'vip.server.prep.none': ['Everyone has a table', 'Tout le monde a sa table', 'Todos tienen mesa'],
+  'vip.server.prep.noPreorders': ['None tonight', 'Aucune ce soir', 'Ninguno esta noche'],
+  'vip.server.prep.noMoments': ['None planned', 'Aucun de prévu', 'Ninguno previsto'],
 
   // ── Barre des commandes en cours ──
   'vip.server.bar.title1': ['1 order in progress', '1 commande en cours', '1 pedido en curso'],
@@ -397,6 +400,7 @@ const dict: Record<string, Triple> = {
   'vip.server.review.unit': ['{price} each', '{price} l\'unité', '{price} la unidad'],
   'vip.server.review.addItem': ['Add an item', 'Ajouter un article', 'Añadir un artículo'],
   'vip.server.review.handled': ['A colleague already handled this order.', 'Un collègue a déjà traité cette commande.', 'Un compañero ya atendió este pedido.'],
+  'vip.server.review.acceptedElsewhere': ['A colleague accepted it: it\'s now to deliver.', 'Un collègue l\'a acceptée : elle est maintenant à livrer.', 'Un compañero lo aceptó: ahora está por entregar.'],
   'vip.server.review.gone': ['This order is no longer in the night.', 'Cette commande n\'est plus dans la soirée.', 'Este pedido ya no está en la noche.'],
   'vip.server.review.canClose': ['You can close: it stays in « To review ».', 'Tu peux fermer : elle reste dans « À relire ».', 'Puedes cerrar: sigue en « Por revisar ».'],
 

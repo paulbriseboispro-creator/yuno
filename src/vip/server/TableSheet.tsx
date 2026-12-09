@@ -91,10 +91,9 @@ function ReservationView({ r, seg: initialSeg }: { r: VipReservation; seg?: Seg 
   const moments = s.momentsOf(r.id);
   const chipState = stage === 'seated' ? 'seated' : stage === 'arrived' ? 'arrived' : stage === 'placed' ? 'reserved' : stage === 'to_place' ? 'none' : 'done';
   const since = r.checked_in_at ? a.clock(r.checked_in_at) : null;
-  const guests = `${r.guests_in}/${r.guests_total || r.guest_count || 0}`;
 
   let sub = '';
-  if (stage === 'seated') sub = [s.tx('vip.server.guestsInShort', { n: guests }), since ? s.tx('vip.server.since', { time: since }) : null, cat?.name].filter(Boolean).join(' · ');
+  if (stage === 'seated') sub = [s.entered(r, true), since ? s.tx('vip.server.since', { time: since }) : null, cat?.name].filter(Boolean).join(' · ');
   else if (stage === 'arrived') sub = [s.tx('vip.server.atDoorSince', { n: minutesSince(new Date(r.checked_in_at ?? r.entry_scanned_at ?? now).getTime(), now) }), s.tx('vip.server.pers', { n: r.guest_count ?? 1 })].join(' · ');
   else if (stage === 'placed' || stage === 'to_place') sub = [r.arrival_deadline ? s.tx('vip.server.expectedAt', { time: r.arrival_deadline }) : s.t('vip.server.expected'), s.tx('vip.server.pers', { n: r.guest_count ?? 1 }), cat?.name].filter(Boolean).join(' · ');
   else sub = s.t(`vip.stage.${stage}`);

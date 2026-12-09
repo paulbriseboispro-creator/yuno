@@ -61,10 +61,13 @@ function Shell() {
 
   return (
     <>
-      {s.tab === 'home' && <HomeTab />}
-      {s.tab === 'salle' && <SalleTab />}
-      {s.tab === 'orders' && <OrdersTab />}
-      {s.tab === 'tables' && <TablesTab />}
+      {s.tab === 'salle' ? <SalleTab /> : (
+        <div className="vs-page" key={s.tab}>
+          {s.tab === 'home' && <HomeTab />}
+          {s.tab === 'orders' && <OrdersTab />}
+          {s.tab === 'tables' && <TablesTab />}
+        </div>
+      )}
       <Nav />
       <TableSheet />
       <ReviewSheet />

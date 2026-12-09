@@ -161,6 +161,13 @@ function useServerState() {
     return categoryById.get(tb?.zoneId ?? r.zone_id ?? '') ?? null;
   }, [tableById, categoryById]);
   const name = useCallback((r: Pick<VipReservation, 'short_name' | 'full_name'> | null | undefined) => r?.short_name || r?.full_name || t('vip.server.guest'), [t]);
+  /** « 5/8 entrés » quand la réservation a un billet par personne ; sinon le nombre de personnes (un sans-réservation n'a
+   * pas de billets : « 0/4 entrés » serait faux). */
+  const entered = useCallback((r: Pick<VipReservation, 'guests_in' | 'guests_total' | 'guest_count'>, short = false) => (r.guests_total > 0
+    ? tx(short ? 'vip.server.guestsInShort' : 'vip.server.guestsIn', { in: r.guests_in, total: r.guests_total, n: `${r.guests_in}/${r.guests_total}` })
+    : tx('vip.server.pers', { n: r.guest_count ?? 1 })), [tx]);
+  /** « il y a 3 min », « à l'instant » sous une minute. */
+  const ago = useCallback((mins: number) => (mins < 1 ? t('vip.server.justNow') : tx('vip.server.minAgo', { n: mins })), [t, tx]);
   /** « Mes tables » : catégories réglées pour ce serveur ce soir (null = toute la salle). */
   const mySections = useMemo(() => (tonight?.my_sections && tonight.my_sections.length ? new Set(tonight.my_sections) : null), [tonight?.my_sections]);
 
@@ -227,7 +234,7 @@ function useServerState() {
     t, tx, language, night, tonight, events: night.events as ServerEvent[], event: night.event, menu: night.menu as ServerMenuItem[], moments: night.moments,
     online, queue: queue as QueueState, box, netBack, dismissRejected: (id: string) => box?.dismiss(id),
     plan, tableById, blockedIds, categories, categoryById, tableLabel, tableStateOf, reservationAt, resById, ordersOf, requestsOf,
-    codeOf, momentsOf, catOfRes, name, mySections,
+    codeOf, momentsOf, catOfRes, name, mySections, entered, ago,
     tab, setTab, sheet, setSheet, flow, setFlow, overlay, setOverlay, toast, setToast: setToastState, showToast, done, info, modal, setModal,
     act, openTable, buzz, confirm, ask: setConfirm, sound, setSound, vibrate, setVibrate,
   };

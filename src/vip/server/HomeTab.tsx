@@ -98,7 +98,7 @@ function NowCard({ item, now }: { item: TodoItem; now: number }) {
       break;
     case 'call':
       title = s.tx(item.request?.status === 'ack' ? 'vip.server.now.callAck' : 'vip.server.now.call', { table });
-      sub = [item.request?.client_first_name || s.name(r), s.t('vip.server.viaQr'), s.tx('vip.server.minAgo', { n: mins })].join(' · ');
+      sub = [item.request?.client_first_name || s.name(r), s.t('vip.server.viaQr'), s.ago(mins)].join(' · ');
       actions = <button type="button" className="vs-btn red" onClick={() => a.request(item.request!, r)}>{s.t(item.request?.status === 'ack' ? 'vip.server.act.done' : 'vip.server.act.going')}</button>;
       break;
     case 'order':
@@ -140,7 +140,7 @@ function TodoRow({ item, now }: { item: TodoItem; now: number }) {
   switch (item.type) {
     case 'arrival':
       title = s.tx('vip.server.row.arrival', { name: s.name(r) });
-      sub = [r.assigned_table_id ? s.tx('vip.server.now.yourTable', { table }) : s.t('vip.server.now.noTable'), s.tx('vip.server.pers', { n: r.guest_count ?? 1 }), s.tx('vip.server.minAgo', { n: mins })].join(' · ');
+      sub = [r.assigned_table_id ? s.tx('vip.server.now.yourTable', { table }) : s.t('vip.server.now.noTable'), s.tx('vip.server.pers', { n: r.guest_count ?? 1 }), s.ago(mins)].join(' · ');
       action = r.assigned_table_id ? { label: s.tx('vip.server.act.installShort', { table }), run: () => a.install(r) } : { label: s.t('vip.server.act.chooseTable'), run: () => a.otherTable(r) };
       break;
     case 'call':
@@ -277,8 +277,8 @@ function PrepHome({ now }: { now: number }) {
       <div className="vs-lab">{s.t('vip.server.prep.todo')}</div>
       <div className="vs-card">
         <PrepRow n={p.toPlace.length} title={s.t('vip.server.prep.rowToPlace')} sub={p.toPlace.slice(0, 3).map((r) => s.name(r)).join(', ') || s.t('vip.server.prep.none')} onClick={() => { s.setTab('tables'); }} />
-        <PrepRow n={p.preorders.length} title={s.t('vip.server.prep.rowPreorders')} sub={p.preorders.slice(0, 3).map((o) => s.tableLabel(s.resById.get(o.reservation_id)?.assigned_table_id)).join(', ') || s.t('vip.server.prep.none')} onClick={() => s.setTab('orders')} />
-        <PrepRow n={p.moments.length} title={s.t('vip.server.prep.rowMoments')} sub={p.moments.slice(0, 2).map((m) => `${s.name(s.resById.get(m.reservationId))} · ${a.clock(m.scheduledAt)}`).join(', ') || s.t('vip.server.prep.none')} onClick={() => { const m = p.moments[0]; if (m) s.openTable({ reservationId: m.reservationId }); }} />
+        <PrepRow n={p.preorders.length} title={s.t('vip.server.prep.rowPreorders')} sub={p.preorders.slice(0, 3).map((o) => s.tableLabel(s.resById.get(o.reservation_id)?.assigned_table_id)).join(', ') || s.t('vip.server.prep.noPreorders')} onClick={() => s.setTab('orders')} />
+        <PrepRow n={p.moments.length} title={s.t('vip.server.prep.rowMoments')} sub={p.moments.slice(0, 2).map((m) => `${s.name(s.resById.get(m.reservationId))} · ${a.clock(m.scheduledAt)}`).join(', ') || s.t('vip.server.prep.noMoments')} onClick={() => { const m = p.moments[0]; if (m) s.openTable({ reservationId: m.reservationId }); }} />
       </div>
     </div>
   );

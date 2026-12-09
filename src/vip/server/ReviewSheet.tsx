@@ -2,7 +2,7 @@
  * Relecture plein écran d'une commande (client par le QR, précommande) : modifier, accepter, refuser, avec l'effet sur
  * ce qui reste inclus. Une commande acceptée : « À livrer » (Livrée / Annuler).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { Check, Info, MessageSquare, Minus, Pencil, Plus, Smartphone, X } from 'lucide-react';
 import type { VipOrder } from '../lib/types';
 import { afterOrder, linesTotal } from './money';
@@ -42,6 +42,10 @@ function ReviewBody({ order }: { order: VipOrder }) {
   useEffect(() => { if (!edit) setLines(original); }, [original, edit]);
   // Traitée ailleurs pendant la relecture (un collègue) : l'écran le dit au lieu de laisser agir.
   const handledElsewhere = !review && !deliver;
+  // Ouverte « à relire » puis passée « à livrer » sans que cet écran l'ait acceptée : un collègue l'a fait. (Notre propre
+  // acceptation ferme la feuille.)
+  const openedToReview = useRef(review);
+  const acceptedElsewhere = openedToReview.current && deliver;
 
   const shown = edit ? lines : original;
   const total = linesTotal(shown);
@@ -73,7 +77,7 @@ function ReviewBody({ order }: { order: VipOrder }) {
             <div className="text-[22px] font-semibold">{s.name(r)}</div>
             <div className="mt-0.5 text-[13px]" style={{ color: 'var(--vs-t2)' }}>
               {cat && <><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: cat.color }} />{cat.name} · </>}
-              {s.tx('vip.server.guestsInShort', { n: `${r?.guests_in ?? 0}/${r?.guests_total || r?.guest_count || 0}` })}
+              {r ? s.entered(r, true) : ''}
             </div>
             {r && <div className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{s.tx('vip.server.review.consumed', { consumed: a.eur(r.consumed), credit: a.eur(r.total_price) })}</div>}
           </div>
@@ -82,6 +86,7 @@ function ReviewBody({ order }: { order: VipOrder }) {
           <Smartphone className="h-3.5 w-3.5" />{s.tx('vip.server.review.sentBy', { source: s.t(`vip.source.${order.source}`), time: a.clock(order.created_at) })}
         </div>
 
+        {acceptedElsewhere && <div className="vs-box amber"><div className="a"><Info className="h-4 w-4" />{s.t('vip.server.review.acceptedElsewhere')}</div></div>}
         {handledElsewhere && <div className="vs-box amber"><div className="a"><Info className="h-4 w-4" />{s.t('vip.server.review.handled')}</div></div>}
 
         {shown.map((l) => (
