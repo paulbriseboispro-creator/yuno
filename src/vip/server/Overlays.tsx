@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Scanner, type ScannedCode } from '@/lib/qrScanner';
 import { classifyCameraError } from '@/lib/cameraPermission';
 import { CameraPermissionNotice } from '@/components/pro/CameraPermissionNotice';
+import { tableNumber } from '../lib/plan';
 import { reservationStage } from '../lib/states';
 import type { VipReservation } from '../lib/types';
 import { useServer } from './ServerContext';
@@ -93,9 +94,9 @@ export function ScanOverlay() {
     const m = text.match(/\/q\/([A-Za-z0-9_-]+)/);
     if (m) {
       const { data } = await supabase.rpc('vip_qr_open' as never, { p_token: m[1] } as never);
-      const d = data as { ok?: boolean; event?: { id?: string } | null; table?: { label?: string } } | null;
+      const d = data as { ok?: boolean; event?: { id?: string } | null; table?: { label?: string; category?: string | null } } | null;
       if (d?.ok && d.event?.id === s.event?.id && d.table?.label) {
-        const tb = s.plan.tables.find((x) => s.tableLabel(x.id) === d.table!.label);
+        const tb = s.plan.tables.find((x) => tableNumber(x) === d.table!.label && (!d.table!.category || s.categoryById.get(x.zoneId ?? '')?.name === d.table!.category));
         if (tb) return { kind: 'table', tableId: tb.id };
       }
       return { kind: 'unknown' };

@@ -9,11 +9,12 @@ import { CheckCircle2, Clock3, Info } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { haptics } from '@/lib/haptics';
-import { tableNumber, toPlanV2 } from '../lib/plan';
+import { toPlanV2 } from '../lib/plan';
 import { newRequestId, VipRpcError } from '../lib/rpc';
 import { reservationAtTable, tableState, type TableState } from '../lib/states';
 import type { PlanTable, PlanV2, VipActivity, VipOrder, VipRequest, VipReservation, VipTonight } from '../lib/types';
 import { applyOptimistic, applyPending } from './overlay';
+import { serverTableLabels } from './labels';
 import { GestureRejected, type FlushReport, type Optimistic, type QueueState } from './queue';
 import { useOutbox } from './useOutbox';
 import { useServerNight, type ServerEvent, type ServerMenuItem } from './useServerNight';
@@ -143,11 +144,11 @@ function useServerState() {
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.zoneId, c])), [categories]);
 
   const ctx = useMemo(() => ({ reservations: tonight?.reservations ?? [], blockedIds }), [tonight?.reservations, blockedIds]);
+  const labels = useMemo(() => serverTableLabels(plan.tables, (z) => (z ? categoryById.get(z)?.name : null)), [plan.tables, categoryById]);
   const tableLabel = useCallback((tableId: string | null | undefined) => {
     if (!tableId) return '—';
-    const tb = tableById.get(tableId);
-    return tb ? tableNumber(tb) : '—';
-  }, [tableById]);
+    return labels.get(tableId) ?? '—';
+  }, [labels]);
   const tableStateOf = useCallback((tb: PlanTable): TableState => tableState(tb, ctx), [ctx]);
   const reservationAt = useCallback((tableId: string) => reservationAtTable(tableId, ctx.reservations), [ctx.reservations]);
   const resById = useMemo(() => new Map((tonight?.reservations ?? []).map((r) => [r.id, r])), [tonight?.reservations]);

@@ -234,3 +234,18 @@ describe('à faire', () => {
     expect(p.preorders).toHaveLength(1);
   });
 });
+
+describe('serverTableLabels', () => {
+  it('garde le numéro unique, préfixe un numéro répété par l\'initiale de sa catégorie', async () => {
+    const { serverTableLabels } = await import('../labels');
+    const cats: Record<string, string> = { g: 'Gold', s: 'Silver' };
+    const m = serverTableLabels([
+      { id: 'a', name: 'Table 1', zoneId: 'g' }, { id: 'b', name: 'Table 1', zoneId: 's' },
+      { id: 'c', number: '12', name: 'x', zoneId: 'g' }, { id: 'd', number: 'G2', name: 'x', zoneId: 'g' }, { id: 'e', number: 'G2', name: 'y', zoneId: 'g' },
+    ] as never, (z) => (z ? cats[z] : null));
+    expect(m.get('a')).toBe('G1');
+    expect(m.get('b')).toBe('S1');
+    expect(m.get('c')).toBe('12');
+    expect(m.get('d')).toBe('G2');
+  });
+});
