@@ -77,5 +77,30 @@ BEGIN
   SELECT count(*) INTO v_log FROM public.vip_activity WHERE reservation_id = v_res AND kind IN ('minimum_lifted', 'minimum_changed', 'minimum_reset');
   IF v_log <> 3 THEN RAISE EXCEPTION 'traces : % au lieu de 3', v_log; END IF;
 
+  -- 9. D-I6 : manager@womber.fr en « Service VIP » seul (lancer `create-manager-account.mjs --service` avant) :
+  --    lit Ce soir et la Vue d'ensemble, jamais l'argent, jamais la carte ni les gestes « tables ».
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', 'b165e6c1-af30-4e06-93fd-97048284730d', 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', 'b165e6c1-af30-4e06-93fd-97048284730d', true);
+  IF EXISTS (SELECT 1 FROM public.manager_permissions WHERE user_id = 'b165e6c1-af30-4e06-93fd-97048284730d' AND venue_id = 'womber'
+               AND can_manage_vip_service AND NOT can_manage_tables) THEN
+    t := public.vip_tonight(v_ev, 1);
+    IF (t->>'money_visible')::boolean THEN RAISE EXCEPTION 'manager service voit l''argent'; END IF;
+    PERFORM public.vip_overview('womber', NULL, 5);
+    PERFORM public.vip_event_hosts(v_ev);
+    BEGIN
+      PERFORM public.vip_menu_admin('womber', NULL);
+      RAISE EXCEPTION 'carte ouverte au manager service';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+      PERFORM public.vip_set_reservation_minimum(v_res, 10, gen_random_uuid());
+      RAISE EXCEPTION 'minimum ouvert au manager service';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    out := out || 'manager service OK | ';
+  ELSE
+    out := out || 'manager service NON TESTÉ (permissions) | ';
+  END IF;
+
   RAISE EXCEPTION 'SMOKE_OK %', out;
 END $$;

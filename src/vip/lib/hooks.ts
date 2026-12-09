@@ -25,6 +25,17 @@ export function useVipPagesAllowed(): Set<VipPage> {
   return useMemo(() => vipPagesAllowed(ctx.mode, manager ? { canManageTables: canTables } : null), [ctx.mode, manager, canTables]);
 }
 
+/**
+ * Ce compte voit-il les chiffres de vente (valeur « si tout est vendu », totaux par catégorie) ? Un manager sans finance
+ * ni analytique : non (même règle que _vip_sees_money côté base). Club et organisateur : oui. Les PRIX (tarifs, carte)
+ * restent visibles : il faut les voir pour les écrire.
+ */
+export function useVipSeesSales(): boolean {
+  const manager = useContext(ManagerVenueContext);
+  if (!manager) return true;
+  return manager.permissions.canViewFinance || manager.permissions.canViewAnalytics;
+}
+
 export function useVipScope(): VipScope {
   const ctx = useVenueContext();
   return useMemo(() => ({

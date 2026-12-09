@@ -276,13 +276,13 @@ describe('plan : texte des éléments et choix du client', () => {
 });
 
 describe('pages VIP ouvertes (D-I6)', () => {
-  it('manager « Service VIP » seul : ni Plan ni Tables et tarifs', () => {
+  it('manager « Service VIP » seul : ni Plan, ni Tables et tarifs, ni Carte', () => {
     const s = vipPagesAllowed('manager', { canManageTables: false });
     expect(s.has('plan')).toBe(false);
     expect(s.has('rates')).toBe(false);
     expect(s.has('reservations')).toBe(true);
     expect(s.has('tonight')).toBe(true);
-    expect(s.has('menu')).toBe(true);
+    expect(s.has('menu')).toBe(false);
   });
   it('manager tables, club, organisateur : les six', () => {
     expect(vipPagesAllowed('manager', { canManageTables: true }).size).toBe(6);

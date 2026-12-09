@@ -11,6 +11,9 @@
 --   4. Page QR : « Il vous reste X € inclus » suit la même balance (elle ignorait la différence D3 et ignorera un
 --      minimum levé ou modifié sinon).
 --   5. Compte démo manager (D-I3) : le CHECK des liens d'aperçu démo accepte la cible « manager ».
+--   6. D-I6 : un manager qui n'a que « Service VIP » (manager_permissions.can_manage_vip_service) travaille le service
+--      comme un hôte VIP : Vue d'ensemble, Ce soir, Réservations, équipe. Avant, AUCUNE porte VIP ne lisait ce droit
+--      (refus partout). Plan, Tables et tarifs et la carte restent aux droits « tables ».
 
 SET lock_timeout = '3s';
 
@@ -177,3 +180,36 @@ ALTER TABLE public.demo_preview_links DROP CONSTRAINT IF EXISTS demo_preview_lin
 ALTER TABLE public.demo_preview_links ADD CONSTRAINT demo_preview_links_target_account_check CHECK (target_account = ANY (ARRAY[
   'owner', 'organizer', 'bde', 'crm', 'promoter', 'agency', 'dj', 'affiliate', 'bouncer', 'barman', 'cloakroom', 'vip_host',
   'manager']));
+
+-- ── 8. Manager « Service VIP » seul (D-I6) : niveau hôte VIP ──────────────────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION public._vip_manager_runs_service(p_uid uuid, p_venue text)
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT p_uid IS NOT NULL AND p_venue IS NOT NULL AND EXISTS (
+    SELECT 1 FROM public.manager_permissions mp
+     WHERE mp.user_id = p_uid AND mp.venue_id = p_venue AND mp.can_manage_vip_service);
+$$;
+REVOKE ALL ON FUNCTION public._vip_manager_runs_service(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public._vip_manager_runs_service(uuid, text) TO service_role;
+
+-- Gestes et lectures du service (p_allow_vip_host) : le manager « Service VIP » du club, comme son hôte VIP.
+SELECT pg_temp.vip_patch('public._can_manage_table_reservation(uuid, uuid, uuid, boolean)'::regprocedure, ARRAY[
+  '    IF p_allow_vip_host AND public.has_role(p_uid, ''vip_host'') AND public.get_user_venue_id(p_uid) = v THEN',
+  '    IF p_allow_vip_host AND public._vip_manager_runs_service(p_uid, v) THEN
+      RETURN true;
+    END IF;
+    IF p_allow_vip_host AND public.has_role(p_uid, ''vip_host'') AND public.get_user_venue_id(p_uid) = v THEN']);
+
+-- Vue d'ensemble du club (lecture).
+SELECT pg_temp.vip_patch('public.vip_overview(text, uuid, integer)'::regprocedure, ARRAY[
+  'IF NOT ((p_venue_id IS NOT NULL AND public._vip_can_manage(v_uid, p_venue_id, NULL))',
+  'IF NOT ((p_venue_id IS NOT NULL AND (public._vip_can_manage(v_uid, p_venue_id, NULL) OR public._vip_manager_runs_service(v_uid, p_venue_id)))']);
+
+-- Équipe de la soirée (lecture, « Ce soir »).
+SELECT pg_temp.vip_patch('public.vip_event_hosts(uuid)'::regprocedure, ARRAY[
+  '          OR (v_club IS NOT NULL AND public._vip_can_manage(v_uid, v_club, NULL))) THEN',
+  '          OR (v_club IS NOT NULL AND public._vip_can_manage(v_uid, v_club, NULL))
+          OR (v_club IS NOT NULL AND public._vip_manager_runs_service(v_uid, v_club))) THEN']);

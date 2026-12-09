@@ -12,7 +12,7 @@ import { useUnsavedGuard } from '@/hooks/useUnsavedGuard';
 import { tableNumber } from '../lib/plan';
 import { VipRpcError } from '../lib/rpc';
 import type { PlanElementKind, VipCategory, VipScope } from '../lib/types';
-import type { VipEventOption } from '../lib/hooks';
+import { useVipSeesSales, type VipEventOption } from '../lib/hooks';
 import { VipConfirm } from '../shared/VipConfirm';
 import { PlanCanvas, type CanvasTool, type PlanCanvasHandle } from './PlanCanvas';
 import { PlanInspector } from './PlanInspector';
@@ -334,6 +334,7 @@ export function PlanEditor(p: PlanEditorProps) {
     return m;
   }, [doc.plan.tables]);
   const seats = doc.plan.tables.reduce((s, tb) => s + (tb.capacity ?? catById.get(tb.zoneId ?? '')?.capacity ?? 0), 0);
+  const seesSales = useVipSeesSales();
   const allSold = doc.plan.tables.reduce((s, tb) => s + (tb.blocked ? 0 : catById.get(tb.zoneId ?? '')?.price ?? 0), 0);
 
   const canvasTool: CanvasTool = tool.kind === 'tables'
@@ -431,9 +432,9 @@ export function PlanEditor(p: PlanEditorProps) {
         <Stat label={t('vip.plan.stat.seats')} value={String(seats)} />
         {p.categories.map((c) => (
           <Stat key={c.zone_id} label={c.name} color={c.color} value={String(countByZone.get(c.zone_id) ?? 0)}
-            small={`${t('vip.plan.stat.tablesWord')}${c.price != null ? ` · ${money((countByZone.get(c.zone_id) ?? 0) * c.price)}` : ''}`} />
+            small={`${t('vip.plan.stat.tablesWord')}${seesSales && c.price != null ? ` · ${money((countByZone.get(c.zone_id) ?? 0) * c.price)}` : ''}`} />
         ))}
-        <Stat label={t('vip.plan.stat.allSold')} value={money(allSold)} />
+        {seesSales && <Stat label={t('vip.plan.stat.allSold')} value={money(allSold)} />}
       </div>
 
       {conflict && (
