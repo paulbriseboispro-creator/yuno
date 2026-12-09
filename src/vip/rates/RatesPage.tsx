@@ -19,6 +19,7 @@ import { VipConfirm } from '../shared/VipConfirm';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CATEGORY_COLORS, CategoryCard } from './CategoryCard';
 import { EventsRates } from './EventsRates';
+import { CategoryOrder } from './CategoryOrder';
 import { useEventHasClub } from './useEventHost';
 import { VButton, VCard, VHeading } from './ui';
 
@@ -34,6 +35,8 @@ function RatesBody({ scope }: { scope: VipScope }) {
   const [eventId, setEventId] = useVipSelectedEvent(eventsQuery.data);
   const hasClub = useEventHasClub(eventId, orga);
   const cats = useVipCategories(scope, orga && !hasClub.data ? eventId : null);
+  // Soirée d'organisateur dans un club : les catégories du CLUB, en lecture (`read_only`, passe 4 du socle).
+  const clubCats = useVipCategories(scope, orga && hasClub.data ? eventId : null);
   const [adding, setAdding] = useState(false);
   const [copyFrom, setCopyFrom] = useState(false);
   const list = useMemo(() => (cats.data ?? []).filter((c) => c.is_active), [cats.data]);
@@ -45,6 +48,17 @@ function RatesBody({ scope }: { scope: VipScope }) {
         <VCard className="px-6 py-12 text-center">
           <h2 className="text-[16px] font-semibold" style={{ color: 'rgb(var(--ink)/0.95)' }}>{t('vip.rates.club.title')}</h2>
           <p className="mx-auto mt-1.5 max-w-md text-[13px]" style={{ color: 'rgb(var(--ink)/0.55)' }}>{t('vip.rates.club.body')}</p>
+          {(clubCats.data ?? []).filter((c) => c.is_active).length > 0 && (
+            <div className="mx-auto mt-5 flex max-w-lg flex-wrap justify-center gap-2">
+              {(clubCats.data ?? []).filter((c) => c.is_active).map((c) => (
+                <span key={c.zone_id} className="inline-flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px]" style={{ background: 'rgb(var(--ink)/0.05)', border: '1px solid rgb(var(--ink)/0.08)', color: 'rgb(var(--ink)/0.85)' }}>
+                  <span className="h-2 w-2 rounded-full" style={{ background: c.color ?? 'rgb(var(--ink)/0.4)' }} />
+                  <b className="font-semibold">{c.name}</b>
+                  <span style={{ color: 'rgb(var(--ink)/0.55)' }}>{c.price != null ? `${c.price} €` : ''} · {c.capacity}</span>
+                </span>
+              ))}
+            </div>
+          )}
         </VCard>
       </div>
     );
@@ -78,6 +92,7 @@ function RatesBody({ scope }: { scope: VipScope }) {
             <CategoryCard scope={scope} eventId={eventId} category={null} nextColor={CATEGORY_COLORS[list.length % CATEGORY_COLORS.length]} onDone={() => setAdding(false)} />
           )}
         </div>
+        <CategoryOrder scope={scope} eventId={eventId} categories={list} />
         <div className="flex flex-wrap gap-2">
           {!adding && <VButton small onClick={() => setAdding(true)}><Plus className="h-3.5 w-3.5" />{t('vip.rates.cats.new')}</VButton>}
           {orga && eventId && list.length === 0 && events.length > 1 && <VButton small onClick={() => setCopyFrom(true)}>{t('vip.rates.copy.button')}</VButton>}
