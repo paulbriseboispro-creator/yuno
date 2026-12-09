@@ -37,6 +37,8 @@ export interface VipFloorPlanProps {
   onTableClick?: (table: PlanTable, state: TableState) => void;
   /** Ne recadrer que sur une catégorie (raccourcis « Floor », « VIP »… de l'app du serveur). */
   focusZoneId?: string | null;
+  /** Recadrer sur plusieurs catégories (« Mes tables » du serveur) ; s'ajoute à `focusZoneId`. Vide = toute la salle. */
+  focusZoneIds?: Iterable<string> | null;
   backgroundUrl?: string | null;
   showBackground?: boolean;
   interactive?: boolean;
@@ -51,9 +53,11 @@ interface View { x: number; y: number; w: number; h: number }
 
 const MIN_ZOOM_W = 40;
 
-function fitView(plan: PlanV2, focusZoneId: string | null | undefined, aspect: number): View {
-  const scoped = focusZoneId ? { ...plan, tables: plan.tables.filter((t) => t.zoneId === focusZoneId), walls: [], elements: [], labels: [] } : plan;
-  const b = planBounds(scoped.tables.length || !focusZoneId ? scoped : plan, 24);
+function fitView(plan: PlanV2, focusZones: ReadonlySet<string>, aspect: number): View {
+  const focused = focusZones.size > 0;
+  const scoped = focused ? { ...plan, tables: plan.tables.filter((t) => !!t.zoneId && focusZones.has(t.zoneId)), walls: [], elements: [], labels: [] } : plan;
+  // Aucune table dans les catégories visées : toute la salle plutôt qu'un cadre vide.
+  const b = planBounds(scoped.tables.length || !focused ? scoped : plan, 24);
   // On garde les proportions du cadre : la boîte s'élargit dans le sens qui manque.
   let { x, y, width: w, height: h } = b;
   if (w / h > aspect) { const nh = w / aspect; y -= (nh - h) / 2; h = nh; } else { const nw = h * aspect; x -= (nw - w) / 2; w = nw; }
@@ -64,12 +68,14 @@ const ELEMENT_FILLED = new Set(['dj', 'stage']);
 
 export function VipFloorPlan({
   layout, categories = [], reservations = [], orders = [], requests = [], blockedIds, showNames = false,
-  mode = 'view', highlightIds, selectedId = null, onTableClick, focusZoneId = null, backgroundUrl = null,
+  mode = 'view', highlightIds, selectedId = null, onTableClick, focusZoneId = null, focusZoneIds = null, backgroundUrl = null,
   showBackground = false, interactive = true, height = '100%', className = '', overlay,
 }: VipFloorPlanProps) {
   const { t } = useLanguage();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const plan = useMemo(() => toPlanV2(layout), [layout]);
+  const focusKey = [...new Set([...(focusZoneIds ?? []), ...(focusZoneId ? [focusZoneId] : [])])].sort().join(',');
+  const focusZones = useMemo(() => new Set(focusKey ? focusKey.split(',') : []), [focusKey]);
   const colorOf = useMemo(() => new Map(categories.map((c) => [c.zone_id, c.color])), [categories]);
   const blocked = useMemo(() => new Set(blockedIds ?? []), [blockedIds]);
   const highlight = useMemo(() => new Set(highlightIds ?? []), [highlightIds]);
@@ -92,7 +98,7 @@ export function VipFloorPlan({
 
   const frame = useRef<HTMLDivElement>(null);
   const [aspect, setAspect] = useState(1.5);
-  const [view, setView] = useState<View>(() => fitView(plan, focusZoneId, 1.5));
+  const [view, setView] = useState<View>(() => fitView(plan, focusZones, 1.5));
   const fittedFor = useRef<string>('');
 
   // Le cadre change de taille → on garde le même centre, on adapte les proportions.
@@ -108,12 +114,12 @@ export function VipFloorPlan({
   }, []);
 
   // Recadrage quand le plan, la catégorie ciblée ou les proportions changent (pas à chaque relecture des données).
-  const fitKey = `${plan.tables.length}:${plan.walls.length}:${focusZoneId ?? ''}:${aspect.toFixed(2)}`;
+  const fitKey = `${plan.tables.length}:${plan.walls.length}:${focusKey}:${aspect.toFixed(2)}`;
   useEffect(() => {
     if (fittedFor.current === fitKey) return;
     fittedFor.current = fitKey;
-    setView(fitView(plan, focusZoneId, aspect));
-  }, [fitKey, plan, focusZoneId, aspect]);
+    setView(fitView(plan, focusZones, aspect));
+  }, [fitKey, plan, focusZones, aspect]);
 
   // ── Zoom et glisser ───────────────────────────────────────────────────────────────────────────
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -345,7 +351,7 @@ export function VipFloorPlan({
           {[
             { label: t('vip.plan.zoomIn'), icon: <Plus className="h-4 w-4" />, run: () => zoomAt(1.3) },
             { label: t('vip.plan.zoomOut'), icon: <Minus className="h-4 w-4" />, run: () => zoomAt(1 / 1.3) },
-            { label: t('vip.plan.fit'), icon: <Maximize2 className="h-3.5 w-3.5" />, run: () => setView(fitView(plan, focusZoneId, aspect)) },
+            { label: t('vip.plan.fit'), icon: <Maximize2 className="h-3.5 w-3.5" />, run: () => setView(fitView(plan, focusZones, aspect)) },
           ].map((b) => (
             <button key={b.label} type="button" aria-label={b.label} title={b.label} onClick={b.run}
               className="flex h-8 w-8 items-center justify-center rounded-full transition-colors"
