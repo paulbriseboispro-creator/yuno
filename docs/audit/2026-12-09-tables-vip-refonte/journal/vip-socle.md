@@ -117,3 +117,129 @@ porte » ; temps réel. `vip_table_requests` (appel / addition, ouvert → pris 
 `vip_overview` (Vue d'ensemble), `vip_tonight` (Ce soir), `vip_categories`, `vip_menu_admin` (carte + « commandée
 ce mois »). Montants = règles de `fees.ts` (acompte encaissé = payé en ligne, reste = à régler au club), rendus
 seulement à qui voit l'argent.
+
+---
+
+## Compte rendu du socle (09/12)
+
+**Aucun écart avec ce que Paul a validé à l'écran, rien d'infaisable trouvé.** Deux points à arbitrer plus bas
+(décisions D-S1 à D-S8), aucun ne bloque une session.
+
+### Ce qui est fait, commité sur `claude/vip-socle-fa0aa9` (rien d'appliqué, rien de poussé)
+
+- Migrations (ordre d'application) : `20270102100000_vip_categories_plan.sql`, `20270102110000_vip_service_gestures.sql`,
+  `20270102120000_vip_table_qr.sql`, `20270102130000_vip_reads.sql`. Toutes additives : aucune colonne retirée, aucun
+  statut retiré (seul `refused` ajouté aux commandes), aucune donnée réécrite.
+- Smoke rejouable `scripts/demo/smoke-vip-socle.sql` (bloc DO annulé par `SMOKE_OK`), joué en transaction annulée sur
+  la prod AVEC la migration S1 (`20270101100000`) devant : `SMOKE_OK catégories=ok tarifs=ok blocage=ok plan=ok
+  qr+carte+vue=ok vente_bloquée=refusée installer+rejeu+commande=ok isolation=ok client_qr=ok
+  relire+appel+libérer+walkin=ok fil=15 club=ok`. Le smoke S1 repasse aussi avec les quatre migrations derrière. Prod
+  relue après : intacte.
+- Front : bibliothèque `src/vip/lib`, composants `src/vip/shared`, section de langue `vip` (chargée à la demande),
+  groupe « VIP » dans les trois barres latérales + tuile du tableau de bord manager, six adresses × trois Consoles,
+  six coquilles. Tests : `src/vip/lib/__tests__/` (19). `npx vitest run` 2 517 verts, `npm run lint` 0 erreur,
+  `npm run build` OK, `tsc -p tsconfig.app.json` propre (vérifié par une sonde d'erreur volontaire).
+- Captures (`captures-socle/`, WebP, prises sur le front local branché à la prod avec les comptes démo) : Console
+  Club et Console Organisateur, six pages chacune, clair ET sombre, plus le club au téléphone (sombre). Le plan réel
+  du club s'affiche (`owner-plan-*`, `organizer-app-plan-*`), le sélecteur de soirée tombe sur la soirée du jour.
+  **Console Manager : pas de capture.** La démo n'a AUCUN compte manager : `review@womber.fr` et
+  `promo.chloe@womber.fr` ont des lignes `manager_permissions` mais seulement le rôle `client`, et `ManagerRoute`
+  exige le rôle `manager` + une session staff ; je n'ai pas ajouté de rôle à la démo. Les pages manager sont les
+  mêmes composants que celles du club (seule différence : la barre d'onglets `VipSubNav`, le manager n'ayant pas de
+  barre latérale), routes vérifiées par le typage. À capturer par vip-integration avec un compte manager démo.
+  Au téléphone, le titre de page est tronqué (« Ce … ») : c'est l'en-tête club existant (`OwnerHeader`, cinq icônes),
+  pareil sur toutes les pages club ; à traiter avec l'en-tête, pas dans le socle.
+
+### Ordre de mise en prod proposé
+
+1. Migration S1 `20270101100000_vip_host_event_scope.sql` (portée soirée du serveur).
+2. Les quatre migrations du socle, dans l'ordre ci-dessus, en UNE fenêtre (une seule recharge de schéma de l'API).
+   Avec `SET lock_timeout = '3s'` : `trg_vip_block_sale` se pose sur `table_reservations` (chemin d'achat).
+3. Le front (inoffensif seul : le groupe VIP n'apparaît qu'au super admin et à la démo tant que `VIP_REFONTE_LIVE`
+   est faux ; aucune ancienne adresse ne redirige).
+4. Aucune fonction edge à redéployer pour le socle (`create-table-checkout` lit déjà `custom_prices` ; la vente d'une
+   table bloquée est refusée par la base).
+
+### Prouvé / pas prouvé
+
+Prouvé en transaction annulée : catégories (création, modification, archivage, défaut de zone), tarifs par soirée,
+blocage et refus de vente de la table bloquée, enregistrement du plan avec conflit de version, QR (ouverture, code,
+commande client, appel, statut), gestes du serveur (installer, rejeu idempotent, commander, accepter, refuser,
+livrer, libérer avec garde commandes ouvertes, walk-in), fil d'activité, isolation entre deux soirées, droits club /
+organisateur / serveur d'organisateur / anonyme.
+
+Pas prouvé : un vrai paiement de table après la migration (le trigger de blocage ne touche que l'INSERT d'une
+réservation qui DEMANDE une table bloquée : à rejouer à 1 € après mise en prod, ce que la session vip-integration
+prévoit) ; le temps réel (`vip_activity`, `vip_table_requests` ajoutées à la publication) n'est vérifié qu'en lecture ;
+la page client du QR n'existe pas encore (session vip-qr-client).
+
+### Contrat pour les autres sessions
+
+Règles communes : une page ne touche que SON dossier (`src/vip/<page>/`) et SON module de langue
+(`src/i18n/locales/vip/modules/<page>.ts`, clés `vip.<page>.*`, triplets [EN, FR, ES]) ; elle commence par retirer
+`<VipSoonCard>` de sa coquille ; tout geste important passe par `<VipConfirm>` (feuille au téléphone, fenêtre au
+bureau) avec son récapitulatif ; toute écriture passe par `vipGesture(...)` / `vipRpc(...)` (`src/vip/lib/rpc.ts`) avec
+un `request_id` tiré UNE fois par geste (rejouable) ; erreurs lues par `parseVipError` (codes : `not_allowed`,
+`table_taken`, `table_unknown`, `reservation_not_active`, `order_state`, `orders_open`, `vip_plan_changed`, `network`,
+`generic`) ; états, couleurs, tri et « tables qui conviennent » viennent de `states.ts` / `rules.ts`, jamais réécrits ;
+le plan s'affiche par `<VipFloorPlan>` (lecture, mode choix `pickFor`, zoom / glisser), jamais un second dessin.
+Une règle qui manque se pose dans `src/vip/lib` avec son test, et se signale dans le journal de la session.
+
+Lectures partagées (`src/vip/lib/hooks.ts`) : `useVipScope`, `useVipEvents` / `useVipSelectedEvent` (`?event=`),
+`useVipOverview`, `useVipCategories`, `useVipMenuAdmin`, `useVipTonight` (temps réel + relecture 60 s, canal par
+instance), `useVipLivePlan`, `useVipZones`, `useVipInvalidate`.
+
+**vip-plan** (`src/vip/plan/`, page Plan de salle) — RPC : `vip_save_floor_plan(venue, event, layout, bg,
+expected_updated_at)` (conflit `vip_plan_changed`), `vip_plan_check(layout)` (contrôle avant enregistrement),
+`vip_save_saved_plan` / `vip_delete_saved_plan` / `vip_apply_saved_plan` (plans enregistrés), `vip_set_table_block`.
+Format : plan v2 (`toPlanV2` / `planToLayout`, `PLAN_LIMITS`), murs, éléments, étiquettes ; un lecteur v1 reste
+servi. À réutiliser : `VipFloorPlan` pour l'aperçu, `useVipLivePlan`. Manque : l'ÉDITEUR (glisser, poser, murs),
+à écrire dans son dossier ; la coquille montre déjà le plan réel en lecture.
+
+**vip-tarifs-carte** (`src/vip/rates/`, `src/vip/menu/`) — RPC : `vip_categories`, `vip_save_category` (prix =
+minimum, `deposit` | `full` | `on_site`, acompte), `vip_archive_category`, `vip_set_event_rates(event, percent,
+prices)` (écrit `event_table_settings.custom_prices`, déjà lu par le paiement), `vip_menu_admin`,
+`vip_set_menu_settings(venue, event, show_menu, preorder, qr_ordering)`, colonne `vip_menu_items.hidden_from_clients`.
+Hooks : `useVipCategories`, `useVipMenuAdmin`. Manque : écrans.
+
+**vip-reservations** (`src/vip/reservations/`) — lecture : `useVipTonight` (réservations de la soirée) ; règles
+`sortReservations`, `groupReservations`, `tablesThatFit`, `fitsWell`, `onSiteDue` ; gestes : `vip_install_table`
+(place / déplace, ajustement), `vip_mark_arrived`, `vip_mark_no_show`, `vip_open_walkin`. Placement D2/D3
+existant (`placement_status`) intouché. Manque : écrans, export (réutiliser `rosterBuilders.ts`).
+
+**vip-ce-soir** (`src/vip/tonight/`, et l'accueil `src/vip/home/`) — lectures `vip_tonight` (réservations,
+commandes, appels, sessions, fil, chiffres sous `_vip_sees_money`) et `vip_overview` ; gestes de service ci-dessous ;
+`vip_set_host_sections` (secteurs des serveurs). Manque : écrans, consigne du soir (D-S5).
+
+**vip-qr-client** (page publique, hors Console) — RPC anonymes : `vip_qr_open(token)`, `vip_qr_verify_code(token,
+code, device, first_name)` (3 erreurs / appareil, 12 / session), `vip_qr_order(client_token, items, first_name,
+note)` (statut `pending`, source `client_qr`, 1 / min / appareil, 12 / h), `vip_qr_request(client_token, kind)`,
+`vip_qr_status(client_token)` (crédit restant ou null). QR créés par `vip_table_qr_ensure(venue, event)`, un jeton par
+table. Commande au QR coupée par défaut (`venues|events.vip_qr_ordering_enabled`). Manque : la page publique,
+l'impression des QR. N'est pas le bar : pilier boissons toujours en pause.
+
+**vip-app-serveur** (app Yuno Pro, serveur VIP) — mêmes lectures (`useVipTonight` avec la portée soirée de S1,
+`get_my_vip_events`) ; gestes : `vip_install_table`, `vip_take_order`, `vip_accept_order`, `vip_refuse_order`,
+`vip_cancel_order`, `vip_deliver_order`, `vip_finish_table` (refuse si commandes ouvertes sauf `force`),
+`vip_reopen_table`, `vip_regenerate_table_code`, `vip_update_request`. `VipFloorPlan` et `VipConfirm` sont faits pour
+le doigt. Manque : écrans de l'app.
+
+### Décisions pour Paul
+
+- **D-S1** Plan en îlot sombre même en thème clair (comme le globe du Live View) : c'est ce qui est fait ; à confirmer.
+- **D-S2** Le staff peut-il installer un groupe sur une table BLOQUÉE ? Aujourd'hui oui (le blocage ne ferme que la
+  vente en ligne).
+- **D-S3** Blocage par soirée seulement (fait). Un blocage permanent du club n'existe pas.
+- **D-S4** QR des soirées d'un organisateur sans club : ses tables changent d'identifiant à chaque application d'une
+  salle enregistrée, donc les QR imprimés valent pour UNE soirée. À dire à l'écran ou à changer.
+- **D-S5** « Consigne du soir » : réutiliser `staff_briefs` (club seulement aujourd'hui) ou une table VIP propre.
+- **D-S6** Montants visibles du serveur : règle actuelle = ceux qui voient déjà l'argent de la soirée
+  (`_vip_sees_money`) ; le serveur voit le crédit restant, pas le CA.
+- **D-S7** Crédit d'une table = `total_price` de la réservation (minimum dépensé), consommé par les commandes livrées.
+- **D-S8** Commande au QR coupée par défaut, à allumer par club ou soirée.
+
+### Pour la session qui allume (`VIP_REFONTE_LIVE`)
+
+Retirer d'abord chaque `<VipSoonCard>` (il renvoie vers l'ancienne page, qui redirigerait vers la nouvelle une fois
+l'interrupteur ouvert : boucle). `vipLegacyTarget` est testée ; `VipLegacyRoute` enveloppe déjà les quatre anciennes
+routes.
