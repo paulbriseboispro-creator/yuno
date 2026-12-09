@@ -43,13 +43,19 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', c_host, 'role', 'authenticated')::text, true);
   PERFORM set_config('request.jwt.claim.sub', c_host::text, true);
   PERFORM set_config('role', 'authenticated', true);
+  -- Lu par l'organisateur : depuis la passe 4, les montants ne partent qu'à qui voit l'argent (le serveur a « balance »).
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', c_org, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', c_org::text, true);
   v_j := vip_tonight(c_rooftop);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', c_host, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', c_host::text, true);
   SELECT r INTO v_k FROM jsonb_array_elements(v_j->'reservations') r WHERE r->>'id' = v_res::text;
-  IF (v_k->>'commitment')::numeric <> 500 OR (v_k->>'placement_adjustment_amount')::numeric <> 200 THEN
+  IF (v_k->>'commitment') IS DISTINCT FROM '500.00' AND (v_k->>'commitment')::numeric IS DISTINCT FROM 500
+     OR (v_k->>'placement_adjustment_amount')::numeric IS DISTINCT FROM 200 THEN
     RAISE EXCEPTION 'SMOKE_FAIL engagement %', v_k;
   END IF;
   SELECT r INTO v_k FROM jsonb_array_elements(v_j->'reservations') r WHERE r->>'id' = v_res2::text;
-  IF (v_k->>'commitment')::numeric <> 400 THEN RAISE EXCEPTION 'SMOKE_FAIL engagement offert %', v_k; END IF;
+  IF (v_k->>'commitment')::numeric IS DISTINCT FROM 400 THEN RAISE EXCEPTION 'SMOKE_FAIL engagement offert %', v_k; END IF;
   v_log := v_log || ' engagement=500(300+200)';
 
   -- ── 2. Moments ────────────────────────────────────────────────────────────────────────────────────────────────────
