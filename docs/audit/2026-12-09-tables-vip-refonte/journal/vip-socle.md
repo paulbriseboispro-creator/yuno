@@ -292,3 +292,32 @@ sous les tables) et n'écrit le nom que sous la principale. Tests dans `src/vip/
 **Pour les sessions.** vip-reservations : bouton « + Table voisine » = `neighborTables` puis `setExtraTable` derrière
 `VipConfirm`. vip-ce-soir et vip-app-serveur : rien à faire pour l'affichage (états et trait suivent), « Séparer » =
 `setExtraTable(…, false)`. Rappel : une voisine se sépare toute seule quand la table est libérée.
+
+---
+
+## Correctif : la règle D3 sur un plan à catégories (09/12)
+
+Constat de vip-reservations sur la démo : déplacer une réservation vers une autre catégorie avec « différence à régler
+au club » réussissait sans rien enregistrer (`placement_adjustment` NULL), parce que `vip_set_table_placement`
+n'exigeait l'ajustement que pour une table du plan liée à une AUTRE formule (`packId`). Les tables du nouveau plan
+(numéro + catégorie) et celles du club démo n'ont qu'un `zoneId`.
+
+Migration `20270104100000_vip_placement_category_d3.sql` (patch ciblé de la définition vivante, non appliquée) : table
+sans `packId` dont la catégorie diffère de celle de la réservation = changement de formule (formule cible :
+`_vip_zone_default_pack`), `p_adjustment` exigé comme avant (`formula_change_requires_adjustment`, YU005 ;
+`'upgrade_free'` | `'pay_on_site'` + montant), mêmes colonnes écrites, donc même écran et même e-mail
+(`send-vip-confirmation`). Même catégorie, ou table sans catégorie : libre. Table avec `packId` : inchangé.
+`vip_install_table` passe par cette fonction (couvert) ; `vip_open_walkin` crée une réservation dans la catégorie
+choisie, ce n'est pas un déplacement. **Sens du prix** : D3 ne distingue pas (« vers une autre : le pro choisit »),
+donc vers une catégorie moins chère le choix est aussi demandé (« surclassement offert » sans montant). Si Paul veut
+laisser libre la descente, il faudra comparer les prix des formules : décision à prendre.
+
+Smoke `scripts/demo/smoke-vip-placement-d3.sql`, joué SANS la migration (il échoue : « autre catégorie sans ajustement
+acceptée », le trou est réel) puis AVEC : `SMOKE_OK même_catégorie=libre autre_catégorie_sans_choix=refusé(YU005)
+différence_200=enregistrée offert=enregistré retour=libre packId=inchangé`. Les smokes de S1, du socle et des tables
+voisines repassent derrière (trois corrigés pour la démo d'aujourd'hui : plan déjà posé sur Rooftop Session, jauge de
+zone pleine, et le client du club installé désormais sur une table de SA catégorie).
+
+**Effet pour les écrans** : un déplacement vers une autre catégorie qui passait en silence rend maintenant YU005 ;
+l'écran doit proposer le choix (offert / différence) puis rappeler la RPC avec `p_adjustment`. Message existant :
+`vip.err.formula_change_requires_adjustment`.
