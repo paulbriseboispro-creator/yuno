@@ -163,7 +163,7 @@ liste d'écrans de la maquette.
 - **Conflit entre deux serveurs** : pas rejoué une troisième fois (deux essais, voir §4). La règle est prouvée par le
   test unitaire « collègue passé avant » (`src/vip/server/__tests__/server.test.ts`).
 - **Démo** : remise en état (§7), sauf le verrou du partage (D-8).
-- **Suite complète et lint** : voir le compte rendu final de la session.
+- **Suite complète** : `npx vitest run` 221 fichiers, 2 539 tests, tous verts. **Lint** : `npm run lint` 0 erreur (337 avertissements dans tout le dépôt, dont 2 « fast refresh » dans `src/vip/server`).
 
 ## 10. Écarts avec la maquette
 
