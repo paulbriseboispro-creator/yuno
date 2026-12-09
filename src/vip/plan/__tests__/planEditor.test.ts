@@ -247,7 +247,7 @@ describe('contrôles avant enregistrement', () => {
     expect(d.added).toEqual(['9']);
     expect(d.removed).toEqual(['2']);
     expect(d.renumbered).toEqual([{ from: '1', to: '5' }]);
-    expect(d.recategorized).toEqual([{ number: '5', from: 'Floor', to: 'VIP' }]);
+    expect(d.recategorized).toEqual([{ id: V1.tables[0].id, number: '5', from: 'Floor', to: 'VIP' }]);
     expect(d.salesNeutral).toBe(false);
     const moved = moveItems(docFromLayout(V1, null), [{ kind: 'table', id: V1.tables[0].id }], 10, 0);
     const dm = planDiff(before, moved.plan);

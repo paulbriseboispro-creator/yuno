@@ -374,6 +374,10 @@ export function PlanEditor(p: PlanEditorProps) {
     ...(diff.renumbered.length > 6 ? [t('vip.plan.save.renumberedMore', { n: diff.renumbered.length - 6 })] : []),
     ...diff.recategorized.slice(0, 6).map((r) => t('vip.plan.save.recategorized', { n: r.number, cat: r.to ?? '—' })),
     ...(diff.recategorized.length > 6 ? [t('vip.plan.save.recategorizedMore', { n: diff.recategorized.length - 6 })] : []),
+    // Une table réservée qui change de catégorie : la réservation garde la formule achetée (son prix, son acompte),
+    // la table affiche la nouvelle. On le dit avant d'enregistrer, nom et soirée à l'appui.
+    ...diff.recategorized.filter((r) => held.has(r.id)).flatMap((r) => (held.get(r.id) ?? []).map((h) =>
+      t('vip.plan.save.recategorizedHeld', { n: r.number, name: h.guestName ?? '—', from: r.from ?? '—', event: h.eventTitle ?? '', date: h.eventStart ? fmtDate(h.eventStart) : '' }))),
     t('vip.plan.save.live'),
   ];
 

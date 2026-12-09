@@ -24,6 +24,7 @@ const dict: Record<string, Triple> = {
   'vip.plan.save.removed': ['{n} table(s) removed from the plan: {list}', '{n} table(s) retirée(s) du plan : {list}', '{n} mesa(s) quitada(s) del plano: {list}'],
   'vip.plan.save.renumbered': ['Table {from} becomes {to}', 'La table {from} devient la {to}', 'La mesa {from} pasa a ser la {to}'],
   'vip.plan.save.renumberedMore': ['and {n} other renumbered table(s)', 'et {n} autre(s) table(s) renumérotée(s)', 'y {n} mesa(s) renumerada(s) más'],
+  'vip.plan.save.recategorizedHeld': ['Table {n} is booked by {name} for {event} ({date}): the booking keeps the {from} package it paid for.', 'La table {n} est réservée par {name} pour {event} ({date}) : sa réservation garde la formule {from} achetée.', 'La mesa {n} está reservada por {name} para {event} ({date}): la reserva conserva la fórmula {from} comprada.'],
   'vip.plan.save.recategorized': ['Table {n} moves to {cat}', 'La table {n} passe en {cat}', 'La mesa {n} pasa a {cat}'],
   'vip.plan.save.recategorizedMore': ['and {n} other category change(s)', 'et {n} autre(s) changement(s) de catégorie', 'y {n} cambio(s) de categoría más'],
   'vip.plan.save.live': [

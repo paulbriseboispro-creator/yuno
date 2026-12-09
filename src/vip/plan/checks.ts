@@ -73,7 +73,7 @@ export interface PlanDiff {
   added: string[];
   removed: string[];
   renumbered: { from: string; to: string }[];
-  recategorized: { number: string; from: string | null; to: string | null }[];
+  recategorized: { id: string; number: string; from: string | null; to: string | null }[];
   moved: number;
   drawingChanged: boolean;
   /** Seuls des déplacements / du dessin : rien ne change pour la vente. */
@@ -93,7 +93,7 @@ export function planDiff(before: PlanV2, after: PlanV2, categoryName: (zoneId: s
     const o = prev.get(t.id);
     if (!o) continue;
     if (numberKey(tableNumber(o)) !== numberKey(tableNumber(t))) renumbered.push({ from: tableNumber(o), to: tableNumber(t) });
-    if ((o.zoneId ?? null) !== (t.zoneId ?? null)) recategorized.push({ number: tableNumber(t), from: categoryName(o.zoneId), to: categoryName(t.zoneId) });
+    if ((o.zoneId ?? null) !== (t.zoneId ?? null)) recategorized.push({ id: t.id, number: tableNumber(t), from: categoryName(o.zoneId), to: categoryName(t.zoneId) });
     if (o.x !== t.x || o.y !== t.y || o.width !== t.width || o.height !== t.height || (o.rotation ?? 0) !== (t.rotation ?? 0) || o.shape !== t.shape) moved++;
   }
   const blockedChanged = after.tables.some((t) => { const o = prev.get(t.id); return !!o && !!o.blocked !== !!t.blocked; });
