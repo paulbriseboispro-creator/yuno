@@ -3,7 +3,8 @@ import { buildHosts, feedActors, feedTables, filterFeed, isStale, minutesSince, 
 
 const NOW = new Date('2026-12-13T23:40:00Z').getTime();
 const ago = (m: number) => new Date(NOW - m * 60_000).toISOString();
-const res = (id: string, over: Record<string, unknown> = {}) => ({ id, status: 'paid', vip_status: 'waiting', assigned_table_id: 't-' + id, checked_in_at: null, entry_scanned: false, entry_scanned_at: null, created_at: ago(600), ...over });
+type Res = Parameters<typeof waitingItems>[0]['reservations'][number];
+const res = (id: string, over: Record<string, unknown> = {}): Res => ({ id, status: 'paid', vip_status: 'waiting', assigned_table_id: 't-' + id, checked_in_at: null, entry_scanned: false, entry_scanned_at: null, created_at: ago(600), ...over } as Res);
 
 describe('waitingItems', () => {
   it('classe « trop longtemps » d’abord, puis le plus ancien, et ignore ce qui est pris en charge', () => {
