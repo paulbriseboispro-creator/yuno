@@ -143,7 +143,9 @@ const currentUserId = async (): Promise<string | null> => {
 
 export function useVipNight() {
   const {
-    venueId: staffVenueId,
+    // Le club du profil seulement si la personne y est vraiment serveur VIP ou propriétaire (R1) : un ancien club
+    // resté sur le profil d'un serveur d'organisateur n'ouvre ni ses notifications, ni son plan, ni sa fiche client.
+    vipClubVenueId: staffVenueId,
     vipOrganizerUserIds,
     loading: identityLoading,
   } = useStaffIdentity();
@@ -567,12 +569,15 @@ export function useVipNight() {
     // Un canal de la soirée en erreur = données possiblement périmées : l'écran passe en « connexion perdue »
     // comme pour la socket (connectionStale), et se relit à la reprise.
     const failed = new Set<string>();
+    // Après le nettoyage (changement de soirée), un CLOSED tardif d'un ancien canal ne doit plus toucher l'état (R2).
+    let closed = false;
     const tables = ['table_reservations', 'vip_table_orders', 'vip_consumptions', 'vip_service_moments'] as const;
     const channels = tables.map(table =>
       supabase
         .channel(uniqueChannel(`vip_night_${table}`))
         .on('postgres_changes', { event: '*', schema: 'public', table, filter }, scheduleRefetch)
         .subscribe(status => {
+          if (closed) return;
           if (status === 'SUBSCRIBED') {
             if (failed.delete(table)) scheduleRefetch();
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
@@ -582,6 +587,7 @@ export function useVipNight() {
         })
     );
     return () => {
+      closed = true;
       channels.forEach(ch => supabase.removeChannel(ch));
       setEventChannelsOk(true);
     };

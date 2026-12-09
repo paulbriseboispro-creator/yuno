@@ -54,6 +54,12 @@ export interface StaffIdentity {
    * organisations (porte SQL `is_event_vip_host`, liste `get_my_vip_events`).
    */
   vipOrganizerUserIds: string[];
+  /**
+   * Club du profil SEULEMENT si la personne y a vraiment un poste d'app VIP en base (`user_roles` vip_host ou owner,
+   * jamais le rôle affiché pour un poste d'organisateur). Un ancien club resté dans `profiles.venue_id` ne doit rien
+   * ouvrir dans l'app du serveur VIP : notifications, plan de repli, fiche client (recontrôle S1 bis, R1).
+   */
+  vipClubVenueId: string | null;
   /** Soirées dont la personne tient la porte NOMMÉMENT (`event_door_staff`), encore ouvertes. */
   doorEventIds: string[];
   /** Les mêmes soirées, nommées : Yuno Pro dit à la personne QUELLE porte elle tient. */
@@ -146,6 +152,9 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
   };
   const doorEvents = (doorRows ?? []).map((e) => ({ id: e.event_id, title: e.title ?? '', startAt: e.start_at }));
   const doorEventIds = doorEvents.map((e) => e.id);
+  // Club du profil pour l'app VIP : seulement avec un vrai rôle en base, lu AVANT l'ajout du rôle affiché ci-dessous.
+  const vipClubVenueId =
+    profile?.venue_id && (allRoles.includes('vip_host') || allRoles.includes('owner')) ? profile.venue_id : null;
   // Serveur VIP d'un organisateur : un poste org_staff, sans rôle global (voir orgVipHostRole.ts).
   if (vipOrganizerUserIds.length > 0 && !allRoles.includes('vip_host')) allRoles.push('vip_host');
   const staffRoles = allRoles.filter((r): r is StaffRole =>
@@ -185,6 +194,7 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
     venueName,
     organizerUserId,
     vipOrganizerUserIds,
+    vipClubVenueId,
     doorEventIds,
     doorEvents,
     roles: staffRoles,
@@ -226,5 +236,6 @@ export function useStaffIdentity() {
     organizerUserId: data?.organizerUserId ?? null,
     doorEventIds: data?.doorEventIds ?? NO_EVENTS,
     vipOrganizerUserIds: data?.vipOrganizerUserIds ?? NO_EVENTS,
+    vipClubVenueId: data?.vipClubVenueId ?? null,
   };
 }

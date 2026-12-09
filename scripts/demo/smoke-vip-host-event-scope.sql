@@ -6,7 +6,8 @@
 -- Rôles joués (comptes démo) :
 --   org_host   = alex.door@womber.fr, serveur VIP de l'organisateur démo (org_staff vip_host, SANS rôle global :
 --                c'est ce que pose accept-staff-invitation depuis la revue S1 bis)
---   org_host_b = promo.tom@womber.fr, même poste, mais avec le club womber sur son profil (I1 : aucun accès au club)
+--   org_host_b = promo.tom@womber.fr, même poste, mais avec le club womber sur son profil (I1 et R1 : aucun accès
+--                au club, aucune de ses notifications)
 --   club_host  = viphost@womber.fr, serveur VIP du club démo « womber »
 --   manager    = promo.chloe@womber.fr, manager « tables » de womber        ┐ B1 : aucune écriture directe
 --   editor     = promo.karim@womber.fr, éditeur de l'équipe de l'organisateur ├ d'une colonne d'argent, droits
@@ -321,6 +322,35 @@ BEGIN
     IF v_n <> 1 THEN RAISE EXCEPTION 'SMOKE_FAIL % lit % demande(s) de commande', v_err, v_n; END IF;
   END LOOP;
   v_log := v_log || ' une_notif_par_personne=ok demande_commande_orga=ok';
+
+  -- ── R1 : le club « fantôme » du profil d'un serveur d'organisateur ne donne aucune notification de ce club ──────
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', c_org_host_b, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', c_org_host_b::text, true);
+  SELECT count(*) INTO v_n FROM staff_notifications WHERE venue_id = 'womber';
+  IF v_n <> 0 THEN RAISE EXCEPTION 'SMOKE_FAIL org_host_b lit % notification(s) du club de son profil', v_n; END IF;
+  SELECT count(*) INTO v_n FROM staff_notifications WHERE reference_id IN (v_disco_res, v_disco_order);
+  IF v_n <> 2 THEN RAISE EXCEPTION 'SMOKE_FAIL org_host_b lit % notification(s) de Disco au lieu de 2 (arrivée + commande)', v_n; END IF;
+  -- Les lecteurs légitimes du club gardent ce qu'ils lisaient : leur poste et « tout le staff » (videur, barman,
+  -- vestiaire, serveur VIP) ; tout (propriétaire). Référence = règle d'avant, évaluée en postgres.
+  FOREACH v_err IN ARRAY ARRAY[
+      'c9559229-023c-470e-b5e2-339c0708b061:bouncer', 'd9f3f907-0167-46dd-bd12-be1e5942e339:barman',
+      'd4cbb67c-8f6d-47e1-8320-5dd64bf99755:cloakroom', '95958e40-117d-4302-960d-652864d1bb9b:vip_host',
+      'a810aed8-1b10-4e41-b325-4bf07f657d72:*'] LOOP
+    PERFORM set_config('role', 'postgres', true);
+    SELECT count(*) INTO v_ok_n FROM staff_notifications n
+     WHERE n.venue_id = 'womber'
+       AND (split_part(v_err, ':', 2) = '*' OR n.target_role IN (split_part(v_err, ':', 2), 'all_staff'));
+    PERFORM set_config('role', 'authenticated', true);
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', split_part(v_err, ':', 1), 'role', 'authenticated')::text, true);
+    PERFORM set_config('request.jwt.claim.sub', split_part(v_err, ':', 1), true);
+    SELECT count(*) INTO v_n FROM staff_notifications n
+     WHERE n.venue_id = 'womber'
+       AND (split_part(v_err, ':', 2) = '*' OR n.target_role IN (split_part(v_err, ':', 2), 'all_staff'));
+    IF v_n <> v_ok_n THEN
+      RAISE EXCEPTION 'SMOKE_FAIL lecteur légitime % : % notification(s) au lieu de %', split_part(v_err, ':', 2), v_n, v_ok_n;
+    END IF;
+  END LOOP;
+  v_log := v_log || ' club_fantôme_sans_notif=ok lecteurs_club_inchangés=ok';
 
   -- ── Serveur VIP du club : même comportement ───────────────────────────────
   PERFORM set_config('request.jwt.claims', json_build_object('sub', c_club_host, 'role', 'authenticated')::text, true);

@@ -615,5 +615,36 @@ CREATE TRIGGER trg_guard_event_staff_notification_write
   FOR EACH ROW WHEN (OLD.venue_id IS NULL)
   EXECUTE FUNCTION public.guard_event_staff_notification_write();
 
+-- ─── 12. Notifications d'un club : il faut un rôle de club, et celui de la ligne (recontrôle S1 bis, R1) ──────────
+-- La porte ne vérifiait aucun rôle : avoir le club dans profiles.venue_id suffisait (un ancien poste, un compte client).
+-- Un serveur VIP d'ORGANISATEUR avec un ancien club au profil entre désormais dans l'app VIP : il aurait lu en direct
+-- les « Arrivée VIP » et « Demande de commande » de ce club. Règle : propriétaire du club, OU profil rattaché au club ET
+--   - ligne d'un poste (vip_host, barman, bouncer, cloakroom) : ce poste, ou manager / owner / manager_permissions ;
+--   - autre ligne (all_staff, owner…) : un rôle de staff de club (is_venue_staff) ou manager_permissions ;
+-- la condition d'avant sur les lignes « owner » reste. Au 08/12, aucun profil rattaché à un club n'est sans rôle de
+-- club : aucune lecture légitime n'est retirée (le smoke compare chaque poste à la règle d'avant).
+SELECT pg_temp.yuno_patch('public.can_read_staff_notification(text, text)'::regprocedure, ARRAY[
+$a$      _venue_id = public.get_user_venue_id(auth.uid())
+      AND ($a$,
+$b$      _venue_id = public.get_user_venue_id(auth.uid())
+      AND (
+        CASE
+          WHEN coalesce(_target_role, '') IN ('vip_host', 'barman', 'bouncer', 'cloakroom') THEN
+            public.has_role(auth.uid(), _target_role::public.app_role)
+            OR public.has_role(auth.uid(), 'manager'::public.app_role)
+            OR public.has_role(auth.uid(), 'owner'::public.app_role)
+            OR EXISTS (SELECT 1 FROM public.manager_permissions mp0
+                        WHERE mp0.user_id = auth.uid() AND mp0.venue_id = _venue_id)
+          ELSE
+            EXISTS (SELECT 1 FROM public.user_roles ur0
+                     WHERE ur0.user_id = auth.uid()
+                       AND ur0.role IN ('vip_host', 'barman', 'bouncer', 'cloakroom', 'manager', 'owner', 'dj'))
+            OR EXISTS (SELECT 1 FROM public.manager_permissions mp0
+                        WHERE mp0.user_id = auth.uid() AND mp0.venue_id = _venue_id)
+        END
+      )
+      AND ($b$
+]);
+
 -- L'API doit voir get_my_vip_events / is_event_org_vip_host tout de suite (sinon 404 le temps du rechargement).
 NOTIFY pgrst, 'reload schema';
