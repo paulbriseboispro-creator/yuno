@@ -6,9 +6,15 @@
  */
 const GUEST_PASS_PATH = /^(https?:\/\/[^/?#]+)?\/t\/.*$/i;
 const CREDIT_NOTE_PATH = /^(https?:\/\/[^/?#]+)?\/avoir\/.*$/i;
+// `/q/<jeton>` : QR d'une table VIP, le jeton ouvre la table (même cas que `/t/`).
+const TABLE_QR_PATH = /^(https?:\/\/[^/?#]+)?\/q\/.*$/i;
 
 export function isGuestPassPath(pathname: string | null | undefined): boolean {
   return !!pathname && /^\/t\/[^/?#]+/i.test(pathname);
+}
+
+export function isTableQrPath(pathname: string | null | undefined): boolean {
+  return !!pathname && /^\/q\/[^/?#]+/i.test(pathname);
 }
 
 export function isCreditNotePath(pathname: string | null | undefined): boolean {
@@ -17,11 +23,11 @@ export function isCreditNotePath(pathname: string | null | undefined): boolean {
 
 /** Page dont l'adresse porte un secret : jamais de replay. */
 export function isSecretLinkPath(pathname: string | null | undefined): boolean {
-  return isGuestPassPath(pathname) || isCreditNotePath(pathname);
+  return isGuestPassPath(pathname) || isCreditNotePath(pathname) || isTableQrPath(pathname);
 }
 
 export function scrubGuestPassUrl(value: string): string {
-  return value.replace(GUEST_PASS_PATH, '$1/t/:qr').replace(CREDIT_NOTE_PATH, '$1/avoir/:token');
+  return value.replace(GUEST_PASS_PATH, '$1/t/:qr').replace(CREDIT_NOTE_PATH, '$1/avoir/:token').replace(TABLE_QR_PATH, '$1/q/:token');
 }
 
 const URL_KEY = /^\$(.*(url|pathname|referrer).*)$/i;

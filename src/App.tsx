@@ -198,6 +198,11 @@ const CreditNotePage = lazyWithRetry(() => import("./pages/CreditNotePage"));
 const TableGuestPass = lazyWithRetry(() => import("./pages/TableGuestPass"));
 const GuestSpacePage = lazyWithRetry(() => import("./pages/GuestSpacePage"));
 const GuestInvitePage = lazyWithRetry(() => import("./pages/GuestInvitePage"));
+// Page du client par le QR d'une table VIP (session vip-qr-client, src/vip/qr/TableQrPage.tsx). Chargée par
+// import.meta.glob : le build passe que le fichier existe ou non ; la route n'existe que s'il est là.
+const tableQrLoaders = import.meta.glob<{ default: import("react").ComponentType }>("./vip/qr/TableQrPage.tsx");
+const tableQrLoader = tableQrLoaders["./vip/qr/TableQrPage.tsx"];
+const TableQrPage = tableQrLoader ? lazyWithRetry(tableQrLoader) : null;
 const CrmLinkRedirect = lazyWithRetry(() => import("./pages/CrmLinkRedirect"));
 const PromoterEventAnalysis = lazyWithRetry(() => import("./pages/PromoterEventAnalysis"));
 const AcceptPlatformInvitation = lazyWithRetry(() => import("./pages/AcceptPlatformInvitation"));
@@ -710,6 +715,8 @@ const App = () => (
                 <Route path="/t/:qr" element={<TableGuestPass />} />
                 {/* Espace invité d'une soirée (club ou organisation) : sans compte (chemin provisoire, à confirmer). */}
                 <Route path="/h/:token" element={<GuestInvitePage />} />
+                {/* QR d'une table VIP : le client voit sa table, la carte, appelle le serveur (sans compte, sans cookie). */}
+                {TableQrPage && <Route path="/q/:token" element={<TableQrPage />} />}
                 <Route path="/invite/:passId" element={<GuestSpacePage />} />
                 <Route path="/go/:code" element={<CrmLinkRedirect />} />
                 

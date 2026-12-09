@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -59,6 +59,9 @@ export function CookieConsentBanner() {
   const [showDetails, setShowDetails] = useState(false);
   const [analytics, setAnalytics] = useState(true);
   const [marketing, setMarketing] = useState(true);
+  // Page du QR d'une table VIP : elle ne pose aucun cookie ni traceur (deux clés techniques en stockage local,
+  // strictement nécessaires) et la mesure maison comme PostHog y attendent un consentement qui n'est pas demandé.
+  const onTableQr = useLocation().pathname.startsWith('/q/');
 
   useEffect(() => {
     // Premier affichage : uniquement si aucun choix n'a encore été fait.
@@ -73,7 +76,7 @@ export function CookieConsentBanner() {
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
   }, []);
 
-  if (!open) return null;
+  if (!open || onTableQr) return null;
   const crm = onCrmHost();
   const tone = crm ? CRM : DARK;
 

@@ -15,6 +15,7 @@ import { useVipEvents, useVipScope, useVipSelectedEvent, type VipEventOption } f
 import { VIP_PAGES, vipHref, type VipPage } from '../lib/routes';
 import type { VipScope } from '../lib/types';
 import { VipEventPicker } from './VipEventPicker';
+import { HAS_QR_PRINT, VipQrPrintSlot } from './VipQrPrintSlot';
 
 export interface VipPageContext {
   scope: VipScope;
@@ -37,7 +38,7 @@ export interface VipPageShellProps {
   children: (ctx: VipPageContext) => ReactNode;
 }
 
-export function VipPageShell({ page, withEvent: withEventProp = false, actions, badge, children }: VipPageShellProps) {
+export function VipPageShell({ page, withEvent: withEventProp = false, actions: pageActions, badge, children }: VipPageShellProps) {
   const ready = useLocaleSection('vip');
   const { t } = useLanguage();
   const scope = useVipScope();
@@ -46,6 +47,10 @@ export function VipPageShell({ page, withEvent: withEventProp = false, actions, 
   const events = eventsQuery.data ?? [];
   const [eventId, setEventId] = useVipSelectedEvent(eventsQuery.data);
   const title = ready ? t(VIP_PAGES.find((p) => p.page === page)!.titleKey) : '';
+  // Plan de salle : « Imprimer les QR des tables » (maquette) s'ajoute aux actions de la page, quelle qu'elle soit.
+  const actions = page === 'plan' && HAS_QR_PRINT && !scope.loading
+    ? <>{pageActions}<VipQrPrintSlot scope={scope} eventId={eventId} /></>
+    : pageActions;
 
   const picker = withEvent && events.length > 0
     ? <div className="flex items-center gap-2"><VipEventPicker events={events} value={eventId} onChange={setEventId} />{badge}</div>
