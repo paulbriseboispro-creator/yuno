@@ -134,7 +134,10 @@ export const PlanCanvas = forwardRef<PlanCanvasHandle, PlanCanvasProps>(function
 
   const fit = useCallback(() => {
     const b = planBounds(plan, 0);
-    const withBg = showBackground && doc.backgroundUrl ? [b, backgroundRect(plan.canvas, imageSize, plan.bgScale ?? 1, plan.bgOffset ?? { x: 0, y: 0 })] : [b];
+    // La photo n'entre dans le cadrage que tant que la salle est vide (on va la décalquer) : ensuite on cadre la salle,
+    // sinon une photo plus grande que la salle (légende, marges) la rend minuscule.
+    const empty = !plan.tables.length && !plan.walls.length && !plan.elements.length && !plan.labels.length;
+    const withBg = empty && showBackground && doc.backgroundUrl ? [b, backgroundRect(plan.canvas, imageSize, plan.bgScale ?? 1, plan.bgOffset ?? { x: 0, y: 0 })] : [b];
     const xs = withBg.flatMap((r) => [r.x, r.x + r.width]); const ys = withBg.flatMap((r) => [r.y, r.y + r.height]);
     const box = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
     setView(fitBox(box.width > 0 ? box : { x: 0, y: 0, width: plan.canvas.width, height: plan.canvas.height }, aspect, 24));
