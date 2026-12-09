@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { planBounds, tableNumber, toPlanV2, isRoundShape } from '../plan';
-import { orderStage, reservationStage, tableState, reservationNeedsAttention, tableColors, VIP_STATE_COLORS } from '../states';
-import { groupReservations, includedLeft, onSiteDue, sortReservations, tablesThatFit, fitsWell } from '../rules';
+import { isExtraTableOf, orderStage, reservationAtTable, reservationStage, tableState, reservationNeedsAttention, tableColors, VIP_STATE_COLORS } from '../states';
+import { groupReservations, includedLeft, neighborTables, onSiteDue, sortReservations, tablesThatFit, fitsWell } from '../rules';
 import { vipHref, vipLegacyHref, vipLegacyTarget, vipPageOf, consolePrefixOf } from '../routes';
 import { parseVipError } from '../rpc';
 import { defaultVipEvent } from '../hooks';
@@ -192,5 +192,46 @@ describe('soirée par défaut', () => {
     expect(defaultVipEvent([ev('past', '2026-12-01T22:00:00Z'), ev('next2', '2026-12-31T22:00:00Z'), ev('next', '2026-12-19T22:00:00Z')], now)).toBe('next');
     expect(defaultVipEvent([ev('old', '2026-11-01T22:00:00Z'), ev('past', '2026-12-01T22:00:00Z')], now)).toBe('past');
     expect(defaultVipEvent([], now)).toBeNull();
+  });
+});
+
+describe('tables voisines', () => {
+  const T4 = '44444444-4444-4444-8444-444444444444';
+  const T5 = '55555555-5555-4555-8555-555555555555';
+  const tables = [
+    { id: T1, name: 'Table 1', x: 0, y: 0, width: 40, height: 40, zoneId: Z1, capacity: 6 },
+    { id: T2, name: 'Table 2', x: 50, y: 0, width: 40, height: 40, zoneId: Z1, capacity: 6 },
+    { id: T3, name: 'Table 3', x: 300, y: 0, width: 40, height: 40, zoneId: Z2, capacity: 6 },
+    { id: T4, name: 'Table 4', x: 0, y: 50, width: 40, height: 40, zoneId: Z1, capacity: 6 },
+    { id: T5, name: 'Table 5', x: 100, y: 0, width: 40, height: 40, zoneId: Z1, capacity: 6 },
+  ];
+  it('une voisine prend l’état de sa réservation, une voisine d’une réservation finie redevient libre', () => {
+    const seated = resa({ id: 'g', assigned_table_id: T1, extra_table_ids: [T2], vip_status: 'active' });
+    const ctx = { reservations: [seated], blockedIds: new Set<string>() };
+    expect(tableState({ id: T2 }, ctx)).toBe('seated');
+    expect(reservationAtTable(T2, [seated])?.id).toBe('g');
+    expect(isExtraTableOf(T2, seated)).toBe(true);
+    expect(isExtraTableOf(T1, seated)).toBe(false);
+    const done = { ...seated, vip_status: 'finished' as const };
+    expect(tableState({ id: T2 }, { reservations: [done], blockedIds: new Set<string>() })).toBe('free');
+  });
+  it('une voisine prise n’est plus proposée comme table libre', () => {
+    const g = resa({ id: 'g', assigned_table_id: T1, extra_table_ids: [T2] });
+    const ctx = { reservations: [g], blockedIds: new Set<string>() };
+    const free = tablesThatFit(resa({ id: 'r', zone_id: Z1 }), tables, ctx).map((f) => f.table.id);
+    expect(free).not.toContain(T2);
+    expect(free).not.toContain(T1);
+  });
+  it('propose les tables libres les plus proches de la principale, contiguës d’abord', () => {
+    const g = resa({ id: 'g', zone_id: Z1, assigned_table_id: T1, extra_table_ids: [T5] });
+    const other = resa({ id: 'o', assigned_table_id: T4 });
+    const ctx = { reservations: [g, other], blockedIds: new Set<string>() };
+    const n = neighborTables(g, tables, ctx);
+    expect(n.map((x) => x.table.id)).toEqual([T2, T3]);
+    expect(n[0].adjacent).toBe(true);
+    expect(n[1].adjacent).toBe(false);
+    expect(n[0].sameCategory).toBe(true);
+    expect(neighborTables(resa({ id: 'x' }), tables, ctx)).toEqual([]);
+    expect(neighborTables(g, tables, ctx, { limit: 1 })).toHaveLength(1);
   });
 });
