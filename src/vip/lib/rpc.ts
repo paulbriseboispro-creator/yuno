@@ -4,10 +4,22 @@
  * Gestes : `vipGesture` ajoute un identifiant d'envoi (rejouable : même id = même réponse, rien fait deux fois).
  */
 import { supabase } from '@/integrations/supabase/client';
-import type { VipAddResult, VipCombineResult, VipInstallResult, VipMoment, VipPaymentMethod, VipSaleResult } from './types';
+import type { VipAddResult, VipBrief, VipCategory, VipCombineResult, VipEventHost, VipInstallResult, VipMoment, VipPaymentMethod, VipSaleResult } from './types';
 
-type RpcFn = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
+type RpcResult = { data: unknown; error: { message: string; code?: string } | null };
+type RpcBuilder = PromiseLike<RpcResult> & { setHeader?: (name: string, value: string) => RpcBuilder };
+type RpcFn = (fn: string, args?: Record<string, unknown>) => RpcBuilder;
 const rpcRaw = supabase.rpc.bind(supabase) as unknown as RpcFn;
+
+/**
+ * Surface d'où part un geste : l'app du serveur (/vip-host) ou la Console (tout le reste). La base trace un geste
+ * « staff » venu de la Console en « console » (20270106100000) : le patron n'apparaît pas comme un serveur en service.
+ * Une trace, jamais un droit. Pur, testé.
+ */
+export function vipSurfaceFor(pathname: string | null | undefined): 'console' | 'host' {
+  const p = pathname ?? '';
+  return p === '/vip-host' || p.startsWith('/vip-host/') ? 'host' : 'console';
+}
 
 /** Erreur d'une RPC VIP, avec sa clé de traduction stable (`vip.err.<code>`). */
 export class VipRpcError extends Error {
@@ -31,6 +43,9 @@ const KNOWN = new Set([
   'not_allowed', 'reservation_not_found', 'reservation_not_active', 'table_required', 'table_taken', 'table_unknown',
   'formula_change_requires_adjustment', 'order_state', 'orders_open', 'vip_plan_changed', 'vip_table_held',
   'vip_category_has_tables', 'vip_category_invalid', 'request_id_reused', 'table_is_main', 'email_required', 'vip_moment_not_found', 'vip_sale_empty', 'network',
+  'vip_rates_invalid', 'vip_category_not_found', 'vip_brief_invalid', 'order_not_found', 'request_not_found', 'request_id_required',
+  'vip_saved_plan_not_found', 'vip_saved_plan_scope', 'vip_scope_required', 'vip_sections_invalid', 'vip_walkin_invalid',
+  'vip_order_invalid', 'invalid_status', 'invalid_action',
 ]);
 
 /** « orders_open:2 » → {code: orders_open, detail: 2} ; message inconnu → generic. Pur, testé. */
@@ -56,7 +71,9 @@ export function parseVipError(message: string | null | undefined): { code: strin
 export async function vipRpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   let res: Awaited<ReturnType<RpcFn>>;
   try {
-    res = await rpcRaw(fn, args);
+    const call = rpcRaw(fn, args);
+    const surface = typeof window === 'undefined' ? 'host' : vipSurfaceFor(window.location.pathname);
+    res = await (surface === 'console' && call.setHeader ? call.setHeader('x-yuno-vip-surface', 'console') : call);
   } catch (e) {
     throw new VipRpcError(e instanceof Error ? e.message : 'network', null);
   }
@@ -140,4 +157,15 @@ export const vipGestures = {
     vipGesture<VipCombineResult>('vip_set_extra_table', { p_reservation_id: reservationId, p_table_id: tableId, p_on: on }, requestId),
   updateRequest: (requestRowId: string, status: 'ack' | 'done' | 'cancelled', requestId?: string) =>
     vipGesture('vip_update_request', { p_request: requestRowId, p_status: status }, requestId),
+};
+
+/** Lectures et réglages de la quatrième passe (20270106100000). */
+export const vipConsole = {
+  /** Toutes les catégories de la portée, dans l'ordre voulu (position 0, 1…). Rend vip_categories. */
+  reorderCategories: (scope: { venueId: string | null; eventId: string | null }, zoneIds: string[]) =>
+    vipRpc<VipCategory[]>('vip_reorder_categories', { p_venue_id: scope.venueId, p_event_id: scope.eventId, p_zone_ids: zoneIds }),
+  /** Serveurs VIP de la soirée (invités qui n'ont encore rien fait compris). Lisible par qui gère la soirée. */
+  eventHosts: (eventId: string) => vipRpc<VipEventHost[]>('vip_event_hosts', { p_event_id: eventId }),
+  /** Consigne du soir d'une soirée (organisateur sans club compris). Texte vide = retirer ; rend la consigne lue. */
+  setEventBrief: (eventId: string, body: string) => vipRpc<VipBrief | null>('vip_set_event_brief', { p_event_id: eventId, p_body: body }),
 };

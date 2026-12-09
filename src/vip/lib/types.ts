@@ -148,6 +148,12 @@ export interface VipCategory {
   advanced: boolean;
   plan_tables: number;
   packs: VipCategoryPack[];
+  /**
+   * Catégorie du CLUB rendue pour une soirée qui suit le plan du club (20270106100000) : true = l'appelant ne l'écrit
+   * pas (seuls le propriétaire du club et un manager aux droits tables écrivent, par la portée club). Absent avant.
+   */
+  read_only?: boolean;
+  scope?: 'venue' | 'event';
 }
 
 // ── Une soirée en service (vip_tonight) ───────────────────────────────────────────────────────────
@@ -171,8 +177,10 @@ export interface VipReservation {
   placement_adjustment: string | null;
   /** Différence à régler sur place (D3, 'pay_on_site'). Absent avant 20270105100000. */
   placement_adjustment_amount?: number | null;
-  /** Engagement = prix de la table + différence à régler sur place (vip_tonight, 20270105100000). */
-  commitment?: number;
+  /** Engagement = prix de la table + différence à régler sur place (vip_tonight, 20270105100000). NULL sans droit d'argent. */
+  commitment?: number | null;
+  /** Ce que tout le service voit d'une table, sans le chiffre d'affaires (20270106100000). */
+  balance?: VipTableBalance;
   checked_in_at: string | null;
   entry_scanned: boolean;
   entry_scanned_at: string | null;
@@ -184,12 +192,12 @@ export interface VipReservation {
   attribution_channel: string | null;
   attribution_label: string | null;
   arrival_deadline: string | null;
+  /** Montants de la réservation : NULL quand l'appelant ne voit pas l'argent (20270106100000) ; lire `balance`. */
   total_price: number | null;
   minimum_spend: number | null;
-  /** NULL quand l'appelant ne voit pas l'argent. */
   deposit: number | null;
   refund_amount: number | null;
-  consumed: number;
+  consumed: number | null;
   guests_total: number;
   guests_in: number;
 }
@@ -291,6 +299,33 @@ export interface VipFigures {
   by_category: VipCategoryFigure[];
 }
 
+/**
+ * Balance d'une table, lisible par tout le service (D-S6) : jamais négatif.
+ * included_left = engagement − consommé (NULL sans engagement) ; minimum_reached (NULL sans engagement) ;
+ * bill_due = à régler sur place = max(consommé, engagement) − payé en ligne.
+ */
+export interface VipTableBalance {
+  included_left: number | null;
+  minimum_reached: boolean | null;
+  bill_due: number;
+}
+
+/** Consigne du soir : celle de la soirée, sinon celle du club pour la nuit de la soirée. */
+export interface VipBrief {
+  body: string;
+  scope: 'event' | 'venue';
+  updated_at: string;
+}
+
+/** Un serveur VIP de la soirée (vip_event_hosts). last_action_at NULL = invité qui n'a encore rien fait. */
+export interface VipEventHost {
+  user_id: string;
+  name: string | null;
+  sections: string[];
+  last_action_at: string | null;
+  last_kind: string | null;
+}
+
 export interface VipTonightCategory {
   zone_id: string;
   name: string;
@@ -325,6 +360,8 @@ export interface VipTonight {
   orders: VipOrder[];
   requests: VipRequest[];
   sessions: VipSession[];
+  /** Consigne du soir (20270106100000). */
+  brief?: VipBrief | null;
   /** Moments de service prévus ou faits (20270105100000). */
   moments?: VipMoment[];
   /** Ventes au comptoir VIP, sans table (20270105100000). */
@@ -427,7 +464,8 @@ export interface VipCounterSale {
   id: string;
   item_name: string;
   quantity: number;
-  total_price: number;
+  /** NULL sans droit d'argent (20270106100000). */
+  total_price: number | null;
   payment_method: VipPaymentMethod | null;
   menu_item_id: string | null;
   served_by: string | null;
