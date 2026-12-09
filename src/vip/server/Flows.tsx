@@ -80,7 +80,7 @@ function SeatedGrid({ onPick, exclude }: { onPick: (r: VipReservation) => void; 
       <div className="vs-tgrid">
         {seated.map((r) => (
           <button key={r.id} type="button" className="vs-tcell c-seated" onClick={() => onPick(r)}>
-            <b className="vs-n">{s.tableLabel(r.assigned_table_id)}</b><span>{(r.short_name || r.full_name || '').split(' ')[0]}</span><small className="vs-n">{a.eur(r.consumed)}</small>
+            <b className="vs-n">{s.tableLabel(r.assigned_table_id)}</b><span>{(r.short_name || r.full_name || '').split(' ')[0]}</span><small className="vs-n">{a.accountShort(r)}</small>
           </button>
         ))}
       </div>
@@ -253,7 +253,7 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
         { label: s.t('vip.server.sum.what'), value: cart.map((l) => `${l.qty}× ${l.name}`).join(', ') },
         { label: s.t('vip.server.sum.total'), value: a.eur(total), tone: 'strong' },
       ],
-      changes: [s.t('vip.server.change.intoAccount'), eff.hasMinimum ? s.tx(eff.reached ? 'vip.server.change.afterReached' : 'vip.server.change.after', { after: a.eur(eff.after), min: a.eur(eff.minimum) }) : s.t('vip.server.change.noMinimum')],
+      changes: [s.t('vip.server.change.intoAccount'), a.afterLine(eff)],
       confirmLabel: s.t(mode === 'cash' ? 'vip.server.act.cashConfirm' : 'vip.server.act.alreadyDelivered'),
       onConfirm: async () => {
         const res = await s.act({ fn: 'vip_serve_items', requestId, args: { p_reservation_id: r.id, p_items: items, p_note: null }, label: s.tx('vip.server.done.served', { table, total: a.eur(total) }) });
@@ -275,13 +275,13 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
       footer={<button type="button" className="vs-btn red" disabled={!count} onClick={() => setStep(3)}>{s.t(mode === 'cash' ? 'vip.server.cash.review' : 'vip.server.order.review')} <span className="sub vs-n">· {s.tx('vip.server.order.items', { n: count })} · {a.eur(total)}</span></button>}>
       <div className="flex items-center gap-2.5">
         <TableChip label={table} state="seated" />
-        <b className="text-[15px]">{s.name(r)}</b><span className="vs-n text-[13px]" style={{ color: 'var(--vs-t3)' }}>{a.eur(r.consumed)}</span>
+        <b className="text-[15px]">{s.name(r)}</b><span className="vs-n text-[13px]" style={{ color: 'var(--vs-t3)' }}>{a.accountShort(r)}</span>
         {!initialReservation && <button type="button" className="ml-auto min-h-[44px] text-[13px]" style={{ color: 'var(--vs-t2)' }} onClick={() => setStep(1)}>{s.t('vip.server.change')}</button>}
       </div>
       {mode === 'order' && last && last.items.length > 0 && (
         <button type="button" className="vs-again" onClick={() => setCart(last.items.filter((i) => s.menu.some((m) => m.id === i.menu_item_id)).map((i) => ({ id: i.menu_item_id, name: i.name ?? '—', price: s.menu.find((m) => m.id === i.menu_item_id)!.price, qty: i.quantity })))}>
           <RotateCcw className="h-4 w-4 shrink-0" style={{ color: 'var(--vs-gold)' }} />
-          <span><b className="block text-[14px]" style={{ color: 'var(--vs-gold)' }}>{s.t('vip.server.order.again')}</b><span className="text-[12px]" style={{ color: 'var(--vs-t2)' }}>{a.itemsLine(last)} · {a.eur(last.total_amount)}</span></span>
+          <span><b className="block text-[14px]" style={{ color: 'var(--vs-gold)' }}>{s.t('vip.server.order.again')}</b><span className="text-[12px]" style={{ color: 'var(--vs-t2)' }}>{a.itemsLine(last)} · {a.orderEur(last)}</span></span>
         </button>
       )}
       {categories.length > 1 && (
@@ -319,7 +319,7 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
       <div className="vs-gauge flex items-center gap-4">
         <TableChip big label={table} state="seated" className="!h-[72px] !w-[72px] !rounded-[18px] !text-[26px]" />
         <div className="min-w-0"><div className="text-[22px] font-semibold">{s.name(r)}</div>
-          <div className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{s.tx('vip.server.review.consumed', { consumed: a.eur(r.consumed), credit: a.eur(r.total_price) })}</div></div>
+          <div className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{a.accountLine(r)}</div></div>
       </div>
       <p className="py-3 text-center text-[13px]" style={{ color: 'var(--vs-t2)' }}>{s.t('vip.server.order.showClient')}</p>
       {cart.map((l) => (
@@ -330,7 +330,7 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
         </div>
       ))}
       <div className="flex items-baseline justify-between pt-4"><span className="text-[14px]" style={{ color: 'var(--vs-t2)' }}>{s.t('vip.server.sum.total')}</span><span className="vs-n text-[28px] font-semibold">{a.eur(total)}</span></div>
-      {eff.hasMinimum && <div className="vs-info n"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{s.tx(eff.reached ? 'vip.server.change.afterReached' : 'vip.server.change.after', { after: a.eur(eff.after), min: a.eur(eff.minimum) })}</div>}
+      {eff.hasMinimum && <div className="vs-info n"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{a.afterLine(eff)}</div>}
       {err && <p className="mt-3 text-[13px]" style={{ color: '#FCA5A5' }}>{err}</p>}
     </FlowShell>
   );

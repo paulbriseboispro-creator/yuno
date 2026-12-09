@@ -41,8 +41,12 @@ export function AdditionSheet() {
       </div>
       <div className="vs-sb">
         <div className="vs-card">
-          <div className="vs-row" style={{ minHeight: 50 }}><div className="mid"><div className="a" style={{ fontWeight: 500 }}>{s.t('vip.server.bill.consumed')}</div></div><span className="vs-n font-semibold">{a.eur(add.consumed)}</span></div>
-          <div className="vs-row" style={{ minHeight: 50 }}><div className="mid"><div className="a" style={{ fontWeight: 500 }}>{s.t('vip.server.bill.formula')}</div><div className="b">{[cat?.name, s.tx('vip.server.bill.credit', { amount: a.eur(add.formula) })].filter(Boolean).join(' · ')}</div></div><span className="vs-n font-semibold">{a.eur(add.formula)}</span></div>
+          {add.consumed !== null && <div className="vs-row" style={{ minHeight: 50 }}><div className="mid"><div className="a" style={{ fontWeight: 500 }}>{s.t('vip.server.bill.consumed')}</div></div><span className="vs-n font-semibold">{a.eur(add.consumed)}</span></div>}
+          {add.formula !== null ? (
+            <div className="vs-row" style={{ minHeight: 50 }}><div className="mid"><div className="a" style={{ fontWeight: 500 }}>{s.t('vip.server.bill.formula')}</div><div className="b">{[cat?.name, s.tx('vip.server.bill.credit', { amount: a.eur(add.formula) })].filter(Boolean).join(' · ')}</div></div><span className="vs-n font-semibold">{a.eur(add.formula)}</span></div>
+          ) : (
+            <div className="vs-row" style={{ minHeight: 50 }}><div className="mid"><div className="a" style={{ fontWeight: 500 }}>{cat?.name ?? s.t('vip.server.bill.formula')}</div><div className="b">{a.accountLine(r)}</div></div></div>
+          )}
           {add.deposit !== null && add.deposit > 0 && <div className="vs-row" style={{ minHeight: 50 }}><div className="mid"><div className="a" style={{ fontWeight: 500 }}>{s.t('vip.server.bill.deposit')}</div></div><span className="vs-n font-semibold">− {a.eur(add.deposit)}</span></div>}
           <div className="vs-row" style={{ minHeight: 60 }}>
             <div className="mid"><div className="a">{s.t(add.due !== null ? 'vip.server.bill.due' : 'vip.server.bill.gross')}</div></div>
@@ -50,7 +54,9 @@ export function AdditionSheet() {
           </div>
         </div>
         {add.due === null && <div className="vs-info n"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{s.t('vip.server.bill.depositHidden')}</div>}
-        {add.belowMinimum && <div className="vs-info"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{s.tx('vip.server.bill.below', { consumed: a.eur(add.consumed), min: a.eur(add.minimum) })}</div>}
+        {add.belowMinimum && (add.hidden
+          ? <div className="vs-info"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{s.t('vip.server.bill.belowHidden')}</div>
+          : <div className="vs-info"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{s.tx('vip.server.bill.below', { consumed: a.eur(add.consumed), min: a.eur(add.minimum) })}</div>)}
       </div>
     </Sheet>
   );

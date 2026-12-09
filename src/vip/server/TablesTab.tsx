@@ -51,11 +51,13 @@ export function TablesTab() {
         <div className="mid">
           <div className="a">{s.name(r)}</div>
           <div className="b">{s.entered(r)}{att && <> · <span style={{ color: att.color }}>{att.text}</span></>}</div>
-          <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,.07)', marginTop: 7 }}>
-            <div style={{ width: `${Math.round(g * 100)}%`, height: 3, borderRadius: 2, background: g >= 1 ? 'var(--vs-green)' : 'var(--vs-amber)' }} />
-          </div>
+          {g !== null && (
+            <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,.07)', marginTop: 7 }}>
+              <div style={{ width: `${Math.round(g * 100)}%`, height: 3, borderRadius: 2, background: g >= 1 ? 'var(--vs-green)' : 'var(--vs-amber)' }} />
+            </div>
+          )}
         </div>
-        <span className="tm vs-n">{a.eur(r.consumed)}</span>
+        <span className="tm vs-n">{a.accountShort(r)}</span>
       </button>
     );
   };
@@ -128,7 +130,7 @@ export function TablesTab() {
               <button key={r.id} type="button" className="vs-row" style={{ minHeight: 52 }} onClick={() => s.openTable({ reservationId: r.id })}>
                 <TableChip label={s.tableLabel(r.assigned_table_id)} state="done" />
                 <div className="mid"><div className="a" style={{ color: 'var(--vs-t2)' }}>{s.name(r)}</div><div className="b">{s.t(`vip.stage.${reservationStage(r)}`)}</div></div>
-                <span className="tm vs-n">{a.eur(r.consumed)}</span>
+                <span className="tm vs-n">{a.accountShort(r)}</span>
               </button>
             ))}
           </div>

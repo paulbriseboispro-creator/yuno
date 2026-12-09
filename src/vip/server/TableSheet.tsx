@@ -145,7 +145,7 @@ function ReservationView({ r, seg: initialSeg }: { r: VipReservation; seg?: Seg 
             <div className="h">
               <div className="flex-1 min-w-0">
                 <div className="a"><Wine className="h-4 w-4" />{s.tx('vip.server.table.orderToReview', { time: a.clock(o.created_at) })}</div>
-                <div className="b truncate">{a.itemsLine(o)} · {a.eur(o.total_amount)}</div>
+                <div className="b truncate">{a.itemsLine(o)} · {a.orderEur(o)}</div>
               </div>
               <button type="button" className="vs-pill w" onClick={() => s.setSheet({ kind: 'review', orderId: o.id })}>{s.t('vip.server.act.review')}</button>
             </div>
@@ -165,7 +165,7 @@ function ReservationView({ r, seg: initialSeg }: { r: VipReservation; seg?: Seg 
         {stage !== 'seated' && orders.filter((o) => o.status === 'preorder').map((o) => (
           <div key={o.id} className="vs-box">
             <div className="a"><Wine className="h-4 w-4" />{s.t('vip.server.table.preorder')}</div>
-            <div className="b">{a.itemsLine(o)} · {a.eur(o.total_amount)} · {s.t('vip.server.table.preorderHint')}</div>
+            <div className="b">{a.itemsLine(o)} · {a.orderEur(o)} · {s.t('vip.server.table.preorderHint')}</div>
           </div>
         ))}
 
@@ -205,14 +205,22 @@ function Account({ r }: { r: VipReservation }) {
   const cat = s.catOfRes(r);
   return (
     <div className="vs-gauge">
+      {add.hidden ? (
+        <>
+          <div className="top"><span className="v">{a.accountLine(r)}</span></div>
+          {gauge(r) !== null && <GaugeBar ratio={gauge(r) ?? 0} />}
+          <div className="vs-gk"><span>{cat?.name ?? ''}</span><span>{s.t('vip.server.bill.due')} <b className="vs-n">{a.eur(add.due)}</b></span></div>
+        </>
+      ) : (<>
       <div className="top"><span className="v vs-n">{a.eur(r.consumed)}</span><span className="of">{s.tx('vip.server.table.consumedOf', { credit: a.eur(r.total_price) })}</span></div>
-      <GaugeBar ratio={gauge(r)} />
+      <GaugeBar ratio={gauge(r) ?? 0} />
       <div className="vs-gk"><span>{cat?.name ?? ''}</span><span>{s.t('vip.server.table.minimumLabel')} <b className="vs-n">{a.eur(add.minimum)}</b></span></div>
-      {add.minimum > 0 && (
+      {(add.minimum ?? 0) > 0 && (
         <div className={`vs-info ${add.belowMinimum ? '' : 'n'}`}><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {add.belowMinimum ? s.tx('vip.server.table.below', { consumed: a.eur(add.consumed), min: a.eur(add.minimum) }) : s.t('vip.server.table.reached')}
         </div>
       )}
+      </>)}
     </div>
   );
 }
@@ -227,7 +235,7 @@ function OrdersList({ r }: { r: VipReservation }) {
       {orders.map((o) => (
         <div key={o.id} className="vs-li">
           <div className="mid"><div className="a">{a.itemsLine(o)}</div><div className="b">{a.clock(o.created_at)} · {s.t(`vip.order.${({ preorder: 'preorder', pending: 'review', confirmed: 'deliver', preparing: 'deliver', served: 'delivered', refused: 'refused', cancelled: 'cancelled' } as const)[o.status]}`)} · {s.t(`vip.source.${o.source}`)}</div></div>
-          <span className="tm vs-n" style={{ color: o.status === 'refused' || o.status === 'cancelled' ? 'var(--vs-t3)' : undefined, textDecoration: o.status === 'refused' || o.status === 'cancelled' ? 'line-through' : undefined }}>{a.eur(o.total_amount)}</span>
+          <span className="tm vs-n" style={{ color: o.status === 'refused' || o.status === 'cancelled' ? 'var(--vs-t3)' : undefined, textDecoration: o.status === 'refused' || o.status === 'cancelled' ? 'line-through' : undefined }}>{a.orderEur(o)}</span>
           {(o.status === 'confirmed' || o.status === 'preparing') && <button type="button" className="vs-pill gh" onClick={() => a.cancel(o)} aria-label={s.t('vip.server.act.cancelOrder')}><CircleSlash className="h-4 w-4" /></button>}
         </div>
       ))}
@@ -295,7 +303,7 @@ function ClientInfo({ r }: { r: VipReservation }) {
     [s.t('vip.server.client.guests'), s.tx('vip.server.pers', { n: r.guest_count ?? 1 })],
     [s.t('vip.server.client.arrival'), r.arrival_deadline],
     [s.t('vip.server.client.source'), r.attribution_label || null],
-    [s.t('vip.server.client.formula'), a.eur(r.total_price)],
+    [s.t('vip.server.client.formula'), r.total_price == null ? null : a.eur(r.total_price)],
     [s.t('vip.server.client.remarks'), r.remarks],
   ];
   return (

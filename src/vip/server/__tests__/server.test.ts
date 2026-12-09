@@ -4,7 +4,7 @@ import {
   type PendingGesture, type QueueStorage,
 } from '../queue';
 import { applyPending } from '../overlay';
-import { addition, afterOrder, gauge, knownDeposit, linesTotal, placementNeedsChoice, tableMinimum, upgradeDifference } from '../money';
+import { addition, afterOrder, gauge, knownDeposit, linesTotal, moneyHidden, orderTotal, placementNeedsChoice, tableMinimum, upgradeDifference } from '../money';
 import { buildTodo, isBeforeOpening, minutesSince, openOrders, prepSummary, type ServerMoment } from '../todo';
 import { VipRpcError } from '../../lib/rpc';
 import type { VipOrder, VipRequest, VipReservation, VipTonight } from '../../lib/types';
@@ -185,6 +185,28 @@ describe('montants', () => {
     expect(addition(resa({ id: 'y', deposit: null })).due).toBeNull();
     expect(knownDeposit(resa({ id: 'y', deposit: null, payment_mode: 'on_site' }))).toBe(0);
     expect(knownDeposit(resa({ id: 'y', deposit: null, purchase_source: 'manual' }))).toBe(0);
+  });
+  it('sans droit d’argent : tout se lit dans balance, aucun montant recalculé depuis les NULL', () => {
+    const hid = resa({ id: 'h', consumed: null, total_price: null, minimum_spend: null, deposit: null, balance: { included_left: 350, minimum_reached: false, bill_due: 400 } });
+    expect(moneyHidden(hid)).toBe(true);
+    expect(moneyHidden(lea)).toBe(false);
+    expect(gauge(hid)).toBeNull();
+    expect(afterOrder(hid, 200)).toMatchObject({ after: null, minimum: null, reached: false, hasMinimum: true, leftAfter: 150, hidden: true });
+    expect(afterOrder(hid, 500)).toMatchObject({ reached: true, leftAfter: 0 });
+    expect(addition(hid)).toMatchObject({ consumed: null, formula: null, gross: null, hidden: true, belowMinimum: true, due: 400 });
+    const done = resa({ id: 'd', consumed: null, total_price: null, minimum_spend: null, balance: { included_left: 0, minimum_reached: true, bill_due: 900 } });
+    expect(gauge(done)).toBe(1);
+    expect(addition(done).belowMinimum).toBe(false);
+    const none = resa({ id: 'n', consumed: null, total_price: null, minimum_spend: null, balance: { included_left: null, minimum_reached: null, bill_due: 0 } });
+    expect(afterOrder(none, 100).hasMinimum).toBe(false);
+  });
+  it('avec droit d’argent, « à régler » de la base prime (différence D3 comprise)', () => {
+    expect(addition(resa({ id: 'v', balance: { included_left: 0, minimum_reached: true, bill_due: 1580 } })).due).toBe(1580);
+  });
+  it('total d’une commande recalculé depuis ses lignes quand la base le cache', () => {
+    const items = [{ menu_item_id: 'm', name: 'Moët', quantity: 2, unit_price: 190, parent_order_item_id: null }];
+    expect(orderTotal({ total_amount: null, items })).toBe(380);
+    expect(orderTotal({ total_amount: 400, items })).toBe(400);
   });
   it('choix D3 : autre formule liée, ou autre catégorie sans formule liée', () => {
     expect(placementNeedsChoice({ pack_id: 'p1', zone_id: 'z1' }, { packId: 'p2' })).toBe(true);

@@ -102,7 +102,7 @@ function DeliveredList({ orders }: { orders: VipOrder[] }) {
           <button key={x.id} type="button" className="vs-row" style={{ minHeight: 52 }} onClick={() => r && s.openTable({ reservationId: r.id, seg: 'orders' })}>
             <TableChip label={s.tableLabel(r?.assigned_table_id)} state="done" />
             <div className="mid"><div className="a" style={{ fontSize: 13.5 }}>{a.itemsLine(x)}</div><div className="b">{s.name(r)} · {a.clock(x.served_at)}</div></div>
-            <span className="tm vs-n">{a.eur(x.total_amount)}</span>
+            <span className="tm vs-n">{a.orderEur(x)}</span>
           </button>
         );
       })}

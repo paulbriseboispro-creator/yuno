@@ -194,7 +194,7 @@ export function useServerNight() {
         // Modifiée à la relecture : ses lignes ont pu changer.
         if (n.total_amount !== undefined) {
           const cur = qc.getQueryData<VipTonight>(tonightKey)?.orders.find((o) => o.id === n.id);
-          if (cur && Number(cur.total_amount) !== Number(n.total_amount)) scheduleRefetch();
+          if (cur && cur.total_amount != null && Number(cur.total_amount) !== Number(n.total_amount)) scheduleRefetch();
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vip_table_requests', filter: `event_id=eq.${eventId}` }, (p) => {
@@ -214,7 +214,9 @@ export function useServerNight() {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vip_consumptions', filter: `event_id=eq.${eventId}` }, (p) => {
         const n = p.new as Row;
-        if (p.eventType !== 'INSERT') { scheduleRefetch(); return; }
+        // Sans droit d'argent, `consumed` vaut NULL et le solde (`balance`) se relit : ne jamais rajouter un montant ici.
+        const hidden = qc.getQueryData<VipTonight>(tonightKey)?.money_visible === false;
+        if (p.eventType !== 'INSERT' || hidden) { scheduleRefetch(); return; }
         patch((t) => (t.reservations.some((r) => r.id === n.table_reservation_id)
           ? { ...t, reservations: t.reservations.map((r) => (r.id === n.table_reservation_id ? { ...r, consumed: (Number(r.consumed) || 0) + (Number(n.total_price) || 0) } : r)) }
           : t));

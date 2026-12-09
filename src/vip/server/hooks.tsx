@@ -9,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { newRequestId, VipRpcError } from '../lib/rpc';
 import { reservationStage } from '../lib/states';
 import type { PlanTable, VipOrder, VipRequest, VipReservation } from '../lib/types';
-import { addition, afterOrder, euro, linesTotal, placementNeedsChoice, upgradeDifference } from './money';
+import { addition, afterOrder, euro, linesTotal, moneyHidden, orderTotal, placementNeedsChoice, upgradeDifference, type AfterOrder } from './money';
 import { useServer } from './ServerContext';
 
 export function useNow(intervalMs = 30_000): number {
@@ -33,6 +33,32 @@ export function useTodoActions() {
     if (!iso) return '';
     return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: s.tonight?.event.timezone || undefined }).format(new Date(iso));
   }, [locale, s.tonight?.event.timezone]);
+
+  /** « Après ça : … » d'une commande, chiffré si le compte voit l'argent, sinon par le reste inclus (20270106100000). */
+  const afterLine = useCallback((eff: AfterOrder): string => {
+    if (!eff.hasMinimum) return t('vip.server.change.noMinimum');
+    if (eff.hidden) return eff.reached ? t('vip.server.change.afterReachedHidden') : tx('vip.server.change.afterLeft', { left: eur(eff.leftAfter) });
+    return tx(eff.reached ? 'vip.server.change.afterReached' : 'vip.server.change.after', { after: eur(eff.after), min: eur(eff.minimum) });
+  }, [t, tx, eur]);
+
+  /** Total d'une commande, recalculé depuis ses lignes quand la base le cache. */
+  const orderEur = useCallback((o: Pick<VipOrder, 'total_amount' | 'items'>) => eur(orderTotal(o)), [eur]);
+
+  /** Une ligne pour l'état du compte d'une table (fiche, relecture). */
+  const accountLine = useCallback((r: VipReservation): string => {
+    if (!moneyHidden(r)) return tx('vip.server.review.consumed', { consumed: eur(r.consumed), credit: eur(r.total_price) });
+    if (r.balance?.minimum_reached) return t('vip.server.table.reached');
+    if (r.balance?.included_left != null) return tx('vip.server.table.leftIncluded', { left: eur(r.balance.included_left) });
+    return t('vip.server.change.noMinimum');
+  }, [t, tx, eur]);
+
+  /** Le chiffre court d'une table dans les listes : consommé, ou (sans droit d'argent) le reste inclus / « ✓ ». */
+  const accountShort = useCallback((r: VipReservation): string => {
+    if (!moneyHidden(r)) return eur(r.consumed);
+    if (r.balance?.minimum_reached) return t('vip.server.table.reachedShort');
+    if (r.balance?.included_left != null) return tx('vip.server.table.leftShort', { left: eur(r.balance.included_left) });
+    return '';
+  }, [t, tx, eur]);
 
   const itemsLine = useCallback((o: Pick<VipOrder, 'items'>) => o.items
     .filter((i) => !i.parent_order_item_id).map((i) => `${i.quantity} ${i.name ?? '—'}`).join(' · ') || '—', []);
@@ -200,7 +226,7 @@ export function useTodoActions() {
       ],
       changes: [
         t('vip.server.change.toDeliver'),
-        eff.hasMinimum ? tx(eff.reached ? 'vip.server.change.afterReached' : 'vip.server.change.after', { after: eur(eff.after), min: eur(eff.minimum) }) : t('vip.server.change.noMinimum'),
+        afterLine(eff),
       ],
       confirmLabel: edited ? tx('vip.server.act.acceptEdited', { total: eur(total) }) : t('vip.server.act.accept'),
       onConfirm: async () => {
@@ -275,7 +301,7 @@ export function useTodoActions() {
         { label: t('vip.server.sum.what'), value: lines.map((l) => `${l.quantity}× ${l.name}`).join(', ') },
         { label: t('vip.server.sum.total'), value: eur(total), tone: 'strong' },
       ],
-      changes: [t('vip.server.change.intoAccount'), eff.hasMinimum ? tx(eff.reached ? 'vip.server.change.afterReached' : 'vip.server.change.after', { after: eur(eff.after), min: eur(eff.minimum) }) : t('vip.server.change.noMinimum')],
+      changes: [t('vip.server.change.intoAccount'), afterLine(eff)],
       confirmLabel: tx('vip.server.act.deliveredAt', { table }),
       onConfirm: async () => {
         const res = await s.act({ fn: 'vip_deliver_order', requestId, args: { p_order_id: o.id }, label, optimistic: [{ kind: 'order', orderId: o.id, status: 'served' }] });
@@ -295,7 +321,7 @@ export function useTodoActions() {
       title: tx('vip.server.confirm.finish.title', { table }),
       summary: [
         { label: t('vip.server.sum.client'), value: `${s.name(r)} · ${table}` },
-        { label: t('vip.server.bill.consumed'), value: eur(a.consumed) },
+        ...(a.consumed !== null ? [{ label: t('vip.server.bill.consumed'), value: eur(a.consumed) }] : []),
         ...(a.due !== null ? [{ label: t('vip.server.bill.due'), value: eur(a.due), tone: 'strong' as const }] : [{ label: t('vip.server.bill.gross'), value: eur(a.gross), tone: 'strong' as const }]),
         ...(open.length ? [{ label: t('vip.server.sum.openOrders'), value: tx('vip.server.sum.openOrdersN', { n: open.length }), tone: 'warn' as const }] : []),
       ],
@@ -336,5 +362,5 @@ export function useTodoActions() {
 
   const isLive = useCallback((r: VipReservation) => !['cancelled', 'no_show', 'done'].includes(reservationStage(r)), []);
 
-  return { eur, clock, itemsLine, tableTitle, install, place, move, otherTable, request, bill, arrived, noShow, accept, refuse, cancel, deliver, finish, reopen, newCode, needsChoice, difference, isLive, locale };
+  return { eur, clock, itemsLine, afterLine, orderEur, accountLine, accountShort, tableTitle, install, place, move, otherTable, request, bill, arrived, noShow, accept, refuse, cancel, deliver, finish, reopen, newCode, needsChoice, difference, isLive, locale };
 }

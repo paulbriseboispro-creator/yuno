@@ -79,7 +79,7 @@ function ReviewBody({ order }: { order: VipOrder }) {
               {cat && <><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: cat.color }} />{cat.name} · </>}
               {r ? s.entered(r, true) : ''}
             </div>
-            {r && <div className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{s.tx('vip.server.review.consumed', { consumed: a.eur(r.consumed), credit: a.eur(r.total_price) })}</div>}
+            {r && <div className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{a.accountLine(r)}</div>}
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2 pb-3 text-[12.5px]" style={{ color: 'var(--vs-t2)', borderBottom: '1px solid var(--vs-bd)' }}>
@@ -127,7 +127,7 @@ function ReviewBody({ order }: { order: VipOrder }) {
         {order.notes && <div className="vs-note"><MessageSquare className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--vs-blue)' }} />« {order.notes} »</div>}
         {eff?.hasMinimum && (
           <div className="vs-info n"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            {s.tx(eff.reached ? 'vip.server.change.afterReached' : 'vip.server.change.after', { after: a.eur(eff.after), min: a.eur(eff.minimum) })}
+            {a.afterLine(eff)}
           </div>
         )}
         {review && <p className="mt-4 text-center text-[12px]" style={{ color: 'var(--vs-t3)' }}>{s.t('vip.server.review.canClose')}</p>}

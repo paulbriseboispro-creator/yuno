@@ -250,6 +250,9 @@ const dict: Record<string, Triple> = {
   'vip.server.table.consumedOf': ['of {credit}', 'sur {credit}', 'de {credit}'],
   'vip.server.table.below': ['{consumed} consumed, minimum {min}', '{consumed} consommés, minimum {min}', '{consumed} consumidos, mínimo {min}'],
   'vip.server.table.reached': ['Minimum reached', 'Minimum atteint', 'Mínimo alcanzado'],
+  'vip.server.table.reachedShort': ['Min. ✓', 'Min. ✓', 'Mín. ✓'],
+  'vip.server.table.leftIncluded': ['{left} still included', 'Il reste {left} inclus', 'Quedan {left} incluidos'],
+  'vip.server.table.leftShort': ['{left} left', 'reste {left}', 'quedan {left}'],
   'vip.server.table.codeHint': ['The guests type this code on the table QR to order.', 'Les clients tapent ce code sur le QR de la table pour commander.', 'Los clientes escriben este código en el QR de la mesa para pedir.'],
   'vip.server.table.codeLocked': ['Too many wrong tries: renew the code and give it to the guests.', 'Trop d\'essais faux : renouvelle le code et donne-le aux clients.', 'Demasiados intentos fallidos: renueva el código y dáselo a los clientes.'],
   'vip.server.table.callOpen': ['The table is calling you', 'La table t\'appelle', 'La mesa te llama'],
@@ -370,6 +373,8 @@ const dict: Record<string, Triple> = {
   'vip.server.change.cancelled': ['It leaves « To deliver », nothing enters the bill.', 'Elle sort de « À livrer », rien n\'entre au compte.', 'Sale de « Por entregar », nada entra en la cuenta.'],
   'vip.server.change.intoAccount': ['It enters the table\'s bill.', 'Ça entre au compte de la table.', 'Entra en la cuenta de la mesa.'],
   'vip.server.change.after': ['After that: {after} of {min} minimum.', 'Après ça : {after} sur {min} de minimum.', 'Después: {after} de {min} de mínimo.'],
+  'vip.server.change.afterLeft': ['After that: {left} still included.', 'Après ça : il reste {left} inclus.', 'Después: quedan {left} incluidos.'],
+  'vip.server.change.afterReachedHidden': ['After that: minimum reached.', 'Après ça : minimum atteint.', 'Después: mínimo alcanzado.'],
   'vip.server.change.afterReached': ['After that: {after}, minimum of {min} reached.', 'Après ça : {after}, minimum de {min} atteint.', 'Después: {after}, mínimo de {min} alcanzado.'],
   'vip.server.change.noMinimum': ['No minimum on this table.', 'Pas de minimum sur cette table.', 'Sin mínimo en esta mesa.'],
   'vip.server.change.walkin': ['The table opens, seated, under this name.', 'La table s\'ouvre, installée, à ce nom.', 'La mesa se abre, sentada, a este nombre.'],
@@ -422,6 +427,7 @@ const dict: Record<string, Triple> = {
   'vip.server.bill.depositHidden': ['The deposit isn\'t shown on your account: the manager deducts it at the till.', 'L\'acompte n\'est pas visible sur ton compte : le responsable le déduit en caisse.', 'El anticipo no es visible en tu cuenta: el responsable lo descuenta en caja.'],
   'vip.server.bill.due': ['Left to pay', 'Reste à payer', 'Falta por pagar'],
   'vip.server.bill.gross': ['Total of the night', 'Total de la soirée', 'Total de la noche'],
+  'vip.server.bill.belowHidden': ['Minimum not reached: the table pays its minimum anyway.', 'Minimum pas atteint : la table règle quand même son minimum.', 'Mínimo no alcanzado: la mesa paga su mínimo igualmente.'],
   'vip.server.bill.below': ['{consumed} consumed: the minimum of {min} is due anyway.', '{consumed} consommés : le minimum de {min} reste dû.', '{consumed} consumidos: el mínimo de {min} se cobra igualmente.'],
 
   // ── Moment ──
