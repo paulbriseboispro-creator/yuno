@@ -432,3 +432,87 @@ comportement de l'ancienne fonction, à trancher avec l'argent des collabs : je 
 
 **Décisions pour Paul.** D-P3-1 : une vente au comptoir d'une co-soirée entre-t-elle dans le décompte collab ? D-P3-2 :
 push « client à installer » à 10 min et « moment » à 5-10 min : seuils à confirmer. D-P3-3 : D-8 ci-dessus.
+
+---
+
+## Quatrième passe (demandes des six sessions, 09/12 soir)
+
+Migration `20270106100000_vip_socle_pass4.sql` (additive, patchs ciblés des définitions vivantes, NON appliquée), smoke
+`scripts/demo/smoke-vip-pass4.sql` : `SMOKE_OK serveur=aucun_montant+balance(reste350,à_régler400) organisateur=tout
+consigne=écrite+lue+retirée console=tracé hôtes=lus+porte ordre=4_catégories_inversées+refus club_en_lecture=4(orga:lecture,
+club:écriture) manager=carte(écrire+modifier+retirer)+photo+aucun_montant`. Smokes S1, socle, D3, tables voisines et passe 3
+repassent derrière (celui de la passe 3 lit désormais l'engagement en tant qu'organisateur : en serveur il passait à vide).
+Vérifié : `npx vitest run src/vip` (25), `tsc`, eslint (0 nouvel avertissement), `npm run build`.
+
+**1. Sécurité, `vip_tonight` — FAIT.** Pour qui ne voit pas l'argent (`money_visible = false` : serveur, manager sans
+finance ni analytique) : `reservations[].total_price`, `minimum_spend`, `commitment`, `placement_adjustment_amount`,
+`consumed` (en plus de `deposit`, `refund_amount`), `orders[].total_amount`, `counter[].total_price` et les clés `total` /
+`amount` du fil (`activity[].detail`) valent NULL. À la place, pour TOUS : `reservations[].balance = {included_left,
+minimum_reached, bill_due}` (`_vip_table_balance`) : reste inclus = engagement − consommé (NULL sans engagement), minimum
+atteint, à régler sur place = max(consommé, engagement) − payé en ligne (0 en règlement sur place / ajout manuel / sans
+réservation). Restent visibles au serveur : les prix de la CARTE dans `orders[].items[].unit_price` (le client les voit au
+QR ; une commande se relit et se modifie à ces prix) — conséquence assumée : le total d'une commande se recalcule depuis ses
+lignes. `vip_overview` passait déjà tout montant par la règle de l'argent (rien à changer). **vip-app-serveur doit** :
+remplacer `r.consumed` / `r.total_price` / `tableMinimum` / `addition()` par `r.balance` quand `money_visible` est faux
+(jauge : `included_left` et `minimum_reached` ; addition : `bill_due`), et le total d'une commande par `linesTotal(items)`.
+**vip-ce-soir** : rien à faire (la page masquait déjà) ; `consumed` devient `number | null` dans les types.
+
+**2. Plan de la page publique — FAIT (non vu à l'écran).** `TableCheckout` dessine le choix de table par
+`ClientVipPlanPicker` (nouveau, `src/components/vip/`), qui rend `VipFloorPlan` en mode « choisir » : murs, éléments,
+formes rondes, photo seulement si `background.visible` n'est pas faux. Règles inchangées (`clientTableAction`,
+`src/vip/lib/plan.ts`, testé) : prise ou hors service = rien ; sa catégorie et assez grande = entourée, un appui la
+choisit ; autre catégorie / liée à une autre formule = à demi estompée, un appui propose le changement (upsell existant) ;
+trop petite = à demi estompée, un appui dit pourquoi. Nouvelles props de `VipFloorPlan` : `takenIds` (tables prises vues
+d'un client, dessinées « prise »), `pickableIds` (cliquables sans être entourées). Aucun appel ni calcul d'argent touché.
+`ClientFloorPlanPicker` reste dans le dépôt (plus utilisé par le checkout). **`zoneAreas` v1 : le socle ne les dessine
+plus** (client compris) — à dire à vip-plan, qui n'a donc pas besoin de les retirer à l'enregistrement. Limite : une
+deuxième demande de cadrage sur la MÊME catégorie ne recadre pas (VipFloorPlan recadre au changement de catégorie).
+
+**3. Route `/q/:token` et impression — FAIT, actif à l'assemblage.** `App.tsx` charge `./vip/qr/TableQrPage.tsx` par
+`import.meta.glob` : le build passe sans la branche, la route n'existe que si le fichier est là. `'/q/'` ajouté à
+`LINKTREE_PREFIXES` (aucune étape d'accueil), `/q` à la mesure maison ignorée (`platformTraffic`), jeton masqué pour
+PostHog et replay coupé (`isTableQrPath`, `scrubGuestPassUrl`, testé), `/q/*` en `noindex, nofollow` + `Referrer-Policy:
+no-referrer` (`public/_headers`), `Disallow: /q/` (`robots.txt`). Bandeau de cookies masqué sur `/q/` après vérification :
+la page ne pose que deux clés en stockage local (strictement nécessaires), aucun cookie ; PostHog, pixel Meta et mesure
+maison n'y tournent pas sans consentement, et la mesure maison l'ignore. `productHost.ts` : rien (chemin ni CRM ni
+Billetterie, servi par yunoapp.eu) — non prouvé sur un aperçu Cloudflare. **Impression** : `VipPageShell` ajoute
+`VipQrPrintSlot` aux actions de la page `plan` (en-tête, où la maquette le met), chargé par `import.meta.glob` depuis
+`../qr/print/QrPrintDialog.tsx` : vip-plan n'a RIEN à changer dans `PlanPage.tsx`. Ne compile qu'à l'assemblage : rien ;
+n'apparaît qu'à l'assemblage : la route et le bouton.
+
+**4. Droits du manager — FAIT.** Policy `Venue table managers manage venue menu items` sur `vip_menu_items` (manager aux
+droits tables du club). Photos : déjà ouvert (`drink-images/<club>/…`, policy « Venue staff manage venue files »,
+`can_manage_venue`) — prouvé par le smoke. Organisateur : inchangé.
+
+**5. Catégories du club d'une soirée qui suit son plan — FAIT.** `vip_categories(NULL, soirée)` d'une soirée sans
+catégorie propre, dans un club : les catégories du club, chacune avec `read_only` (true = l'appelant n'écrit pas le plan du
+club) et `scope` (`venue` | `event`). Qui écrit ce plan : le propriétaire du club et un manager aux droits tables, par la
+portée club ; jamais l'organisateur. Attention : `vip_save_category` en portée soirée sur une telle soirée créerait des
+catégories PROPRES à la soirée (qui masqueraient celles du club) ; l'écran ne doit pas l'offrir quand `read_only`.
+
+**6. Petits contrats — FAITS.**
+- `vip_reorder_categories(p_venue_id, p_event_id, p_zone_ids uuid[])` → `vip_categories` : positions 0, 1… dans l'ordre
+  donné, les catégories non listées à la suite. Erreurs : `vip_category_invalid:order`, `vip_category_not_found` (P0002),
+  `not_allowed`. Front : `vipConsole.reorderCategories({venueId, eventId}, ids)`.
+- `parseVipError` connaît `vip_rates_invalid`, `vip_category_not_found`, `vip_brief_invalid`, `order_not_found`,
+  `request_not_found`, `request_id_required`, `vip_saved_plan_not_found`, `vip_saved_plan_scope`, `vip_scope_required`,
+  `vip_sections_invalid`, `vip_walkin_invalid`, `vip_order_invalid`, `invalid_status`, `invalid_action` (messages ×3).
+- `vip_event_hosts(p_event_id)` → `[{user_id, name, sections, last_action_at, last_kind}]` (`last_action_at` NULL = invité
+  qui n'a rien fait) : invités de l'organisateur, staff `vip_host` du club, secteurs, gestes « staff ». Lisible par qui gère
+  la soirée ou les tables de son club ; un serveur : `not_allowed`. Front : `vipConsole.eventHosts(eventId)`.
+- Trace « console » : `vipRpc` envoie `x-yuno-vip-surface: console` hors de `/vip-host` (`vipSurfaceFor`, testé ; CORS de
+  l'API vérifié) ; `_vip_log` écrit alors `actor_role = 'console'`. Une trace, jamais un droit. Les gestes faits depuis la
+  Console AVANT ce correctif restent « staff » (l'organisateur démo apparaît encore « en service » sur Rooftop Session pour
+  un placement de 14 h 17).
+- Consigne du soir : table `vip_event_briefs` (une par soirée, RLS sans policy), `vip_set_event_brief(p_event_id, p_body)`
+  (qui gère les tables de la soirée ; vide = retirer ; `vip_brief_invalid:length` au-delà de 2 000), lue dans
+  `vip_tonight.brief = {body, scope: 'event' | 'venue', updated_at}` : celle de la soirée, sinon celle du club
+  (`staff_briefs`, nuit `paris_night_date(start_at)`). Front : `vipConsole.setEventBrief`. vip-ce-soir peut lire
+  `brief` au lieu de `staff_briefs`.
+- Texte d'un élément : `elementLabelSize` (taille qui tient dans 88 % de la largeur et 42 % de la hauteur, testé), et un
+  élément sans texte affiche son nom traduit (`vip.plan.el.<kind>` de vip-plan, repli sur la clé) au lieu de l'anglais.
+  L'éditeur de vip-plan a le même débordement : à reprendre chez lui avec `elementLabelSize`.
+
+**Décisions pour Paul.** D-P4-1 : le serveur voit les prix de la carte sur les lignes de commande (donc ce qu'une table a
+commandé) ; seuls l'engagement, le consommé total, l'acompte et les chiffres de la soirée lui sont cachés. D-P4-2 : bill_due
+ne déduit pas un remboursement partiel.
