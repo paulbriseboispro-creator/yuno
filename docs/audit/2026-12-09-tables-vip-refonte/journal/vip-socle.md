@@ -243,3 +243,52 @@ le doigt. Manque : écrans de l'app.
 Retirer d'abord chaque `<VipSoonCard>` (il renvoie vers l'ancienne page, qui redirigerait vers la nouvelle une fois
 l'interrupteur ouvert : boucle). `vipLegacyTarget` est testée ; `VipLegacyRoute` enveloppe déjà les quatre anciennes
 routes.
+
+---
+
+## Complément du 09/12 : combiner deux tables (« + Table voisine »)
+
+Demandé par vip-reservations via l'orchestrateur. Migration `20270103100000_vip_extra_tables.sql` (additive, après les
+cinq déjà appliquées), smoke `scripts/demo/smoke-vip-extra-tables.sql`. Répété en transaction annulée sur la prod :
+`SMOKE_OK serveur=ok conflit=refusé orga=ok vente_voisine=refusée qr=même_code déplacer+retirer+libérer+annuler=ok
+fil=5 club=ok` ; les smokes du socle et de S1 repassent derrière. Rien d'appliqué.
+
+**Modèle.** `table_reservations.extra_table_ids text[] NOT NULL DEFAULT '{}'` : les tables voisines tenues en plus de la
+table principale (`assigned_table_id`). Une seule garde, le déclencheur `trg_vip_extra_tables` (BEFORE INSERT / UPDATE),
+sous le même verrou `événement:table` que la vente, l'ajout manuel et le placement :
+- aucune table n'est principale, demandée ou voisine de deux réservations vivantes (vente en ligne, ajout manuel,
+  placement, installation, walk-in : les fonctions existantes ne sont pas réécrites, la garde les couvre toutes) ;
+- une réservation qui ne vit plus (libérée, absente, refusée, annulée, remboursée) rend ses voisines ;
+- déplacer la table principale garde les voisines, sauf celle qui devient la principale (retirée de la liste).
+Un client n'écrit jamais `extra_table_ids` en direct (`protect_table_reservation_immutable_fields`) ; le serveur VIP
+d'un organisateur passe par la RPC (colonne ajoutée à sa liste blanche).
+
+**La RPC.** `vip_set_extra_table(p_reservation_id uuid, p_table_id text, p_on boolean, p_request_id uuid) → jsonb`
+- Mêmes portes que `vip_install_table` (`_can_manage_table_reservation`, serveur compris), rejouable par `p_request_id`
+  (gestes `combine` / `uncombine`), fil d'activité `combined` / `uncombined` (table voisine, `detail.main_table_id`,
+  `detail.main_label`). `p_on = false` sur une table qui n'est pas voisine : `changed = false`, pas d'erreur.
+- Réponse : `{reservation_id, table_id (principale), table_label, extra_table_ids: [id…], extra_tables: [{id, label}…],
+  changed: boolean, replayed?: true}`.
+- Erreurs (message = code) : `not_allowed` 42501 · `reservation_not_found` P0002 · `reservation_not_active` YU008
+  (pas payée / confirmée, ou finie / absente / refusée) · `table_required` 22023 (pas encore de table principale) ·
+  `table_is_main` 22023 · `table_unknown` YU009 (pas un id du plan de la soirée) · `table_taken` YU007 (tenue par un
+  autre groupe : principale, demandée ou voisine) · `request_id_required` / `request_id_reused` 22023 ·
+  `invalid_action` 22023 (`p_on` NULL).
+- Front : `vipGestures.setExtraTable(reservationId, tableId, on, requestId?)` → `VipCombineResult` ; message par
+  `vip.err.<code>` (`table_is_main` ajouté).
+
+**Ce qui la lit.** `get_event_table_availability` rend une ligne par voisine (`assigned_table_id` = la voisine,
+`placement_status = 'combined'`, `zone_id` / `pack_id` NULL pour ne pas compter une place de plus dans la catégorie) :
+la page de soirée et le paiement la voient prise sans changement de front. `vip_set_table_block` refuse de bloquer une
+voisine (`vip_table_held`). `_vip_event_figures` compte les voisines dans `tables_taken` (donc `vip_tonight` et
+`vip_overview`). `vip_tonight.reservations[].extra_table_ids`. **QR d'une table voisine : il ouvre la session de la table
+principale, donc le même code à 3 chiffres** (`_vip_qr_resolve`) ; une table libre n'ouvre rien.
+
+**Front partagé.** `VipReservation.extra_table_ids?` ; `reservationAtTable` / `tableState` : une voisine est dans l'état
+de sa réservation ; `isExtraTableOf(tableId, r)` ; `neighborTables(r, tables, ctx, {limit})` (tables libres les plus
+proches de la principale, `adjacent` d'abord) ; `VipFloorPlan` trace le trait principale → voisine (couleur de l'état,
+sous les tables) et n'écrit le nom que sous la principale. Tests dans `src/vip/lib/__tests__/socle.test.ts`.
+
+**Pour les sessions.** vip-reservations : bouton « + Table voisine » = `neighborTables` puis `setExtraTable` derrière
+`VipConfirm`. vip-ce-soir et vip-app-serveur : rien à faire pour l'affichage (états et trait suivent), « Séparer » =
+`setExtraTable(…, false)`. Rappel : une voisine se sépare toute seule quand la table est libérée.
