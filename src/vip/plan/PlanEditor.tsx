@@ -32,7 +32,7 @@ import {
   checkPlan, fetchTargetPlan, imageSize, saveFloorPlan, setTableBlock, uploadPlanPhoto, useEventBlocks, useHeldReservations, useInvalidatePlan,
   PlanSaveError, type PlanTarget, type TargetPlan,
 } from './usePlanData';
-import { Btn, Kbd } from './ui';
+import { Btn, Kbd, SecLabel } from './ui';
 
 export interface SeriesConfig {
   categoryId: string;
@@ -446,7 +446,9 @@ export function PlanEditor(p: PlanEditorProps) {
         </div>
       )}
 
-      <div className={`grid gap-3 ${hasSelection ? 'lg:grid-cols-[290px_minmax(0,1fr)_320px]' : 'lg:grid-cols-[290px_minmax(0,1fr)]'}`}>
+      {/* La colonne de droite est TOUJOURS là sur ordinateur : si elle n'apparaissait qu'avec une sélection,
+          le canevas rétrécirait au moment où l'on attrape une table et la table partirait loin du curseur. */}
+      <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)_300px]">
         <aside className="order-3 lg:order-1 lg:max-h-[calc(100dvh-250px)] lg:min-h-[560px] lg:overflow-y-auto lg:pr-1">{sidebar}</aside>
 
         <div className="order-1 min-w-0 lg:order-2">
@@ -508,11 +510,14 @@ export function PlanEditor(p: PlanEditorProps) {
           )}
         </div>
 
-        {hasSelection && (
-          <aside className="order-2 rounded-[18px] p-4 lg:order-3 lg:max-h-[calc(100dvh-250px)] lg:min-h-[560px] lg:overflow-y-auto" style={{ background: SURFACE, border: `1px solid ${BORDER}` }}>
-            {inspector}
-          </aside>
-        )}
+        <aside className={`order-2 rounded-[18px] p-4 lg:order-3 lg:max-h-[calc(100dvh-250px)] lg:min-h-[560px] lg:overflow-y-auto ${hasSelection ? '' : 'hidden lg:block'}`} style={{ background: SURFACE, border: `1px solid ${BORDER}` }}>
+          {hasSelection ? inspector : (
+            <div className="space-y-2 pt-1">
+              <SecLabel>{t('vip.plan.insp.emptyTitle')}</SecLabel>
+              <p className="text-[13px] leading-snug" style={{ color: INK(0.6) }}>{t('vip.plan.insp.emptyHint')}</p>
+            </div>
+          )}
+        </aside>
       </div>
 
       {/* Pied : quel plan on modifie */}

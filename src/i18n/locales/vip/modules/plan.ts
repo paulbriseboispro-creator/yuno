@@ -167,6 +167,8 @@ const dict: Record<string, Triple> = {
   'vip.plan.insp.price': ['Price', 'Prix', 'Precio'],
   'vip.plan.insp.payment': ['Online', 'En ligne', 'Online'],
   'vip.plan.insp.size': ['Size on the plan', 'Taille sur le plan', 'Tamaño en el plano'],
+  'vip.plan.insp.emptyTitle': ['Settings', 'Réglages', 'Ajustes'],
+  'vip.plan.insp.emptyHint': ['Click a table, a wall, an element or a text to adjust it here. Drag on an empty spot to select several.', 'Clique une table, un mur, un élément ou un texte pour le régler ici. Glisse sur un endroit vide pour en prendre plusieurs.', 'Haz clic en una mesa, una pared, un elemento o un texto para ajustarlo aquí. Arrastra en un sitio vacío para elegir varios.'],
   'vip.plan.insp.sizeAll': ['Same size for all', 'Même taille pour toutes', 'Mismo tamaño para todas'],
   'vip.plan.insp.rotation':['Rotation', 'Rotation', 'Rotación'],
   'vip.plan.insp.rotationHint': ['Or drag the round handle on the plan.', 'Ou glisse la poignée ronde sur le plan.', 'O arrastra el tirador redondo en el plano.'],
