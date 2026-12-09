@@ -156,7 +156,8 @@ export default function ManagerDashboard() {
       description: t('manager.reservationsZones'),
       icon: <LayoutGrid className="h-6 w-6" />,
       path: '/manager/vip',
-      permission: permissions.canManageTables && vipRefonte,
+      // Un manager au seul « Service VIP » garde son accès après la bascule (Réservations, Ce soir).
+      permission: (permissions.canManageTables || permissions.canManageVipService) && vipRefonte,
       color: 'from-amber-500/20 to-amber-600/10',
     },
     {
@@ -321,7 +322,8 @@ export default function ManagerDashboard() {
       description: t('manager.vipServiceDesc') || 'VIP service settings',
       icon: <Crown className="h-6 w-6" />,
       path: '/manager/vip-service',
-      permission: permissions.canManageVipService,
+      // À la bascule VIP, la tuile « VIP » (refonte) la remplace : sinon deux tuiles mènent au même endroit.
+      permission: permissions.canManageVipService && !VIP_REFONTE_LIVE,
       color: 'from-amber-500/20 to-amber-600/10',
     },
   ];
