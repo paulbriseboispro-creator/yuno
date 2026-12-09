@@ -109,6 +109,7 @@ Vérifications : `tsc` 0 erreur sur ces fichiers ; `vitest` `src/vip` vert (file
 - **D-4** : vente sans table / montant libre / moyen de paiement. « Encaisser » ne sait aujourd'hui que des articles de la carte à une table installée (`vip_serve_items`) ; « Sans table » est affiché comme pas encore possible.
 - **D-5** : un signal « sans réservation » de la porte vers le serveur (le videur fait entrer un groupe qui veut une table). Le type « Sans réservation » de « Aussi à faire » n'a aucune source aujourd'hui.
 - **D-6 (push, côté serveur)** : clés du registre `platform_notification_settings` avec `audience: "pro"`, envoyées par `sendAutoPush` : appel du client par le QR, demande d'addition, client arrivé non installé depuis 10 min, moment prévu (15 min avant). Toutes avec lien profond `/vip-host?event=<id>&order=<id>` ou `&reservation=<id>`. Vérifier aussi que `vip_entry` et `vip_order_request` portent ces liens.
+- **D-8** : voir §7 : un ajout manuel / sans réservation est écrit « payé en ligne » et verrouille le partage d'une collab.
 - **D-7** : la Console devrait refuser deux tables au même numéro dans une salle (le plan démo `womber` a « Table 1 » dans chaque catégorie). L'app s'en sort en préfixant l'initiale ; le plan imprimé et la porte, non.
 
 ## 6. Décisions pour Paul
@@ -125,7 +126,17 @@ Soirée « Amore Night » (`89b94a39-…`, club `womber`, ce soir) :
 - **Ajout** : 5 réservations ajoutées par le geste de la Console `vip_add_reservation` (Sofia Martin, Karim Benali, Léa Dubois, Hugo Petit, Inès Moreau), puis une table sans réservation (Marc Lefèvre) ouverte depuis l'app.
 - **Modifié puis remis** : l'heure de début, avancée pendant le test puis remise à 22:30 UTC.
 - **Modifié puis remis** : la commande par QR du club, ouverte le temps du test (`vip_set_menu_settings`) puis refermée (`false`, valeur d'avant).
-- Retrait des réservations d'essai et constat sur `split_locked_at` : §9.
+- **Retirées en fin de session** : les 6 réservations d'essai (les 5 semées et Marc Lefèvre). Amore Night est revenue à 0
+  réservation, comme avant le test. Il reste dans les journaux du socle (`vip_gestures`, activité, sessions de table)
+  les traces de ces gestes ; elles ne comptent dans aucun chiffre.
+- **`split_locked_at` (lecture seule, pas modifié)** : il vaut `2026-12-09T14:41:48.292212Z`, à la microseconde
+  l'heure de création de la première réservation d'essai (Sofia Martin, `vip_add_reservation`). Cause lue en base :
+  `vip_add_reservation` (et `vip_open_walkin`) écrivent `status = 'paid'` et `payment_mode = 'online'` alors que rien
+  n'a été payé. La règle « le partage se verrouille à la 1re vente PAYÉE » a donc verrouillé le partage de cette
+  collab club × organisateur sur un ajout manuel. **Demande au socle (D-8)** : un ajout à la main ou une table sans
+  réservation ne doit ni compter comme payé en ligne ni verrouiller le partage (`payment_mode` `manual` ou `on_site`,
+  et un statut qui ne déclenche pas le verrou). Le verrou d'Amore Night reste posé : à défaire, si besoin, par qui
+  tient le socle.
 
 ## 8. Captures
 
@@ -149,7 +160,10 @@ liste d'écrans de la maquette.
 
 ## 9. Fin de session
 
-(rempli à la fin)
+- **Conflit entre deux serveurs** : pas rejoué une troisième fois (deux essais, voir §4). La règle est prouvée par le
+  test unitaire « collègue passé avant » (`src/vip/server/__tests__/server.test.ts`).
+- **Démo** : remise en état (§7), sauf le verrou du partage (D-8).
+- **Suite complète et lint** : voir le compte rendu final de la session.
 
 ## 10. Écarts avec la maquette
 
