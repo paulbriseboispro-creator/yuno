@@ -181,6 +181,8 @@ describe('erreurs des RPC', () => {
     expect(parseVipError('TypeError: Failed to fetch').code).toBe('network');
     expect(parseVipError('permission denied for function vip_tonight').code).toBe('not_allowed');
     expect(parseVipError('boom').code).toBe('generic');
+    expect(parseVipError('vip_add_invalid:name')).toEqual({ code: 'vip_add_invalid', detail: 'name' });
+    expect(parseVipError('table_is_main').code).toBe('table_is_main');
   });
 });
 
