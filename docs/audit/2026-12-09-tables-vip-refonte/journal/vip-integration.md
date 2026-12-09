@@ -165,3 +165,19 @@ le déploiement du front (le socle le demande depuis le début), un compte manag
    l'aveugle). Ne PAS toucher `src/lib/vipTableApi.ts` (Réservations s'en sert) ni `ServiceFloorPlan` /
    `serviceTypes` (`CollabTablesPreview`).
 4. **Retour arrière** : remettre `VIP_REFONTE_LIVE = false` (un fichier, OTA possible) tant que l'étape 3 n'est pas faite.
+
+## 7. Mode d'emploi et assistants (écrits, NON déployés)
+
+- Mode d'emploi : article « VIP : tables et service bouteilles » (`ohelp.vipc.*`, EN / FR / ES, huit sections : à quoi
+  ça sert, les six pages, préparer une soirée, le soir même, le QR et son code, la double validation, ce que voit un
+  serveur, problèmes fréquents), dans le guide club (`vip-console`) et organisateur (`org-vip-console`), lien
+  « Ouvrir » vers `…/vip`. Derrière `gatedArticles(VIP_REFONTE_LIVE, …)` : il apparaît à la bascule. Libellés vérifiés
+  contre les modules de langue (« Tables and prices », « Commande par le QR de la table »…). Pas de capture
+  d'écran (les pages ne sont visibles qu'à la démo avant la bascule ; à prendre au moment de la bascule).
+- Assistant Console (`_shared/console-help-articles.ts`) : `vip-console`, `vip-tonight-server`, `vip-table-qr`, derrière
+  un miroir `VIP_REFONTE_LIVE = false` (le module n'a pas d'import). Le serveur MCP lit le même module.
+- Assistant client (`yuno-assistant`) : paragraphe « QR DE TABLE » dans « Tables VIP », derrière le même miroir.
+- **À la bascule** : passer à `true` les TROIS constantes ensemble (`src/vip/lib/flags.ts`,
+  `console-help-articles.ts`, `yuno-assistant/index.ts`), redéployer `owner-assistant` et `yuno-assistant` (le Worker
+  MCP part au push sur main). Cacher alors les anciens articles d'aide `vip-service-mgmt`, `tables-vip-setup`,
+  `org-tables` (et l'article du Service VIP organisateur) par `gatedArticles(!VIP_REFONTE_LIVE, …)`.
