@@ -18,6 +18,8 @@ import { translate } from '@/i18n/orgTranslate';
 import { SMS_MARKETING_LIVE } from '@/lib/smsMarketing';
 import { useMetaIntegrationLive } from '@/lib/metaIntegration';
 import { useTixAnalysesLive, useTixClientsLive } from '@/lib/ticketsAnalyses';
+import { useVipRefonteVisible, VIP_REFONTE_LIVE } from '@/vip/lib/flags';
+import { buildVipNavGroup } from '@/vip/shared/vipNav';
 import { useActingOrganizer, type OrgCapabilities } from '@/hooks/useActingOrganizer';
 import {
 	LayoutGridIcon,
@@ -75,8 +77,8 @@ type TT = (fr: string, en: string, es?: string) => string;
 
 // `metaLive` vient de useMetaIntegrationLive() : la pastille « Bientôt » suit ce
 // que le compte voit vraiment (super admin, démo, bêta), pas la constante seule.
-function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean, tixAnalyses = false, tixClients = false): SidebarNavGroup[] {
-	return [
+function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean, tixAnalyses = false, tixClients = false, vip = false): SidebarNavGroup[] {
+	const groups: SidebarNavGroup[] = [
 		{
 			// Pilotage : où on regarde avant d'agir.
 			label: tt("Aperçu", "Overview"),
@@ -120,7 +122,8 @@ function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean
 						{ title: t('guestList.tabs.templates'), path: "/organizer-app/guest-list?tab=templates", icon: <FolderOpenIcon /> },
 					],
 				},
-				{
+				// Ancienne entrée Tables VIP : retirée quand la refonte VIP est ouverte à tous (src/vip/lib/flags.ts).
+				...(VIP_REFONTE_LIVE ? [] : [{
 					title: tt("Tables VIP", "VIP Tables"),
 					path: "/organizer-app/tables",
 					icon: <CrownIcon />,
@@ -129,7 +132,7 @@ function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean
 						{ title: tt("Salles VIP", "VIP rooms", "Salas VIP"), path: "/organizer-app/tables?tab=rooms", icon: <LayersIcon /> },
 						{ title: tt("Service VIP", "VIP Service"), path: "/organizer-app/vip-service", icon: <CrownIcon /> },
 					],
-				},
+				}]),
 				{
 					title: tt("Check-in", "Check-in"),
 					path: "/organizer-app/checkin",
@@ -242,6 +245,9 @@ function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean
 			],
 		},
 	];
+	// Groupe « VIP » de la refonte, entre Soirées et Ventes & finances (src/vip/shared/vipNav.tsx).
+	if (vip) groups.splice(2, 0, buildVipNavGroup(t, "/organizer-app", { preview: !VIP_REFONTE_LIVE }));
+	return groups;
 }
 
 /**
@@ -293,6 +299,7 @@ const PATH_CAPABILITY: { prefix: string; needs: keyof OrgCapabilities }[] = [
 	{ prefix: "/organizer-app/guest-list", needs: "editEvents" },
 	{ prefix: "/organizer-app/tables", needs: "editEvents" },
 	{ prefix: "/organizer-app/vip-service", needs: "editEvents" },
+	{ prefix: "/organizer-app/vip", needs: "editEvents" },
 	{ prefix: "/organizer-app/djs", needs: "editEvents" },
 	{ prefix: "/organizer-app/book-dj", needs: "editEvents" },
 	{ prefix: "/organizer-app/checkin", needs: "scanDoor" },
@@ -343,10 +350,11 @@ export function OrgAppSidebar() {
 	const metaLive = useMetaIntegrationLive();
 	const tixAnalyses = useTixAnalysesLive();
 	const tixClients = useTixClientsLive();
+	const vip = useVipRefonteVisible();
 	const { can, organizationName, organizationLogoUrl, organizerId } = useActingOrganizer();
 	// Yuno CRM : une organisation qui garde sa billetterie a sa propre barre.
 	const { isCrm, hasCrm } = useAccountProductFor({ organizerUserId: organizerId });
-	const navGroups = filterNavGroups(isCrm ? buildCrmNavGroups(t, "/organizer-app", metaLive) : pruneTicketsMarketingNav(buildOrgNavGroups(tt, t, metaLive, tixAnalyses, tixClients)), can);
+	const navGroups = filterNavGroups(isCrm ? buildCrmNavGroups(t, "/organizer-app", metaLive) : pruneTicketsMarketingNav(buildOrgNavGroups(tt, t, metaLive, tixAnalyses, tixClients, vip)), can);
 	const footerNavLinks = buildOrgFooterNavLinks(tt);
 
 	return (

@@ -48,6 +48,8 @@ import {
 import { SUBSCRIPTIONS_ENABLED } from "@/lib/planFeatures";
 import { SMS_MARKETING_LIVE } from "@/lib/smsMarketing";
 import { META_INTEGRATION_LIVE } from "@/lib/metaIntegration";
+import { VIP_REFONTE_LIVE } from "@/vip/lib/flags";
+import { buildVipNavGroup } from "@/vip/shared/vipNav";
 
 export type SidebarNavItem = {
 	title: string;
@@ -116,8 +118,10 @@ export type SidebarNavGroup = {
 
 // `metaLive` vient de useMetaIntegrationLive() (AppSidebar) : la pastille
 // « Bientôt » suit ce que le compte voit vraiment, pas la constante seule.
-export function buildNavGroups(t: (key: string) => string, metaLive: boolean = META_INTEGRATION_LIVE, tixAnalyses = false, tixClients = false): SidebarNavGroup[] {
-	return [
+// `vip` vient de useVipRefonteVisible() (src/vip/lib/flags.ts) : le groupe « VIP » de la refonte, montré au super
+// admin et à la démo tant que VIP_REFONTE_LIVE est faux. À l'ouverture, l'ancienne entrée « Tables VIP » s'efface.
+export function buildNavGroups(t: (key: string) => string, metaLive: boolean = META_INTEGRATION_LIVE, tixAnalyses = false, tixClients = false, vip = false): SidebarNavGroup[] {
+	const groups: SidebarNavGroup[] = [
 		{
 			// Pilotage : où on regarde avant d'agir.
 			label: t('sidebar.group.overview'),
@@ -174,7 +178,8 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 						{ title: t('guestList.tabs.templates'), path: "/owner/guest-list?tab=templates", icon: <FolderOpenIcon /> },
 					],
 				},
-				{
+				// Ancienne entrée Tables VIP : retirée quand la refonte VIP est ouverte à tous (src/vip/lib/flags.ts).
+				...(VIP_REFONTE_LIVE ? [] : [{
 					title: t('sidebar.vipTables'),
 					path: "/owner/tables",
 					icon: <Wine />,
@@ -185,7 +190,7 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 						{ title: t('tables.presets'), path: "/owner/tables?tab=presets", icon: <FolderOpenIcon /> },
 						{ title: t('sidebar.vipService'), path: "/owner/vip-service", icon: <CrownIcon /> },
 					],
-				},
+				}]),
 				// Le bar : la carte et ce qu'on vend en plus. Deux jobs jumeaux,
 				// d'où un parent qui les nomme tous les deux. Pilier boissons en
 				// pause (src/lib/drinksPillar.ts) : l'entrée dort avec lui.
@@ -347,6 +352,9 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 			],
 		},
 	];
+	// Groupe « VIP » de la refonte, entre Événements et Ventes & finances.
+	if (vip) groups.splice(2, 0, buildVipNavGroup(t, "/owner", { preview: !VIP_REFONTE_LIVE }));
+	return groups;
 }
 
 export function buildFooterNavLinks(t: (key: string) => string): SidebarNavItem[] {
