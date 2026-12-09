@@ -2,6 +2,82 @@ import type { Triple } from '../../crm/modules/types';
 
 // Textes de la page « home » de la refonte VIP — module de la session `vip-reservations`. Clés `vip.home.*`,
 // triplets [EN, FR, ES], tutoiement dans la Console. Convention : docs/audit/2026-12-09-tables-vip-refonte/journal/vip-socle.md.
-const dict: Record<string, Triple> = {};
+const dict: Record<string, Triple> = {
+  'vip.home.liveBanner': ['{title} starts tonight at {time}.', '{title} commence ce soir à {time}.', '{title} empieza esta noche a las {time}.'],
+  'vip.home.hosts': ['{n} VIP servers invited.', '{n} serveurs VIP invités.', '{n} camareros VIP invitados.'],
+  'vip.home.hostsOne': ['1 VIP server invited.', '1 serveur VIP invité.', '1 camarero VIP invitado.'],
+  'vip.home.openTonight': ['Open Tonight', 'Ouvrir Ce soir', 'Abrir Esta noche'],
+  'vip.home.tonight': ['Tonight', 'Ce soir', 'Esta noche'],
+  'vip.home.nextEvent': ['Next event', 'Prochaine soirée', 'Próxima noche'],
+  'vip.home.salesOpen': ['table sales open', 'vente des tables ouverte', 'venta de mesas abierta'],
+  'vip.home.salesClosed': ['tables not open', 'tables non ouvertes', 'mesas no abiertas'],
+  'vip.home.salesSoldOut': ['tables marked full', 'tables marquées complètes', 'mesas marcadas completas'],
+  'vip.home.stat.taken': ['Tables taken', 'Tables prises', 'Mesas ocupadas'],
+  'vip.home.stat.expected': ['Guests expected', 'Personnes attendues', 'Personas esperadas'],
+  'vip.home.stat.paidOnline': ['Paid online', 'Payé en ligne', 'Pagado en línea'],
+  'vip.home.stat.dueOnSite': ['To pay at the club', 'À régler au club', 'A pagar en el local'],
+  'vip.home.seeReservations': ['See reservations', 'Voir les réservations', 'Ver las reservas'],
+  'vip.home.newReservation': ['New reservation', 'Nouvelle réservation', 'Nueva reserva'],
+  'vip.home.openPlan': ['Open the plan', 'Ouvrir le plan', 'Abrir el plano'],
+  'vip.home.noEvent.title': ['No upcoming event', 'Aucune soirée à venir', 'Ninguna noche próxima'],
+  'vip.home.noEvent.body': [
+    'Create an event and open its tables: its reservations and figures will show up here.',
+    'Crée une soirée et ouvre ses tables : ses réservations et ses chiffres apparaîtront ici.',
+    'Crea una noche y abre sus mesas: sus reservas y sus cifras aparecerán aquí.',
+  ],
+
+  // ── À traiter ──
+  'vip.home.todo.title': ['To do', 'À traiter', 'Por hacer'],
+  'vip.home.todo.body': ['What needs a move from you before or during the night.', 'Ce qui demande un geste de ta part, avant ou pendant la soirée.', 'Lo que requiere una acción tuya, antes o durante la noche.'],
+  'vip.home.todo.empty': ['Nothing waiting. Everything is in place.', 'Rien ne t’attend. Tout est en place.', 'Nada pendiente. Todo está en su sitio.'],
+  'vip.home.todo.to_place': ['reservations to place on the plan', 'réservations à placer sur le plan', 'reservas por ubicar en el plano'],
+  'vip.home.todo.to_place.one': ['reservation to place on the plan', 'réservation à placer sur le plan', 'reserva por ubicar en el plano'],
+  'vip.home.todo.requests': ['table requests from clients to answer', 'demandes de table des clients à traiter', 'solicitudes de mesa de clientes por atender'],
+  'vip.home.todo.requests.one': ['table request from a client to answer', 'demande de table d’un client à traiter', 'solicitud de mesa de un cliente por atender'],
+  'vip.home.todo.orders_to_review': ['bottle orders to review', 'commandes de bouteilles à relire', 'pedidos de botellas por revisar'],
+  'vip.home.todo.orders_to_review.one': ['bottle order to review', 'commande de bouteilles à relire', 'pedido de botellas por revisar'],
+  'vip.home.todo.requests_open': ['calls or bills waiting in the room', 'appels ou additions en attente en salle', 'llamadas o cuentas pendientes en sala'],
+  'vip.home.todo.requests_open.one': ['call or bill waiting in the room', 'appel ou addition en attente en salle', 'llamada o cuenta pendiente en sala'],
+  'vip.home.todo.preorders': ['bottle pre-orders to prepare', 'précommandes de bouteilles à préparer', 'pedidos anticipados de botellas por preparar'],
+  'vip.home.todo.preorders.one': ['bottle pre-order to prepare', 'précommande de bouteilles à préparer', 'pedido anticipado de botellas por preparar'],
+  'vip.home.todo.blocked': ['tables blocked for the house', 'tables bloquées pour la maison', 'mesas bloqueadas para la casa'],
+  'vip.home.todo.blocked.one': ['table blocked for the house', 'table bloquée pour la maison', 'mesa bloqueada para la casa'],
+  'vip.home.todo.tables_closed': ['Table sales are not open for this event', 'La vente des tables n’est pas ouverte pour cette soirée', 'La venta de mesas no está abierta para esta noche'],
+  'vip.home.todo.no_plan': ['Draw your floor plan', 'Dessine ton plan de salle', 'Dibuja tu plano de sala'],
+  'vip.home.todo.no_categories': ['Set your table categories and prices', 'Pose tes catégories de tables et leurs prix', 'Define tus categorías de mesa y sus precios'],
+  'vip.home.todo.empty_menu': ['Your bottle menu is empty', 'Ta carte des bouteilles est vide', 'Tu carta de botellas está vacía'],
+
+  // ── Pas à pas d'un compte qui démarre ──
+  'vip.home.setup.title': ['Get your VIP ready', 'Prépare ton VIP', 'Prepara tu VIP'],
+  'vip.home.setup.body': ['Three steps, in this order. Each one opens the page that does it.', 'Trois étapes, dans cet ordre. Chacune ouvre la page qui la fait.', 'Tres pasos, en este orden. Cada uno abre la página que lo hace.'],
+  'vip.home.setup.plan.title': ['Draw the room', 'Dessiner la salle', 'Dibujar la sala'],
+  'vip.home.setup.plan.body': ['Place your tables, the bar, the DJ booth.', 'Pose tes tables, le bar, la cabine du DJ.', 'Coloca tus mesas, la barra, la cabina del DJ.'],
+  'vip.home.setup.plan.done': ['Your plan is ready.', 'Ton plan est prêt.', 'Tu plano está listo.'],
+  'vip.home.setup.categories.title': ['Set categories and prices', 'Poser catégories et prix', 'Definir categorías y precios'],
+  'vip.home.setup.categories.body': ['Floor, VIP…: seats, price, deposit.', 'Floor, VIP… : places, prix, acompte.', 'Floor, VIP…: plazas, precio, depósito.'],
+  'vip.home.setup.categories.done': ['Your categories are set.', 'Tes catégories sont posées.', 'Tus categorías están definidas.'],
+  'vip.home.setup.event_open.title': ['Open an event', 'Ouvrir une soirée', 'Abrir una noche'],
+  'vip.home.setup.event_open.body': ['Open the table sales of an event.', 'Ouvre la vente des tables d’une soirée.', 'Abre la venta de mesas de una noche.'],
+  'vip.home.setup.event_open.done': ['Tables are on sale.', 'Les tables sont en vente.', 'Las mesas están a la venta.'],
+
+  // ── Soirées suivantes ──
+  'vip.home.next.title': ['Next events', 'Soirées suivantes', 'Próximas noches'],
+  'vip.home.next.body': ['Open or close table sales event by event.', 'Ouvre ou ferme la vente des tables soirée par soirée.', 'Abre o cierra la venta de mesas noche por noche.'],
+  'vip.home.next.empty': ['No other event planned.', 'Aucune autre soirée prévue.', 'Ninguna otra noche prevista.'],
+  'vip.home.next.taken': ['{taken}/{total} tables taken', '{taken}/{total} tables prises', '{taken}/{total} mesas ocupadas'],
+  'vip.home.next.toggle': ['Table sales', 'Vente des tables', 'Venta de mesas'],
+  'vip.home.next.openTitle': ['Open table sales for {title}?', 'Ouvrir la vente des tables de {title} ?', '¿Abrir la venta de mesas de {title}?'],
+  'vip.home.next.closeTitle': ['Close table sales for {title}?', 'Fermer la vente des tables de {title} ?', '¿Cerrar la venta de mesas de {title}?'],
+  'vip.home.next.openChange': ['Clients can book a table on the event page.', 'Les clients peuvent réserver une table sur la page de la soirée.', 'Los clientes pueden reservar una mesa en la página de la noche.'],
+  'vip.home.next.closeChange': [
+    'Tables disappear from the event page. Reservations already made stay valid.',
+    'Les tables disparaissent de la page de la soirée. Les réservations déjà faites restent valables.',
+    'Las mesas desaparecen de la página de la noche. Las reservas ya hechas siguen siendo válidas.',
+  ],
+  'vip.home.next.openCta': ['Open sales', 'Ouvrir la vente', 'Abrir la venta'],
+  'vip.home.next.closeCta': ['Close sales', 'Fermer la vente', 'Cerrar la venta'],
+  'vip.home.next.opened': ['Table sales open for {title}.', 'Vente des tables ouverte pour {title}.', 'Venta de mesas abierta para {title}.'],
+  'vip.home.next.closed': ['Table sales closed for {title}.', 'Vente des tables fermée pour {title}.', 'Venta de mesas cerrada para {title}.'],
+};
 
 export default dict;
