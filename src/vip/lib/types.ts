@@ -383,3 +383,15 @@ export interface VipCombineResult {
   changed: boolean;
   replayed?: boolean;
 }
+
+/** Réponse de vip_add_reservation (ajout à l'avance, en attente). */
+export interface VipAddResult {
+  reservation_id: string;
+  table_id: string | null;
+  table_label: string | null;
+  zone_id: string;
+  vip_status: 'waiting';
+  placement_status: string;
+  reference_code: string | null;
+  replayed?: boolean;
+}
