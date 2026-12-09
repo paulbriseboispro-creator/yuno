@@ -105,6 +105,38 @@ Captures : `comparaison-maquette-editeur.webp` (maquette à gauche, éditeur à 
 - Les catégories du club démo s'appellent désormais Floor, VIP, Ultra VIP, Diamond (renommées par vip-tarifs-carte) :
   les tables suivent, rien n'a été touché côté plan.
 
+## Diamond fondue dans Floor : trois catégories comme la maquette (demande de Paul, 09/12, 19:44)
+
+**Lu avant de toucher** (base, lecture seule) : 43 réservations portent la formule Diamond (« Diamond Vip »). 41 sont sur
+des soirées passées, sans table attribuée. **Deux sont à venir et tiennent les tables Diamond** : Julia Roux (table 11)
+et Marco Dubois (table 12), toutes deux sur « Yuno Reggaeton Party » (sam. 12 déc.), payées.
+
+**À l'éditeur** (compte club démo) : table 11 puis table 12 passées en Floor dans le panneau de la table, enregistrées
+avec la double validation (« La table 11 passe en Floor », puis la 12). Les numéros 11 et 12 étaient déjà les bons :
+Floor = 1 à 12. Le panneau de la table montrait bien « Réservée par Marco Dubois… » (`diamond-table-reservee-vers-floor`).
+
+**Ce qui accrochait, corrigé** : rien ne disait, avant d'enregistrer, qu'une table réservée en formule Diamond passait en
+Floor. Le résumé d'enregistrement ajoute désormais une ligne par réservation concernée : « La table 12 est réservée par
+Marco Dubois pour Yuno Reggaeton Party (sam. 12 déc.) : sa réservation garde la formule Diamond achetée. » (commit
+`417c739c`, testé). Les deux enregistrements ci-dessus ont été faits juste avant ce correctif.
+
+**Ce que deviennent les deux réservations** : en base, rien ne change (formule Diamond, 800 €, acompte payé, table 11
+/ 12). Sur le plan, ces tables sont maintenant des tables Floor (300 €). C'est une incohérence d'affichage à prévoir pour
+Réservations et le service : la table dit Floor, la réservation dit Diamond. Je n'ai pas pu le voir à l'écran :
+`/owner/vip/reservations` est encore l'écran « en construction » dans cette branche. **À vérifier par la session
+Réservations**, qui doit afficher la formule de la réservation, pas la catégorie actuelle de la table.
+
+**Archivage** : `vip_archive_category(Diamond)` appelé avec la session du propriétaire démo → 200, `archived: true` ;
+la formule « Diamond Vip » est inactive, `vip_categories` rend Diamond `is_active: false`, l'éditeur ne la montre plus.
+(La RPC refuse tant qu'une table du plan vivant est rangée dans la catégorie : c'est pourquoi les tables passent d'abord
+en Floor.)
+
+**Page publique** (compte démo, « The Revival ») : le changement de zone ne propose plus Diamond ; le lien direct de la
+formule Diamond répond « Événement introuvable » (message de l'ancien checkout, peu juste mais fermé) ; le choix des
+tables Floor montre 1 à 12, dont 11 et 12. Le blocage de la 12 pour The Revival (« Table du patron ») tient toujours.
+
+Capture : `final-trois-categories.webp` (Floor 12 · 3 600 €, VIP 6 · 3 600 €, Ultra VIP 4 · 6 000 €, 22 tables, 144 places).
+
 ## Ce qui est prouvé (en vrai, démo, Chrome piloté par CDP, gestes réels)
 
 Club démo (`owner@womber.fr`, `/owner/vip/plan`), dans une même session :
