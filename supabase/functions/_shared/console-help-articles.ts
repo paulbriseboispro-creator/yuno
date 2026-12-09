@@ -11,6 +11,11 @@
 // (docs/DRINKS_PILLAR_PAUSED.md).
 const DRINKS_PILLAR_LIVE = false;
 
+// Refonte VIP (09/12) : les six pages VIP de la Console (src/vip/). Miroir manuel de VIP_REFONTE_LIVE
+// (src/vip/lib/flags.ts) ; les articles ci-dessous n'existent qu'une fois la bascule faite (allumer les deux ensemble et
+// redéployer owner-assistant). Les anciens articles « vip-tables » / « vip-service » restent : leurs adresses redirigent.
+const VIP_REFONTE_LIVE = false;
+
 export interface ConsoleHelpArticle {
   title: string;
   keywords: string[];
@@ -499,6 +504,26 @@ export const CONSOLE_HELP_ARTICLES: Record<string, ConsoleHelpArticle> = {
     path: "/owner/upsell",
     snippet: "Les offres upsell proposent au client d'ajouter quelque chose au moment de l'achat : conso avec le billet, upgrade de table, vestiaire prépayé. Configure les offres par événement pour augmenter le panier moyen.",
   },
+  ...(VIP_REFONTE_LIVE ? {
+    "vip-console": {
+      title: "Le VIP : six pages (réservations, ce soir, plan, tarifs, carte)",
+      keywords: ["vip", "tables vip", "table", "réservations vip", "plan de salle", "floor plan", "catégorie", "category", "floor", "ultra vip", "tarifs", "prix des tables", "minimum", "acompte", "carte des bouteilles", "bouteilles", "placer", "placement", "déplacer", "table voisine", "combiner", "nouvelle réservation", "ajout manuel", "export", "liste de porte", "les clients choisissent leur table", "ordre des catégories", "mes plans enregistrés", "bloquer une table", "hors service"],
+      path: "/owner/vip",
+      snippet: "Groupe « VIP » de la barre latérale, six pages. « Vue d'ensemble » : où en est le VIP et quoi faire. « Réservations » : liste classée (catégorie, statut, heure) + plan ; une fiche par réservation : « Placer sur une table », « Déplacer », « + Table voisine », « Marquer arrivé », « Absent », « Annuler la réservation » (remboursement par le flux habituel, seul l'encaisseur rembourse) ; « + Nouvelle réservation » pour un ajout à la main (à placer ou placé) ; « Exporter la liste » (porte, complet, Excel). Vers une autre catégorie, Yuno demande « Surclassement offert » ou « Différence à régler sur place » : jamais de nouveau débit en ligne. « Ce soir » : la salle en direct. « Plan de salle » : murs, éléments (bar, DJ, scène…) à rotation libre, tables rondes ou carrées, photo du plan en fond pour décalquer, numéros uniques dans la salle, « Mes plans enregistrés », bloquer une table pour une soirée ; une table réservée ne se supprime pas. « Tables et tarifs » : une CATÉGORIE = nom, couleur, places, prix (= minimum de consommation), acompte ou règlement sur place ; une table = un numéro + une catégorie ; ordre des catégories ; soirées en vente, prix d'une soirée (pourcentage), formule complète ; « Les clients choisissent leur table sur le plan » (club : pour toutes les soirées ; organisateur : par soirée) ; mode avancé pour plusieurs formules dans une catégorie. « Carte des bouteilles » : bouteilles, prix, photos, « Cachée aux clients », précommande, commande par le QR de la table. Tout geste important (placer, déplacer, annuler, accepter, livrer, clore) ouvre un résumé puis une confirmation. Organisateur sans club : mêmes pages, catégories et plan par soirée ; une soirée d'organisateur dans un club suit les catégories du club (en lecture).",
+    },
+    "vip-tonight-server": {
+      title: "Ce soir et l'app du serveur VIP",
+      keywords: ["ce soir", "tonight", "en direct", "service vip", "serveur vip", "hôte vip", "vip host", "yuno pro", "installer", "code de table", "commande à relire", "à livrer", "livrée", "addition", "réglé libérer", "appel", "appeler le serveur", "consigne du soir", "brief", "serveurs actifs", "trop longtemps", "sans réservation", "walk-in", "encaisser", "moment", "gâteau", "feux"],
+      path: "/owner/vip/tonight",
+      snippet: "« Ce soir » suit la salle en direct : tables installées, personnes entrées, commandes en cours, consommé (si tu vois l'argent), « À traiter maintenant » (ce qui attend trop longtemps), le plan vivant (libre = contour couleur de catégorie, réservée blanc, arrivé bleu qui pulse, installée vert, bloquée hachurée, pastille rouge = quelque chose attend), le fil d'activité filtrable par serveur et par table, les serveurs « en direct » (actif = un geste dans les 20 dernières minutes), « Inviter un serveur » et la consigne du soir (club ET organisateur sans club). Les serveurs travaillent dans l'app Yuno Pro (/vip-host) : Accueil (« Maintenant » puis « Aussi à faire »), Salle, « + » (ouvrir une table sans réservation, prendre une commande, déplacer, encaisser, scanner, chercher), Commandes (à relire, à livrer, précommandes), Tables. Installer un groupe crée un CODE DE TABLE À 3 CHIFFRES que le serveur donne au client. Une commande (du client par le QR ou prise par le serveur) se relit avant d'être acceptée, puis « Livrée » l'entre au compte de la table. « Préparer l'addition » donne le reste à payer, acompte en ligne déduit ; « Réglé, libérer » clôt la table et le code meurt. Chaque geste important passe par une double validation avec résumé, et l'app garde les gestes hors réseau pour les envoyer au retour. Un serveur qui ne voit pas l'argent de la soirée ne voit ni CA ni acompte ni consommé total : seulement « Il reste X € inclus », « Minimum atteint » et le reste à payer.",
+    },
+    "vip-table-qr": {
+      title: "QR de table : imprimer, code à 3 chiffres, commande du client",
+      keywords: ["qr de table", "qr table", "qr code table", "imprimer les qr", "imprimer qr", "code à 3 chiffres", "code de table", "commande par qr", "commande depuis la table", "client commande", "demander l'addition", "appeler le serveur", "commande par le qr de la table", "carte client", "qr bloqué"],
+      path: "/owner/vip/plan",
+      snippet: "Plan de salle → « Imprimer les QR des tables » : un QR fixe par table (feuille A4 à découper, une page par table, ou dossier de PNG). Club : QR permanents. Organisateur sans club : les tables changent d'une soirée à l'autre, les QR valent pour une soirée (dit à l'écran). Sans code, le QR montre la carte des bouteilles. Le serveur installe la table et donne le code à 3 chiffres : le client le tape avec son prénom et peut commander (relue par un serveur, rien n'est payé en ligne), « Appeler le serveur », « Demander l'addition ». Le client voit « Il vous reste X € inclus » jusqu'au minimum, puis plus aucun montant. Le code meurt quand la table est libérée ; trois codes faux bloquent le téléphone ; « Nouveau code » dans la fiche de la table sort tous les téléphones. Commande par le QR coupée par défaut : à allumer dans « Carte des bouteilles » (« Commande par le QR de la table »). Ce n'est pas le bar (pilier boissons en pause) : seulement les bouteilles de la carte VIP.",
+    },
+  } : {}),
   "vip-service": {
     title: "Service VIP en salle",
     keywords: ["vip host", "hôte", "service", "salle", "arrivée", "conso sur place", "tables demandées", "attribuer", "proposer une autre table", "placement à l'arrivée", "surclassement", "différence à régler sur place", "annuler et rembourser", "annuler une table", "rembourser une table", "encaissé en ligne", "reste à régler", "engagement total", "réservation manuelle", "convives", "nombre de convives", "précommande", "à encaisser sur place", "récap des tables", "récap de la veille"],
