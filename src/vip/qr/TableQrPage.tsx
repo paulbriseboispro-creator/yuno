@@ -148,7 +148,7 @@ export default function TableQrPage() {
       {body}
 
       {connected && n > 0 && !cartOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[var(--sf-0a0a0a)]/95 px-4 pt-3 backdrop-blur" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[rgba(10,10,10,0.95)] px-4 pt-3 backdrop-blur" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
           <button type="button" onClick={() => setCartOpen(true)} className="mx-auto flex h-12 w-full max-w-md items-center justify-center rounded-full text-[14px] font-semibold text-snow transition-all active:scale-[0.98]" style={{ background: '#E8192C', boxShadow: '0 8px 24px rgba(232,25,44,0.30)' }}>
             {n === 1 ? t('cart.bar.one') : t('cart.bar.many', { n })}
           </button>
