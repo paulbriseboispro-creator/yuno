@@ -3,6 +3,7 @@
  * réservation, crédit restant d'une table.
  */
 import { reservationStage, tableState, type ReservationStage, type TableStateContext } from './states';
+import { tableCenter } from './plan';
 import type { PlanTable, VipReservation } from './types';
 
 export type ReservationSort = 'category' | 'status' | 'time';
@@ -98,6 +99,45 @@ export function tablesThatFit(
 
 export function fitsWell(f: TableFit): boolean {
   return f.sameCategory && f.enoughSeats;
+}
+
+export interface NeighborTable {
+  table: PlanTable;
+  /** Distance entre les centres, en unités du plan. */
+  distance: number;
+  /** Assez proche pour qu'on la propose en premier (« + Table voisine ») : bords à moins d'une table d'écart. */
+  adjacent: boolean;
+  sameCategory: boolean;
+}
+
+/**
+ * Tables LIBRES à proposer comme voisines d'une réservation déjà placée (vip_set_extra_table) : les plus proches de sa
+ * table principale d'abord, celles qui la touchent presque marquées `adjacent`. Une table de la réservation (principale
+ * ou déjà voisine) n'est jamais proposée. La base reste juge (table_taken) : c'est un ordre de proposition, pas une garde.
+ */
+export function neighborTables(
+  reservation: Pick<VipReservation, 'id' | 'zone_id' | 'assigned_table_id' | 'extra_table_ids'>,
+  tables: PlanTable[],
+  ctx: TableStateContext,
+  opts: { limit?: number } = {},
+): NeighborTable[] {
+  const main = tables.find((t) => t.id === reservation.assigned_table_id);
+  if (!main) return [];
+  const own = new Set([main.id, ...(reservation.extra_table_ids ?? [])]);
+  const mc = tableCenter(main);
+  const out: NeighborTable[] = [];
+  for (const t of tables) {
+    if (own.has(t.id) || tableState(t, ctx) !== 'free') continue;
+    const c = tableCenter(t);
+    const distance = Math.hypot(c.x - mc.x, c.y - mc.y);
+    // Écart entre les bords (boîtes alignées) comparé à la taille de la table principale.
+    const gapX = Math.max(0, Math.abs(c.x - mc.x) - (t.width + main.width) / 2);
+    const gapY = Math.max(0, Math.abs(c.y - mc.y) - (t.height + main.height) / 2);
+    const adjacent = Math.max(gapX, gapY) <= Math.max(main.width, main.height);
+    out.push({ table: t, distance, adjacent, sameCategory: !!reservation.zone_id && t.zoneId === reservation.zone_id });
+  }
+  out.sort((a, b) => Number(b.adjacent) - Number(a.adjacent) || a.distance - b.distance);
+  return opts.limit ? out.slice(0, opts.limit) : out;
 }
 
 /**

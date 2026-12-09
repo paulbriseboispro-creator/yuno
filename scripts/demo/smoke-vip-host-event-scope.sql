@@ -42,6 +42,7 @@ DECLARE
 BEGIN
   -- ── Préparation (postgres) ─────────────────────────────────────────────────
   SELECT id INTO v_zone FROM table_zones WHERE event_id = c_rooftop ORDER BY name LIMIT 1;
+  UPDATE table_zones SET tables_count = 50 WHERE event_id = c_rooftop;  -- la démo se remplit : on teste les droits, pas la jauge
   SELECT id INTO v_zone2 FROM table_zones WHERE event_id = c_rooftop AND id <> v_zone LIMIT 1;
   SELECT id INTO v_res1 FROM table_reservations WHERE event_id = c_rooftop AND status = 'paid' ORDER BY created_at LIMIT 1;
   SELECT id INTO v_res2 FROM table_reservations WHERE event_id = c_rooftop AND status = 'paid' AND id <> v_res1 LIMIT 1;
@@ -56,6 +57,7 @@ BEGIN
 
   -- La soirée a lieu maintenant (le smoke est annulé), un plan d'une table, une carte d'une bouteille.
   UPDATE events SET start_at = now() - interval '1 hour', end_at = now() + interval '5 hours' WHERE id = c_rooftop;
+  DELETE FROM venue_floor_plans WHERE event_id = c_rooftop;  -- la soirée démo peut déjà porter un plan (annulé avec le reste)
   INSERT INTO venue_floor_plans (venue_id, event_id, layout)
   VALUES (NULL, c_rooftop, jsonb_build_object('tables', jsonb_build_array(
     jsonb_build_object('id', v_table, 'name', 'S1', 'zoneId', v_zone, 'x', 10, 'y', 10, 'seats', 6))));
