@@ -110,6 +110,8 @@ export const PlanCanvas = forwardRef<PlanCanvasHandle, PlanCanvasProps>(function
   const pointers = useRef(new Map<number, Vec>());
   const lastClick = useRef<{ t: number; p: Vec } | null>(null);
   const viewRef = useRef(view);
+  const boundsRef = useRef(planBounds(plan, 0));
+  boundsRef.current = planBounds(plan, 0);
   viewRef.current = view;
 
   // ── Cadre et vue ──────────────────────────────────────────────────────────────────────────────
@@ -139,7 +141,17 @@ export const PlanCanvas = forwardRef<PlanCanvasHandle, PlanCanvasProps>(function
       }
       const pxPerUnit = prev.w / v.w;
       const w = size.w / pxPerUnit; const h = size.h / pxPerUnit;
-      return { x: cx - w / 2, y: cy - h / 2, w, h };
+      const next = { x: cx - w / 2, y: cy - h / 2, w, h };
+      // Si toute la salle se voyait, elle reste visible : on recule juste ce qu'il faut, jamais on ne coupe la salle.
+      const b = boundsRef.current;
+      const inside = (r: View) => b.x >= r.x && b.y >= r.y && b.x + b.width <= r.x + r.w && b.y + b.height <= r.y + r.h;
+      if (b.width <= 0 || !inside(v) || inside(next)) return next;
+      const m = 12;
+      const k = Math.min(pxPerUnit, size.w / (b.width + 2 * m), size.h / (b.height + 2 * m));
+      const w2 = size.w / k; const h2 = size.h / k;
+      const clampC = (c: number, lo: number, hi: number, half: number) => (hi - lo + 2 * m > 2 * half ? lo + (hi - lo) / 2 : Math.min(Math.max(c, hi + m - half), lo - m + half));
+      const cx2 = clampC(cx, b.x, b.x + b.width, w2 / 2); const cy2 = clampC(cy, b.y, b.y + b.height, h2 / 2);
+      return { x: cx2 - w2 / 2, y: cy2 - h2 / 2, w: w2, h: h2 };
     });
   }, [size]);
 

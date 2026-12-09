@@ -74,7 +74,7 @@ Captures : `comparaison-maquette-editeur.webp` (maquette à gauche, éditeur à 
 
 | Accroc | Sort |
 |---|---|
-| Attraper une table NON sélectionnée la faisait partir loin du curseur : la colonne des réglages s'ouvrait pendant le geste, le canevas rétrécissait | **Corrigé** : la colonne de droite est toujours là sur ordinateur (« Réglages », avec une phrase d'aide quand rien n'est choisi). Prouvé : la table suit le curseur à 1,9 unité près (la grille). |
+| Attraper une table NON sélectionnée la faisait partir loin du curseur : la colonne des réglages s'ouvrait pendant le geste, le canevas rétrécissait | **Corrigé**, puis revu à la demande de Paul (voir « Panneau des réglages » plus bas). |
 | « Recentrer » cadrait toute la photo (légende, marges) : la salle devenait minuscule | **Corrigé** : la photo n'entre dans le cadrage que tant que la salle est vide. |
 | Une série dans une catégorie « M1…M4 » repartait à 1 | **Corrigé** (règle `sharedPrefix`, testée). |
 | La grille (5 unités) décale un peu les obliques et les ronds de la photo (≤ 2,5 unités) | Laissé : à l'œil la salle colle à la photo ; Alt libère. À revoir si Paul le sent. |
@@ -87,6 +87,23 @@ Captures : `comparaison-maquette-editeur.webp` (maquette à gauche, éditeur à 
   masquée, ne dessine ni murs ni éléments, et les tables rondes en carrés. Elle doit passer par `VipFloorPlan`.
 - La page Réservations n'existe pas encore dans cette branche : la capture « la même salle dans Réservations » reste à
   faire quand elle sera fusionnée.
+
+## Panneau des réglages : seulement quand il y a quelque chose à régler (retour de Paul, 09/12 soir)
+
+- Sans sélection, pas de panneau : le plan prend toute la largeur ; la phrase d'aide passe sous le plan, devant les
+  raccourcis.
+- Le panneau s'ouvre quand une table, un mur, un élément, un texte ou une sélection multiple est choisi, et se referme
+  à la désélection (clic dans le vide, Échap). Il s'ouvre et se ferme **au relâchement** du bouton ou du doigt, jamais
+  pendant un geste : le plan ne change pas de largeur sous une table qu'on fait glisser ni pendant un lasso.
+- Quand la largeur du plan change, la vue garde son **centre et son zoom** ; seule exception, si toute la salle était
+  visible, elle le reste (le zoom recule juste ce qu'il faut), sinon l'ouverture du panneau coupait la table 1.
+  Conséquence assumée : à la fermeture, la salle reste au zoom réduit (pas de saut), « Recentrer » la regrandit.
+- Téléphone : inchangé, le panneau vient sous le plan quand on choisit quelque chose.
+- Vérifié (démo, 1440 × 900) : plan 848 px sans sélection, 536 px avec la table 20 choisie, 848 px après Échap ; table 1
+  toujours visible ; une table glissée sans sélection préalable suit le curseur (30 unités pour 30 attendues).
+  Captures : `panneau-1-sans-selection`, `panneau-2-table-choisie`, `panneau-3-telephone`.
+- Les catégories du club démo s'appellent désormais Floor, VIP, Ultra VIP, Diamond (renommées par vip-tarifs-carte) :
+  les tables suivent, rien n'a été touché côté plan.
 
 ## Ce qui est prouvé (en vrai, démo, Chrome piloté par CDP, gestes réels)
 
