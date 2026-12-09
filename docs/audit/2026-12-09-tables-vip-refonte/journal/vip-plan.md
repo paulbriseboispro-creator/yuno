@@ -27,6 +27,67 @@ Fichiers (tous neufs, dans `src/vip/plan/` + le module de langue `src/i18n/local
 Tests : `src/vip/plan/__tests__/planEditor.test.ts` (31). Suite complète 2 551 tests verte, `npm run lint` 0 erreur,
 `npm run build` vert.
 
+## Cas d'épreuve : la salle réelle des maquettes, décalquée à l'éditeur (09/12, 18:55 → 19:05)
+
+Demande de Paul : travailler sur le plan d'un club réel, celui des maquettes, pas sur un plan inventé.
+
+**Ce qui a été fait, avec l'éditeur, compte club démo** (scripts de gestes : `scratchpad/run/reel.mjs`, `fix3.mjs`, `block.mjs`, `hide.mjs`) :
+1. La photo (constante `BG` de `console-vip-v2.html`, 806 × 996, gardée dans `captures-plan/photo-plan-club-reel.webp`)
+   est importée par « Photo de ton plan » (le vrai champ de fichier), opacité 60 %, taille 204 %, cadrée à la main
+   (« Cadrer la photo » s'ouvre tout seul après l'import).
+2. Ménage : ⌘A, Maj-clic pour garder les 17 tables d'origine, Suppr (murs, éléments, textes et les 7 tables que j'avais
+   ajoutées au premier essai partent).
+3. Les 9 murs décalqués point par point sur la photo (outil Mur, Entrée pour finir chaque mur), obliques compris.
+4. DJ posé, redimensionné, tourné à -50° ; Bar, Bar VIP (57°), deux WC, Escalier, Vestiaire (57°), Entrée ; textes
+   « Floor » (très grand), « VIP » et « Ultra VIP » (-33°).
+5. Les 17 tables d'origine glissées une à une sur les ronds de la photo (identifiants gardés), 4 tables Floor posées
+   **d'un seul geste** (« + Série » 4, glisser de la 7ᵉ à la 10ᵉ place : la série s'étale exactement entre les deux),
+   une VIP « + 1 ». 22 tables. Toutes rondes, même taille.
+6. Numéros par sélection : 1 à 10, 11 et 12, 20 à 25, U1 à U4. Enregistré (double validation : « 24 → 22 tables,
+   5 ajoutées, 7 retirées, P1-P4 deviennent U1-U4… »).
+7. Tables 8 (« Table de la maison ») et 12 (« Table du patron ») **bloquées pour « The Revival » (jeu. 10 déc.)** depuis
+   le panneau de la table (double validation avec motif) : écrit dans `vip_table_blocks`.
+8. Photo masquée puis enregistrée (elle reste dans le plan comme calque, `background.visible = false`).
+
+**Catégories (non renommées, non recréées)** : Floor = Silver (tables 1 à 10, dont les 6 Silver d'origine et 4 neuves)
++ Diamond (11 et 12, les deux Diamond d'origine, en haut à droite comme dans la maquette) ; VIP = Gold (20 à 25 : les
+5 Gold d'origine + 1 neuve) ; Ultra VIP = Platinium (U1 à U4, les 4 Platinium d'origine). Chaque table qui porte une
+réservation garde sa catégorie.
+
+**Vérifié dans la base après coup** (réservations de « Yuno Reggaeton Party », 12 déc.) : Léa Petit → 25 · Gold,
+Thomas Sorel → 21 · Gold, Fin Vasseur → 2 · Silver, Inès Martin → U2 · Platinium, Karim Benali → 1 · Silver,
+Julia Roux → 11 · Diamond, Marco Dubois → 12 · Diamond (Hugo Thomas n'avait pas de table attribuée). Aucune
+réservation n'a perdu sa table.
+
+**Page publique de réservation** (`/club/womber/event/<The Revival>/table/<Silver>`, compte démo) : le sélecteur
+propose les 22 tables du nouveau plan, et les tables 8 et 12 y sont grisées (bloquées pour cette soirée)
+(`reel-page-publique.webp`).
+
+**Réservations** : la page `/owner/vip/reservations` de cette branche est encore l'écran « en construction » d'une autre
+session ; la preuve « le plan suit » est donc la base (ci-dessus) et la page publique.
+
+Captures : `comparaison-maquette-editeur.webp` (maquette à gauche, éditeur à droite, sans puis avec la photo),
+`reel-sans-photo.webp`, `reel-avec-photo.webp`, `reel-bloquer.webp` (la double validation du blocage),
+`reel-bloquees.webp`, `reel-page-publique.webp`.
+
+### Ce qui accrochait en décalquant, et ce qui est corrigé
+
+| Accroc | Sort |
+|---|---|
+| Attraper une table NON sélectionnée la faisait partir loin du curseur : la colonne des réglages s'ouvrait pendant le geste, le canevas rétrécissait | **Corrigé** : la colonne de droite est toujours là sur ordinateur (« Réglages », avec une phrase d'aide quand rien n'est choisi). Prouvé : la table suit le curseur à 1,9 unité près (la grille). |
+| « Recentrer » cadrait toute la photo (légende, marges) : la salle devenait minuscule | **Corrigé** : la photo n'entre dans le cadrage que tant que la salle est vide. |
+| Une série dans une catégorie « M1…M4 » repartait à 1 | **Corrigé** (règle `sharedPrefix`, testée). |
+| La grille (5 unités) décale un peu les obliques et les ronds de la photo (≤ 2,5 unités) | Laissé : à l'œil la salle colle à la photo ; Alt libère. À revoir si Paul le sent. |
+| Le bouton « Cacher la photo » sur le canevas change le plan enregistré (il ne fait pas que masquer à l'écran) | **À trancher** : proposition, ce bouton ne masque que pour soi ; « Masquer » du panneau Photo décide pour les clients. |
+| Texte d'un élément plus large que sa boîte | Toujours ouvert (défaut 3). |
+
+### Demandes au socle / aux autres sessions, nées de ce cas
+
+- **La page publique de réservation lit encore l'ancien plan** (ancien composant du checkout) : elle montre la photo même
+  masquée, ne dessine ni murs ni éléments, et les tables rondes en carrés. Elle doit passer par `VipFloorPlan`.
+- La page Réservations n'existe pas encore dans cette branche : la capture « la même salle dans Réservations » reste à
+  faire quand elle sera fusionnée.
+
 ## Ce qui est prouvé (en vrai, démo, Chrome piloté par CDP, gestes réels)
 
 Club démo (`owner@womber.fr`, `/owner/vip/plan`), dans une même session :
@@ -44,16 +105,10 @@ Club démo (`owner@womber.fr`, `/owner/vip/plan`), dans une même session :
 Organisateur sans club (`organizer@womber.fr`, « Rooftop Session ») : catégories de la soirée, série de 3 d'un geste,
 enregistrer, recharger (10 tables), supprimer, enregistrer, recharger (7) : remis à l'identique.
 
-Captures (`captures-plan/`, WebP ≤ 1280 px) : `club-dark-desktop`, `club-light-desktop` (le plan reste une île sombre),
-`club-dark-phone`, `org-rooftop`, `club-3-serie`, `club-6-dj`, `club-8-refus`, `club-9-confirmer`, `maquette-plan`
-(référence), `org-cosoiree-club-sans-categories` (le défaut décrit plus bas).
-
-**Honnêteté sur le plan démo final** : la salle a été construite à l'éditeur (ci-dessus), puis une passe de retouche
-scriptée a accroché un mur par erreur. Les positions finales ont été posées par un script qui appelle la même RPC
-d'enregistrement (`vip_plan_check` puis `vip_save_floor_plan`, session du propriétaire démo, version attendue), sans
-changer un seul identifiant de table. Le plan démo est propre : 24 tables (rangée Silver 1-12, Gold 20-25 en biais,
-Platinium P1-P4, Diamond D1-D2), murs obliques, DJ incliné, bars, WC, vestiaire, escalier, entrée. Les anciens
-rectangles de zone v1 (`zoneAreas`) ont été vidés (voir défaut 2).
+Captures du premier essai gardées : `club-8-refus` (refus de suppression), `org-rooftop`, `maquette-plan` (référence),
+`org-cosoiree-club-sans-categories` (le défaut décrit plus bas). Le premier plan démo (une salle inventée, retouchée par
+script) est **remplacé** par la salle réelle ci-dessus. Les anciens rectangles de zone v1 (`zoneAreas`) ont été vidés à
+cette occasion (défaut 2).
 
 ## Ce qui n'est PAS prouvé
 
