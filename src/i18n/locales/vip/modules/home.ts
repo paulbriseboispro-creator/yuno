@@ -15,7 +15,7 @@ const dict: Record<string, Triple> = {
   'vip.home.stat.taken': ['Tables taken', 'Tables prises', 'Mesas ocupadas'],
   'vip.home.stat.expected': ['Guests expected', 'Personnes attendues', 'Personas esperadas'],
   'vip.home.stat.paidOnline': ['Paid online', 'Payé en ligne', 'Pagado en línea'],
-  'vip.home.stat.dueOnSite': ['To pay at the club', 'À régler au club', 'A pagar en el local'],
+  'vip.home.stat.dueOnSite': ['To pay on site', 'À régler sur place', 'A pagar en el lugar'],
   'vip.home.seeReservations': ['See reservations', 'Voir les réservations', 'Ver las reservas'],
   'vip.home.newReservation': ['New reservation', 'Nouvelle réservation', 'Nueva reserva'],
   'vip.home.openPlan': ['Open the plan', 'Ouvrir le plan', 'Abrir el plano'],

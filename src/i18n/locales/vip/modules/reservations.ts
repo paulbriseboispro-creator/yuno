@@ -9,7 +9,7 @@ const dict: Record<string, Triple> = {
   'vip.reservations.stat.taken': ['Tables taken', 'Tables prises', 'Mesas ocupadas'],
   'vip.reservations.stat.expected': ['Guests expected', 'Personnes attendues', 'Personas esperadas'],
   'vip.reservations.stat.paidOnline': ['Paid online', 'Payé en ligne', 'Pagado en línea'],
-  'vip.reservations.stat.dueOnSite': ['To pay at the club', 'À régler au club', 'A pagar en el local'],
+  'vip.reservations.stat.dueOnSite': ['To pay on site', 'À régler sur place', 'A pagar en el lugar'],
   'vip.reservations.search': ['Search a name', 'Chercher un nom', 'Buscar un nombre'],
   'vip.reservations.filter.all': ['All', 'Toutes', 'Todas'],
   'vip.reservations.filter.to_place': ['To place', 'À placer', 'Por ubicar'],
@@ -69,7 +69,7 @@ const dict: Record<string, Triple> = {
   'vip.reservations.request.give': ['Give table {table}', 'Donner la table {table}', 'Dar la mesa {table}'],
   'vip.reservations.request.other': ['Another table', 'Une autre table', 'Otra mesa'],
   'vip.reservations.request.onArrival': ['Place on arrival', 'Placement à l’arrivée', 'Ubicar a la llegada'],
-  'vip.reservations.preorder': ['Pre-order, to pay at the club', 'Précommande, à régler au club', 'Pedido anticipado, a pagar en el local'],
+  'vip.reservations.preorder': ['Pre-order, to pay on site', 'Précommande, à régler sur place', 'Pedido anticipado, a pagar en el lugar'],
   'vip.reservations.consumed': ['Delivered to the table: {amount}', 'Livré à la table : {amount}', 'Entregado en la mesa: {amount}'],
   'vip.reservations.guests': ['Guests', 'Convives', 'Invitados'],
   'vip.reservations.guestsIn': ['{in} of {total} entered', '{in} sur {total} entrés', '{in} de {total} entraron'],
@@ -146,8 +146,8 @@ const dict: Record<string, Triple> = {
   ],
   'vip.reservations.confirm.otherCategory': ['This table is in another category.', 'La table est d’une autre catégorie.', 'La mesa es de otra categoría.'],
   'vip.reservations.confirm.upgradeFree': ['Upgrade offered', 'Surclassement offert', 'Mejora ofrecida'],
-  'vip.reservations.confirm.payOnSite': ['Difference paid at the club', 'Différence à régler au club', 'Diferencia a pagar en el local'],
-  'vip.reservations.confirm.amount': ['Amount to pay at the club', 'Montant à régler au club', 'Importe a pagar en el local'],
+  'vip.reservations.confirm.payOnSite': ['Difference paid on site', 'Différence à régler sur place', 'Diferencia a pagar en el lugar'],
+  'vip.reservations.confirm.amount': ['Amount to pay on site', 'Montant à régler sur place', 'Importe a pagar en el lugar'],
   'vip.reservations.confirm.note': ['Note to the client (optional)', 'Note au client (facultative)', 'Nota al cliente (opcional)'],
   'vip.reservations.confirm.notePlaceholder': ['e.g. by the DJ booth', 'ex. près de la cabine du DJ', 'p. ej. junto a la cabina del DJ'],
   'vip.reservations.confirm.blocked': [
@@ -211,7 +211,7 @@ const dict: Record<string, Triple> = {
 
   // ── Argent ──
   'vip.reservations.money.paidOnline': ['Paid online', 'Payé en ligne', 'Pagado en línea'],
-  'vip.reservations.money.dueOnSite': ['To pay at the club', 'À régler au club', 'A pagar en el local'],
+  'vip.reservations.money.dueOnSite': ['To pay on site', 'À régler sur place', 'A pagar en el lugar'],
 
   // ── Nouvelle réservation ──
   'vip.reservations.new.title': ['New reservation', 'Nouvelle réservation', 'Nueva reserva'],
@@ -222,15 +222,15 @@ const dict: Record<string, Triple> = {
   'vip.reservations.new.optional': ['optional', 'facultatif', 'opcional'],
   'vip.reservations.new.send': ['Send the confirmation with QR code', 'Envoyer la confirmation avec le QR', 'Enviar la confirmación con el QR'],
   'vip.reservations.new.guests': ['Guests', 'Personnes', 'Personas'],
-  'vip.reservations.new.amount': ['Paid at the club (€)', 'Réglé au club (€)', 'Pagado en el local (€)'],
+  'vip.reservations.new.amount': ['Paid on site (€)', 'Réglé sur place (€)', 'Pagado en el lugar (€)'],
   'vip.reservations.new.category': ['Category', 'Catégorie', 'Categoría'],
   'vip.reservations.new.noCategory': ['No category yet: create one in Tables and prices.', 'Aucune catégorie : crée-la dans Tables et tarifs.', 'Ninguna categoría: créala en Mesas y tarifas.'],
   'vip.reservations.new.table': ['Table (optional)', 'Table (facultative)', 'Mesa (opcional)'],
   'vip.reservations.new.noTable': ['Place later', 'Placer plus tard', 'Ubicar más tarde'],
   'vip.reservations.new.payHint': [
-    'Nothing is charged online: the client pays at the club. The amount counts in your figures.',
-    'Rien n’est débité en ligne : le client règle au club. Le montant compte dans tes chiffres.',
-    'No se cobra nada en línea: el cliente paga en el local. El importe cuenta en tus cifras.',
+    'Nothing is charged online: the client pays on site. The amount counts in your figures.',
+    'Rien n’est débité en ligne : le client règle sur place. Le montant compte dans tes chiffres.',
+    'No se cobra nada en línea: el cliente paga en el lugar. El importe cuenta en tus cifras.',
   ],
   'vip.reservations.new.required': ['Required', 'Obligatoire', 'Obligatorio'],
   'vip.reservations.new.emailInvalid': ['Check the e-mail (needed to send the confirmation).', 'Vérifie l’e-mail (nécessaire pour envoyer la confirmation).', 'Revisa el e-mail (necesario para enviar la confirmación).'],
@@ -238,7 +238,7 @@ const dict: Record<string, Triple> = {
   'vip.reservations.new.edit': ['Edit', 'Modifier', 'Modificar'],
   'vip.reservations.new.create': ['Create the reservation', 'Créer la réservation', 'Crear la reserva'],
   'vip.reservations.new.confirmTitle': ['Create the reservation for {name}?', 'Créer la réservation de {name} ?', '¿Crear la reserva de {name}?'],
-  'vip.reservations.new.changePaid': ['The reservation is confirmed, to pay at the club.', 'La réservation est confirmée, à régler au club.', 'La reserva queda confirmada, a pagar en el local.'],
+  'vip.reservations.new.changePaid': ['The reservation is confirmed, to pay on site.', 'La réservation est confirmée, à régler sur place.', 'La reserva queda confirmada, a pagar en el lugar.'],
   'vip.reservations.new.changeEmail': ['The client receives the confirmation and their QR code by e-mail.', 'Le client reçoit la confirmation et son QR par e-mail.', 'El cliente recibe la confirmación y su QR por e-mail.'],
   'vip.reservations.new.changeNoEmail': ['No e-mail is sent.', 'Aucun e-mail n’est envoyé.', 'No se envía ningún e-mail.'],
 
