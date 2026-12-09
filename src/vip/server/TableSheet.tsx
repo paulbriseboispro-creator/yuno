@@ -68,7 +68,7 @@ function FreeTableView({ table }: { table: PlanTable }) {
           <UserPlus className="h-[18px] w-[18px]" />{s.t(st === 'blocked' ? 'vip.server.act.walkinAnyway' : 'vip.server.act.walkinHere')}
         </button>
         <div className="vs-duo">
-          <button type="button" className="vs-btn gh" onClick={() => { s.setSheet(null); s.setFlow({ kind: 'move' }); }}><ArrowLeftRight className="h-4 w-4" />{s.t('vip.server.act.bringTable')}</button>
+          <button type="button" className="vs-btn gh" onClick={() => { s.setSheet(null); s.setFlow({ kind: 'move', toTableId: table.id }); }}><ArrowLeftRight className="h-4 w-4" />{s.t('vip.server.act.bringTable')}</button>
           <button type="button" className="vs-btn gh" onClick={() => { s.setSheet(null); s.setFlow({ kind: 'cash' }); }}><Receipt className="h-4 w-4" />{s.t('vip.server.act.cash')}</button>
         </div>
       </div>

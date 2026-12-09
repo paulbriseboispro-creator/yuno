@@ -78,11 +78,13 @@ export function upgradeDifference(fromMinimum: number | null | undefined, toMini
 }
 
 /**
- * La table choisie est liée (plan) à une AUTRE formule que celle du client : la base exige un choix (D3,
- * `vip_set_table_placement`) — surclassement offert ou différence à régler sur place. Miroir exact de la règle SQL.
+ * Choix D3 exigé par la base (`vip_set_table_placement`, migration 20270104100000) : la table est liée (plan) à une
+ * AUTRE formule que celle du client, ou, sans formule liée, elle est d'une AUTRE catégorie. Surclassement offert ou
+ * différence à régler sur place. Miroir de la règle SQL.
  */
-export function placementNeedsChoice(r: { pack_id: string | null }, table: { packId?: string | null }): boolean {
-  return !!r.pack_id && !!table.packId && table.packId !== r.pack_id;
+export function placementNeedsChoice(r: { pack_id: string | null; zone_id: string | null }, table: { packId?: string | null; zoneId?: string | null }): boolean {
+  if (table.packId) return !!r.pack_id && table.packId !== r.pack_id;
+  return !!table.zoneId && !!r.zone_id && table.zoneId !== r.zone_id;
 }
 
 /** « 1 380 € », sans centimes quand ils sont nuls. */

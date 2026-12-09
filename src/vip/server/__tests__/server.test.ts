@@ -4,7 +4,7 @@ import {
   type PendingGesture, type QueueStorage,
 } from '../queue';
 import { applyPending } from '../overlay';
-import { addition, afterOrder, gauge, knownDeposit, linesTotal, tableMinimum, upgradeDifference } from '../money';
+import { addition, afterOrder, gauge, knownDeposit, linesTotal, placementNeedsChoice, tableMinimum, upgradeDifference } from '../money';
 import { buildTodo, isBeforeOpening, minutesSince, openOrders, prepSummary, type ServerMoment } from '../todo';
 import { VipRpcError } from '../../lib/rpc';
 import type { VipOrder, VipRequest, VipReservation, VipTonight } from '../../lib/types';
@@ -185,6 +185,13 @@ describe('montants', () => {
     expect(addition(resa({ id: 'y', deposit: null })).due).toBeNull();
     expect(knownDeposit(resa({ id: 'y', deposit: null, payment_mode: 'on_site' }))).toBe(0);
     expect(knownDeposit(resa({ id: 'y', deposit: null, purchase_source: 'manual' }))).toBe(0);
+  });
+  it('choix D3 : autre formule liée, ou autre catégorie sans formule liée', () => {
+    expect(placementNeedsChoice({ pack_id: 'p1', zone_id: 'z1' }, { packId: 'p2' })).toBe(true);
+    expect(placementNeedsChoice({ pack_id: 'p1', zone_id: 'z1' }, { packId: 'p1', zoneId: 'z2' })).toBe(false);
+    expect(placementNeedsChoice({ pack_id: null, zone_id: 'z1' }, { zoneId: 'z2' })).toBe(true);
+    expect(placementNeedsChoice({ pack_id: 'p1', zone_id: 'z1' }, { zoneId: 'z1' })).toBe(false);
+    expect(placementNeedsChoice({ pack_id: null, zone_id: null }, { zoneId: 'z2' })).toBe(false);
   });
   it('différence de catégorie (surclassement D3)', () => {
     expect(upgradeDifference(300, 1500)).toBe(1200);

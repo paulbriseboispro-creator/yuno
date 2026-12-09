@@ -38,7 +38,7 @@ export type SheetState =
 export type FlowState =
   | { kind: 'walkin'; tableId?: string; guests?: number }
   | { kind: 'order'; reservationId?: string }
-  | { kind: 'move'; reservationId?: string }
+  | { kind: 'move'; reservationId?: string; toTableId?: string }
   | { kind: 'install'; reservationId: string }
   | { kind: 'cash'; reservationId?: string }
   | null;
