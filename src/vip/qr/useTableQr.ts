@@ -170,8 +170,9 @@ export function useTableQr(token: string | undefined) {
   }, [validToken, loadOpen, refreshStatus]);
 
   // ── Relecture : lente, arrêtée onglet caché, recul après erreur ──────────────────────────────────────────────
+  const hasEvent = !!open?.event;
   useEffect(() => {
-    if (phase !== 'ready' || !open?.event) return;
+    if (phase !== 'ready' || !hasEvent) return;
     let timer: number | undefined;
     let stopped = false;
     const tick = async () => {
@@ -193,7 +194,7 @@ export function useTableQr(token: string | undefined) {
     document.addEventListener('visibilitychange', onVisibility);
     schedule();
     return () => { stopped = true; window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility); };
-  }, [phase, open?.event?.id, client, refreshStatus, loadOpen]);
+  }, [phase, hasEvent, client, refreshStatus, loadOpen]);
 
   useEffect(() => {
     const on = () => { setOnline(true); void (clientRef.current ? refreshStatus() : loadOpen()); };
@@ -304,6 +305,13 @@ export function useTableQr(token: string | undefined) {
   }, [refreshStatus, sessionEnded]);
 
   const dismissOrderNotice = useCallback(() => setOrder((s) => ({ ...s, error: s.pending ? s.error : null, justSent: false })), []);
+
+  // « Commande envoyée » est un accusé, pas un état : il s'efface seul (le suivi vit dans « Déjà commandé »).
+  useEffect(() => {
+    if (!order.justSent) return;
+    const id = window.setTimeout(() => setOrder((o) => ({ ...o, justSent: false })), 20_000);
+    return () => window.clearTimeout(id);
+  }, [order.justSent]);
 
   // ── Appeler / addition ───────────────────────────────────────────────────────────────────────────────────────
   const request = useCallback(async (kind: 'call' | 'bill') => {

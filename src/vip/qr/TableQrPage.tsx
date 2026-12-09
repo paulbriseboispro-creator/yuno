@@ -100,7 +100,7 @@ export default function TableQrPage() {
           <Connected t={t} language={language} qr={qr} onAsk={setConfirm} />
         ) : open.tableOpen && open.canOrder ? (
           <QrCodeEntry t={t} state={qr.codeState} initialName={qr.firstName ?? ''} onSubmit={(code, name) => void qr.verify(code, name)} />
-        ) : (
+        ) : qr.notice === 'released' ? null : (
           <div className="rounded-2xl border border-white/[0.08] bg-[var(--sf-141414)] p-4">
             <h2 className="text-[17px] font-semibold text-white">{t('consult.title')}</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-white/60">{open.tableOpen && !open.canOrder ? t('consult.off') : t('consult.body')}</p>

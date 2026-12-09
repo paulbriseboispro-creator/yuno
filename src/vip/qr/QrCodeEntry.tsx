@@ -57,7 +57,7 @@ export function QrCodeEntry({ t, state, initialName, onSubmit }: Props) {
       <h2 className="mt-1 text-[17px] font-semibold text-white">{t('code.title')}</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-white/55">{t('code.sub')}</p>
 
-      <fieldset disabled={stopped} className="mt-4 disabled:opacity-40">
+      <fieldset disabled={stopped} className="m-0 mt-4 min-w-0 border-0 p-0 disabled:opacity-40">
         <legend className="sr-only">{t('code.label')}</legend>
         <div className="flex gap-2.5" role="group" aria-label={t('code.label')}>
           {digits.map((d, i) => (

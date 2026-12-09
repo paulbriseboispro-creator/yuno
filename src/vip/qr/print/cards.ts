@@ -96,16 +96,23 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 const WORDMARK_SRC = '/yuno-wordmark-dark.png';
 const WORDMARK_RATIO = 856 / 290;
 
+/** Le logo officiel posé sur fond blanc, en JPEG : un PDF de 6 QR pèse quelques dizaines de ko, pas des mégaoctets de PNG brut. */
 async function wordmarkDataUrl(): Promise<string> {
-  const res = await fetch(WORDMARK_SRC);
-  if (!res.ok) throw new Error('wordmark');
-  const blob = await res.blob();
-  return await new Promise<string>((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onload = () => resolve(String(fr.result));
-    fr.onerror = () => reject(new Error('wordmark'));
-    fr.readAsDataURL(blob);
-  });
+  const img = await loadImage(WORDMARK_SRC);
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const ctx = c.getContext('2d');
+  if (!ctx) throw new Error('canvas');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0);
+  return c.toDataURL('image/jpeg', 0.95);
+}
+
+/** Matrice du QR (vrai = module noir) : dessinée en vecteur dans les PDF, nette à toute taille et sans poids d'image. */
+export function qrMatrix(token: string): boolean[][] {
+  const q = QRCode.create(qrAddress(token), { errorCorrectionLevel: 'M' });
+  const n = q.modules.size;
+  return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => !!q.modules.get(r, c)));
 }
 
 /** Une carte en PNG (1000 × 1200 px) : logo, QR, numéro de la table. */
@@ -146,11 +153,15 @@ export async function zipOfPngs(cards: QrCard[], host: string | null): Promise<B
 
 type Pdf = import('jspdf').jsPDF;
 
-function drawCard(pdf: Pdf, card: QrCard, qr: string, logo: string, x: number, y: number, w: number, h: number, host: string | null) {
+function drawCard(pdf: Pdf, card: QrCard, logo: string, x: number, y: number, w: number, h: number, host: string | null) {
   const lh = h * 0.08; const lw = lh * WORDMARK_RATIO;
-  pdf.addImage(logo, 'PNG', x + (w - lw) / 2, y + h * 0.07, lw, lh);
+  pdf.addImage(logo, 'JPEG', x + (w - lw) / 2, y + h * 0.07, lw, lh, 'yuno-wordmark');
   const q = Math.min(w * 0.56, h * 0.56);
-  pdf.addImage(qr, 'PNG', x + (w - q) / 2, y + h * 0.2, q, q);
+  const m = qrMatrix(card.token);
+  const quiet = 2; // zone de silence, en modules
+  const cell = q / (m.length + quiet * 2);
+  pdf.setFillColor(0, 0, 0);
+  for (let r = 0; r < m.length; r++) for (let c = 0; c < m.length; c++) if (m[r][c]) pdf.rect(x + (w - q) / 2 + (c + quiet) * cell, y + h * 0.2 + (r + quiet) * cell, cell + 0.02, cell + 0.02, 'F');
   pdf.setTextColor(106, 106, 110); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(h * 0.085);
   pdf.text(PRINT_TEXT.caption, x + w / 2, y + h * 0.2 + q + h * 0.075, { align: 'center' });
   pdf.setTextColor(10, 10, 10); pdf.setFont('helvetica', 'bold');
@@ -163,7 +174,7 @@ function drawCard(pdf: Pdf, card: QrCard, qr: string, logo: string, x: number, y
 /** Feuille A4 prête à découper : 6 cartes par page, traits de coupe en pointillés. */
 export async function sheetPdf(cards: QrCard[], host: string | null): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
   const logo = await wordmarkDataUrl();
   const per = SHEET.cols * SHEET.rows;
   const pages = chunk(cards, per);
@@ -176,7 +187,7 @@ export async function sheetPdf(cards: QrCard[], host: string | null): Promise<Bl
     for (let i = 0; i < pages[p].length; i++) {
       const col = i % SHEET.cols; const row = Math.floor(i / SHEET.cols);
       const card = pages[p][i];
-      drawCard(pdf, card, await qrDataUrl(card.token, 560), logo, SHEET.marginX + col * SHEET.cardW, SHEET.marginY + row * SHEET.cardH, SHEET.cardW, SHEET.cardH, host);
+      drawCard(pdf, card, logo, SHEET.marginX + col * SHEET.cardW, SHEET.marginY + row * SHEET.cardH, SHEET.cardW, SHEET.cardH, host);
     }
   }
   return pdf.output('blob');
@@ -185,11 +196,11 @@ export async function sheetPdf(cards: QrCard[], host: string | null): Promise<Bl
 /** Une page A4 par table : grand QR, pour un chevalet ou un cadre. */
 export async function pagesPdf(cards: QrCard[], host: string | null): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
   const logo = await wordmarkDataUrl();
   for (let i = 0; i < cards.length; i++) {
     if (i > 0) pdf.addPage();
-    drawCard(pdf, cards[i], await qrDataUrl(cards[i].token, 900), logo, 15, 20, 180, 257, host);
+    drawCard(pdf, cards[i], logo, 15, 20, 180, 257, host);
     pdf.setTextColor(106, 106, 110); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(13);
     pdf.text(`${PRINT_TEXT.scan} - ${PRINT_TEXT.hint}`, 105, 282, { align: 'center' });
   }
