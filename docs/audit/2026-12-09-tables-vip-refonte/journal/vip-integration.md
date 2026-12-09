@@ -181,3 +181,65 @@ le déploiement du front (le socle le demande depuis le début), un compte manag
   `console-help-articles.ts`, `yuno-assistant/index.ts`), redéployer `owner-assistant` et `yuno-assistant` (le Worker
   MCP part au push sur main). Cacher alors les anciens articles d'aide `vip-service-mgmt`, `tables-vip-setup`,
   `org-tables` (et l'article du Service VIP organisateur) par `gatedArticles(!VIP_REFONTE_LIVE, …)`.
+
+## 8. État final de la branche (10/12, 00:05)
+
+- `claude/vip-integration-7ba7b3`, 120 commits au-dessus de `main` (main n'a pas bougé : la branche s'y pose sans
+  conflit). Rien poussé, rien fusionné, rien déployé, aucune migration écrite par l'intégration.
+- `tsc -p tsconfig.app.json` : 0 erreur. `npx vitest run` : 228 fichiers, **2 655 tests verts**. `npm run lint` :
+  0 erreur, 341 avertissements (337 avant le chantier d'après le journal de l'app serveur). `npm run build` : vert.
+- Défaut supplémentaire attrapé par la suite complète et corrigé : la barre « Votre commande » de la page QR n'avait
+  aucun fond (`bg-[var(--x)]/95` ne génère aucun CSS, règle du thème pro).
+
+### Écarts restants avec les maquettes (ce qui n'a pas été repris)
+
+- App serveur : plan RÉEL de la Console au lieu des tables rondes dessinées à prénoms ; avant la prise de poste, la
+  feuille de l'avatar montre « Prendre mon poste » (composant commun du staff) ; heures proposées pour un moment = du
+  jour (journal app serveur §10). « Les installer » même pour une personne seule.
+- Plan de salle : actions « Mes plans / Aperçu / Enregistrer » dans le corps de la page et non dans l'en-tête ;
+  murs, éléments et photo à l'ordinateur seulement (journal du plan).
+- Réservations : pas de remboursement partiel ni de « lever le minimum » (section 5).
+- Ce soir : le plan tient dans la colonne du milieu et paraît petit sur un écran de 1 440 px (il cadre toute la salle).
+- Page publique : la légende ne montre que « Disponible / Réservée » (pas les couleurs de catégorie).
+
+### Mise en prod, dans l'ordre
+
+1. Migrations : déjà appliquées (neuf, `20270101100000` → `20270106100000`).
+2. Fonctions edge, ENSEMBLE et depuis `main` après fusion : `send-push-notification` (embarque `_shared/auto-push.ts`,
+   push du serveur VIP), `invite-staff` et `accept-staff-invitation` (serveur VIP d'organisateur, S1).
+3. Front (fusion dans `main`, Cloudflare) : inoffensif seul, tout est derrière `VIP_REFONTE_LIVE = false` sauf ce qui
+   est voulu tout de suite : la page publique de réservation dessine le NOUVEAU plan (`ClientVipPlanPicker`), la route
+   `/q/:token` existe, l'app serveur `/vip-host` est la nouvelle (l'ancienne est supprimée par la branche : à
+   annoncer aux serveurs démo / réels avant), `OfflineBanner` se tait sur `/vip-host`. Puis OTA (`npm run ota:beta` →
+   tester l'app Pro → `ota:promote`) : l'app serveur vit dans le bundle de Yuno Pro.
+4. Rejouer en prod : un vrai paiement de table à 1 € (blocage de table, `custom_prices`, D3), et « Annuler et
+   rembourser » depuis la nouvelle fiche (impossible depuis localhost : CORS).
+5. Bascule (section 6) : les trois constantes `VIP_REFONTE_LIVE`, puis `owner-assistant` et `yuno-assistant`.
+
+### Décisions à faire valider par Paul (regroupées)
+
+Intégration :
+- **D-I1** Articles rapides (`vip_quick_items`, bouteille / extra / service à prix fixe de l'onglet Staff) : les
+  abandonner (la carte + le montant libre de « Encaisser » les remplacent) ou les remettre dans « Carte des bouteilles » ?
+- **D-I2** Remboursement PARTIEL et « lever / modifier le minimum » d'une réservation : à remettre dans la fiche de
+  Réservations avant la bascule, ou à laisser (l'ancienne page disparaît à la bascule) ?
+- **D-I3** Compte manager démo : Paul crée-t-il `manager@womber.fr` (rôle manager + permissions tables et service VIP
+  sur `womber`) pour qu'on voie la Console Manager ? Sans lui, elle n'a jamais été vue à l'écran.
+- **D-I4** Salles VIP enregistrées des organisateurs (`organizer_vip_rooms`) : les convertir en « plans enregistrés »
+  du nouvel éditeur, ou laisser l'organisateur repartir de zéro ?
+- **D-I5** Une table « Réglé, libérée » reste prise à la vente sur la page publique jusqu'à la fin de la nuit : la
+  rendre revendable ?
+- **D-I6** Tuile manager « VIP » ouverte aussi au manager qui n'a que « Service VIP » (fait) : il verra Plan et
+  Tarifs, où la base refusera ses écritures. Garder ou masquer ces deux pages pour lui ?
+
+Reprises des sessions (non tranchées) : D-S1 à D-S8 (socle), D-P3-1 (vente au comptoir d'une co-soirée dans le
+décompte collab), D-P3-2 (seuils de push 10 min / 5-10 min), D-P3-3 (un ajout manuel écrit « payé » et verrouille le
+partage d'une collab ; Amore Night a toujours `split_locked_at` posé), D-P4-1 (le serveur voit les prix de la carte
+sur les lignes), D-P4-2 (`bill_due` ne déduit pas un remboursement partiel), D3 vers une catégorie moins chère (choix
+demandé aussi), Réservations 1 à 4 (mots, remboursement partiel, ouvrir la vente depuis la Vue d'ensemble, indicatif
+téléphone), Plan (téléphone sans murs ni éléments ; l'organisateur d'une co-soirée peut-il modifier le plan du club),
+Tarifs-carte (« Liste écrite / Page visuelle », libellés), Ce soir (« Actif » = geste dans les 20 min, seuils « trop
+longtemps », le patron installe / livre depuis la Console), App serveur 1 à 5 (noms, encaisser sans table, acompte
+non visible, pré-placement hors réseau, numéros en double), QR D-Q1 à D-Q8 (phrase « minimum atteint », prénom
+obligatoire, diluants à 0 € visibles au client — vu sur la démo : « Coca-Cola 0 € » —, pas d'« épuisé », bandeau de
+cookies masqué sur `/q/`, téléphone bloqué, nouveau code).
