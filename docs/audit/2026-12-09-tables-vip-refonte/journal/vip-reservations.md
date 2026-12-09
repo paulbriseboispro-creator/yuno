@@ -4,21 +4,20 @@ Branche `claude/vip-reservations-4e4ced` (socle `claude/vip-socle-fa0aa9` fusion
 `20270103100000` des tables voisines appliquée par le socle). Rien poussé, rien fusionné, rien déployé.
 Aucune migration écrite.
 
-## À lire d'abord : demandes au socle
+## Demandes au socle : état
 
-1. **Ajout manuel = « Installée » sans table.** `create_manual_table_reservation` écrit
-   `vip_status = 'active'` (héritage du walk-in installé tout de suite). `reservationStage` lit
-   `active` ⇒ `seated`. Une réservation prise au téléphone, « Placer plus tard », apparaît donc
-   « Installée », sans bouton Placer (joué : « Nina Test Demo », démo Reggaeton). Correction proposée :
-   `waiting` par défaut, `active` seulement si une table est donnée ET marquée installée. Signalé à
-   l'orchestrateur le 09/12.
-2. **Supplément D3 non enregistré sans formule.** `vip_set_table_placement` ne pose
-   `placement_adjustment` que si la table cible a un `packId` différent. Une table de plan v2 n'a qu'un
-   `zoneId` : un déplacement Silver → Gold (Léa P.) ne garde ni « surclassement offert » ni
-   « différence sur place ». Proposé : comparer la catégorie de la table (`zoneId`) à `r.zone_id`
-   (pack par défaut via `_vip_zone_default_pack`).
-3. `vip_tonight` ne rend pas l'e-mail : la fiche le relit dans `table_reservations`
-   (`useReservationsData`, colonnes de `VIP_RESERVATION_COLUMNS`).
+1. **Ajout manuel « Installée » sans table** : RÉGLÉ par le socle (`vip_add_reservation`, migration
+   `20270104100000`). La fenêtre passe par `vipGestures.addReservation` (jeton par récapitulatif, `replayed`
+   = pas de second e-mail), l'e-mail de confirmation part ensuite par `send-vip-confirmation`. Rejoué :
+   « Nina Test Demo », « Placer plus tard » → `vip_status = waiting`, « À placer » avec son bouton Placer.
+2. **Supplément D3 par catégorie** : RÉGLÉ par le socle (même migration). Rejoué : Léa P. (Silver) → table
+   Gold 3, « Différence à régler sur place » → `placement_adjustment = pay_on_site`, 200 €, affiché sur la
+   fiche (« Différence à régler sur place : 200,00 € »). Même catégorie : toujours libre.
+3. `vip_tonight` ne rend pas l'e-mail : la fiche le relit dans `table_reservations` (reste ainsi).
+
+Écart vu en passant, non corrigé : après un supplément, la carte de la liste dit encore « sur 300 € »
+(montant de `vip_tonight`) quand la fiche dit « Engagement total 500 € ». À aligner quand `vip_tonight`
+rendra l'engagement avec le supplément.
 
 ## Fait
 
@@ -52,10 +51,10 @@ Aucune migration écrite.
 | Geste | Où | Résultat |
 |---|---|---|
 | Placer Karim B. → Silver 1 | club, Reggaeton Party | toast, plan, historique |
-| Déplacer Léa P. Silver → Gold 2 | club | table changée (D3 non enregistré, demande 2) |
+| Déplacer Léa P. Silver → Gold, différence 200 € | club | `pay_on_site` 200 € enregistré et affiché |
 | + Table voisine Julia R. (Diamond 1 + Silver 3) | club | `extra_table_ids` posé, trait sur le plan, carte « 1+3 » |
 | Demande Marco D. → donner la table 2 | club | placé, avertissement « 6 places, moins que le groupe » |
-| Nouvelle réservation « Nina Test Demo » | club | créée (VP-CC00CD), mais stage faux (demande 1) |
+| Nouvelle réservation « Nina Test Demo », placer plus tard | club | « À placer », bouton Placer (puis supprimée) |
 | Placer Yanis M. → M2 | organisateur sans club, Rooftop Session | toast, plan, historique |
 | Export | club | fenêtre des trois formats |
 | Vue d'ensemble | club sombre, organisateur clair | rendu conforme |
@@ -101,6 +100,6 @@ ces dossiers), `npm run build` vert.
 
 ## Données de démo laissées
 
-Club « Yuno Reggaeton Party » (78873dfd…) : placements ci-dessus + « Nina Test Demo » (manuelle,
-0 €). Organisateur « Rooftop Session » (c0ffee00…a1) : plan v2 (M1-M4, V1-V3) et 3 réservations
+Club « Yuno Reggaeton Party » (78873dfd…) : placements ci-dessus (Karim, Léa, Julia + voisine, Marco),
+qui laissent une soirée présentable. Les deux « Nina Test Demo » d'essai sont supprimées. Organisateur « Rooftop Session » (c0ffee00…a1) : plan v2 (M1-M4, V1-V3) et 3 réservations
 semées. Périmètre démo seulement, aucune vraie réservation touchée.
