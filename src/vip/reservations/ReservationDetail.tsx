@@ -148,11 +148,10 @@ export function ReservationDetail(p: Props) {
       )}
 
       <div className="rounded-[14px] px-3 py-2.5" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[12px]" style={{ color: ink(0.5) }}>{t('vip.reservations.guests')}</span>
-          {r.guests_total > 0 && <span className="text-[12.5px] font-semibold" style={{ color: ink(0.9) }}>{t('vip.reservations.guestsIn').replace('{in}', String(r.guests_in)).replace('{total}', String(r.guests_total))}</span>}
-        </div>
-        <div className="mt-1">
+        {r.guests_total > 0 && (
+          <div className="text-right text-[12.5px] font-semibold" style={{ color: ink(0.9) }}>{t('vip.reservations.guestsIn').replace('{in}', String(r.guests_in)).replace('{total}', String(r.guests_total))}</div>
+        )}
+        <div>
           <GuestCountEditor reservationId={r.id} guestCount={r.guest_count ?? 1} editable={stage !== 'cancelled' && stage !== 'done' && stage !== 'no_show'} onChanged={p.onChanged} />
         </div>
         {(guests.data ?? []).length > 0 && (

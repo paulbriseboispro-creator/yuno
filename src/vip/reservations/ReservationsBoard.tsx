@@ -237,7 +237,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
       combined={extrasOf(selected)}
       category={catById.get(selected.zone_id ?? '') ?? null}
       orders={orders.filter((o) => o.reservation_id === selected.id)}
-      activity={data.activity.filter((a) => a.reservation_id === selected.id)}
+      activity={data.activity.filter((a) => a.reservation_id === selected.id).map((a) => (a.table_id && tablesById.get(a.table_id) ? { ...a, table_label: tableNumber(tablesById.get(a.table_id)!) } : a))}
       freeOfCategory={freeTables.filter((tb) => tb.zoneId === selected.zone_id)}
       moneyVisible={data.money_visible} version={tonight.dataUpdatedAt}
       onClose={() => { select(null); setPick(null); }}
