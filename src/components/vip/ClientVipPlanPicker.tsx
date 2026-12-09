@@ -91,7 +91,7 @@ export function ClientVipPlanPicker({
   // Le cadre prend les proportions de la salle (bornées) : une salle en long ne flotte plus au milieu d'un cadre haut.
   const ratio = useMemo(() => {
     const b = planBounds(plan, 24);
-    return b.width > 0 && b.height > 0 ? Math.min(2.2, Math.max(0.75, b.width / b.height)) : 1;
+    return b.width > 0 && b.height > 0 ? Math.min(1.6, Math.max(0.75, b.width / b.height)) : 1;
   }, [plan]);
 
   return (
@@ -122,7 +122,7 @@ export function ClientVipPlanPicker({
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-[10px] border border-white/[0.08]" style={{ aspectRatio: String(ratio), maxHeight: 'min(70vh, 520px)', minHeight: 260 }}>
+      <div className="relative overflow-hidden rounded-[10px] border border-white/[0.08]" style={{ width: '100%', aspectRatio: String(ratio), maxHeight: 'min(70vh, 520px)' }}>
         <VipFloorPlan
           layout={floorPlan.layout}
           blockedIds={blockedIds}
