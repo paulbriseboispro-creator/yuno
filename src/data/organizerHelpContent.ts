@@ -9,7 +9,8 @@
 //
 // Reuses the OwnerHelp* types and the shared glossaryTerms from ownerHelpContent.
 
-import type { OwnerHelpCategory } from './ownerHelpContent';
+import { gatedArticles, type OwnerHelpCategory } from './ownerHelpContent';
+import { VIP_REFONTE_LIVE } from '@/vip/lib/flags';
 
 // All organizer action links share one "open this page" label.
 const OPEN = 'ohelp.org.openPage';
@@ -194,6 +195,26 @@ export const organizerHelpCategories: OwnerHelpCategory[] = [
           { headingKey: 'ohelp.plink.s5h', bodyKey: 'ohelp.plink.s5b', type: 'warning' },
         ],
       },
+      // Refonte VIP (09/12) : l'article des six pages VIP, montré à la bascule (VIP_REFONTE_LIVE). Partagé avec le guide
+      // organisateur (même espace de clés `ohelp.vipc.*`).
+      ...gatedArticles(VIP_REFONTE_LIVE, [{
+        id: 'org-vip-console',
+        titleKey: 'ohelp.vipc.title',
+        descKey: 'ohelp.vipc.desc',
+        icon: 'Crown',
+        actionLink: { labelKey: OPEN, path: '/vip' },
+        keywords: ['vip', 'tables', 'table', 'mesa', 'bouteille', 'bottle', 'botella', 'réservation', 'reservation', 'reserva', 'plan de salle', 'floor plan', 'plano', 'catégorie', 'category', 'categoría', 'ce soir', 'tonight', 'esta noche', 'qr', 'code de table', 'table code', 'serveur', 'server', 'camarero', 'addition', 'bill', 'cuenta', 'minimum', 'acompte', 'deposit'],
+        sections: [
+          { headingKey: 'ohelp.vipc.s1h', bodyKey: 'ohelp.vipc.s1b' },
+          { headingKey: 'ohelp.vipc.s2h', bodyKey: 'ohelp.vipc.s2b' },
+          { headingKey: 'ohelp.vipc.s3h', bodyKey: 'ohelp.vipc.s3b', type: 'steps' },
+          { headingKey: 'ohelp.vipc.s4h', bodyKey: 'ohelp.vipc.s4b' },
+          { headingKey: 'ohelp.vipc.s5h', bodyKey: 'ohelp.vipc.s5b' },
+          { headingKey: 'ohelp.vipc.s6h', bodyKey: 'ohelp.vipc.s6b', type: 'tip' },
+          { headingKey: 'ohelp.vipc.s7h', bodyKey: 'ohelp.vipc.s7b' },
+          { headingKey: 'ohelp.vipc.s8h', bodyKey: 'ohelp.vipc.s8b' },
+        ],
+      }]),
       {
         id: 'org-tables',
         titleKey: 'ohelp.org.tables.title',
