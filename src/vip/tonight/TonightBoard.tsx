@@ -88,7 +88,8 @@ function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope:
   }, [plan.tables, data.reservations, blockedIds]);
 
   const consumed = useMemo(() => data.reservations.filter((r) => reservationStage(r) !== 'cancelled').reduce((s, r) => s + (Number(r.consumed) || 0), 0) + (Number(data.figures.counter_sales) || 0), [data.reservations, data.figures.counter_sales]);
-  const waits = useMemo(() => waitingItems(data, now), [data, now]);
+  // Soirée terminée : plus rien « n'attend depuis trop longtemps » (on lisait « 1 274 h » sur une soirée d'octobre).
+  const waits = useMemo(() => (phase === 'after' ? [] : waitingItems(data, now)), [data, now, phase]);
   const lateCount = waits.filter((w) => w.late).length;
 
   const team = useVipTeam(data.event.id, dataUpdatedAt, now);

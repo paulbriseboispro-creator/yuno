@@ -168,6 +168,7 @@ const dict: Record<string, Triple> = {
 
   'vip.tonight.fk.combined': ['Neighbour table added', 'Table voisine ajoutée', 'Mesa vecina añadida'],
   'vip.tonight.fk.uncombined': ['Neighbour table separated', 'Table voisine séparée', 'Mesa vecina separada'],
+  'vip.tonight.fk.brief_updated': ['Brief for the night updated', 'Consigne du soir mise à jour', 'Consigna de la noche actualizada'],
   'vip.tonight.fk.added': ['Reservation added', 'Réservation ajoutée', 'Reserva añadida'],
   'vip.tonight.fk.sale': ['Sale at the counter', 'Vente encaissée', 'Venta cobrada'],
   'vip.tonight.fk.moment_planned': ['Moment planned', 'Moment prévu', 'Momento previsto'],

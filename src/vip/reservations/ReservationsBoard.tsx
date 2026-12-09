@@ -182,7 +182,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
         return (
           <div key={g.key}>
             {sort === 'category' && (
-              <SectionTitle right={g.key === 'to_place' ? g.items.length : fig ? t('vip.reservations.groupTables').replace('{taken}', String(fig.taken)).replace('{total}', String(fig.tables)) : g.items.length}>
+              <SectionTitle right={g.key === 'to_place' ? g.items.length : fig && fig.tables > 0 ? t('vip.reservations.groupTables').replace('{taken}', String(fig.taken)).replace('{total}', String(fig.tables)) : g.items.length}>
                 {cat && <span className="h-2 w-2 rounded-full" style={{ background: cat.color }} />}
                 {g.key === 'to_place' ? t('vip.stage.to_place') : cat?.name ?? t('vip.reservations.noCategory')}
               </SectionTitle>
