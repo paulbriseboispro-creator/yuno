@@ -1,0 +1,94 @@
+/**
+ * Appels aux RPC de la refonte VIP. Les fonctions ne sont pas encore dans les types générés
+ * (src/integrations/supabase/types.ts) : un seul point d'entrée typé ici, jamais un `as never` dispersé.
+ * Gestes : `vipGesture` ajoute un identifiant d'envoi (rejouable : même id = même réponse, rien fait deux fois).
+ */
+import { supabase } from '@/integrations/supabase/client';
+import type { VipInstallResult } from './types';
+
+type RpcFn = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
+const rpcRaw = supabase.rpc.bind(supabase) as unknown as RpcFn;
+
+/** Erreur d'une RPC VIP, avec sa clé de traduction stable (`vip.err.<code>`). */
+export class VipRpcError extends Error {
+  readonly code: string;
+  readonly detail: string | null;
+  readonly sqlState: string | null;
+  constructor(message: string, sqlState: string | null) {
+    super(message);
+    const parsed = parseVipError(message);
+    this.code = parsed.code;
+    this.detail = parsed.detail;
+    this.sqlState = sqlState;
+  }
+  /** Clé i18n du message à montrer. */
+  get i18nKey(): string {
+    return `vip.err.${this.code}`;
+  }
+}
+
+const KNOWN = new Set([
+  'not_allowed', 'reservation_not_found', 'reservation_not_active', 'table_required', 'table_taken', 'table_unknown',
+  'formula_change_requires_adjustment', 'order_state', 'orders_open', 'vip_plan_changed', 'vip_table_held',
+  'vip_category_has_tables', 'vip_category_invalid', 'request_id_reused', 'network',
+]);
+
+/** « orders_open:2 » → {code: orders_open, detail: 2} ; message inconnu → generic. Pur, testé. */
+export function parseVipError(message: string | null | undefined): { code: string; detail: string | null } {
+  const m = (message ?? '').trim();
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return { code: 'network', detail: null };
+  const [head, ...rest] = m.split(':');
+  const code = head.trim();
+  if (KNOWN.has(code)) return { code, detail: rest.length ? rest.join(':').trim() : null };
+  if (/^vip_category_invalid/.test(code)) return { code: 'vip_category_invalid', detail: rest.join(':') || null };
+  if (/insufficient_privilege|permission denied/i.test(m)) return { code: 'not_allowed', detail: null };
+  return { code: 'generic', detail: m || null };
+}
+
+/** Appelle une RPC VIP ; lève VipRpcError. */
+export async function vipRpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  let res: Awaited<ReturnType<RpcFn>>;
+  try {
+    res = await rpcRaw(fn, args);
+  } catch (e) {
+    throw new VipRpcError(e instanceof Error ? e.message : 'network', null);
+  }
+  if (res.error) throw new VipRpcError(res.error.message, res.error.code ?? null);
+  return res.data as T;
+}
+
+/** Identifiant d'envoi d'un geste (à garder pour le rejouer tel quel après une coupure). */
+export function newRequestId(): string {
+  return crypto.randomUUID();
+}
+
+/** Geste du serveur : même `requestId` = même réponse (`replayed: true`), jamais fait deux fois. */
+export function vipGesture<T = Record<string, unknown>>(fn: VipGestureName, args: Record<string, unknown>, requestId: string = newRequestId()): Promise<T> {
+  return vipRpc<T>(fn, { ...args, p_request_id: requestId });
+}
+
+export type VipGestureName =
+  | 'vip_install_table' | 'vip_mark_arrived' | 'vip_mark_no_show' | 'vip_finish_table' | 'vip_reopen_table'
+  | 'vip_regenerate_table_code' | 'vip_open_walkin' | 'vip_take_order' | 'vip_accept_order' | 'vip_refuse_order'
+  | 'vip_cancel_order' | 'vip_deliver_order' | 'vip_update_request';
+
+/** Raccourcis typés des gestes les plus courants (arguments = ceux des RPC, préfixe p_). */
+export const vipGestures = {
+  install: (reservationId: string, tableId?: string | null, requestId?: string, adjustment?: { kind: 'upgrade_free' | 'pay_on_site'; amount?: number }) =>
+    vipGesture<VipInstallResult>('vip_install_table', {
+      p_reservation_id: reservationId, p_table_id: tableId ?? null,
+      p_adjustment: adjustment?.kind ?? null, p_adjustment_amount: adjustment?.amount ?? null,
+    }, requestId),
+  arrived: (reservationId: string, requestId?: string) => vipGesture('vip_mark_arrived', { p_reservation_id: reservationId }, requestId),
+  noShow: (reservationId: string, requestId?: string) => vipGesture('vip_mark_no_show', { p_reservation_id: reservationId }, requestId),
+  finish: (reservationId: string, force = false, requestId?: string) => vipGesture('vip_finish_table', { p_reservation_id: reservationId, p_force: force }, requestId),
+  reopen: (reservationId: string, requestId?: string) => vipGesture<{ code: string }>('vip_reopen_table', { p_reservation_id: reservationId }, requestId),
+  newCode: (reservationId: string, requestId?: string) => vipGesture<{ code: string }>('vip_regenerate_table_code', { p_reservation_id: reservationId }, requestId),
+  acceptOrder: (orderId: string, items?: { menu_item_id: string; quantity: number }[], requestId?: string) =>
+    vipGesture('vip_accept_order', { p_order_id: orderId, p_items: items ?? null }, requestId),
+  refuseOrder: (orderId: string, reason?: string, requestId?: string) => vipGesture('vip_refuse_order', { p_order_id: orderId, p_reason: reason ?? null }, requestId),
+  cancelOrder: (orderId: string, reason?: string, requestId?: string) => vipGesture('vip_cancel_order', { p_order_id: orderId, p_reason: reason ?? null }, requestId),
+  deliverOrder: (orderId: string, requestId?: string) => vipGesture('vip_deliver_order', { p_order_id: orderId }, requestId),
+  updateRequest: (requestRowId: string, status: 'ack' | 'done' | 'cancelled', requestId?: string) =>
+    vipGesture('vip_update_request', { p_request: requestRowId, p_status: status }, requestId),
+};
