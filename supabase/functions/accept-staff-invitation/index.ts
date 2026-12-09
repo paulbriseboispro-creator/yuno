@@ -38,7 +38,7 @@ const DEMO_EMAIL_BY_ACCOUNT: Record<string, string> = {
   owner: 'owner@womber.fr', organizer: 'organizer@womber.fr', bde: 'bde@womber.fr', crm: 'crm@womber.fr',
   promoter: 'promoter@womber.fr', agency: 'agency@womber.fr', dj: 'dj@womber.fr',
   affiliate: 'affiliate@womber.fr', bouncer: 'bouncer@womber.fr', barman: 'barman@womber.fr',
-  cloakroom: 'cloakroom@womber.fr', vip_host: 'viphost@womber.fr',
+  cloakroom: 'cloakroom@womber.fr', vip_host: 'viphost@womber.fr', manager: 'manager@womber.fr',
 };
 
 function json(body: unknown, status = 200) {

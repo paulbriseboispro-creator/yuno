@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { planBounds, tableNumber, toPlanV2, isRoundShape } from '../plan';
 import { isExtraTableOf, orderStage, reservationAtTable, reservationStage, tableState, reservationNeedsAttention, tableColors, VIP_STATE_COLORS } from '../states';
 import { groupReservations, includedLeft, neighborTables, onSiteDue, sortReservations, tablesThatFit, fitsWell } from '../rules';
-import { vipHref, vipLegacyHref, vipLegacyTarget, vipPageOf, consolePrefixOf } from '../routes';
+import { vipHref, vipLegacyHref, vipLegacyTarget, vipPageOf, consolePrefixOf, vipPagesAllowed } from '../routes';
 import { parseVipError, vipSurfaceFor } from '../rpc';
 import { clientTableAction, elementLabelSize } from '../plan';
 import { defaultVipEvent } from '../hooks';
@@ -272,5 +272,21 @@ describe('plan : texte des éléments et choix du client', () => {
     expect(clientTableAction({ id: 't-vip', zoneId: 'vip', capacity: 8 }, ctx)).toBe('upsell');
     expect(clientTableAction({ id: 't-ok', zoneId: 'floor', capacity: 4, maxExtraPersons: 2 }, ctx)).toBe('select');
     expect(clientTableAction({ id: 't-pack', zoneId: 'floor', capacity: 8, packId: 'p2' }, { ...ctx, packId: 'p1', packNames: { p2: 'Magnum' } })).toBe('upsell');
+  });
+});
+
+describe('pages VIP ouvertes (D-I6)', () => {
+  it('manager « Service VIP » seul : ni Plan ni Tables et tarifs', () => {
+    const s = vipPagesAllowed('manager', { canManageTables: false });
+    expect(s.has('plan')).toBe(false);
+    expect(s.has('rates')).toBe(false);
+    expect(s.has('reservations')).toBe(true);
+    expect(s.has('tonight')).toBe(true);
+    expect(s.has('menu')).toBe(true);
+  });
+  it('manager tables, club, organisateur : les six', () => {
+    expect(vipPagesAllowed('manager', { canManageTables: true }).size).toBe(6);
+    expect(vipPagesAllowed('owner').size).toBe(6);
+    expect(vipPagesAllowed('organizer', null).size).toBe(6);
   });
 });

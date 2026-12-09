@@ -11,7 +11,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { VipFloorPlan, VipPlanLegend } from '../shared/VipFloorPlan';
 import { VipEmptyState, VipLoadError, VipShellSkeleton } from '../shared/VipPageShell';
-import { useVipInvalidate } from '../lib/hooks';
+import { useVipInvalidate, useVipPagesAllowed } from '../lib/hooks';
 import { tableNumber } from '../lib/plan';
 import { groupReservations, neighborTables, sortReservations, tablesThatFit, fitsWell, onSiteDue, type ReservationSort } from '../lib/rules';
 import { reservationAtTable, reservationNeedsAttention, tableState } from '../lib/states';
@@ -62,6 +62,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
   const setSort = (s: ReservationSort) => { setSortState(s); localStorage.setItem(SORT_KEY, s); };
   const [query, setQuery] = useState('');
   const [names, setNames] = useState(false);
+  const canPlan = useVipPagesAllowed().has('plan');
   const [mobileView, setMobileView] = useState<'list' | 'plan'>('list');
   const [pick, setPick] = useState<PickState | null>(null);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
@@ -212,7 +213,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
     <div className="relative">
       {plan.tables.length === 0 ? (
         <VipEmptyState title={t('vip.plan.empty')} body={t('vip.reservations.noPlanBody')}
-          action={<a href={vipHref(scope.prefix, 'plan', eventId)} className="inline-flex h-10 items-center rounded-[12px] px-4 text-[14px] font-semibold" style={{ background: ink(0.95), color: 'var(--sf-0a0a0c)' }}>{t('vip.plan.emptyCta')}</a>} />
+          action={canPlan && <a href={vipHref(scope.prefix, 'plan', eventId)} className="inline-flex h-10 items-center rounded-[12px] px-4 text-[14px] font-semibold" style={{ background: ink(0.95), color: 'var(--sf-0a0a0c)' }}>{t('vip.plan.emptyCta')}</a>} />
       ) : (
         <VipFloorPlan layout={data.plan?.layout ?? null} categories={data.categories} reservations={reservations} orders={orders} requests={requests}
           blockedIds={blockedIds} showNames={names} mode={pick ? 'pick' : 'view'} highlightIds={highlight}

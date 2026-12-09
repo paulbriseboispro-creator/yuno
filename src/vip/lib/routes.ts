@@ -85,3 +85,16 @@ export function vipLegacyHref(prefix: VipScope['prefix'], page: VipPage): string
     default: return service;
   }
 }
+
+/**
+ * Pages VIP qu'un compte peut ouvrir (D-I6, 10/12). Un manager sans le droit « tables » (seulement « Service VIP ») ne
+ * voit ni Plan de salle ni Tables et tarifs : pas d'onglet, pas de lien, pas de page qui mène à un refus serveur.
+ * Club et organisateur : toutes. Pur, testé.
+ */
+export function vipPagesAllowed(mode: VipScope['mode'], manager?: { canManageTables: boolean } | null): Set<VipPage> {
+  const all = new Set<VipPage>(VIP_PAGES.map((p) => p.page));
+  if (mode !== 'manager' || !manager || manager.canManageTables) return all;
+  all.delete('plan');
+  all.delete('rates');
+  return all;
+}

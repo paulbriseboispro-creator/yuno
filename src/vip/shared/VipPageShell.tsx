@@ -5,13 +5,13 @@
  * n'a pas de barre latérale), états de chargement / vide. Chaque session remplit SA page dans son dossier.
  */
 import { type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { CalendarX2 } from 'lucide-react';
 import { OwnerHeader } from '@/components/OwnerHeader';
 import { OrgPage, OrgPageHeader } from '@/components/org-ui';
 import { useLanguage, useLocaleSection } from '@/contexts/LanguageContext';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useVipEvents, useVipScope, useVipSelectedEvent, type VipEventOption } from '../lib/hooks';
+import { useVipEvents, useVipPagesAllowed, useVipScope, useVipSelectedEvent, type VipEventOption } from '../lib/hooks';
 import { VIP_PAGES, vipHref, type VipPage } from '../lib/routes';
 import type { VipScope } from '../lib/types';
 import { VipEventPicker } from './VipEventPicker';
@@ -42,6 +42,7 @@ export function VipPageShell({ page, withEvent: withEventProp = false, actions: 
   const ready = useLocaleSection('vip');
   const { t } = useLanguage();
   const scope = useVipScope();
+  const allowed = useVipPagesAllowed();
   const withEvent = withEventProp === 'organizer' ? scope.mode === 'organizer' : withEventProp;
   const eventsQuery = useVipEvents(scope);
   const events = eventsQuery.data ?? [];
@@ -55,6 +56,9 @@ export function VipPageShell({ page, withEvent: withEventProp = false, actions: 
   const picker = withEvent && events.length > 0
     ? <div className="flex items-center gap-2"><VipEventPicker events={events} value={eventId} onChange={setEventId} />{badge}</div>
     : null;
+
+  // Page fermée à ce compte (manager « Service VIP » seul sur Plan / Tables et tarifs) : retour à la Vue d'ensemble.
+  if (!scope.loading && !allowed.has(page)) return <Navigate to={vipHref(scope.prefix, 'home')} replace />;
 
   let body: ReactNode;
   if (!ready || scope.loading || (withEvent && eventsQuery.isLoading)) {
@@ -95,12 +99,13 @@ export function VipPageShell({ page, withEvent: withEventProp = false, actions: 
 /** Onglets des six pages VIP — pour la Console Manager, qui n'a pas de barre latérale. */
 export function VipSubNav({ prefix, current }: { prefix: VipScope['prefix']; current: VipPage }) {
   const { t } = useLanguage();
+  const allowed = useVipPagesAllowed();
   const location = useLocation();
   const event = new URLSearchParams(location.search).get('event');
   return (
     <nav aria-label={t('vip.subnav.label')} className="-mx-1 overflow-x-auto">
       <div className="flex min-w-max gap-1 px-1">
-        {VIP_PAGES.map((p) => {
+        {VIP_PAGES.filter((p) => allowed.has(p.page)).map((p) => {
           const active = p.page === current;
           return (
             <Link key={p.page} to={vipHref(prefix, p.page, event)} aria-current={active ? 'page' : undefined}

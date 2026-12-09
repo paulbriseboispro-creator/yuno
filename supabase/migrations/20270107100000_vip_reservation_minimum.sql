@@ -10,6 +10,7 @@
 --   3. D-P4-2 : bill_due déduit le remboursement partiel (payé en ligne = acompte − déjà remboursé).
 --   4. Page QR : « Il vous reste X € inclus » suit la même balance (elle ignorait la différence D3 et ignorera un
 --      minimum levé ou modifié sinon).
+--   5. Compte démo manager (D-I3) : le CHECK des liens d'aperçu démo accepte la cible « manager ».
 
 SET lock_timeout = '3s';
 
@@ -170,3 +171,9 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.vip_set_reservation_minimum(uuid, numeric, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.vip_set_reservation_minimum(uuid, numeric, uuid) TO authenticated, service_role;
+
+-- ── 7. Liens d'aperçu démo : cible « manager » (compte manager@womber.fr, D-I3) ───────────────────────────────────────
+ALTER TABLE public.demo_preview_links DROP CONSTRAINT IF EXISTS demo_preview_links_target_account_check;
+ALTER TABLE public.demo_preview_links ADD CONSTRAINT demo_preview_links_target_account_check CHECK (target_account = ANY (ARRAY[
+  'owner', 'organizer', 'bde', 'crm', 'promoter', 'agency', 'dj', 'affiliate', 'bouncer', 'barman', 'cloakroom', 'vip_host',
+  'manager']));

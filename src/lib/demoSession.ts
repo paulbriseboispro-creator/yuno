@@ -13,7 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 // DemoSwitcher + du CHECK de la table demo_preview_links).
 export type TargetAccount =
   | 'owner' | 'organizer' | 'bde' | 'crm' | 'promoter' | 'agency'
-  | 'dj' | 'affiliate' | 'bouncer' | 'barman' | 'cloakroom' | 'vip_host';
+  | 'dj' | 'affiliate' | 'bouncer' | 'barman' | 'cloakroom' | 'vip_host' | 'manager';
 
 export interface DemoAccountMeta {
   email: string;
@@ -40,6 +40,8 @@ export const DEMO_ACCOUNTS: Record<TargetAccount, DemoAccountMeta> = {
   barman:    { email: 'barman@womber.fr',    label: 'Barman',             route: '/barman',     session: 'staff', role: 'barman' },
   cloakroom: { email: 'cloakroom@womber.fr', label: 'Vestiaire',          route: '/cloakroom',  session: 'staff', role: 'cloakroom' },
   vip_host:  { email: 'viphost@womber.fr',   label: 'Hôte VIP',           route: '/vip-host',   session: 'staff', role: 'vip_host' },
+  // Manager du club démo : tables + service VIP, sans finance ni analytique (scripts/demo/create-manager-account.mjs).
+  manager:   { email: 'manager@womber.fr',   label: 'Manager (tables VIP)', route: '/manager/vip', session: 'staff', role: 'manager' },
 };
 
 export const ALL_TARGET_ACCOUNTS = Object.keys(DEMO_ACCOUNTS) as TargetAccount[];

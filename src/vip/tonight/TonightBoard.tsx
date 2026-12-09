@@ -12,7 +12,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/compone
 import { VipFloorPlan } from '../shared/VipFloorPlan';
 import { VipPlanLegend } from '../shared/VipFloorPlan';
 import { VipLoadError, VipShellSkeleton } from '../shared/VipPageShell';
-import { useVipTonight, type VipEventOption } from '../lib/hooks';
+import { useVipPagesAllowed, useVipTonight, type VipEventOption } from '../lib/hooks';
 import { toPlanV2 } from '../lib/plan';
 import { vipHref } from '../lib/routes';
 import { isLiveReservation, reservationStage, tableState } from '../lib/states';
@@ -202,10 +202,11 @@ function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope:
 
 function NoPlan({ scope, eventId }: { scope: VipScope; eventId: string }) {
   const { t } = useLanguage();
+  const canPlan = useVipPagesAllowed().has('plan');
   return (
     <Card className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 px-6 text-center">
       <p className="text-[13.5px]" style={{ color: INK(0.6) }}>{t('vip.plan.empty')}</p>
-      <Link to={vipHref(scope.prefix, 'plan', eventId)} className="inline-flex h-10 items-center rounded-[12px] px-4 text-[14px] font-semibold" style={{ background: INK(0.95), color: 'var(--sf-0a0a0c)' }}>{t('vip.plan.emptyCta')}</Link>
+      {canPlan && <Link to={vipHref(scope.prefix, 'plan', eventId)} className="inline-flex h-10 items-center rounded-[12px] px-4 text-[14px] font-semibold" style={{ background: INK(0.95), color: 'var(--sf-0a0a0c)' }}>{t('vip.plan.emptyCta')}</Link>}
     </Card>
   );
 }

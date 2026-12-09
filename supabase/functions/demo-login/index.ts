@@ -52,6 +52,7 @@ const DEMO_EMAILS = new Set([
   "barman@womber.fr",
   "cloakroom@womber.fr",
   "viphost@womber.fr",
+  "manager@womber.fr",
 ]);
 
 /** Délai fixe appliqué à toutes les réponses (succès comme refus) : le timing

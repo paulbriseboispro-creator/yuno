@@ -14,7 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { VipPageShell, VipLoadError, VipShellSkeleton } from '../shared/VipPageShell';
 import { VipConfirm } from '../shared/VipConfirm';
 import { VipFloorPlan } from '../shared/VipFloorPlan';
-import { useVipCategories, useVipInvalidate, useVipLivePlan, useVipMenuAdmin, useVipOverview, useVipTonight } from '../lib/hooks';
+import { useVipCategories, useVipInvalidate, useVipLivePlan, useVipMenuAdmin, useVipOverview, useVipPagesAllowed, useVipTonight } from '../lib/hooks';
 import { vipHref, type VipPage } from '../lib/routes';
 import { toPlanV2 } from '../lib/plan';
 import type { VipOverviewEvent, VipScope } from '../lib/types';
@@ -42,6 +42,7 @@ function Home({ scope }: { scope: VipScope }) {
   const categories = useVipCategories(scope, eventId);
   const menu = useVipMenuAdmin(scope, eventId);
   const clubPlan = useVipLivePlan(scope, eventId);
+  const allowed = useVipPagesAllowed();
 
   if (overview.isLoading || scope.loading) return <VipShellSkeleton />;
   if (overview.isError) return <VipLoadError onRetry={() => overview.refetch()} />;
@@ -51,11 +52,13 @@ function Home({ scope }: { scope: VipScope }) {
   const hasPlan = planKnown ? toPlanV2(layout).tables.length > 0 : null;
   const nCategories = categories.isSuccess ? (categories.data ?? []).filter((c) => c.is_active).length : null;
   const requests = tonight.data ? tonight.data.reservations.filter((r) => isPlacementRequest(r) && ['paid', 'confirmed'].includes(r.status)).length : null;
+  // Manager « Service VIP » seul (D-I6) : aucun lien vers Plan ou Tables et tarifs.
   const todo = buildTodo({
     figures: ev?.figures ?? null, placementRequests: requests, tablesEnabled: ev ? ev.tables_enabled : null, hasEvent: !!ev,
     hasPlan, categories: nCategories, menuItems: menu.isSuccess ? (menu.data?.items ?? []).filter((i) => i.is_active).length : null,
-  });
-  const steps = setupSteps({ hasPlan, categories: nCategories, anyEventOpen: overview.isSuccess ? events.some((e) => e.tables_enabled) : null });
+  }).filter((it) => allowed.has(it.page));
+  const steps = setupSteps({ hasPlan, categories: nCategories, anyEventOpen: overview.isSuccess ? events.some((e) => e.tables_enabled) : null })
+    .filter((st) => allowed.has(st.page));
   const others = events.filter((e) => e.event_id !== eventId);
 
   return (
@@ -78,7 +81,7 @@ function Home({ scope }: { scope: VipScope }) {
         </div>
       )}
 
-      {!setupComplete(steps) && (
+      {steps.length > 0 && !setupComplete(steps) && (
         <section className="rounded-[18px] p-4" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
           <h3 className="text-[15px] font-semibold" style={{ color: ink(0.95) }}>{t('vip.home.setup.title')}</h3>
           <p className="mb-3 text-[13px]" style={{ color: ink(0.6) }}>{t('vip.home.setup.body')}</p>

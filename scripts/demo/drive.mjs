@@ -45,6 +45,7 @@ export const ROLES = {
   barman:    { email: 'barman@womber.fr',    route: '/barman',     session: 'staff', role: 'barman' },
   cloakroom: { email: 'cloakroom@womber.fr', route: '/cloakroom',  session: 'staff', role: 'cloakroom' },
   vip_host:  { email: 'viphost@womber.fr',   route: '/vip-host',   session: 'staff', role: 'vip_host' },
+  manager:   { email: 'manager@womber.fr',   route: '/manager/vip', session: 'staff', role: 'manager' },
 };
 
 const DEVICES = {

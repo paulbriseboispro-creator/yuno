@@ -3,18 +3,28 @@
  * l'app du serveur. La portée vient de useVenueContext (le seul endroit qui sait si l'on est club, manager ou orga, et
  * pour quelle organisation travaille un membre d'équipe).
  */
-import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
+import { useCallback, useContext, useEffect, useId, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useVenueContext } from '@/hooks/useVenueContext';
 import { orgEventsOr, venueEventsOr } from '@/lib/coorg';
+import { ManagerVenueContext } from '@/contexts/ManagerVenueContext';
 import { vipRpc } from './rpc';
+import { vipPagesAllowed, type VipPage } from './routes';
 import type { VipCategory, VipMenuAdmin, VipOverviewEvent, VipScope, VipTonight } from './types';
 
 const PREFIX: Record<VipScope['mode'], VipScope['prefix']> = { owner: '/owner', manager: '/manager', organizer: '/organizer-app' };
 
 /** Portée de la Console : club (owner, manager) ou organisation (orga, membre d'équipe). */
+/** Pages VIP ouvertes à ce compte (manager « Service VIP » seul : ni Plan ni Tables et tarifs, D-I6). */
+export function useVipPagesAllowed(): Set<VipPage> {
+  const ctx = useVenueContext();
+  const manager = useContext(ManagerVenueContext);
+  const canTables = manager?.permissions.canManageTables ?? true;
+  return useMemo(() => vipPagesAllowed(ctx.mode, manager ? { canManageTables: canTables } : null), [ctx.mode, manager, canTables]);
+}
+
 export function useVipScope(): VipScope {
   const ctx = useVenueContext();
   return useMemo(() => ({

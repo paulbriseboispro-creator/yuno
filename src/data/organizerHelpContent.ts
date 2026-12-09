@@ -213,6 +213,8 @@ export const organizerHelpCategories: OwnerHelpCategory[] = [
           { headingKey: 'ohelp.vipc.s6h', bodyKey: 'ohelp.vipc.s6b', type: 'tip' },
           { headingKey: 'ohelp.vipc.s7h', bodyKey: 'ohelp.vipc.s7b' },
           { headingKey: 'ohelp.vipc.s8h', bodyKey: 'ohelp.vipc.s8b' },
+          { headingKey: 'ohelp.vipc.s9h', bodyKey: 'ohelp.vipc.s9b' },
+          { headingKey: 'ohelp.vipc.s10h', bodyKey: 'ohelp.vipc.s10b' },
         ],
       }]),
       {
