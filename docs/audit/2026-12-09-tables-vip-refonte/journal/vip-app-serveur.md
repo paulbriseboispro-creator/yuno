@@ -129,7 +129,23 @@ Soirée « Amore Night » (`89b94a39-…`, club `womber`, ce soir) :
 
 ## 8. Captures
 
-`captures-app-serveur/` (WebP ≤ 1280 px), une par écran de la liste de la maquette quand l'écran a été atteint. Écarts avec la maquette : §10.
+`captures-app-serveur/`, 45 WebP (côté le plus long 1280 px), soirée démo Amore Night, format iPhone. Les noms suivent la
+liste d'écrans de la maquette.
+
+- **Écrans de la maquette** : `accueil-prep`, `accueil`, `salle-prep`, `salle`, `salle-tout`, `salle-floor` (filtre d'une
+  catégorie), `legende`, `plus`, `recherche`, `scan`, `soiree`, `tables`, `table`, `table-attente`, `table-consos`,
+  `table-invites`, `table-libre`, `commande-1` à `commande-3`, `commande-a-livrer`, `nouvelle-commande`, `commandes`,
+  `relire`, `relire-modifier`, `acceptee`, `livree`, `deplacer-2`, `deplacer-3`, `horsligne`, `reseau-retour`, `addition`,
+  `moment`.
+- **En plus** : les doubles validations (`installer-confirm`, `accepter-confirm`, `liberer-confirm`, `walkin-confirm`),
+  `installe-code`, `appel`, `deplace`, `libere`, `walkin-1` à `walkin-3`, `walkin-ok`.
+- **Non capturés** :
+  - `scan-ok` : pas de caméra dans Chrome sans fenêtre, l'écran caméra indisponible est capturé à la place ;
+  - `table-relire` (une table avec une commande à relire) : non rejoué ;
+  - `encaisser` : le clic du script n'a pas trouvé « Vérifier » ; le flux est le même que la commande, étape 3 ;
+  - `collegue` : la fenêtre « Déjà fait » n'a pas été obtenue, voir §4.
+- **Capture d'avant correction** : `table-invites` montre encore « 0/4 entrés » pour une table sans billet par personne.
+  C'est corrigé depuis : la fiche dit « 4 pers. · Cette réservation n'a pas de billet par personne ».
 
 ## 9. Fin de session
 
@@ -137,4 +153,16 @@ Soirée « Amore Night » (`89b94a39-…`, club `womber`, ce soir) :
 
 ## 10. Écarts avec la maquette
 
-(rempli avec les captures)
+- **Forme des tables** : la maquette dessine des tables rondes avec le prénom et des pastilles d'alerte. L'app dessine le
+  plan RÉEL de la Console (`VipFloorPlan`). Le plan démo `womber` n'a que des rectangles, d'où des carrés. Couleurs et
+  états sont ceux de la Console, comme demandé.
+- **Filtre de catégorie de la Salle** (`salle-floor`) : le plan se recadre sur la catégorie mais laisse voir la rangée
+  voisine. « Mes tables » sur plusieurs catégories montre toute la salle (D-2).
+- **Avatar** (`soiree`) : tant que le serveur n'a pas pris son poste, le rituel « Prendre mon poste » du staff
+  (`StaffNightPanel`, composant commun à tout le staff de nuit) occupe la feuille. La maquette montre directement la
+  soirée, l'équipe et les réglages ; ils viennent après la prise de poste.
+- **Numéros de table** : G1, S5… là où la maquette a U1, 25 (D-7, numéros en double dans le plan démo).
+- **Moment** : les heures proposées sont celles du jour (« Maintenant », « Dans 15 min », puis les demi-heures). La
+  maquette montrait des heures de nuit ; c'est le même écran.
+- **Le reste suit la maquette** : Accueil (« Maintenant » en tête avec son type, « Aussi à faire », la soirée en
+  chiffres, à venir), relecture plein écran, addition, « + », flux pas à pas, fiche d'une table et ses quatre onglets.

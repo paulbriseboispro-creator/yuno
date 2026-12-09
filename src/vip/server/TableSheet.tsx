@@ -261,6 +261,10 @@ function GuestsList({ r }: { r: VipReservation }) {
   const rows = q.data ?? [];
   const total = rows.length || r.guests_total || r.guest_count || 0;
   const inside = rows.length ? rows.filter((g) => g.entryScanned).length : r.guests_in;
+  // Sans billet par personne (table sans réservation, réservation ancienne) : rien à compter, jamais « 0/4 entrés ».
+  if (!q.isLoading && rows.length === 0 && !r.guests_total) {
+    return <p className="py-4 text-[13px]" style={{ color: 'var(--vs-t3)' }}>{s.tx('vip.server.pers', { n: r.guest_count ?? 1 })} · {s.t('vip.server.table.noGuestQr')}</p>;
+  }
   return (
     <div>
       <div className="flex items-center gap-1.5 py-3">
