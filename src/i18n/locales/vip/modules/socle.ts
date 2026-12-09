@@ -1,0 +1,133 @@
+import type { Triple } from '../../crm/modules/types';
+
+// Textes du socle de la refonte VIP (session `vip-socle`) : titres des six pages, sélecteur de soirée, états, couleurs
+// du plan, double validation, erreurs des RPC. Clés `vip.<bloc>.*`, triplets [EN, FR, ES], tutoiement (Console).
+// Les autres sessions écrivent dans LEUR module (`home.ts`, `reservations.ts`, …) avec le préfixe de leur page.
+const dict: Record<string, Triple> = {
+  // ── Pages ──
+  'vip.page.home': ['VIP', 'VIP', 'VIP'],
+  'vip.page.reservations': ['Reservations', 'Réservations', 'Reservas'],
+  'vip.page.tonight': ['Tonight', 'Ce soir', 'Esta noche'],
+  'vip.page.plan': ['Floor plan', 'Plan de salle', 'Plano de sala'],
+  'vip.page.rates': ['Tables and prices', 'Tables et tarifs', 'Mesas y tarifas'],
+  'vip.page.menu': ['Bottle menu', 'Carte des bouteilles', 'Carta de botellas'],
+  'vip.page.soon': [
+    'This page is being built. The current VIP pages stay available in the meantime.',
+    'Cette page est en construction. Les pages VIP actuelles restent ouvertes en attendant.',
+    'Esta página está en construcción. Las páginas VIP actuales siguen abiertas mientras tanto.',
+  ],
+  'vip.page.legacyLink': ['Open the current VIP Tables page', 'Ouvrir la page Tables VIP actuelle', 'Abrir la página Mesas VIP actual'],
+  'vip.subnav.label': ['VIP pages', 'Pages VIP', 'Páginas VIP'],
+
+  // ── Sélecteur de soirée ──
+  'vip.picker.label': ['Event', 'Soirée', 'Noche'],
+  'vip.picker.upcoming': ['Upcoming', 'À venir', 'Próximas'],
+  'vip.picker.past': ['Past', 'Passées', 'Pasadas'],
+  'vip.picker.showPast': ['Show past events', 'Voir les soirées passées', 'Ver las noches pasadas'],
+  'vip.picker.live': ['Live', 'En direct', 'En directo'],
+  'vip.picker.tablesClosed': ['tables not open', 'tables non ouvertes', 'mesas no abiertas'],
+
+  // ── États vides ──
+  'vip.empty.noEvents.title': ['No event with VIP tables yet', 'Aucune soirée avec des tables VIP', 'Ninguna noche con mesas VIP'],
+  'vip.empty.noEvents.body': [
+    'Open the tables of an event in Tables and prices: it will show up here.',
+    'Ouvre les tables d’une soirée dans « Tables et tarifs » : elle apparaîtra ici.',
+    'Abre las mesas de una noche en « Mesas y tarifas »: aparecerá aquí.',
+  ],
+  'vip.empty.noEvents.cta': ['Go to Tables and prices', 'Aller à Tables et tarifs', 'Ir a Mesas y tarifas'],
+  'vip.empty.loadError': ['These figures could not be loaded.', 'Ces informations n’ont pas pu être chargées.', 'No se pudo cargar esta información.'],
+  'vip.empty.retry': ['Try again', 'Réessayer', 'Reintentar'],
+
+  // ── États d'une table du plan ──
+  'vip.state.free': ['Free', 'Libre', 'Libre'],
+  'vip.state.reserved': ['Reserved', 'Réservée', 'Reservada'],
+  'vip.state.arrived': ['Arrived, to seat', 'Arrivé, à installer', 'Llegó, por sentar'],
+  'vip.state.seated': ['Seated', 'Installée', 'Sentada'],
+  'vip.state.blocked': ['Blocked', 'Bloquée', 'Bloqueada'],
+  'vip.state.alert': ['Something is waiting', 'Quelque chose attend', 'Algo espera'],
+
+  // ── Étapes d'une réservation ──
+  'vip.stage.to_place': ['To place', 'À placer', 'Por ubicar'],
+  'vip.stage.placed': ['Reserved', 'Réservée', 'Reservada'],
+  'vip.stage.arrived': ['Arrived, to seat', 'Arrivé, à installer', 'Llegó, por sentar'],
+  'vip.stage.seated': ['Seated', 'Installée', 'Sentada'],
+  'vip.stage.done': ['Finished', 'Terminée', 'Terminada'],
+  'vip.stage.cancelled': ['Cancelled', 'Annulée', 'Cancelada'],
+  'vip.stage.no_show': ['No-show', 'Absent', 'No vino'],
+
+  // ── Commandes de bouteilles ──
+  'vip.order.preorder': ['Pre-order', 'Précommande', 'Pedido anticipado'],
+  'vip.order.review': ['To review', 'À relire', 'Por revisar'],
+  'vip.order.deliver': ['To deliver', 'À livrer', 'Por entregar'],
+  'vip.order.delivered': ['Delivered', 'Livrée', 'Entregado'],
+  'vip.order.refused': ['Refused', 'Refusée', 'Rechazado'],
+  'vip.order.cancelled': ['Cancelled', 'Annulée', 'Cancelado'],
+  'vip.source.client_qr': ['via the table QR', 'par le QR de la table', 'por el QR de la mesa'],
+  'vip.source.server': ['taken by the server', 'prise par le serveur', 'tomado por el camarero'],
+  'vip.source.preorder': ['pre-order', 'précommande', 'pedido anticipado'],
+  'vip.source.console': ['from the Console', 'depuis la Console', 'desde la Consola'],
+
+  // ── Plan 2D en lecture ──
+  'vip.plan.showNames': ['Show names', 'Voir les noms', 'Ver los nombres'],
+  'vip.plan.hideNames': ['Hide names', 'Cacher les noms', 'Ocultar los nombres'],
+  'vip.plan.zoomIn': ['Zoom in', 'Zoomer', 'Acercar'],
+  'vip.plan.zoomOut': ['Zoom out', 'Dézoomer', 'Alejar'],
+  'vip.plan.fit': ['Fit the plan', 'Recentrer', 'Centrar el plano'],
+  'vip.plan.empty': ['No floor plan for this event yet.', 'Pas encore de plan pour cette soirée.', 'Aún no hay plano para esta noche.'],
+  'vip.plan.emptyCta': ['Draw the floor plan', 'Dessiner le plan', 'Dibujar el plano'],
+  'vip.plan.fits': ['Fits', 'Convient', 'Encaja'],
+  'vip.plan.aria': ['Floor plan', 'Plan de salle', 'Plano de sala'],
+  'vip.plan.tableAria': ['Table {n}, {state}', 'Table {n}, {state}', 'Mesa {n}, {state}'],
+
+  // ── Double validation ──
+  'vip.confirm.back': ['Back', 'Retour', 'Volver'],
+  'vip.confirm.confirm': ['Confirm', 'Confirmer', 'Confirmar'],
+  'vip.confirm.working': ['One moment…', 'Un instant…', 'Un momento…'],
+  'vip.confirm.changes': ['What this changes', 'Ce que ça change', 'Lo que cambia'],
+  'vip.confirm.failed': ['It did not go through', 'Ça n’est pas passé', 'No se ha podido'],
+  'vip.confirm.offlineQueued': [
+    'No network: the action is saved and will be sent as soon as the connection returns.',
+    'Pas de réseau : le geste est gardé et partira dès que la connexion revient.',
+    'Sin red: la acción se guarda y se enviará en cuanto vuelva la conexión.',
+  ],
+
+  // ── Erreurs stables des RPC (codes de src/vip/lib/rpc.ts) ──
+  'vip.err.not_allowed': ['You are not allowed to do this here.', 'Tu n’as pas les droits pour faire ça ici.', 'No tienes permiso para hacer esto aquí.'],
+  'vip.err.reservation_not_found': ['This reservation no longer exists.', 'Cette réservation n’existe plus.', 'Esta reserva ya no existe.'],
+  'vip.err.reservation_not_active': [
+    'This reservation has changed in the meantime. The screen has been refreshed.',
+    'Cette réservation a changé entre-temps. L’écran a été rafraîchi.',
+    'Esta reserva ha cambiado mientras tanto. La pantalla se ha actualizado.',
+  ],
+  'vip.err.table_required': ['Choose a table first.', 'Choisis d’abord une table.', 'Elige primero una mesa.'],
+  'vip.err.table_taken': ['This table has just been taken. Choose another one.', 'Cette table vient d’être prise. Choisis-en une autre.', 'Esta mesa acaba de ocuparse. Elige otra.'],
+  'vip.err.table_unknown': ['This table is no longer on the plan.', 'Cette table n’est plus sur le plan.', 'Esta mesa ya no está en el plano.'],
+  'vip.err.formula_change_requires_adjustment': [
+    'This table belongs to another category: choose « upgrade offered » or « difference paid on site ».',
+    'Cette table est d’une autre catégorie : choisis « surclassement offert » ou « différence à régler sur place ».',
+    'Esta mesa es de otra categoría: elige « mejora ofrecida » o « diferencia a pagar en el local ».',
+  ],
+  'vip.err.order_state': ['This order has already been handled.', 'Cette commande a déjà été traitée.', 'Este pedido ya se ha gestionado.'],
+  'vip.err.orders_open': [
+    'Some orders are still to review or to deliver at this table.',
+    'Des commandes sont encore à relire ou à livrer à cette table.',
+    'Aún hay pedidos por revisar o entregar en esta mesa.',
+  ],
+  'vip.err.vip_plan_changed': [
+    'Someone saved the plan in the meantime. Reload it before saving.',
+    'Quelqu’un a enregistré le plan entre-temps. Recharge-le avant d’enregistrer.',
+    'Alguien ha guardado el plano mientras tanto. Recárgalo antes de guardar.',
+  ],
+  'vip.err.vip_table_held': ['A client holds this table: it cannot be blocked.', 'Un client tient cette table : elle ne peut pas être bloquée.', 'Un cliente tiene esta mesa: no se puede bloquear.'],
+  'vip.err.vip_category_has_tables': [
+    'Tables of the plan are still in this category: move them first.',
+    'Des tables du plan sont encore dans cette catégorie : déplace-les d’abord.',
+    'Aún hay mesas del plano en esta categoría: muévelas primero.',
+  ],
+  'vip.err.vip_category_invalid': ['Check the category fields.', 'Vérifie les champs de la catégorie.', 'Revisa los campos de la categoría.'],
+  'vip.err.request_id_reused': ['This action was already sent.', 'Ce geste a déjà été envoyé.', 'Esta acción ya se envió.'],
+  'vip.err.network': ['No connection. Try again in a moment.', 'Pas de connexion. Réessaie dans un instant.', 'Sin conexión. Vuelve a intentarlo en un momento.'],
+  'vip.err.generic': ['Something went wrong. Try again.', 'Un problème est survenu. Réessaie.', 'Algo ha fallado. Vuelve a intentarlo.'],
+};
+
+export default dict;

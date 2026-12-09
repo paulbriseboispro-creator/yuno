@@ -17648,6 +17648,15 @@ const en: Record<string, string> = {
   'vipHost.tableRotation': 'Rotation',
   'vipHost.rotateTable': 'Rotate 45°',
   'vipHost.shortcuts.rotate': 'Rotate the table by 45°',
+  // --- Refonte VIP (socle) : groupe « VIP » des barres latérales ---
+  'sidebar.group.vip': 'VIP',
+  'sidebar.vip.home': 'Overview',
+  'sidebar.vip.reservations': 'Reservations',
+  'sidebar.vip.tonight': 'Tonight',
+  'sidebar.vip.plan': 'Floor plan',
+  'sidebar.vip.rates': 'Tables and prices',
+  'sidebar.vip.menu': 'Bottle menu',
+  'sidebar.vip.newBadge': 'New',
 };
 
 export default en;
