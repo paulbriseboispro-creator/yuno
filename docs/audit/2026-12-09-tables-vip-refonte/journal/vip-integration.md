@@ -291,3 +291,46 @@ Après application : rejouer la capture 22 (le geste doit passer) et 29 (Vue d'e
 - **D-I9** Mot de passe démo partagé sur `manager@womber.fr` (voir ci-dessus).
 - D-I4 (salles VIP enregistrées des organisateurs) reste ouverte ; les reprises des sessions aussi (liste §8), D-P4-2
   étant tranchée.
+
+## 10. Retours de Paul du 10/12 après essai en local (4 points)
+
+**4 · QR de démonstration (fait, état LAISSÉ en place).** Script rejouable `scripts/demo/vip-qr-demo.mjs setup|reset`
+(périmètre démo seulement, gestes par les RPC du socle avec la session du propriétaire démo ; seul le code, tiré au hasard
+par `vip_install_table`, est remplacé par 123 sur la session démo). Soirée « The Revival » (10/12, en vente ce soir),
+réservation « Paul » (4 pers., 600 €) installée à la **table 22** — la 21 était déjà prise par Inès M. Commande par QR
+allumée pour le club démo, carte de 21 bouteilles dont 20 avec photo.
+- Adresse : `http://localhost:8130/q/a7d1b7e822dec4a08cd9faf3` (plus tard `https://yunoapp.eu/q/a7d1b7e822dec4a08cd9faf3`), code **123**.
+- QR : `captures-integration/qr-demo-paul.png` (vers l'adresse locale). Parcours joué : code 123, prénom Paul → « Bonsoir
+  Paul », « Il vous reste 600 € inclus », carte avec photos (capture 34).
+- Constat : aucun serveur n'écoutait sur 8130 au moment du test ; parcours joué sur un serveur temporaire (4173), arrêté depuis.
+
+**3 · Plan, « Mes plans enregistrés » (fait ; migration à appliquer).**
+- (a) Cause trouvée en jouant le geste comme `owner@womber.fr` : `vip_save_saved_plan` répond 200 (le plan EST enregistré),
+  mais la lecture de `vip_saved_plans` répond 403 `permission denied for function _vip_can_manage` : la policy de lecture
+  appelle deux helpers privés qu'`authenticated` ne peut pas exécuter. La liste restait vide, d'où « ça n'enregistre pas ».
+  Correctif : `supabase/migrations/20270108100000_vip_saved_plans_read.sql` (porte `vip_can_read_saved_plans(venue, orga)`
+  SECURITY DEFINER sur `auth.uid()`, ouverte à `authenticated`, policy réécrite dessus ; helpers privés inchangés). Smoke
+  annulé `scripts/demo/smoke-vip-saved-plans-read.sql` : SMOKE_OK (propriétaire 2/2, inconnu 0), prod inchangée vérifiée.
+  **Non appliquée.** Tant qu'elle ne l'est pas, la fenêtre dit honnêtement « Tes plans enregistrés n'ont pas pu être
+  chargés » avec « Réessayer » (capture 36), jamais une liste vide muette.
+- (b) « Enregistrer » ne se grise que si rien n'a changé (la signature couvre tout le plan et la photo) ; il dit alors
+  « Déjà enregistré : rien n'a changé depuis. En garder une copie » (lien vers Mes plans) (capture 35).
+- (c) Grille de cartes : miniature `VipFloorPlan` aux couleurs des catégories, nom, nombre de tables, date ; « Appliquer »
+  (double validation existante qui dit ce qui est remplacé), « Renommer », « Supprimer », « Remplacer par le plan actuel ».
+  En tête « Enregistrer le plan actuel sous… » (nom manquant = dit sous le champ). État vide dessiné. Capture 37 : jouée
+  en substituant la réponse 403 dans le navigateur par les vraies lignes de démo (rien écrit en base).
+- Plan de test « Test intégration » créé puis supprimé ; base démo : seul « Plan Pampa 1 ».
+
+**1 · Carte › « Voir la carte » (fait).** « Ce que voit le client » vit dans un cadre de téléphone : colonne fixe de 390 px à
+droite dès `lg` (collante), défilement dans l'écran du téléphone, `data-theme-island="dark"` ; sous `lg`, bouton « Voir ce
+que voit le client » qui ouvre le même cadre dans un panneau latéral. Même composant que la réservation (`VipMenuPreview`,
+réglage liste / visuel respecté). La feuille « Voir la carte » du mode visuel s'ouvre DANS l'écran du téléphone
+(`SheetContent` accepte un `container`, la feuille y est non modale, l'écran porte un `transform`). Captures 38 à 40.
+
+**2 · Photo de bouteille (fait).** Le recadreur existait déjà (`BottleImageEditor` : glisser, zoom, cadre 3:4 identique à la
+vignette, export WebP 600 × 800 par `composeBottleBlob` avant l'envoi). Ajouté : étape nommée « Cadre la photo… » à l'ajout,
+vignette client en direct (photo cadrée, nom, marque, prix ; « — » sans prix, « Inclus » à 0 €), point ⓘ « Photo
+recommandée » (vignette 3:4 en WebP 600 × 800 px, source ≥ 1200 × 1600 px, 10 Mo maximum JPEG / PNG / WebP, fond sombre ou
+transparent, bouteille seule et droite), refus d'un fichier de plus de 10 Mo. Captures 41 et 42.
+
+**Vérifications.** tsc 0 erreur ; vitest `src/vip` 166/166 ; eslint des fichiers touchés : aucun problème.
