@@ -176,6 +176,7 @@ const dict: Record<string, Triple> = {
     'La carte telle qu’elle s’ouvre quand il réserve une table. Tu peux cliquer dedans.',
     'La carta tal como se abre al reservar una mesa. Puedes hacer clic dentro.',
   ],
+  'vip.menu.preview.open': ['See what the client sees', 'Voir ce que voit le client', 'Ver lo que ve el cliente'],
   'vip.menu.preview.hidden': ['The menu is hidden from clients.', 'La carte est cachée aux clients.', 'La carta está oculta para los clientes.'],
   'vip.menu.preview.noEvent': ['Choose an event to preview the menu.', 'Choisis une soirée pour voir l’aperçu de la carte.', 'Elige una noche para ver la vista previa de la carta.'],
   'vip.menu.preview.empty': [

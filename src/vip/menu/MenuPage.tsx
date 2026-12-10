@@ -71,7 +71,7 @@ function MenuBody({ scope }: { scope: VipScope }) {
   const picker = <VipEventPicker events={events} value={eventId} onChange={setEventId} />;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px]">
       <div className="space-y-5">
         {orga && (
           <div className="flex flex-wrap items-center justify-between gap-2">

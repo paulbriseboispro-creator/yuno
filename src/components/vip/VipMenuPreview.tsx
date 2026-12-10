@@ -24,6 +24,11 @@ interface Props {
   displayMode?: 'text' | 'visual';
   /** Minimum spend du pack, pour la barre de progression. */
   minimumSpend?: number;
+  /**
+   * Aperçu de la Console : la feuille « Voir la carte » s'ouvre dans cet élément (l'écran du cadre de téléphone, qui
+   * porte un `transform` pour contenir les positions fixes), sans bloquer le reste de la page.
+   */
+  sheetContainer?: HTMLElement | null;
 }
 
 const CAT_ORDER = ['champagne', 'cognac', 'whisky', 'vodka', 'gin', 'rum', 'tequila', 'wine', 'soft', 'mixer', 'extra', 'other'];
@@ -35,7 +40,7 @@ const CAT_LABEL: Record<string, [string, string, string]> = {
   other: ['Autre', 'Other', 'Otro'],
 };
 
-export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text', minimumSpend }: Props) {
+export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text', minimumSpend, sheetContainer }: Props) {
   const { language, t } = useLanguage();
   const tt = (fr: string, en: string, es?: string) => translate(language, fr, en, es);
   const [items, setItems] = useState<MenuItem[]>([]);
@@ -229,8 +234,8 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
             : <ChevronRight className="h-4 w-4" style={{ color: 'var(--tx-9a9a9a)' }} />}
         </button>
 
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent side="bottom" className="h-[92vh] rounded-t-3xl bg-[var(--sf-0a0a0a)] border-white/[0.08] p-0 flex flex-col">
+        <Sheet open={open} onOpenChange={setOpen} modal={!sheetContainer}>
+          <SheetContent side="bottom" container={sheetContainer} className={`${sheetContainer ? 'h-[90%]' : 'h-[92vh]'} rounded-t-3xl bg-[var(--sf-0a0a0a)] border-white/[0.08] p-0 flex flex-col`}>
             <SheetHeader className="px-4 pt-4 pb-3 border-b border-white/[0.08]">
               <SheetTitle className="text-white flex items-center gap-2">
                 <Wine className="h-5 w-5 text-primary" />
