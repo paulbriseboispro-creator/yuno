@@ -131,17 +131,19 @@ Vue d'ensemble, Réservations, Placement, Carte, Staff, Paramètres) ; Console O
 | Équipe : liste des hôtes VIP, « Gérer le staff » | Ce soir › En direct + « Inviter un serveur » | fait |
 | **« Placement par les clients »** (club : `venues.vip_placement_enabled` ; orga : mode basic / élite) | Tables et tarifs › « Les clients choisissent leur table sur le plan » | **ajouté par l'intégration** |
 | Consigne du soir | Ce soir (club ET organisateur) | fait (l'organisateur n'en avait pas) |
-| **Articles rapides** (`vip_quick_items` : bouteille / extra / service à prix fixe, onglet Staff) | rien : la nouvelle app serveur encaisse sur la carte et à montant libre (`vip_record_sale`) | **manque** — D-I1 |
+| **Articles rapides** (`vip_quick_items` : bouteille / extra / service à prix fixe, onglet Staff) | rien : la nouvelle app serveur encaisse sur la carte et à montant libre (`vip_record_sale`) | **abandonné** (D-I1, 10/12) ; table `vip_quick_items` gardée en base, jamais supprimée |
 | **QR du menu VIP** (`VipQRCodeSection`, Paramètres) | QR par TABLE (impression depuis Plan de salle) | remplacé ; l'ancien QR pointe sur `/vip-menu`, route du pilier boissons en pause |
-| **Remboursement PARTIEL** (`RefundReasonDialog`) | fiche : annulation + remboursement total seulement | **manque** — D-I2 |
-| **« Lever le minimum »** / modifier le minimum d'une réservation | rien | **manque** — D-I2 |
+| **Remboursement PARTIEL** (`RefundReasonDialog`) | fiche : « Rembourser une partie » (owner-refund, double validation, motif) | **fait** (§9) |
+| **« Lever le minimum »** / modifier le minimum d'une réservation | fiche : « Modifier / Lever / Rétablir le minimum » (`vip_set_reservation_minimum`) | **fait** (§9), migration `20270107100000` à appliquer |
 | Vue d'ensemble : top clients, heures de pointe, CA tables | Analyses (règle « pas de chiffre calculé au front ») | volontairement hors des pages VIP |
-| Tuile manager « Service VIP » | tuile « VIP » (ouverte aussi au manager Service VIP) | fait par l'intégration |
+| Tuile manager « Service VIP » | tuile « VIP » ; manager « Service VIP » seul = niveau hôte VIP, sans Plan, Tarifs ni Carte | fait (§9), porte serveur dans `20270107100000` |
 
 ## 6. Plan de bascule (préparé, NON fait : `VIP_REFONTE_LIVE` reste à `false`)
 
-Prérequis : D-I1 et D-I2 tranchés (ou acceptés comme manques), un vrai paiement de table à 1 € rejoué en prod après
-le déploiement du front (le socle le demande depuis le début), un compte manager démo pour voir les trois Consoles.
+Prérequis : migration `20270107100000` appliquée (minimum, `bill_due`, manager Service VIP, cible démo « manager »),
+un vrai paiement de table à 1 € rejoué en prod après le déploiement du front, puis un remboursement PARTIEL de ce
+paiement depuis la nouvelle fiche. D-I1 tranché : articles rapides abandonnés, la table `vip_quick_items` reste en
+base (jamais supprimée, ni par l'étape 3 ci-dessous).
 
 1. **Le geste** : `src/vip/lib/flags.ts` → `export const VIP_REFONTE_LIVE = true;` (un seul fichier). Effets déjà câblés :
    - groupe « VIP » visible de tous (club, orga, manager), sans pastille « aperçu » ;
@@ -162,7 +164,7 @@ le déploiement du front (le socle le demande depuis le début), un compte manag
    —, `OrgEventTablesPanel`, `FloorPlanEditor` 3D, `VipQRCodeSection`, `VipMenuManager`) ; remplacer les routes par des
    `<Navigate>` permanents (garder `vipLegacyTarget`) ; réécrire les liens en dur vers les nouvelles adresses ; retirer
    les clés i18n `owner.vip*`, `vipHost.*`, `tblp.*` qui n'ont plus de lecteur (vérifier par recherche, jamais à
-   l'aveugle). Ne PAS toucher `src/lib/vipTableApi.ts` (Réservations s'en sert) ni `ServiceFloorPlan` /
+   l'aveugle). Ne JAMAIS supprimer la table `vip_quick_items` (D-I1). Ne PAS toucher `src/lib/vipTableApi.ts` (Réservations s'en sert) ni `ServiceFloorPlan` /
    `serviceTypes` (`CollabTablesPreview`).
 4. **Retour arrière** : remettre `VIP_REFONTE_LIVE = false` (un fichier, OTA possible) tant que l'étape 3 n'est pas faite.
 
@@ -195,12 +197,10 @@ le déploiement du front (le socle le demande depuis le début), un compte manag
 
 - App serveur : plan RÉEL de la Console au lieu des tables rondes dessinées à prénoms ; avant la prise de poste, la
   feuille de l'avatar montre « Prendre mon poste » (composant commun du staff) ; heures proposées pour un moment = du
-  jour (journal app serveur §10). « Les installer » même pour une personne seule.
+  jour (journal app serveur §10).
 - Plan de salle : actions « Mes plans / Aperçu / Enregistrer » dans le corps de la page et non dans l'en-tête ;
   murs, éléments et photo à l'ordinateur seulement (journal du plan).
-- Réservations : pas de remboursement partiel ni de « lever le minimum » (section 5).
 - Ce soir : le plan tient dans la colonne du milieu et paraît petit sur un écran de 1 440 px (il cadre toute la salle).
-- Page publique : la légende ne montre que « Disponible / Réservée » (pas les couleurs de catégorie).
 
 ### Mise en prod, dans l'ordre
 
@@ -243,3 +243,51 @@ longtemps », le patron installe / livre depuis la Console), App serveur 1 à 5 
 non visible, pré-placement hors réseau, numéros en double), QR D-Q1 à D-Q8 (phrase « minimum atteint », prénom
 obligatoire, diluants à 0 € visibles au client — vu sur la démo : « Coca-Cola 0 € » —, pas d'« épuisé », bandeau de
 cookies masqué sur `/q/`, téléphone bloqué, nouveau code).
+
+
+## 9. Décisions de Paul du 10/12 (déléguées à l'orchestrateur), construites
+
+Commits `fd56f420` → dernier. Captures `captures-integration/20` → `33`.
+
+| Point | Fait / pas fait | Preuve |
+|---|---|---|
+| **D-I2 a** Remboursement PARTIEL dans la fiche de Réservations | **fait** : bouton « Rembourser une partie » (montant + motif obligatoire, moins que le reste remboursable : tout rembourser = « Annuler et rembourser »), derrière `VipConfirm` avec résumé ; chemin existant `owner-refund` (corps de `RefundReasonDialog`), bouton montré seulement si `useCanRefund` ET l'action `rights` l'accordent (`useTableCancelRight`) et si la vente est payée en ligne. `src/vip/reservations/MoneyGestures.tsx`, règles `moneyRules.ts` (testées). | **pas prouvé à l'écran** : sur la démo, les seules réservations payées par Stripe sont sur des soirées hors des 120 dernières (le sélecteur ne les montre pas), et ce sont de VRAIS paiements (`pi_…`) : je n'ai rien confirmé. À prouver en prod avec la table à 1 €. |
+| **D-I2 b** « Modifier / Lever / Rétablir le minimum » | **fait** : RPC `vip_set_reservation_minimum` (gardée : gère les tables ET voit l'argent ; rejouable ; tracée `minimum_lifted` / `minimum_changed` / `minimum_reset` dans `vip_activity`) ; colonne `table_reservations.minimum_override` (NULL = règle normale, 0 = levé), écrite par la seule RPC (garde INVOKER) ; `minimum_spend` tenu en miroir pour les anciens écrans. Une règle d'engagement : `_vip_reservation_commitment`, lue par la balance (serveur, QR) et `vip_tonight.commitment`. | Captures 20 (fiche), 21 (double validation), 22 (sans la migration : « Ça n'est pas passé », feuille gardée ouverte). Smoke annulé `scripts/demo/smoke-vip-reservation-minimum.sql` : minimum 500 → reste inclus 500 ; levé → plus de reste inclus ni « atteint », `minimum_lifted` ; rétabli → 800 ; écriture directe refusée ; inconnu refusé ; 3 traces. |
+| **D-P4-2** `bill_due` déduit un remboursement partiel | **fait** (même migration) : payé en ligne net = acompte − remboursé. | Smoke : remboursement de 300 sur 800 payés → « à régler » 300. |
+| Jauge du serveur et page QR suivent le minimum | **fait** : l'app serveur prend l'engagement de la base (`tableMinimum`), « Minimum levé : seul le consommé se règle » ; la page QR lit `included_left` de la balance (elle ignorait aussi la différence D3) et `minimum_lifted` (elle n'écrit plus « minimum atteint » quand il est levé). | Tests `moneyRules.test.ts`, `rules.test.ts` (QR) ; smoke. Pas vu à l'écran (migration non appliquée). |
+| **D-I1** Articles rapides | **abandonné**, rien construit ; `vip_quick_items` gardée (plan de bascule §6). | — |
+| **D-I3** Compte démo manager | **fait** : `manager@womber.fr` (`b165e6c1-…`), rôle manager du club `womber`, tables + service VIP, SANS finance ni analytique, jamais admin. Script rejouable `scripts/demo/create-manager-account.mjs` (`--service` = variante D-I6). Ajouté à `ROLES` (drive.mjs), `DEMO_ACCOUNTS` (route `/manager/vip`), listes démo de `demo-login` et `accept-staff-invitation`, CHECK des liens d'aperçu (dans la migration). | Captures 23-28 : les six pages. Aucun montant de vente à l'écran (Réservations, Ce soir, Vue d'ensemble : 0 « € ») ; restent les PRIX des catégories et de la carte (il faut les voir pour les écrire). Réseau : `vip_tonight` (`money_visible: false`, 0 montant non nul), `vip_overview` (0) ; seul reste le solde de service (reste inclus, à régler), visible de tout le service (D-S6). Carte écrite par le manager : insertion 201, mise à jour 200, suppression 200 (sous les policies, sa session). Corrigé au passage : le Plan montrait « si tout est vendu » et les totaux par catégorie → masqués sans finance ni analytique (`useVipSeesSales`). |
+| **D-I6** Manager « Service VIP » seul | **fait** : ni Plan, ni Tables et tarifs, ni Carte (onglets, liens de la Vue d'ensemble, de Réservations et de Ce soir ; adresse directe renvoyée sur la Vue d'ensemble). La Carte en plus de ce que demandait Paul : la base la réserve aux droits « tables » (lecture `vip_menu_admin` comprise). **Trouvé** : AUCUNE porte VIP ne lisait `can_manage_vip_service` ; un tel manager était refusé partout (Ce soir, Vue d'ensemble). Porte ajoutée dans la migration : `_vip_manager_runs_service`, niveau hôte VIP (`_can_manage_table_reservation` avec hôte, `vip_overview`, `vip_event_hosts`). | Capture 29 (avant migration : onglets corrects, Plan → Vue d'ensemble, données refusées par la base). Smoke : lit Ce soir / Vue d'ensemble / équipe, `money_visible` faux, carte et minimum refusés. |
+| **D-I5** Table libérée reste hors vente | **écrit** dans le mode d'emploi (`ohelp.vipc.s10*`, ×3) et l'assistant. | — |
+| Carte : article à 0 € = « Inclus » | **fait** : page QR (`QrMenuGrid`, `vip.qr.price.included`) et aperçu de la carte de la réservation (`VipMenuPreview`). | Captures 31 (aperçu, « Included ») et 32 (QR). |
+| « L'installer à la 5 » pour une personne | **fait** : clés `…One` (installer, garder, déplacer) ×3, `guestKey` (testé). | Capture 33 : « L’installer à la 3 » (1 pers.) à côté de « Les installer à la U1 » (8 pers.). |
+| Légende de la page publique | **fait** : les catégories présentes sur le plan, avec leurs couleurs ACTUELLES (`zoneColors`, comme `zoneNames`), aussi passées au dessin. | Capture 30. |
+
+Vérifications : tsc 0 erreur ; `vitest src/vip` 166/166 ; eslint 0 erreur (avertissements anciens) ; build vert.
+Démo remise en état : réservation « Solo Test » et ses traces supprimées, article de carte de test supprimé, manager
+remis en droits complets. Restent : le compte manager (voulu).
+
+### Migration à appliquer (orchestrateur)
+
+`supabase/migrations/20270107100000_vip_reservation_minimum.sql` (additive, patchs ciblés des définitions vivantes),
+smoke `scripts/demo/smoke-vip-reservation-minimum.sql` (lancer `create-manager-account.mjs --service` avant pour la
+partie D-I6, puis le script sans option après) : joué deux fois en transaction annulée, SMOKE_OK.
+Après application : rejouer la capture 22 (le geste doit passer) et 29 (Vue d'ensemble chargée).
+
+### Mise en prod — ajouts
+
+- Fonctions edge à ajouter au lot : `demo-login` (liste démo) ; `accept-staff-invitation` y était déjà.
+- La bascule DemoSwitcher (`demo-login`) et les liens d'aperçu ouvrent une session par le MOT DE PASSE démo partagé :
+  `manager@womber.fr` a un mot de passe aléatoire. Pour qu'il s'ouvre en un clic, Paul pose le mot de passe partagé
+  (SQL avec `yuno.demo_credentials_unlock`). Le pilote `drive.mjs` n'en a pas besoin (lien magique).
+
+### Décisions restantes
+
+- **D-I7** Un remboursement partiel AUGMENTE le reste à régler sur place (règle demandée par D-P4-2). Pour un geste
+  commercial (rendre 100 € pour une attente), ça annule le geste : le client repaie au club ce qu'on lui a rendu. La
+  confirmation le dit (« Le reste à régler sur place augmente jusqu'à X »). Garder, ou distinguer « geste » et
+  « correction » ?
+- **D-I8** Le manager « Service VIP » seul ne voit pas la Carte (la base la lui refuse). La lui ouvrir en lecture ?
+- **D-I9** Mot de passe démo partagé sur `manager@womber.fr` (voir ci-dessus).
+- D-I4 (salles VIP enregistrées des organisateurs) reste ouverte ; les reprises des sessions aussi (liste §8), D-P4-2
+  étant tranchée.
