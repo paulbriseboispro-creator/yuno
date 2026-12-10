@@ -421,7 +421,13 @@ export function PlanEditor(p: PlanEditorProps) {
         <span className="flex-1" />
         <Btn onClick={() => setSavedOpen(true)}><Library className="h-4 w-4" /><span className="hidden sm:inline">{t('vip.plan.saved.title')}</span></Btn>
         <Btn onClick={() => setPreviewOpen(true)}><Eye className="h-4 w-4" /><span className="hidden sm:inline">{t('vip.plan.preview.open')}</span></Btn>
-        <Btn tone={dirty ? 'primary' : 'default'} disabled={saving || (!dirty && !!p.initial.row)} onClick={() => void requestSave()}>
+        {!saving && !dirty && !!p.initial.row && (
+          <span className="text-[12px]" style={{ color: INK(0.55) }}>
+            {t('vip.plan.save.nothingNew')}{' '}
+            <button type="button" className="font-semibold underline underline-offset-2" style={{ color: INK(0.8) }} onClick={() => setSavedOpen(true)}>{t('vip.plan.save.keepCopy')}</button>
+          </span>
+        )}
+        <Btn tone={dirty ? 'primary' : 'default'} disabled={saving || (!dirty && !!p.initial.row)} title={!dirty && p.initial.row ? t('vip.plan.save.nothingNew') : undefined} onClick={() => void requestSave()}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{t('vip.plan.save.button')}
         </Btn>
       </div>
@@ -606,7 +612,8 @@ export function PlanEditor(p: PlanEditorProps) {
       })()}
 
       <SavedPlansDialog open={savedOpen} onOpenChange={setSavedOpen} scope={p.scope} doc={doc} dirty={dirty} current={p.target} targets={p.targets}
-        onAppliedToCurrent={() => { guard.discard(); p.onReload(); }} formatDate={fmtDate} />
+        onAppliedToCurrent={() => { guard.discard(); p.onReload(); }} formatDate={fmtDate}
+        categories={p.categories.map((c) => ({ zone_id: c.zone_id, color: c.color, name: c.name }))} />
       <PlanPreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} doc={doc} categories={p.categories} eventId={p.target.kind === 'event' ? p.target.eventId : blockEventId} />
     </div>
   );
