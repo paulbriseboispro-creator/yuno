@@ -1,12 +1,13 @@
 /** Créer / modifier une bouteille : nom, famille, prix, photo (recadrée 3:4 comme sur la carte client), visibilité. */
 import { useRef, useState } from 'react';
-import { ImagePlus, Trash2 } from 'lucide-react';
+import { ImagePlus, Info, Trash2, Wine } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { BottleImageEditor } from '@/components/owner/BottleImageEditor';
-import { DEFAULT_BOTTLE_TRANSFORM, type BottleTransform } from '@/lib/bottleImage';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { BOTTLE_FRAME, BOTTLE_OUTPUT, containFit, DEFAULT_BOTTLE_TRANSFORM, type BottleTransform } from '@/lib/bottleImage';
 import { VipRpcError } from '../lib/rpc';
 import { useVipInvalidate } from '../lib/hooks';
 import type { VipMenuItemAdmin, VipScope } from '../lib/types';
@@ -14,6 +15,9 @@ import { bottleErrors, MENU_FAMILY_ORDER } from '../lib/rates';
 import { VipConfirm } from '../shared/VipConfirm';
 import { VButton, VInput, VLabel, VToggle } from '../rates/ui';
 import { deleteBottle, insertBottle, prepareBottlePhoto, readAsDataUrl, updateBottle, uploadBottlePhoto } from './menuWrites';
+
+/** Poids maximal d'une photo choisie (avant réduction). */
+const MAX_PHOTO_MB = 10;
 
 const FAMILIES = MENU_FAMILY_ORDER.filter((f) => f !== 'other' && f !== 'extra');
 
@@ -45,6 +49,7 @@ export function BottleEditor({ scope, eventId, item, nextPosition, defaultFamily
   const pick = async (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) { toast.error(t('vip.menu.edit.photoType')); return; }
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) { toast.error(t('vip.menu.edit.photoTooBig').replace('{mb}', String(MAX_PHOTO_MB))); return; }
     setSrc(await readAsDataUrl(await prepareBottlePhoto(file)));
     setFresh(true); setAdjusted(false); setTransform(DEFAULT_BOTTLE_TRANSFORM);
   };
@@ -97,10 +102,34 @@ export function BottleEditor({ scope, eventId, item, nextPosition, defaultFamily
             <div><VLabel>{t('vip.menu.edit.description')}</VLabel><VInput value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} /></div>
 
             <div>
-              <VLabel>{t('vip.menu.edit.photo')}</VLabel>
+              <div className="flex items-center gap-1.5">
+                <VLabel>{t('vip.menu.edit.photo')}</VLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button type="button" aria-label={t('vip.menu.edit.photoInfo')} className="-mt-1.5 rounded-full p-0.5" style={{ color: 'rgb(var(--ink)/0.5)' }}><Info className="h-3.5 w-3.5" /></button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-80 text-[12.5px] leading-snug">
+                    <p className="mb-2 font-semibold">{t('vip.menu.edit.photoInfo')}</p>
+                    <ul className="list-disc space-y-1 pl-4">
+                      <li>{t('vip.menu.edit.info.format').replace('{w}', String(BOTTLE_OUTPUT.w)).replace('{h}', String(BOTTLE_OUTPUT.h))}</li>
+                      <li>{t('vip.menu.edit.info.source').replace('{w}', String(BOTTLE_OUTPUT.w * 2)).replace('{h}', String(BOTTLE_OUTPUT.h * 2))}</li>
+                      <li>{t('vip.menu.edit.info.weight').replace('{mb}', String(MAX_PHOTO_MB))}</li>
+                      <li>{t('vip.menu.edit.info.background')}</li>
+                      <li>{t('vip.menu.edit.info.framing')}</li>
+                    </ul>
+                  </PopoverContent>
+                </Popover>
+              </div>
               {src ? (
-                <BottleImageEditor src={src} transform={transform} onChange={(tr) => { setTransform(tr); setAdjusted(true); }}
-                  onClear={() => { setSrc(''); setFresh(false); setAdjusted(false); }} />
+                <div className="space-y-3">
+                  {fresh && <p className="text-[12.5px] font-semibold" style={{ color: 'rgb(var(--ink)/0.85)' }}>{t('vip.menu.edit.cropStep')}</p>}
+                  <BottleImageEditor src={src} transform={transform} onChange={(tr) => { setTransform(tr); setAdjusted(true); }}
+                    onClear={() => { setSrc(''); setFresh(false); setAdjusted(false); }} />
+                  <div className="flex items-end gap-3">
+                    <ClientCard src={src} transform={transform} name={name.trim() || t('vip.menu.edit.name')} brand={brand.trim()} price={price} />
+                    <p className="pb-1 text-[12px]" style={{ color: 'rgb(var(--ink)/0.5)' }}>{t('vip.menu.edit.cardPreview')}</p>
+                  </div>
+                </div>
               ) : (
                 <button type="button" onClick={() => fileRef.current?.click()} className="flex h-[132px] w-full flex-col items-center justify-center gap-1.5 rounded-[14px] text-[13px]"
                   style={{ border: '1.5px dashed rgb(var(--ink)/0.2)', color: 'rgb(var(--ink)/0.6)' }}>
@@ -142,5 +171,35 @@ export function BottleEditor({ scope, eventId, item, nextPosition, defaultFamily
           onConfirm={async () => { const gone = await deleteBottle(item.id); await invalidate(); toast.success(t(gone ? 'vip.menu.toast.deleted' : 'vip.menu.toast.retired')); onClose(); }} />
       )}
     </>
+  );
+}
+
+
+/**
+ * La vignette telle qu'elle apparaît sur la carte client (grille de `VipMenuPreview` et du QR : 3:4, photo en
+ * « contain », nom, marque, prix), avec le cadrage en cours, réduit à 132 px de large.
+ */
+function ClientCard({ src, transform, name, brand, price }: { src: string; transform: BottleTransform; name: string; brand: string; price: number | null }) {
+  const { t } = useLanguage();
+  const W = 132;
+  const k = W / BOTTLE_FRAME.w;
+  const [nat, setNat] = useState<{ w: number; h: number } | null>(null);
+  const base = nat ? containFit(nat.w, nat.h, BOTTLE_FRAME.w, BOTTLE_FRAME.h) : null;
+  return (
+    <div data-theme-island="dark" className="shrink-0 overflow-hidden rounded-xl border border-white/[0.08]" style={{ width: W, background: '#0A0A0A' }}>
+      <div className="relative overflow-hidden bg-black/40" style={{ width: W, height: W * 4 / 3 }}>
+        {src ? (
+          <img src={src} alt="" draggable={false} onLoad={(e) => setNat({ w: e.currentTarget.naturalWidth || 1, h: e.currentTarget.naturalHeight || 1 })}
+            className="pointer-events-none absolute left-1/2 top-1/2"
+            style={base ? { width: base.w * k, height: base.h * k, transformOrigin: 'center',
+              transform: `translate(-50%, -50%) translate(${transform.x * k}px, ${transform.y * k}px) scale(${transform.scale})` } : { opacity: 0 }} />
+        ) : <Wine className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 text-white/20" />}
+      </div>
+      <div className="p-2">
+        <div className="truncate text-[12px] font-medium text-white/90">{name}</div>
+        {brand && <div className="truncate text-[10.5px] text-white/40">{brand}</div>}
+        <div className="mt-1 text-[12px] tabular-nums text-white/80">{price === null ? '—' : price > 0 ? `${price} €` : t('vip.qr.price.included')}</div>
+      </div>
+    </div>
   );
 }
