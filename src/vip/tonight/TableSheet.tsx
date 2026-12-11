@@ -5,7 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useNumberFormat } from '@/components/analytics/kitFormat';
 import { tableNumber } from '../lib/plan';
 import { isExtraTableOf, orderStage, reservationAtTable, reservationStage, tableState, VIP_STATE_COLORS } from '../lib/states';
-import { includedLeft } from '../lib/rules';
+import { tableMinimum } from '../server/money';
 import { VipRpcError, vipGestures } from '../lib/rpc';
 import { useVipInvalidate } from '../lib/hooks';
 import type { PlanTable, VipOrder, VipTonight } from '../lib/types';
@@ -46,8 +46,10 @@ export function TableSheet({ table, data, now, canAct, onAct, onClose }: {
   const guestsIn = res ? (res.guests_total > 0 ? res.guests_in : (stage === 'seated' || stage === 'done' ? res.guest_count ?? 0 : 0)) : 0;
   const guestsAll = res ? (res.guests_total > 0 ? res.guests_total : res.guest_count ?? 0) : 0;
   const consumed = res ? Number(res.consumed) || 0 : 0;
-  const minimum = res ? Number(res.minimum_spend ?? res.total_price) || 0 : 0;
-  const left = res ? includedLeft(minimum, consumed) : null;
+  // Montants lus dans la base (règle unique, comme l'app du serveur) : engagement (minimum levé, modifié, écart D3
+  // compris) et reste inclus. Jamais recalculés ici.
+  const minimum = res ? tableMinimum(res) : 0;
+  const left = res?.balance ? (res.balance.included_left != null && res.balance.included_left > 0 ? res.balance.included_left : null) : null;
   const feed = data.activity.filter((a) => a.table_id === table.id).slice(0, 5);
 
   const req = async (id: string, status: 'ack' | 'done') => {

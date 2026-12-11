@@ -279,7 +279,7 @@ export function ReservationsBoard({ scope, eventId }: { scope: VipScope; eventId
           reservation={confirmResa} table={confirmTable}
           currentTable={confirmResa.assigned_table_id ? tablesById.get(confirmResa.assigned_table_id) ?? null : null}
           categories={prices} blockedIds={blockedIds} moneyVisible={data.money_visible}
-          onSiteDue={confirmResa.payment_mode === 'online' ? onSiteDue(confirmResa.total_price, confirmResa.deposit) : confirmResa.total_price}
+          onSiteDue={confirmResa.balance ? Number(confirmResa.balance.bill_due) || 0 : confirmResa.payment_mode === 'online' ? onSiteDue(confirmResa.total_price, confirmResa.deposit) : confirmResa.total_price}
           onFailed={() => invalidate()}
           onDone={(out) => {
             const name = confirmResa.short_name || confirmResa.full_name || '';

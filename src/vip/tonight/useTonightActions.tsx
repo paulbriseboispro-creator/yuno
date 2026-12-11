@@ -83,10 +83,12 @@ export function TonightActionHost({ action, money, onClose }: { action: TonightA
       title = fill(k('finish.title'), { table: a.tableLabel });
       confirmLabel = k('finish.confirm');
       const consumed = Number(a.res.consumed) || 0;
-      const due = Math.max(Number(a.res.total_price) || 0, consumed) - (Number(a.res.deposit) || 0);
-      summary = [...base, ...(money && a.res.deposit !== null ? [
+      // « À régler » = celui de la base (_vip_table_balance : engagement, minimum levé ou modifié, écart D3,
+      // remboursements partiels), jamais recalculé ici.
+      const due = a.res.balance ? Number(a.res.balance.bill_due) || 0 : null;
+      summary = [...base, ...(money && due !== null ? [
         { label: k('consumed'), value: eur(consumed) },
-        { label: k('due'), value: eur(Math.max(0, due)), tone: 'strong' as const }] : [])];
+        { label: k('due'), value: eur(due), tone: 'strong' as const }] : [])];
       changes = [k('finish.c1'), k('finish.c2')];
       if (a.openOrders > 0) {
         changes.push(fill(k(a.openOrders === 1 ? 'finish.openOne' : 'finish.open'), { n: a.openOrders }));
