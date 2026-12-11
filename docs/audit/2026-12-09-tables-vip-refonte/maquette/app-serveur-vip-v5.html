@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette v5 · App du serveur VIP · Amoris à Casanova</title>
+<style>
+:root{
+  --red:#E8192C; --gold:#E7C15A; --green:#22C55E; --amber:#F59E0B; --rose:#EF4444; --blue:#60A5FA;
+  --t1:rgba(255,255,255,.94); --t2:rgba(255,255,255,.60); --t3:rgba(255,255,255,.38);
+  --f1:rgba(255,255,255,.045); --f2:rgba(255,255,255,.08); --bd:rgba(255,255,255,.07); --bd2:rgba(255,255,255,.12);
+  --card:#0c0c0e; --sheet:#0e0e10;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#141416;color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.n{font-variant-numeric:tabular-nums}
+svg.i{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg.i.s{width:14px;height:14px}svg.i.l{width:24px;height:24px}svg.i.xl{width:30px;height:30px}
+
+/* ===== Bureau ===== */
+.desk{display:flex;gap:28px;padding:28px;align-items:flex-start;justify-content:center;min-height:100vh}
+.panel{width:290px;flex-shrink:0;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;background:#0b0b0d;border:1px solid var(--bd);border-radius:18px;padding:16px}
+.panel h1{font-size:15px;font-weight:650}
+.panel p.sub{color:var(--t3);font-size:12px;margin:4px 0 10px;line-height:1.45}
+.panel h2{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin:14px 0 6px;font-weight:600}
+.panel a{display:block;padding:6px 9px;border-radius:9px;color:var(--t2);font-size:12.5px;cursor:pointer}
+.panel a:hover{background:var(--f1);color:var(--t1)}
+.panel a.on{background:rgba(232,25,44,.16);color:#fff}
+.phone{width:390px;height:844px;background:#000;border-radius:48px;position:relative;overflow:hidden;box-shadow:0 0 0 10px #050506,0 0 0 11px #2a2a2e,0 40px 80px -30px rgba(0,0,0,.9);flex-shrink:0}
+body.bare{background:#000}body.bare .desk{padding:0;display:block}body.bare .panel{display:none}body.bare .phone{border-radius:0;box-shadow:none}
+
+/* ===== Coquille ===== */
+.scr{position:absolute;inset:0;background:#000;overflow:hidden}
+.amb{position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 45% at 50% -10%,rgba(255,255,255,.035),transparent 60%)}
+.status{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font-size:15px;font-weight:600;z-index:25}
+.status .r{display:flex;gap:6px;align-items:center}
+.batt{width:25px;height:12px;border:1.5px solid rgba(255,255,255,.55);border-radius:4px;position:relative}.batt i{position:absolute;inset:1.5px;right:7px;background:#fff;border-radius:1.5px}
+.page{position:absolute;top:46px;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;padding:0 18px 150px;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+
+/* En-tête (celui du videur, allégé) */
+.hd{position:relative;display:flex;align-items:center;gap:11px;padding:8px 0 18px}
+.glow{position:absolute;top:-60px;left:30px;width:190px;height:100px;border-radius:50%;background:rgba(231,193,90,.14);filter:blur(50px);pointer-events:none}
+.av{width:38px;height:38px;border-radius:12px;background:rgba(231,193,90,.1);border:1px solid rgba(231,193,90,.32);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex-shrink:0}
+.hd .tt{flex:1;min-width:0;position:relative}
+.hd .h1{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
+.hd .h2{font-size:11.5px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.15);flex-shrink:0}
+.dot.off{background:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.rb{width:40px;height:40px;border-radius:50%;background:var(--f1);border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;color:var(--t1);flex-shrink:0}
+.ptitle{font-size:28px;font-weight:650;letter-spacing:-.025em;margin:8px 0 2px}
+.psub{font-size:13px;color:var(--t2);margin-bottom:16px}
+
+.net{margin:0 0 14px;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12.5px;line-height:1.35}
+.net.off{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);color:#FCD34D}
+.net.back{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35);color:#86EFAC}
+.net b{color:#fff;font-weight:600}
+.net.fl{position:absolute;left:12px;right:12px;top:150px;z-index:14;margin:0;backdrop-filter:blur(12px);background:rgba(40,28,6,.85)}
+
+.kk{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);font-weight:650;margin-bottom:2px}
+input.field{outline:none;color:#fff;font:inherit;font-size:15.5px}input.field::placeholder{color:var(--t3)}
+.lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:24px 2px 10px;display:flex;align-items:center;gap:8px}
+.lab .c{color:var(--t1);letter-spacing:0}
+.lab .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;border-top:1px solid var(--bd);width:100%;text-align:left}
+.row:first-child{border-top:0}
+.row .mid{flex:1;min-width:0}
+.row .a{font-size:14.5px;font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .b{font-size:12.5px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:13px;color:var(--t2);font-weight:500;flex-shrink:0}
+.row .chev{color:var(--t3)}
+.chip{min-width:38px;height:28px;padding:0 8px;border-radius:9px;font-weight:650;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:.01em}
+.pill{height:36px;padding:0 14px;border-radius:11px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap}
+.pill.red{background:var(--red);color:#fff}
+.pill.w{background:#fff;color:#000}
+.pill.gh{background:var(--f2);color:#fff}
+
+/* États des tables : les mêmes que dans la Console (libre, réservée, arrivé, installée, bloquée) */
+.c-free{background:#16161a;border:1.5px solid rgba(255,255,255,.28);color:rgba(255,255,255,.8)}
+.c-promise{background:#fff;border:1.5px solid #fff;color:#000}
+.c-wait{background:#3B82F6;border:1.5px solid #3B82F6;color:#fff}
+.c-under,.c-ok,.c-extra{background:#22C55E;border:1.5px solid #22C55E;color:#04130a}
+.c-done{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--t3)}
+.c-blocked{background:repeating-linear-gradient(45deg,#1a1a1d 0 4px,#2c2c31 4px 6px);border:1.5px solid rgba(255,255,255,.14);color:rgba(255,255,255,.35)}
+.tbig.c-under .i,.tt2 .sb{opacity:.8}
+
+/* ===== Accueil ===== */
+.now{border-radius:22px;padding:16px;background:linear-gradient(180deg,rgba(239,68,68,.14),rgba(239,68,68,.05));border:1px solid rgba(239,68,68,.35)}
+.now.amber{background:linear-gradient(180deg,rgba(245,158,11,.13),rgba(245,158,11,.04));border-color:rgba(245,158,11,.35)}
+.now .k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#FCA5A5;display:flex;align-items:center;gap:6px}
+.now.amber .k{color:#FCD34D}
+.now .t{font-size:21px;font-weight:620;letter-spacing:-.015em;line-height:1.2;margin-top:8px}
+.now .s{font-size:13.5px;color:var(--t2);margin-top:4px}
+.now .bt{display:flex;gap:8px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--bd);border-radius:18px;margin-top:12px}
+.stats>div{padding:13px 10px;border-left:1px solid var(--bd)}.stats>div:first-child{border-left:0}
+.stats .v{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.stats .v small{font-size:13px;color:var(--t3);font-weight:500}
+.stats .l{font-size:11px;color:var(--t3);margin-top:2px}
+.ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ===== Salle ===== */
+.stop{position:absolute;top:46px;left:0;right:0;z-index:12;padding:6px 18px 0}
+.stop .r1{display:flex;align-items:center;gap:10px}
+.stop .ti{flex:1;min-width:0}
+.stop .ti b{font-size:22px;font-weight:650;letter-spacing:-.02em;display:block}
+.stop .ti span{font-size:12px;color:var(--t2);white-space:nowrap}
+.zones{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.zones::-webkit-scrollbar{display:none}
+.zones button{flex-shrink:0;height:34px;padding:0 13px;border-radius:999px;background:var(--f1);border:1px solid var(--bd2);font-size:12.5px;font-weight:550;color:var(--t2);display:flex;align-items:center;gap:6px}
+.zones button i{width:7px;height:7px;border-radius:50%}
+.zones button.on{background:#fff;color:#000;border-color:#fff}
+.planbox{position:absolute;left:0;right:0;top:148px;height:470px;overflow:hidden}
+.room{position:absolute;left:0;top:0;width:1000px;height:670px;transform-origin:0 0}
+.room img{position:absolute;left:0;top:0;width:600px;height:400px;opacity:.13;filter:saturate(.3)}
+.room svg{position:absolute;left:0;top:0;width:1000px;height:670px;overflow:visible}
+.tb{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;line-height:1;transform:translate(-50%,-50%)}
+.tb .cd{position:absolute;top:2px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;border:1px solid rgba(0,0,0,.4)}
+.tb .tl{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;font-size:10.5px;font-weight:600;border-radius:8px;padding:2px 7px;white-space:nowrap;pointer-events:none}
+.tb.dim{opacity:.25}
+.tb.sug{outline:2px dashed #22C55E;outline-offset:3px}
+.tb.lit{outline:1.5px solid rgba(255,255,255,.5);outline-offset:2px}
+.tb.sel{outline:2.5px solid var(--red);outline-offset:3px}
+.tb.c-wait{animation:ring 1.5s infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.75)}50%{box-shadow:0 0 0 7px rgba(59,130,246,.12)}}
+.bdg{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #000}
+.mk{position:absolute;bottom:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#000;border:1.5px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;color:#fff}
+.mk svg{width:9px;height:9px;stroke-width:2.2}
+.mk.g{border-color:var(--gold);color:var(--gold);left:-6px;right:auto}
+.tmr{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--rose);color:#fff;font-size:9.5px;font-weight:700;border-radius:6px;padding:1px 5px;white-space:nowrap;border:2px solid #000}
+.fbtn{position:absolute;z-index:11;height:34px;padding:0 12px;border-radius:999px;background:rgba(18,18,20,.85);border:1px solid var(--bd2);font-size:12px;font-weight:550;color:var(--t2);display:flex;align-items:center;gap:6px;backdrop-filter:blur(10px)}
+.deliver{position:absolute;left:0;right:0;top:622px;bottom:78px;padding:0 18px;overflow:hidden}
+.dl{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);margin-bottom:7px;width:100%;text-align:left}
+.dl .mid{flex:1;min-width:0}
+.dl .a{font-size:13.5px;font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl .b{font-size:12px;color:var(--t2);margin-top:1px}
+
+/* Bandeau « à livrer » au-dessus de la barre */
+.live{position:absolute;left:12px;right:12px;bottom:88px;z-index:19;height:52px;border-radius:16px;background:rgba(22,22,25,.92);backdrop-filter:blur(16px);border:1px solid var(--bd2);display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;box-shadow:0 14px 30px -12px rgba(0,0,0,.9)}
+.live .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pl 1.6s infinite;flex-shrink:0}
+@keyframes pl{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.live .mid{flex:1;min-width:0;font-size:13px;line-height:1.25}
+.live .mid b{font-weight:600}
+.live .mid span{color:var(--t2);display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Barre ===== */
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:20;height:80px;background:rgba(6,6,8,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--bd);display:flex;padding:7px 4px 0}
+.nav .it{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:5px;color:var(--t3);font-size:10.5px;font-weight:550;position:relative}
+.nav .it.on{color:#fff}
+.nav .it .bd{position:absolute;top:-1px;left:calc(50% + 4px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #060608}
+.nav .pl{flex:1;display:flex;justify-content:center}
+.nav .pl .o{width:52px;height:52px;border-radius:17px;background:var(--red);display:flex;align-items:center;justify-content:center;margin-top:-6px;color:#fff;box-shadow:0 8px 20px -8px rgba(232,25,44,.9);transition:transform .15s}
+.nav .pl .o svg{width:24px;height:24px;stroke-width:2.2}
+.nav .pl.on .o{transform:rotate(45deg);background:#fff;color:#000}
+
+/* ===== Feuilles ===== */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:30;backdrop-filter:blur(2px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;background:var(--sheet);border-radius:26px 26px 0 0;border-top:1px solid var(--bd2);display:flex;flex-direction:column;max-height:92%}
+.sheet.abv{bottom:88px;border-radius:24px;margin:0 10px;border:1px solid var(--bd2)}
+.grab{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:8px auto 8px;flex-shrink:0}
+.sb2{flex:1;overflow-y:auto;padding:0 18px 14px;scrollbar-width:none}
+.sb2::-webkit-scrollbar{display:none}
+.foot{flex-shrink:0;padding:12px 18px 30px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px}
+.th{display:flex;gap:12px;align-items:center;padding:0 18px 14px;flex-shrink:0}
+.tbig{width:52px;height:52px;border-radius:15px;font-size:17px;font-weight:650;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.th .t{flex:1;min-width:0}
+.th h3{font-size:19px;font-weight:620;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th p{font-size:12.5px;color:var(--t2);margin-top:2px}
+.x{width:38px;height:38px;border-radius:50%;background:var(--f2);display:flex;align-items:center;justify-content:center;color:var(--t1);flex-shrink:0}
+.btn{height:52px;border-radius:15px;font-size:15.5px;font-weight:620;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 16px}
+.btn.red{background:var(--red);color:#fff}
+.btn.w{background:#fff;color:#000}
+.btn.green{background:var(--green);color:#03150a}
+.btn.gh{background:var(--f1);border:1px solid var(--bd2);color:#fff;font-weight:560}
+.btn:disabled{opacity:.35}
+.btn .sub{font-weight:500;opacity:.75}
+.duo{display:flex;gap:8px}.duo .btn{flex:1}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ac{height:58px;border-radius:14px;background:var(--f1);border:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:550}
+.ac svg{color:var(--t2)}
+.gauge{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
+.gauge .top{display:flex;align-items:baseline;gap:7px}
+.gauge .v{font-size:28px;font-weight:600;letter-spacing:-.03em}
+.gauge .of{font-size:12.5px;color:var(--t2)}
+.gt{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.07);margin:12px 0 8px}
+.gt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.gt u{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:#fff}
+.gk{display:flex;justify-content:space-between;font-size:12px;color:var(--t2)}
+.gk b{color:#fff;font-weight:600}
+.info{display:flex;gap:7px;align-items:center;margin-top:10px;font-size:12.5px;color:#FCD34D;line-height:1.35}
+.info.n{color:var(--t2)}
+.box2{border-radius:16px;padding:12px 14px;margin-top:10px;background:var(--f1);border:1px solid var(--bd)}
+.box2.amber{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.3)}
+.box2.green{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.3)}
+.box2.red{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.32)}
+.box2.gold{background:rgba(231,193,90,.06);border-color:rgba(231,193,90,.28)}
+.box2 .h{display:flex;align-items:center;gap:10px}
+.box2 .a{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.box2 .b{font-size:12.5px;color:var(--t2);margin-top:2px;line-height:1.35}
+.segs{display:flex;gap:2px;padding:3px;border-radius:13px;background:var(--f1);margin-top:14px}
+.segs button{flex:1;height:36px;border-radius:10px;font-size:12.5px;font-weight:550;color:var(--t3)}
+.segs button.on{background:rgba(255,255,255,.1);color:#fff}
+.ln{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--bd);font-size:14px}
+.ln:last-child{border-bottom:0}
+.ln .mid{flex:1;min-width:0}
+.ln .s{font-size:12px;color:var(--t3);margin-top:2px}
+.ln .r{font-weight:600}
+.gdots{display:flex;gap:5px}
+.gdots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22)}
+.gdots i.in{background:var(--green);border-color:var(--green)}
+
+/* ===== Relecture d'une commande ===== */
+.rv{position:absolute;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.rv .top{padding:50px 16px 8px;display:flex;align-items:center;gap:10px}
+.rv .top .t{flex:1;text-align:center;font-size:13px;color:var(--t2);font-weight:550}
+.rv .body{flex:1;overflow-y:auto;padding:4px 18px 16px;scrollbar-width:none}
+.who{border-radius:24px;padding:18px;display:flex;gap:16px;align-items:center}
+.who .big{width:84px;height:84px;border-radius:22px;font-size:30px;font-weight:650;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.who .nm{font-size:24px;font-weight:620;letter-spacing:-.02em;line-height:1.15}
+.who .z{font-size:13px;color:var(--t2);margin-top:5px;line-height:1.4}
+.src{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t2);margin:12px 4px 0}
+.items{margin-top:18px;border-top:1px solid var(--bd)}
+.it{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid var(--bd)}
+.it .q{width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:650;flex-shrink:0}
+.it .q small{font-size:14px;color:var(--t3);margin-right:1px}
+.it .nm{flex:1;font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.it .nm span{display:block;font-size:12.5px;color:var(--t3);font-weight:500;margin-top:3px}
+.it .p{font-size:15px;color:var(--t2);font-weight:550}
+.it .stp{display:flex;gap:6px}
+.it .stp button{width:40px;height:40px;border-radius:12px;background:var(--f2);display:flex;align-items:center;justify-content:center}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:16px 2px 4px}
+.tot b{font-size:26px;font-weight:620;letter-spacing:-.02em}
+.note{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.25);font-size:14px;color:#cfe3fe;display:flex;gap:9px;line-height:1.4}
+.rv .ff{padding:12px 18px 32px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px}
+
+/* ===== Commandes ===== */
+.oc{cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:13px 14px;margin-bottom:9px;width:100%;text-align:left;display:block}
+.oc .h{display:flex;align-items:center;gap:10px}
+.oc .who2{flex:1;min-width:0}
+.oc .who2 .a{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc .who2 .b{font-size:12px;color:var(--t2);margin-top:1px}
+.oc .el{text-align:right;flex-shrink:0}
+.oc .el b{font-size:17px;font-weight:600;display:block}
+.oc .el span{font-size:11px;color:var(--t3)}
+.oc .lines{margin:10px 0 0 48px;font-size:14px;line-height:1.55}
+.oc .lines b{font-weight:650;margin-right:4px}
+.oc .bt{display:flex;gap:8px;margin:12px 0 0 48px}
+.oc.amber{border-color:rgba(245,158,11,.38);background:linear-gradient(180deg,rgba(245,158,11,.07),transparent 70%),var(--card)}
+.oc.green{border-color:rgba(34,197,94,.38);background:linear-gradient(180deg,rgba(34,197,94,.07),transparent 70%),var(--card)}
+.tg{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:var(--f2);color:var(--t2)}
+
+/* ===== Parcours ===== */
+.flow{position:absolute;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
+.fh{padding:52px 18px 8px;flex-shrink:0}
+.fh .r{display:flex;align-items:center;gap:12px}
+.fh .t{flex:1;min-width:0}
+.fh .k{font-size:11.5px;color:var(--t3);font-weight:550;letter-spacing:.05em;text-transform:uppercase}
+.fh h2{font-size:22px;font-weight:620;letter-spacing:-.02em;margin-top:2px}
+.prog{display:flex;gap:4px;margin-top:14px}
+.prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1)}
+.prog i.on{background:var(--red)}
+.fb{flex:1;overflow-y:auto;padding:8px 18px 16px;scrollbar-width:none;position:relative}
+.ff{flex-shrink:0;padding:12px 18px 32px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:56px}
+.stepper button{width:64px;height:64px;border-radius:50%;background:var(--f2);display:flex;align-items:center;justify-content:center}
+.stepper .v{font-size:84px;font-weight:600;letter-spacing:-.04em;min-width:110px;text-align:center}
+.qchips{display:flex;justify-content:center;gap:8px;margin-top:30px}
+.qchips button{width:54px;height:44px;border-radius:13px;background:var(--f1);border:1px solid var(--bd);font-size:16px;font-weight:600}
+.qchips button.on{background:#fff;color:#000}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tt2{border-radius:15px;padding:10px 4px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.tt2 .no{font-size:17px;font-weight:650}
+.tt2 .nm{font-size:11.5px;font-weight:550;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt2 .sb{font-size:10.5px;opacity:.7}
+.field{height:52px;border-radius:14px;background:var(--f1);border:1px solid var(--bd2);display:flex;align-items:center;gap:10px;padding:0 15px;font-size:15.5px;color:var(--t3);width:100%}
+.field.on{border-color:rgba(255,255,255,.6);color:#fff}
+.field .cur{width:2px;height:20px;background:var(--red);animation:bl 1s infinite;margin-left:-8px}
+@keyframes bl{50%{opacity:0}}
+.flab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:22px 2px 9px}
+.opts{display:flex;gap:7px;flex-wrap:wrap}
+.opts button{height:44px;padding:0 15px;border-radius:13px;background:var(--f1);border:1px solid var(--bd);font-size:14px;font-weight:560}
+.opts button.on{background:#fff;color:#000;border-color:#fff}
+.again{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:15px;background:rgba(231,193,90,.06);border:1px solid rgba(231,193,90,.3);width:100%;text-align:left;color:var(--gold)}
+.again .a{font-size:14px;font-weight:600}
+.again .b{font-size:12px;color:var(--t2);margin-top:1px}
+.cats{display:flex;gap:6px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none}
+.cats button{flex-shrink:0;height:34px;padding:0 13px;border-radius:999px;background:var(--f1);border:1px solid var(--bd);font-size:13px;font-weight:550;color:var(--t2)}
+.cats button.on{background:#fff;color:#000}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);min-height:62px}
+.pr .mid{flex:1;min-width:0}
+.pr .a{font-size:15px;font-weight:560}
+.pr .b{font-size:12.5px;color:var(--t2);margin-top:2px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:42px;height:42px;border-radius:12px;background:var(--f2);display:flex;align-items:center;justify-content:center}
+.qty button.add{background:#fff;color:#000}
+.qty .q{min-width:24px;text-align:center;font-size:17px;font-weight:650}
+.mvrow{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:40px}
+.mvrow .tbig{width:88px;height:88px;border-radius:24px;font-size:28px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.pad button{height:58px;border-radius:15px;background:var(--f1);font-size:22px;font-weight:500}
+.amtv{font-size:60px;font-weight:600;letter-spacing:-.04em;text-align:center;margin-top:22px}
+.mini{position:relative;width:354px;height:330px;margin:4px auto 0;overflow:hidden;border-radius:18px;background:#050506;border:1px solid var(--bd)}
+
+/* « + » */
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pt{border-radius:18px;padding:14px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;background:var(--f1);border:1px solid var(--bd)}
+.pt .ico{width:40px;height:40px;border-radius:12px}
+.pt .a{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.pt .b{font-size:12px;color:var(--t2);margin-top:2px}
+.prow{display:flex;align-items:center;gap:12px;width:100%;padding:0 14px;height:54px;border-radius:15px;background:var(--f1);border:1px solid var(--bd);margin-top:9px;text-align:left}
+.prow .a{font-size:14px;font-weight:560}.prow .b{font-size:12px;color:var(--t3);margin-top:1px}
+.prow svg:last-child{margin-left:auto;color:var(--t3)}
+
+/* Soirée */
+.cons{border-radius:18px;padding:15px;background:rgba(231,193,90,.06);border:1px solid rgba(231,193,90,.28)}
+.cons .k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.cons .t{font-size:15px;font-weight:550;margin-top:6px;line-height:1.45}
+.cons .s{font-size:12px;color:var(--t3);margin-top:8px}
+.tog{width:46px;height:28px;border-radius:14px;background:var(--green);position:relative;flex-shrink:0}
+.tog::after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+
+/* Scan */
+.cam{position:absolute;inset:0;z-index:45;background:radial-gradient(70% 45% at 50% 42%,#2b261e,#0a0907 60%,#000);overflow:hidden}
+.cam .vf{position:absolute;left:50%;top:44%;width:260px;height:260px;transform:translate(-50%,-50%);border-radius:24px;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.cam .qrm{position:absolute;inset:40px;border-radius:8px;background:repeating-conic-gradient(#ddd 0 25%,#111 0 50%) 0 0/24px 24px;opacity:.14}
+.cam .ctop{position:absolute;top:0;left:0;right:0;padding:54px 16px 24px;display:flex;justify-content:space-between;align-items:center}
+.cpill{height:38px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;gap:7px;padding:0 13px;font-weight:550;font-size:13.5px}
+.cam .hint{position:absolute;bottom:44px;left:0;right:0;text-align:center;color:var(--t2);font-size:14px}
+.verd{position:absolute;inset:0;z-index:46;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.vcard{width:336px;border-radius:26px;padding:24px 20px 18px;text-align:center;box-shadow:0 24px 60px -12px rgba(0,0,0,.7)}
+.vcard>svg{margin:0 auto;display:block}
+.vcard .big{font-size:34px;font-weight:750;letter-spacing:.02em;margin-top:6px}
+.vcard .nm{font-size:18px;font-weight:600;margin-top:4px}
+.vcard .in{margin-top:12px;border-radius:14px;padding:11px;background:rgba(0,0,0,.1);font-size:14px;line-height:1.5}
+.vcard .bt{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+
+.toast{position:absolute;left:12px;right:12px;top:52px;z-index:60;border-radius:16px;padding:11px 10px 11px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:560;line-height:1.3;background:rgba(22,22,25,.95);border:1px solid var(--bd2);backdrop-filter:blur(16px);box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+.toast .ck{width:24px;height:24px;border-radius:50%;background:var(--green);color:#03150a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.toast .ck.q{background:var(--amber)}
+.toast .u{margin-left:auto;height:34px;padding:0 12px;border-radius:10px;background:var(--f2);font-weight:600;font-size:13px;display:flex;align-items:center;flex-shrink:0}
+.push{position:absolute;left:10px;right:10px;top:50px;z-index:60;border-radius:22px;padding:12px;display:flex;gap:11px;align-items:center;background:rgba(30,30,34,.96);border:1px solid var(--bd2);backdrop-filter:blur(20px);box-shadow:0 20px 44px -12px rgba(0,0,0,.9)}
+.push .mid{flex:1;min-width:0}
+.push .a{font-size:14px;font-weight:600}.push .b{font-size:12.5px;color:var(--t2);margin-top:1px}
+.modal{position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center}
+.srch{position:absolute;inset:0;z-index:42;background:#000;display:flex;flex-direction:column}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:11px 14px;align-items:center}
+.legend .sw{width:46px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:650;font-size:12px;position:relative}
+.legend .t{font-size:14px;font-weight:560}.legend .s{font-size:12px;color:var(--t3);margin-top:1px}
+.qb{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#FCD34D;background:rgba(245,158,11,.1);border-radius:6px;padding:2px 6px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="desk">
+  <div class="panel" id="panel"></div>
+  <div class="phone" id="phone"></div>
+</div>
+<script>
+/* ================= Icônes ================= */
+const ICONS={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ map:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ wine:'<path d="M8 22h8M12 15v7M7 2h10l-1 7a4 4 0 0 1-8 0z"/>',
+ bottle:'<path d="M10 2h4v3l1 3v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V8l1-3z"/><path d="M9 12h6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ move:'<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ wifioff:'<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.8M16.9 11.9A10 10 0 0 1 19 12.9M12 20h.01"/>',
+ wifi:'<path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 20 0M12 20h.01"/>',
+ door:'<path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h20M13 20V4l-7 1v15M10 12v.01"/>',
+ right:'<path d="m9 18 6-6-6-6"/>', arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>', back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+ receipt:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+ vol:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+ phonev:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 8v8M21 8v8"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+ mobile:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+ logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+ edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ zoom:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${ICONS[n]||''}</svg>`;
+
+/* ================= Le plan du club : le même que dans la Console (catégories Floor, VIP, Ultra VIP) ================= */
+const TS=36,PX=x=>Math.round((x-90)*1.4+20),PY=y=>Math.round((y-195)*1.4+20);
+const ZONES={F:{n:'Floor',col:'#60A5FA',min:300,cr:300,cap:5},V:{n:'VIP',col:'#A78BFA',min:600,cr:600,cap:6},U:{n:'Ultra VIP',col:'#F2B23C',min:1500,cr:1500,cap:10}};
+const TABLES=[];const mkT=(id,z,cx,cy,blocked)=>TABLES.push({id:String(id),z,cx:PX(cx),cy:PY(cy),x:PX(cx)-TS/2,y:PY(cy)-TS/2,w:TS,h:TS,cap:ZONES[z].cap,blocked});
+[145,180,213,248,282,317,350,383,415,446].forEach((x,i)=>mkT(i+1,'F',x,231,i===7?'Maison':''));
+mkT(11,'F',520,243);mkT(12,'F',551,268,'Table du patron');
+[[437,550],[443,598],[474,578],[483,522],[507,557],[540,537]].forEach((p,i)=>mkT(20+i,'V',p[0],p[1]));
+[[530,495],[575,467],[575,515],[608,492]].forEach((p,i)=>mkT('U'+(i+1),'U',p[0],p[1]));
+const wall=(...p)=>`<polyline points="${p.map(q=>PX(q[0])+','+PY(q[1])).join(' ')}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="square"/>`;
+const lbl=(t,x,y,rot,o={})=>`<text transform="translate(${PX(x)},${PY(y)}) rotate(${rot||0})" text-anchor="middle" font-size="${o.big?20:11}" font-weight="600" letter-spacing="${o.big?8:2}" fill="rgba(255,255,255,${o.big?.10:o.soft?.22:.42})">${t}</text>`;
+const ROOM=wall([92,290],[92,203],[465,203])+wall([92,348],[92,435])+wall([92,400],[275,400],[275,440])+wall([92,435],[215,435],[215,470],[262,470],[270,495],[300,497])
+ +wall([505,203],[518,205],[775,408],[430,637],[410,612])+wall([395,540],[560,345],[605,325])+wall([560,345],[650,490])+wall([635,350],[700,445])+wall([375,560],[390,582])
+ +`<g transform="translate(${PX(500)-46},${PY(440)-22}) rotate(-50,46,22)"><rect width="92" height="44" rx="4" fill="rgba(255,255,255,.9)"/><text x="46" y="27" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="2" fill="#000">DJ</text></g>`
+ +lbl('BAR',180,420)+lbl('BAR VIP',622,412,57)+lbl('FLOOR',300,300,0,{big:1})+lbl('VIP',452,520,-33,{soft:1})+lbl('ULTRA VIP',556,440,-33,{soft:1})
+ +lbl('WC',378,612)+lbl('ESCALIER',488,184)+lbl('VESTIAIRE',700,388,57)+lbl('ENTRÉE ↗',318,545);
+const MENU={Champagne:[['Moët Impérial',180],['Ruinart Blanc',260],['Moët Magnum',380],['Dom Pérignon',520]],Vodka:[['Grey Goose',220],['Belvedere',250],['Grey Goose Magnum',420]],Softs:[['Red Bull',8],['Coca',6],['Jus',6],['Eau',5]],Extras:[['Sparklers',30],['Gâteau',45]]};
+const PRICE={};Object.values(MENU).flat().forEach(([n,p])=>PRICE[n]=p);
+const NOW='00:47';
+const mins=t=>{let[h,m]=t.split(':').map(Number);if(h<12)h+=24;return h*60+m};
+const ago=t=>mins(NOW)-mins(t);
+
+function freshRes(){const z=k=>({min:ZONES[k].min,cr:ZONES[k].cr,form:`${ZONES[k].n} · minimum ${ZONES[k].min} €`});return {
+ 20:{name:'Mehdi K.',size:6,inn:6,st:'seated',since:'23:42',...z('V'),consos:[['Moët Magnum',380,'23:50'],['Ruinart Blanc',260,'00:28'],['Softs',80,'00:30']],guests:[],phone:'06 •• •• 41 12',tags:['Habitué · 9 soirées'],note:'Aime le Ruinart très frais'},
+ 21:{name:'Sofia R.',size:6,inn:6,st:'seated',since:'00:05',...z('V'),consos:[['Ruinart Blanc',260,'00:12'],['Red Bull ×10',80,'00:12']],guests:[],tags:['Première fois']},
+ 23:{name:'Julien P.',size:6,inn:0,st:'expected',at:'01:00',...z('V'),consos:[],guests:[],tags:['Réservé']},
+ 22:{name:'Camille D.',size:6,inn:5,st:'seated',since:'23:50',...z('V'),consos:[['Belvedere',250,'23:58'],['Moët Impérial',180,'00:20'],['Softs',70,'00:20']],guests:[],tags:[]},
+ U1:{name:'Léa M.',size:8,inn:5,st:'seated',since:'00:12',...z('U'),consos:[['Moët Magnum',380,'00:15'],['Softs',40,'00:30']],moment:{at:'01:30',what:'Anniversaire de Léa · gâteau + sparklers'},guests:['Léa M.','Clara V.','Manon B.','Julie T.','Sarah K.','Anaïs P.','Eva L.','Romy D.'],ginn:[0,1,2,3,4],phone:'07 •• •• 88 20',tags:['Anniversaire','Habituée · 4 soirées']},
+ 24:{name:'Nina B.',size:6,inn:4,st:'seated',since:'23:58',...z('V'),consos:[['Grey Goose',220,'00:02'],['Moët Impérial',180,'00:20'],['Grey Goose',220,'00:20']],guests:[],tags:[]},
+ 25:{name:'Lucas F.',size:4,inn:4,st:'seated',since:'00:30',...z('V'),consos:[['Moët Impérial',180,'00:34']],guests:[],tags:[]},
+ 3:{name:'Hugo',size:3,inn:3,st:'seated',since:'00:25',min:0,cr:0,form:'Sans réservation · sans minimum',consos:[['Ruinart Blanc',260,'00:27']],guests:[],tags:['Sans réservation']},
+ 5:{name:'Antoine L.',size:5,inn:0,st:'expected',at:'01:15',...z('F'),consos:[],guests:[],tags:['Réservé']},
+ 9:{name:'Thomas G.',size:5,inn:5,st:'waiting',since:'00:33',...z('F'),consos:[],guests:[],tags:['Précommande payée']},
+ 2:{name:'Zoé F.',size:5,inn:5,st:'seated',since:'00:02',...z('F'),consos:[['Moët Impérial',180,'00:22'],['Softs',120,'00:22']],guests:[],tags:[]},
+ 6:{st:'done',name:'Romain D.',left:'00:20'},
+ U2:{name:'Malik S.',size:8,inn:8,st:'seated',since:'23:55',...z('U'),consos:[['Dom Pérignon',520,'00:10'],['Grey Goose Magnum',420,'00:25']],guests:[],tags:['Habitué · 6 soirées']},
+};}
+function freshOrd(){return [
+ {id:'o1',t:'21',st:'review',src:'client',at:'00:46',items:[['Moët Impérial',1],['Red Bull',4]],note:'Bien frais, avec 6 verres svp'},
+ {id:'o2',t:'25',st:'todo',src:'me',at:'00:41',items:[['Belvedere',1]]},
+ {id:'o3',t:'U1',st:'todo',src:'client',at:'00:44',items:[['Grey Goose',2]]},
+ {id:'o4',t:'U2',st:'todo',src:'me',at:'00:39',items:[['Dom Pérignon',1]]},
+ {id:'o5',t:'9',st:'pre',src:'client',at:'21:10',items:[['Moët Magnum',1],['Red Bull',6]]},
+ {id:'o6',t:'20',st:'served',src:'colleague',by:'Inès',at:'00:28',items:[['Ruinart Blanc',1]]},
+ {id:'o7',t:'2',st:'served',src:'me',at:'00:22',items:[['Moët Impérial',1]]},
+ {id:'o8',t:'24',st:'served',src:'colleague',by:'Inès',at:'00:20',items:[['Moët Impérial',1]]},
+];}
+const sumC=r=>(r.consos||[]).reduce((a,c)=>a+c[1],0);
+const tot=o=>o.items.reduce((a,[n,q])=>a+PRICE[n]*q,0);
+const lineTxt=o=>o.items.map(([n,q])=>`${q} ${n}`).join(' · ');
+const eur=n=>n.toLocaleString('fr-FR')+' €';
+const first=n=>n.split(' ')[0];
+
+let D,O,S,DONE,undoFn=null;
+const DEF={tab:'home',phase:'live',zone:'mine',showDone:false,sheet:null,table:null,seg:'cmd',flow:null,review:null,edit:false,offline:false,back:false,toast:null,push:null,modal:null,search:false,scan:null,queue:0,plus:false,legend:false};
+function resetAll(){D=freshRes();let cd=412;Object.values(D).forEach(r=>{if(r.st==='seated'){r.code=String(cd);cd=100+(cd+197)%900}});D['22'].call=1;D['24'].bill=1;O=freshOrd();S=JSON.parse(JSON.stringify(DEF));DONE=[['Inès','a servi le Ruinart de <b>20</b>','00:28'],['Toi','as installé <b>Hugo</b> à la 3, sans réservation','00:25'],['Karim','a libéré <b>6</b>','00:20']];undoFn=null;}
+
+const tbl=id=>TABLES.find(t=>t.id===id);
+function stateOf(id){if(tbl(id).blocked)return'blocked';const r=D[id];if(!r)return'free';if(r.st==='done')return'done';if(r.st==='expected')return'promise';if(r.st==='waiting')return'wait';
+ const sp=sumC(r);if(r.cr&&sp>r.cr)return'extra';if(r.min&&sp<r.min)return'under';return'ok';}
+const isFree=t=>['free','done'].includes(stateOf(t.id));
+const seated=()=>TABLES.filter(t=>['under','ok','extra'].includes(stateOf(t.id)));
+const ordOf=id=>O.filter(o=>o.t===id);
+const live=()=>O.filter(o=>['review','todo'].includes(o.st));
+const zoneOf=id=>ZONES[tbl(id).z];
+
+/* À faire, rangé par urgence */
+function todos(){const L=[];
+ if(D['9']&&D['9'].st==='waiting')L.push({c:'red',ic:'clock',k:'Arrivée',a:'Thomas G. est entré, il attend sa table',b:'Sa table : la 9 · Floor · 5 pers. · à l\'entrée depuis 14 min',act:[['L\'installer à la 9',"install('9')",'red'],['Autre table',"openFlow('move',{from:'9',step:2,fixed:1})",'gh']]});
+ Object.keys(D).filter(id=>D[id].call).forEach(id=>L.push({c:'red',ic:'phonev',k:'Appel',a:`La ${id} t'appelle`,b:`${D[id].name} · bouton du QR de la table · il y a 2 min`,act:[["J'y vais",`ackT('${id}','call')`,'w']]}));
+ O.filter(o=>o.st==='review').forEach(o=>{const r=D[o.t];L.push({c:'amber',ic:'bottle',k:'Commande',a:`À relire · table ${o.t}`,b:`${r.name} · ${lineTxt(o)}`,act:[['Relire',`openReview('${o.id}')`,'w']]});});
+ if(!D._yanis)L.push({c:'red',ic:'door',k:'Sans réservation',a:'Yanis B. attend à l\'entrée',b:'4 pers. · veut une Ultra VIP · la U4 est libre',act:[['Lui ouvrir la U4',"walkinQuick('U4')",'w'],['Choisir',"openFlow('walkin',{n:4,step:2,name:'Yanis B.'})",'gh']]});
+ Object.keys(D).filter(id=>D[id].bill).forEach(id=>L.push({c:'amber',ic:'receipt',k:'Addition',a:`La ${id} demande l'addition`,b:`${D[id].name} · bouton du QR de la table`,act:[['Préparer',`openBill('${id}')`,'w']]}));
+ if(D['U1']&&D['U1'].moment&&!D['U1'].seen)L.push({c:'gold',ic:'star',k:'Moment prévu',a:'Léa M. · table U1 · à 01:30',b:'Anniversaire · gâteau + sparklers',act:[["C'est noté",'seeMoment()','gh']]});
+ return L;}
+const COL={red:'#EF4444',amber:'#F59E0B',green:'#22C55E',gold:'#E7C15A'};
+
+/* ================= Morceaux ================= */
+const statusBar=()=>`<div class="status"><span class="n">${S.phase==='prep'?'22:18':NOW}</span><span class="r">${S.offline?ic('wifioff','s'):ic('wifi','s')}<span class="batt"><i></i></span></span></div>`;
+const header=sub=>`<div class="hd"><div class="glow"></div><button class="av" onclick="go({tab:'soiree'})">P</button><div class="tt"><div class="h1">Bonsoir, Paul <span class="dot ${S.offline?'off':''}"></span></div><div class="h2">${sub||'Serveur VIP · House Of Love'}</div></div><button class="rb" onclick="go({search:true})">${ic('search')}</button></div>`;
+function netBanner(fl){if(S.offline)return `<div class="net off ${fl?'fl':''}">${ic('wifioff','s')}<div>Hors réseau. Tout reste possible, tes gestes partent au retour${S.queue?` · <b>${S.queue} en attente</b>`:''}.</div></div>`;
+ if(S.back)return `<div class="net back ${fl?'fl':''}">${ic('wifi','s')}<div><b>Réseau revenu.</b> 2 gestes envoyés, rien n'a été perdu.</div></div>`;return'';}
+function nav(){const nc=live().length;
+ const it=(k,i,l,b)=>`<button class="it ${S.tab===k&&!S.plus?'on':''}" onclick="go({tab:'${k}',sheet:null,plus:false})">${ic(i)}<span>${l}</span>${b?`<span class="bd">${b}</span>`:''}</button>`;
+ return `<div class="nav">${it('home','home','Accueil',todos().filter(x=>x.c==='red').length)}${it('salle','map','Salle')}<div class="pl ${S.plus?'on':''}"><button class="o" onclick="go({plus:!S.plus,sheet:null})">${ic('plus')}</button></div>${it('cmd','bottle','Commandes',nc)}${it('tables','list','Tables')}</div>`;}
+function liveStrip(){if(S.tab==='cmd'||S.tab==='salle'||S.tab==='tables'||S.phase==='prep')return'';const L=live();if(!L.length)return'';
+ const rv=L.filter(o=>o.st==='review'),td=L.filter(o=>o.st==='todo');
+ const sub=[rv.length?`${rv.length} à relire`:'',td.length?`${td.length} à livrer : ${td.map(o=>o.t).join(', ')}`:''].filter(Boolean).join(' · ');
+ return `<button class="live" onclick="go({tab:'cmd'})"><span class="pulse"></span><div class="mid"><b>${L.length} commande${L.length>1?'s':''} en cours</b><span>${sub}</span></div><span class="pill ${rv.length?'w':'gh'}">Voir</span></button>`;}
+
+/* ---- Le plan ---- */
+function view(zone,W,H){let b;if(zone==='all')b={x0:10,y0:15,x1:990,y1:650};
+ else{const ts=TABLES.filter(t=>t.z===zone);b={x0:Math.min(...ts.map(t=>t.x))-26,y0:Math.min(...ts.map(t=>t.y))-26,x1:Math.max(...ts.map(t=>t.x+t.w))+26,y1:Math.max(...ts.map(t=>t.y+t.h))+26};}
+ const s=Math.min((W-16)/(b.x1-b.x0),(H-16)/(b.y1-b.y0),1.7);
+ return {s,ox:(W-(b.x1-b.x0)*s)/2-b.x0*s,oy:(H-(b.y1-b.y0)*s)/2-b.y0*s};}
+function chip(t,v,o){const st=stateOf(t.id),r=D[t.id],z=ZONES[t.z];const big=v.s>=1.2;const d=Math.max(TS*v.s,17);
+ let lab='';if(big&&r&&!['free','done','blocked'].includes(st))lab=first(r.name)+(st==='promise'?' · '+r.at:st==='wait'?' · à installer':'');
+ if(big&&st==='blocked')lab=t.blocked;
+ let ext='';if(!o.quiet&&r&&r.st!=='done'&&d>=24){const os=ordOf(t.id);const td=os.filter(x=>x.st==='review').length;
+  if(td||r.call||r.bill)ext+=`<span class="bdg">${td||'!'}</span>`;else if(os.some(x=>x.st==='todo'))ext+=`<span class="mk">${ic('bottle')}</span>`;
+  if(r.moment)ext+=`<span class="mk g">${ic('star')}</span>`;}
+ else if(!o.quiet&&r&&r.st!=='done'&&(r.call||r.bill||ordOf(t.id).some(x=>x.st==='review')))ext=`<span class="bdg" style="min-width:9px;width:9px;height:9px;top:-3px;right:-3px;padding:0;border-width:1.5px"></span>`;
+ let cls=`tb c-${st}`;if(o.dim&&o.dim(t))cls+=' dim';if(o.sel===t.id)cls+=' sel';else if(o.sug&&o.sug(t))cls+=' sug';else if(o.lit&&o.lit(t))cls+=' lit';
+ const on=o.on?o.on(t):`openTable('${t.id}')`;
+ return `<button class="${cls}" style="left:${t.cx*v.s+v.ox}px;top:${t.cy*v.s+v.oy}px;width:${d}px;height:${d}px;font-size:${d<24?8.5:d<40?12:15}px;${st==='free'?`border-color:${z.col}99`:''}" onclick="${on}">${st==='blocked'?ic('ban','s'):t.id}${!['free','blocked','done'].includes(st)&&d>=24?`<i class="cd" style="background:${z.col}"></i>`:''}${ext}${lab?`<span class="tl">${lab}</span>`:''}</button>`;}
+function plan(zone,W,H,o={}){const v=view(zone,W,H);
+ return `<div class="room" style="transform:translate(${v.ox}px,${v.oy}px) scale(${v.s})"><svg viewBox="0 0 1000 670">${ROOM}</svg></div>`+TABLES.map(t=>chip(t,v,o)).join('');}
+
+/* ================= Accueil ================= */
+function viewHome(){
+ if(S.phase==='prep')return `<div class="page">${header('Serveur VIP · House Of Love · samedi 13 déc.')}
+  <div class="now" style="background:linear-gradient(180deg,rgba(96,165,250,.12),rgba(96,165,250,.03));border-color:rgba(96,165,250,.3)"><div class="k" style="color:#93C5FD">${ic('clock','s')} Avant l'ouverture</div><div class="t">Ouverture à 23:30, dans 1 h 12</div><div class="s">12 tables réservées sur 22. Deux clients n'ont pas encore de table.</div><div class="bt"><button class="pill w" style="height:44px;flex:1;justify-content:center" onclick="go({tab:'salle'})">Placer les clients</button></div></div>
+  <div class="lab">À préparer</div><div class="card">
+   ${[['2','clients sans table','Yanis B. et Clara V.'],['3','précommandes à lire','9, 20, U2 · deux magnums à sortir'],['1','moment prévu','Léa M. · U1 · anniversaire à 01:30']].map(x=>`<button class="row" onclick="go({tab:'salle'})"><span class="chip c-free n" style="color:#fff">${x[0]}</span><div class="mid"><div class="a">${x[1]}</div><div class="b">${x[2]}</div></div>${ic('right','chev')}</button>`).join('')}</div>
+  <div class="lab">Consigne du soir</div><div class="cons"><div class="t">Gros soir : le VIP est complet dès 1 h. Les magnums sont arrivés en réserve.</div><div class="s">Karim, responsable de salle · 22:10</div></div></div>${nav()}`;
+ const L=todos();const st=seated();const inn=st.reduce((a,t)=>a+D[t.id].inn,0),sz=st.reduce((a,t)=>a+D[t.id].size,0),cons=st.reduce((a,t)=>a+sumC(D[t.id]),0);
+ const top=L[0];
+ return `<div class="page">${header()}${netBanner()}
+ ${top?`<div class="now ${top.c==='red'?'':'amber'}"><div class="k">${ic(top.ic,'s')} Maintenant · ${top.k}</div><div class="t">${top.a}</div><div class="s">${top.b}</div><div class="bt">${top.act.map(a=>`<button class="pill ${a[2]}" style="height:44px;${a[2]!=='gh'?'flex:1;justify-content:center':''}" onclick="${a[1]}">${a[0]}</button>`).join('')}</div></div>`:''}
+ ${L.length>1?`<div class="lab">Aussi à faire <span class="c n">${L.length-1}</span></div><div class="card">${L.slice(1).map(x=>`<div class="row"><span class="ico" style="background:${COL[x.c]}1f;color:${COL[x.c]}">${ic(x.ic)}</span><div class="mid"><div class="kk">${x.k}</div><div class="a" style="white-space:normal">${x.a}</div><div class="b">${x.b}</div></div><button class="pill ${x.act[0][2]==='gh'?'gh':'w'}" onclick="${x.act[0][1]}">${x.act[0][0]}</button></div>`).join('')}</div>`:''}
+ <div class="lab">La nuit en chiffres</div>
+ <div class="stats"><div><div class="v n">${st.length}<small>/${TABLES.length}</small></div><div class="l">tables</div></div><div><div class="v n">${inn}<small>/${sz}</small></div><div class="l">entrés</div></div><div><div class="v n">3</div><div class="l">à venir</div></div><div><div class="v n">${(cons/1000).toFixed(1).replace('.',',')}<small>k€</small></div><div class="l">consommé</div></div></div>
+ <div class="lab">À venir</div><div class="card">
+  <button class="row" onclick="openTable('23')"><span class="tm n" style="width:44px;color:#fff;font-weight:600">01:00</span><div class="mid"><div class="a">Julien P. · 6 pers.</div><div class="b">VIP · minimum 600 €</div></div><span class="chip c-promise">23</span></button>
+  <button class="row" onclick="openTable('5')"><span class="tm n" style="width:44px;color:#fff;font-weight:600">01:15</span><div class="mid"><div class="a">Antoine L. · 5 pers.</div><div class="b">Floor · minimum 300 €</div></div><span class="chip c-promise">5</span></button>
+  <button class="row" onclick="openTable('U1')"><span class="tm n" style="width:44px;color:var(--gold);font-weight:600">01:30</span><div class="mid"><div class="a">Moment · Léa M.</div><div class="b">Anniversaire · gâteau + sparklers</div></div><span class="chip c-${stateOf('U1')}">U1</span></button>
+ </div></div>${liveStrip()}${nav()}`;}
+
+/* ================= Salle ================= */
+function viewSalle(){const prep=S.phase==='prep';const zs=[['mine','Mes tables'],['F','Floor'],['V','VIP'],['U','Ultra VIP'],['all','Toute la salle']];
+ const sub=prep?'Avant l\'ouverture · 12 réservées · 2 à placer':`${seated().length} installées · 2 attendues · 1 attend · ${TABLES.filter(isFree).length} libres`;
+ const L=live().sort((a,b)=>({review:0,todo:1})[a.st]-({review:0,todo:1})[b.st]||mins(a.at)-mins(b.at));
+ const deliver=prep?`<div class="lab" style="margin-top:6px">Précommandes à préparer</div>${O.filter(o=>o.st==='pre'||o.t==='20'||o.t==='U2').slice(0,3).map(o=>`<div class="dl"><span class="chip c-free" style="color:#fff">${o.t}</span><div class="mid"><div class="a">${lineTxt(o)}</div><div class="b">${D[o.t].name} · à sortir à l'installation</div></div></div>`).join('')}`
+ :`<div class="lab" style="margin-top:6px">En cours <span class="c n">${L.length}</span><button class="r" style="color:var(--t2);font-size:12.5px" onclick="go({tab:'cmd'})">Tout voir</button></div>
+ ${L.slice(0,1).map(o=>{const r=D[o.t];const act=o.st==='review'?`<button class="pill w" onclick="openReview('${o.id}')">Relire</button>`:`<button class="pill gh" onclick="serve('${o.id}')">${ic('check','s')} Livrée</button>`;
+  return `<div class="dl"><span class="chip c-${stateOf(o.t)}">${o.t}</span><div class="mid"><div class="a">${lineTxt(o)}</div><div class="b">${r.name} · ${o.st==='review'?'<span style="color:#FCD34D">à relire</span>':`à livrer · ${ago(o.at)} min`}</div></div>${act}</div>`;}).join('')}`;
+ return `<div class="stop"><div class="r1"><div class="ti"><b>Salle</b><span>${sub}</span></div><button class="rb" onclick="go({search:true})">${ic('search')}</button></div>
+ <div class="zones">${zs.map(z=>`<button class="${S.zone===z[0]?'on':''}" onclick="go({zone:'${z[0]}'})">${ZONES[z[0]]?`<i style="background:${ZONES[z[0]].col}"></i>`:''}${z[1]}</button>`).join('')}</div></div>
+ <div class="planbox" id="pbox" ${S.zone!=='all'?'data-z="1" style="overflow:auto;scrollbar-width:none"':''}>${S.zone!=='all'?`<div style="position:relative;width:1400px;height:940px">${plan('all',1400,940,prep?{quiet:true}:{})}</div>`:plan(S.zone,390,470,prep?{quiet:true}:{})}</div>
+ <button class="fbtn" style="left:16px;top:572px;bottom:auto;z-index:13" onclick="go({legend:true})">${ic('help','s')} Couleurs</button>${S.zone!=='all'?`<span class="fbtn" style="right:16px;top:572px;bottom:auto;z-index:13;pointer-events:none">Glisse pour te déplacer</span>`:S.zone!=='all'?`<button class="fbtn" style="right:16px;top:572px;bottom:auto;z-index:13" onclick="go({zone:'all'})">${ic('zoom','s')} Toute la salle</button>`:''}
+ <div class="deliver">${deliver}</div>${netBanner(true)}${nav()}`;}
+
+/* ================= Commandes ================= */
+function ocard(o){const r=D[o.t]||{name:'—'};const z=zoneOf(o.t);
+ const src=o.src==='client'?'par le QR de la table':o.src==='me'?'prise par toi':`par ${o.by}`;
+ const cls=o.st==='review'?'amber':'';
+ const el=o.st==='pre'?`<b class="n" style="font-size:13px">payée</b><span>en ligne</span>`:`<b class="n">${ago(o.at)} min</b><span>${o.at}</span>`;
+ let bt='';if(o.st==='review')bt=`<div class="bt"><button class="pill red" style="flex:1;justify-content:center;height:42px" onclick="event.stopPropagation();openReview('${o.id}')">Relire la commande</button></div>`;
+ if(o.st==='todo')bt=`<div class="bt"><button class="pill w" style="flex:1;justify-content:center;height:42px" onclick="event.stopPropagation();serve('${o.id}')">${ic('check','s')} Livrée à la ${o.t}</button></div>`;
+ return `<div class="oc ${cls}" onclick="openReview('${o.id}')"><div class="h"><span class="chip c-${stateOf(o.t)}">${o.t}</span><div class="who2"><div class="a">${r.name} · ${z.n}</div><div class="b">${o.st==='todo'?`${src} · acceptée à ${o.at}`:src}</div></div><div class="el">${el}</div></div>
+ <div class="lines">${o.items.map(([n,q])=>`<div><b class="n">${q}×</b>${n}</div>`).join('')}</div>${bt}</div>`;}
+function viewCmd(){const g=st=>O.filter(o=>o.st===st);const sec=(t,arr,sub)=>arr.length?`<div class="lab">${t} <span class="c n">${arr.length}</span>${sub?`<span class="r">${sub}</span>`:''}</div>${arr.map(ocard).join('')}`:'';
+ return `<div class="page"><div style="height:6px"></div><div class="ptitle">Commandes</div><div class="psub">Tu relis, tu prépares à ta façon, tu livres</div>${netBanner()}
+ ${sec('À relire',g('review'),'avant de l\'accepter')}${sec('À livrer',g('todo'),'la plus ancienne en haut')}${sec('Précommandes',g('pre'),'à l\'installation')}
+ <button class="lab" style="width:100%" onclick="go({showDone:!S.showDone})">Livrées ce soir <span class="c n">${g('served').length}</span><span class="r">${S.showDone?'Masquer':'Voir'}</span></button>
+ ${S.showDone?`<div class="card">${g('served').map(o=>`<div class="row" style="min-height:42px;padding:8px 14px"><span class="chip c-free" style="height:22px;min-width:32px;font-size:11px;color:var(--t2)">${o.t}</span><div class="mid"><div class="b" style="margin:0">${lineTxt(o)} · ${o.src==='me'?'par toi':'par '+o.by}${o.q?' · <span style="color:#FCD34D">part au retour du réseau</span>':''}</div></div><span class="tm n" style="font-size:12px">${o.at}</span></div>`).join('')}</div>`:''}
+ </div>${nav()}`;}
+
+/* ================= Relecture plein écran ================= */
+function reviewHTML(){const o=O.find(x=>x.id===S.review);const r=D[o.t];const z=zoneOf(o.t);const st=stateOf(o.t);const T=tot(o);const sp=sumC(r);
+ const own=o.src==='me'&&o.st==='draft';const ed=S.edit;const reviewing=o.st==='review'||own;
+ const after=sp+T;let impact='';
+ if(reviewing&&r.cr){impact=after>r.cr?`Après cette commande : ${eur(after)} consommés pour ${eur(r.cr)} de crédit. <b style="color:#fff">${eur(after-r.cr)}</b> en plus à régler sur place.`
+  :after<r.min?`Après cette commande : ${eur(after)} sur ${eur(r.min)} de minimum.`:`Après cette commande : ${eur(after)}, minimum atteint.`;}
+ const title=own?'Relis avec le client':o.st==='review'?'Relire la commande':({todo:'À livrer',served:'Livrée',pre:'Précommande'})[o.st];
+ const srcTxt=o.src==='client'?`Envoyée par le QR de la table à ${o.at}`:o.src==='me'?(own?'Montre cet écran au client avant de l\'enregistrer':`Prise par toi à ${o.at}`):`Prise par ${o.by} à ${o.at}`;
+ let foot='';
+ if(o.st==='review'&&!ed)foot=`<button class="btn red" onclick="validateOrd('${o.id}')">${ic('check')} Accepter la commande</button><div class="duo"><button class="btn gh" onclick="go({edit:true})">${ic('edit','s')} Modifier</button><button class="btn gh" onclick="refuseOrd('${o.id}')">${ic('x','s')} Refuser</button></div>`;
+ else if(ed)foot=`<button class="btn red" onclick="${own?`sendDraft(false)`:`validateOrd('${o.id}')`}">${ic('check')} ${own?'Enregistrer la commande':'Accepter la commande modifiée'} <span class="sub n">${eur(T)}</span></button><button class="btn gh" onclick="go({edit:false})">Terminer la modification</button>`;
+ else if(own)foot=`<button class="btn red" onclick="sendDraft(false)">${ic('check')} Enregistrer la commande <span class="sub n">${eur(T)}</span></button><div class="duo"><button class="btn gh" onclick="go({edit:true})">${ic('edit','s')} Modifier</button><button class="btn gh" onclick="sendDraft(true)">Déjà livrée</button></div>`;
+ else if(o.st==='todo')foot=`<button class="btn w" onclick="serve('${o.id}')">${ic('check')} Livrée à la ${o.t}</button><button class="btn gh" onclick="cancelOrd('${o.id}')">Annuler la commande</button>`;
+ const closeAct=own?`go({review:null,edit:false,flow:{...S.flow,step:2}})`:`go({review:null,edit:false})`;
+ return `<div class="rv"><div class="top"><button class="x" onclick="${closeAct}">${ic(own?'back':'x')}</button><div class="t">${title}</div><span style="width:38px"></span></div>
+ <div class="body">
+  <div class="who" style="background:var(--f1);border:1px solid var(--bd)"><div class="big c-${st}">${o.t}</div><div style="min-width:0"><div class="nm">${r.name}</div><div class="z"><span style="color:${z.col}">●</span> ${z.n} · ${r.inn}/${r.size} entrés<br>Consommé ${eur(sp)}${r.cr?` · crédit ${eur(r.cr)}`:''}</div></div></div>
+  <div class="src">${ic(o.src==='client'?'mobile':'user','s')} ${srcTxt}</div>
+  <div class="items">${o.items.map(([n,q],i)=>`<div class="it"><div class="q n"><small>×</small>${q}</div><div class="nm">${n}<span class="n">${eur(PRICE[n])} l'unité</span></div>${ed?`<div class="stp"><button onclick="edQ(${i},-1)">${ic('minus','s')}</button><button onclick="edQ(${i},1)">${ic('plus','s')}</button></div>`:`<div class="p n">${eur(PRICE[n]*q)}</div>`}</div>`).join('')}
+   ${ed?`<button class="row" style="padding:14px 2px;color:var(--t2)" onclick="toast('La carte s\\'ouvre pour ajouter un article')">${ic('plus')} Ajouter un article</button>`:''}</div>
+  <div class="tot"><span style="color:var(--t2)">Total</span><b class="n">${eur(T)}</b></div>
+  ${o.note?`<div class="note">${ic('msg','s')}<div>« ${o.note} »</div></div>`:''}
+  ${impact?`<div class="info n" style="margin-top:12px">${ic('info','s')}<span>${impact}</span></div>`:''}
+  ${o.st==='review'?`<div style="margin-top:16px;font-size:12.5px;color:var(--t3);text-align:center">Tu peux fermer cet écran : la commande reste à relire tant que tu ne l'as pas validée.</div>`:''}
+ </div><div class="ff">${foot}</div></div>`;}
+
+/* ================= Soirée ================= */
+function viewSoiree(){return `<div class="page">${header('House Of Love · samedi 13 déc.')}${netBanner()}
+ <div class="cons"><div class="k">Consigne du soir</div><div class="t">Gros soir : le VIP est complet dès 1 h. Les magnums sont arrivés en réserve.</div><div class="s">Karim, responsable de salle · 22:10</div></div>
+ <div class="lab">La soirée</div><div class="stats" style="grid-template-columns:repeat(3,1fr)"><div><div class="v n">12<small>/${TABLES.length}</small></div><div class="l">réservées</div></div><div><div class="v n">1</div><div class="l">sans résa</div></div><div><div class="v n">4,9<small>k€</small></div><div class="l">consommé</div></div></div>
+ <div class="lab">Équipe en service</div><div class="card">
+  ${[['P','Toi (Paul)','VIP + Ultra VIP'],['I','Inès','Floor'],['K','Karim','Responsable de salle']].map(x=>`<div class="row"><div class="av" style="width:34px;height:34px;border-radius:11px;font-size:13px">${x[0]}</div><div class="mid"><div class="a">${x[1]}</div><div class="b">${x[2]}</div></div><span class="dot"></span></div>`).join('')}</div>
+ <div class="lab">Réglages</div><div class="card">
+  <div class="row">${ic('map')}<div class="mid"><div class="a">Mes tables</div><div class="b">VIP, Ultra VIP</div></div>${ic('right','chev')}</div>
+  <div class="row">${ic('vol')}<div class="mid"><div class="a">Son des alertes</div><div class="b">Commande à relire, client qui attend</div></div><span class="tog"></span></div>
+  <div class="row">${ic('phonev')}<div class="mid"><div class="a">Vibration</div><div class="b">Utile quand la musique est forte</div></div><span class="tog"></span></div>
+  <div class="row">${ic('list')}<div class="mid"><div class="a">Autres soirées</div><div class="b">Vendredi 19 déc. · 8 réservées</div></div>${ic('right','chev')}</div></div>
+ <button class="prow" style="margin-top:14px">${ic('logout')}<div><div class="a">Fin de service</div><div class="b">Passe tes tables à un collègue avant de partir</div></div>${ic('right')}</button>
+ </div>${liveStrip()}${nav()}`;}
+
+function viewTables(){const row=t=>{const r=D[t.id],st=stateOf(t.id),sp=sumC(r),os=ordOf(t.id);
+  const flag=r.call?'<span style="color:#FCA5A5">t\'appelle</span>':os.some(o=>o.st==='review')?'<span style="color:#FCD34D">commande à relire</span>':os.some(o=>o.st==='todo')?'commande à livrer':r.bill?'<span style="color:#FCD34D">demande l\'addition</span>':'';
+  const sub=st==='promise'?`attendu à ${r.at} · ${r.size} pers.`:st==='wait'?'<span style="color:#FCA5A5">est entré, à installer</span>':`${r.inn}/${r.size} entrés${flag?' · '+flag:''}`;
+  return `<button class="row" onclick="openTable('${t.id}')"><span class="chip c-${st}">${t.id}</span><div class="mid"><div class="a">${r.name}</div><div class="b">${sub}</div>${r.st==='seated'&&r.min?`<div style="height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,sp/r.min*100)}%;background:${sp>=r.min?'var(--green)':'var(--amber)'}"></i></div>`:''}</div>${r.st==='seated'?`<span class="tm n" style="color:#fff;font-weight:600">${eur(sp)}</span>`:ic('right','chev')}</button>`};
+ const g=(ttl,arr)=>arr.length?`<div class="lab">${ttl} <span class="c n">${arr.length}</span></div><div class="card">${arr.map(row).join('')}</div>`:'';
+ const mine=t=>'VU'.includes(t.z),SE=seated(),W=TABLES.filter(t=>['wait','promise'].includes(stateOf(t.id))),F=TABLES.filter(isFree);
+ return `<div class="page"><div style="height:6px"></div><div class="ptitle">Tables</div><div class="psub">La même salle que le plan, en liste</div>${netBanner()}
+ ${g('Mes tables · installées',SE.filter(mine))}${g('Attendues ce soir',W)}${g('Tables des collègues',SE.filter(t=>!mine(t)))}
+ <div class="lab">Libres <span class="c n">${F.length}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${F.map(t=>`<button class="chip c-free" style="color:#fff" onclick="openTable('${t.id}')">${t.id}</button>`).join('')}</div></div>${liveStrip()}${nav()}`;}
+
+/* ================= Fiche d'une table ================= */
+const sheetHead=(id,t,sub,close)=>`<div class="grab"></div><div class="th"><div class="tbig c-${stateOf(id)}">${id}</div><div class="t"><h3>${t}</h3><p>${sub}</p></div><button class="x" onclick="go(${close||'{sheet:null}'})">${ic('x')}</button></div>`;
+function tableSheet(){const id=S.table,t=tbl(id),r=D[id],st=stateOf(id),z=zoneOf(id);
+ if(st==='blocked')return sheetHead(id,'Table bloquée',`${z.n} · ${t.blocked}`)+`<div class="sb2" style="padding-bottom:34px"><div class="box2"><div class="a">${ic('ban','s')} ${t.blocked}</div><div class="b">Bloquée par le club depuis la Console. Elle n'est proposée à personne.</div></div></div>`;
+ if(st==='free'||st==='done')return sheetHead(id,st==='done'?'Libérée':'Table libre',`${z.n} · ${t.cap} places · minimum ${z.min} €`)+`<div class="sb2"><div class="box2"><div class="a">${ic('info','s')} Personne n'est attendu ici ce soir</div><div class="b">Installe un client sans réservation, ou amène une autre table ici.</div></div></div>
+  <div class="foot"><button class="btn red" onclick="openFlow('walkin',{table:'${id}'})">${ic('users')} Installer un client sans réservation</button><div class="duo"><button class="btn gh" onclick="openFlow('move',{to:'${id}'})">${ic('move','s')} Amener une table</button><button class="btn gh" onclick="openFlow('cash',{})">${ic('receipt','s')} Encaisser</button></div></div>`;
+ if(st==='promise')return sheetHead(id,r.name,`Arrive à ${r.at} · ${r.size} pers. · ${z.n}`)+`<div class="sb2"><div class="box2"><div class="a">${ic('clock','s')} Table promise, pas encore arrivé</div><div class="b">La porte te prévient dès qu'il entre. S'il arrive par la salle, installe-le toi-même.</div></div>${clientBlock(r)}</div>
+  <div class="foot"><button class="btn w" onclick="install('${id}')">${ic('check')} Il est là, l'installer</button><div class="acts"><button class="ac" onclick="openFlow('move',{from:'${id}',step:2,fixed:1})">${ic('move')}Autre table</button><button class="ac">${ic('phone')}Appeler</button><button class="ac">${ic('ban')}Absent</button></div></div>`;
+ if(st==='wait'){const pre=ordOf(id).find(o=>o.st==='pre');return sheetHead(id,r.name,`Attend à l'entrée depuis 14 min · ${r.size} pers.`)+`<div class="sb2"><div class="box2 red"><div class="a">${ic('clock','s')} Il est entré, sa table l'attend</div><div class="b">Réservé ${id} · ${z.n} · minimum ${z.min} €</div></div>
+  ${pre?`<div class="box2"><div class="a">${ic('bottle','s')} Précommande payée</div><div class="b">${lineTxt(pre)} · ${eur(tot(pre))} · passe « à livrer » dès que tu l'installes</div></div>`:''}</div>
+  <div class="foot"><button class="btn red" onclick="install('${id}')">${ic('check')} Installer à la ${id}</button><div class="acts"><button class="ac" onclick="openFlow('move',{from:'${id}',step:2,fixed:1})">${ic('move')}Autre table</button><button class="ac">${ic('phone')}Appeler</button><button class="ac">${ic('ban')}Absent</button></div></div>`;}
+ const sp=sumC(r),ref=Math.max(r.cr||sp,sp)||1;const col=st==='under'?'var(--amber)':st==='extra'?'var(--gold)':'var(--green)';
+ let todo='';ordOf(id).forEach(o=>{
+  if(o.st==='review')todo+=`<div class="box2 amber"><div class="h"><div style="flex:1"><div class="a">${ic('bottle','s')} Commande à relire · ${o.at}</div><div class="b">${lineTxt(o)} · ${eur(tot(o))}</div></div><button class="pill w" onclick="openReview('${o.id}')">Relire</button></div></div>`;
+  if(o.st==='todo')todo+=`<div class="box2"><div class="h"><div style="flex:1" onclick="openReview('${o.id}')"><div class="a">${ic('bottle','s')} À livrer · depuis ${ago(o.at)} min</div><div class="b">${lineTxt(o)}</div></div><button class="pill w" onclick="serve('${o.id}')">Livrée</button></div></div>`;});
+ if(r.moment)todo+=`<div class="box2 gold"><div class="a" style="color:var(--gold)">${ic('star','s')} Moment à ${r.moment.at}</div><div class="b">${r.moment.what}</div></div>`;
+ let body='';const seg=S.seg;
+ if(seg==='cmd'){const os=ordOf(id);body=os.length?os.map(o=>`<div class="ln"><div class="mid">${lineTxt(o)}<div class="s">${o.at} · ${({review:'à relire',todo:'à livrer',served:'livrée',pre:'précommande'})[o.st]}</div></div><span class="r n">${eur(tot(o))}</span></div>`).join(''):`<div class="ln"><div class="mid" style="color:var(--t3)">Aucune commande pour l'instant</div></div>`;}
+ if(seg==='conso')body=r.consos.map(c=>`<div class="ln"><div class="mid">${c[0]}<div class="s">${c[2]}</div></div><span class="r n">${eur(c[1])}</span></div>`).join('')+`<div class="ln"><div class="mid"><b>Total</b></div><span class="r n">${eur(sp)}</span></div>`;
+ if(seg==='inv'){const gi=r.ginn||[...Array(r.inn).keys()];body=`<div style="display:flex;align-items:center;gap:10px;padding:12px 2px"><div class="gdots">${[...Array(r.size)].map((_,i)=>`<i class="${gi.includes(i)?'in':''}"></i>`).join('')}</div><b class="n" style="margin-left:auto;font-weight:600">${r.inn}/${r.size} entrés</b></div>`+(r.guests.length?r.guests.map((g,i)=>`<div class="ln"><div class="mid">${g}<div class="s">${gi.includes(i)?'Entré':'Pas encore là'}</div></div>${gi.includes(i)?`<span style="color:var(--green)">${ic('check','s')}</span>`:''}</div>`).join(''):`<div class="ln"><div class="mid" style="color:var(--t3)">Pas de liste d'invités</div></div>`);}
+ if(seg==='cli')body=clientBlock(r);
+ return sheetHead(id,r.name,`${r.inn}/${r.size} entrés · depuis ${r.since} · ${z.n}`)+`<div class="sb2">
+  <div class="gauge"><div class="top"><span class="v n">${eur(sp)}</span><span class="of">consommés${r.cr?` · crédit ${eur(r.cr)}`:''}</span></div>
+  ${r.min?`<div class="gt"><i style="width:${Math.min(100,sp/ref*100)}%;background:${col}"></i><u style="left:calc(${r.min/ref*100}% - 1px)"></u></div><div class="gk"><span>${z.n}</span><span>minimum <b class="n">${eur(r.min)}</b></span></div>`:`<div class="gk" style="margin-top:6px"><span>${r.form}</span></div>`}
+  ${st==='under'?`<div class="info">${ic('info','s')} Sous le minimum : ${eur(sp)} sur ${eur(r.min)}</div>`:st==='extra'?`<div class="info" style="color:var(--gold)">${ic('info','s')} ${eur(sp-r.cr)} au-delà du crédit, à régler sur place</div>`:r.min?`<div class="info n">${ic('check','s')} Minimum atteint</div>`:''}</div>
+  <div class="box2"><div class="h"><b class="n" style="font-size:22px;letter-spacing:.14em">${r.code||'—'}</b><div class="b" style="margin:0;flex:1">Code de table. Dis-le au client : il ouvre la commande et l'appel par le QR.</div></div></div>
+  ${r.call?`<div class="box2 red"><div class="h"><div style="flex:1"><div class="a">${ic('phonev','s')} La table t'appelle</div><div class="b">Depuis le QR, il y a 2 min</div></div><button class="pill w" onclick="ackT('${id}','call')">J'y vais</button></div></div>`:''}${r.bill?`<div class="box2 amber"><div class="h"><div style="flex:1"><div class="a">${ic('receipt','s')} Addition demandée</div><div class="b">Depuis le QR de la table</div></div><button class="pill w" onclick="openBill('${id}')">Préparer</button></div></div>`:''}
+  ${todo}
+  <div class="segs">${[['cmd','Commandes'],['conso','Consos'],['inv','Invités'],['cli','Client']].map(s=>`<button class="${seg===s[0]?'on':''}" onclick="go({seg:'${s[0]}'})">${s[1]}</button>`).join('')}</div>
+  <div style="margin-top:4px">${body}</div></div>
+  <div class="foot"><button class="btn red" onclick="openFlow('order',{table:'${id}',step:2,fixed:1})">${ic('bottle')} Prendre une commande</button>
+  <div class="acts"><button class="ac" onclick="openFlow('move',{from:'${id}',step:2,fixed:1})">${ic('move')}Déplacer</button><button class="ac" onclick="go({sheet:'moment'})">${ic('star')}Moment</button><button class="ac" onclick="go({sheet:'finish'})">${ic('receipt')}Addition</button></div></div>`;}
+const clientBlock=r=>`<div style="margin-top:8px">${(r.tags||[]).length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px">${r.tags.map(t=>`<span class="chip c-free" style="font-weight:550;color:#fff;height:26px;font-size:12px">${t}</span>`).join('')}</div>`:''}<div class="ln"><div class="mid">Formule<div class="s">${r.form}</div></div></div>${r.phone?`<div class="ln"><div class="mid">Téléphone<div class="s">${r.phone}</div></div>${ic('phone','s')}</div>`:''}${r.note?`<div class="ln"><div class="mid">Note de l'équipe<div class="s">${r.note}</div></div></div>`:''}</div>`;
+function finishSheet(){const id=S.table,r=D[id],sp=sumC(r);const dep=120;const rest=Math.max(r.cr,sp)-dep;
+ return sheetHead(id,'Addition · '+r.name,'Ce que la table règle sur place',"{sheet:'table'}")+`<div class="sb2"><div class="gauge" style="padding:4px 14px">
+  <div class="ln"><div class="mid">Consommé ce soir</div><span class="r n">${eur(sp)}</span></div>
+  <div class="ln"><div class="mid">Formule réservée<div class="s">${zoneOf(id).n} · crédit ${eur(r.cr)}</div></div><span class="r n">${eur(r.cr)}</span></div>
+  <div class="ln"><div class="mid">Acompte payé en ligne</div><span class="r n">− ${eur(dep)}</span></div>
+  <div class="ln" style="padding:16px 2px"><div class="mid" style="font-size:15px;font-weight:600">À régler sur place</div><span class="r n" style="font-size:24px">${eur(rest)}</span></div></div>
+  ${sp<r.min?`<div class="info" style="margin-top:12px">${ic('info','s')} Pour info : minimum pas atteint, ${eur(sp)} sur ${eur(r.min)}. La formule reste due, tu vois avec le client.</div>`:''}</div>
+ <div class="foot"><button class="btn w" onclick="finish('${id}')">${ic('check')} Réglé, libérer la ${id}</button><button class="btn gh">Envoyer l'addition par SMS</button></div>`;}
+function momentSheet(){const r=D[S.table];return sheetHead(S.table,'Un moment pour '+first(r.name),'Tu es prévenu 10 min avant',"{sheet:'table'}")+`<div class="sb2"><div class="flab" style="margin-top:4px">Quoi</div><div class="opts">${['Gâteau','Sparklers','Show bouteille','Annonce DJ'].map((x,i)=>`<button class="${i<2?'on':''}">${x}</button>`).join('')}</div>
+ <div class="flab">Quand</div><div class="opts">${['Maintenant','Dans 15 min','01:00','01:30'].map((x,i)=>`<button class="${i===3?'on':''}">${x}</button>`).join('')}</div>
+ <div class="flab">Pour qui</div><div class="field on">Anniversaire de Léa</div></div>
+ <div class="foot"><button class="btn red" onclick="toast('Moment prévu à 01:30 pour U1');go({sheet:'table'})">Prévoir à 01:30</button></div>`;}
+function legendSheet(){const L=[['free','1','Libre','Le contour dit la catégorie'],['promise','5','Réservée','Le client n\'est pas encore là'],['wait','9','Arrivé','Entré, à installer'],['ok','20','Installée','Le compte se lit dans la fiche et dans Tables'],['blocked','8','Bloquée','Par le club, depuis la Console']];
+ return `<div class="grab"></div><div class="th"><div class="t"><h3>Les couleurs du plan</h3><p>La couleur dit où en est la table</p></div><button class="x" onclick="go({legend:false})">${ic('x')}</button></div>
+ <div class="sb2" style="padding-bottom:34px"><div class="legend">${L.map(l=>`<div class="sw c-${l[0]}">${l[1]}</div><div><div class="t">${l[2]}</div>${l[3]?`<div class="s">${l[3]}</div>`:''}</div>`).join('')}
+ <div class="sw" style="background:var(--f1)"><span class="bdg" style="position:static;border:0">1</span></div><div><div class="t">À relire</div><div class="s">Une commande du client attend ta relecture</div></div>
+ <div class="sw" style="background:var(--f1)"><span class="mk" style="position:static">${ic('bottle')}</span></div><div><div class="t">À livrer</div><div class="s">Commande acceptée, pas encore livrée</div></div>
+ <div class="sw" style="background:var(--f1)"><span class="mk g" style="position:static">${ic('star')}</span></div><div><div class="t">Moment prévu</div><div class="s">Anniversaire, show bouteille</div></div></div></div>`;}
+
+/* ================= « + » ================= */
+function plusSheet(){const t=(c,i,a,b,f)=>`<button class="pt" onclick="${f}"><span class="ico" style="background:${c}22;color:${c}">${ic(i,'l')}</span><div><div class="a">${a}</div><div class="b">${b}</div></div></button>`;
+ return `<div class="grab"></div><div class="th" style="padding-bottom:12px"><div class="t"><h3>Sur place</h3><p>Quand tu ne pars pas d'une table</p></div></div>
+ <div class="sb2" style="padding-bottom:16px"><div class="ptiles">
+  ${t('#E8192C','users','Ouvrir une table','Un client sans réservation',"openFlow('walkin',{})")}
+  ${t('#E7C15A','bottle','Prendre une commande','La table, la carte, la relecture',"openFlow('order',{})")}
+  ${t('#60A5FA','move','Déplacer des clients','D\'une table à une autre',"openFlow('move',{})")}
+  ${t('#22C55E','receipt','Encaisser','Bouteille vendue sans table',"openFlow('cash',{})")}
+ </div>
+ <button class="prow" onclick="go({plus:false,scan:'aim'})">${ic('scan')}<div><div class="a">Scanner un QR</div><div class="b">Si l'entrée VIP a son QR</div></div>${ic('right')}</button>
+ <button class="prow" onclick="go({plus:false,search:true})">${ic('search')}<div><div class="a">Chercher un client</div><div class="b">Par nom ou par table</div></div>${ic('right')}</button></div>`;}
+
+function flowHTML(){const F=S.flow;const steps={walkin:3,order:3,move:3,cash:1}[F.k];
+ const title={walkin:'Ouvrir une table',order:'Prendre une commande',move:'Déplacer des clients',cash:'Encaisser'}[F.k];
+ const q={walkin:['Combien de personnes ?','Quelle table ?','Qui est-ce ?'],order:['Pour quelle table ?','Qu\'est-ce qu\'ils prennent ?','Relis avec le client'],move:['Qui déplacer ?','Vers quelle table ?','On y va ?'],cash:['Combien ?']}[F.k][F.step-1];
+ const canBack=F.step>1&&!(F.fixed&&F.step===2);
+ let body='',foot='';
+ if(F.k==='walkin'){
+  if(F.step===1){body=`<div class="stepper"><button onclick="setF({n:Math.max(1,S.flow.n-1)})">${ic('minus','l')}</button><span class="v n">${F.n}</span><button onclick="setF({n:S.flow.n+1})">${ic('plus','l')}</button></div><div style="text-align:center;color:var(--t2);font-size:14px">personnes</div><div class="qchips">${[2,4,6,8,10].map(n=>`<button class="${F.n===n?'on':''}" onclick="setF({n:${n}})">${n}</button>`).join('')}</div>`;
+   foot=`<button class="btn red" onclick="setF({step:${F.table?3:2}})">${F.table?`Continuer à la ${F.table}`:'Choisir la table'} ${ic('arrow','s')}</button>`;}
+  if(F.step===2){body=pickPlan(t=>t.cap>=F.n,'table');foot=`<div style="text-align:center;font-size:13px;color:var(--t2)">${F.table?`<b style="color:#fff">${F.table}</b> · ${zoneOf(F.table).n} · ${tbl(F.table).cap} places · minimum ${zoneOf(F.table).min} €`:`Touche une table libre pour ${F.n} personnes`}</div><button class="btn red" ${F.table?'':'disabled'} onclick="setF({step:3})">Continuer ${ic('arrow','s')}</button>`;}
+  if(F.step===3){body=`<div class="flab" style="margin-top:6px">Prénom et nom</div><input class="field" placeholder="Ex. Hugo Martin" value="${F.name||''}" oninput="S.flow.name=this.value;wkOk()">
+   <div class="flab">Personnes</div><div class="qchips" style="margin-top:0">${[2,4,6,8,10].map(n=>`<button class="${F.n===n?'on':''}" onclick="setF({n:${n}})">${n}</button>`).join('')}</div>
+   <div class="flab">E-mail · facultatif</div><input class="field" type="email" placeholder="Pour lui envoyer son reçu" value="${F.email||''}" oninput="S.flow.email=this.value">
+   <div class="flab">Minimum de conso</div><div class="opts">${['Celui de la catégorie · '+zoneOf(F.table).min+' €','Sans minimum','Autre'].map((x,i)=>`<button class="${(F.min||0)===i?'on':''}" onclick="setF({min:${i}})">${x}</button>`).join('')}</div>
+   <div class="flab">Récap</div><div class="card" style="padding:2px 14px"><div class="ln"><div class="mid">Table</div><b style="font-weight:600">${F.table} · ${zoneOf(F.table).n}</b></div><div class="ln"><div class="mid">Personnes</div><b style="font-weight:600">${F.n}</b></div></div>`;
+   foot=`<button id="wkb" class="btn red" ${(F.name||'').trim()?'':'disabled'} onclick="doWalkin()">${ic('check')} Installer à la ${F.table}</button><div style="text-align:center;font-size:12px;color:var(--t3)">Le nom est demandé pour retrouver la table et l'addition.</div>`;}}
+ if(F.k==='order'){
+  if(F.step===1){body=`<div class="tgrid">${seated().map(t=>`<button class="tt2 c-${stateOf(t.id)}" onclick="setF({table:'${t.id}',step:2})"><span class="no">${t.id}</span><span class="nm">${first(D[t.id].name)}</span><span class="sb n">${eur(sumC(D[t.id]))}</span></button>`).join('')}</div><div style="font-size:12.5px;color:var(--t3);margin-top:16px;text-align:center">Les tables installées</div>`;}
+  if(F.step===2){const cart=F.cart||{};const n=Object.values(cart).reduce((a,b)=>a+b,0);const T=Object.entries(cart).reduce((a,[k,v])=>a+PRICE[k]*v,0);const cat=F.cat||'Champagne';const r=D[F.table];
+   body=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="chip c-${stateOf(F.table)}">${F.table}</span><b style="font-weight:600">${r.name}</b><span style="color:var(--t3);font-size:12.5px">${eur(sumC(r))}</span>${F.fixed?'':`<button style="margin-left:auto;color:var(--t2);font-size:13px;height:32px" onclick="setF({step:1})">Changer</button>`}</div>
+   ${F.table==='U1'?`<button class="again" onclick="setF({cart:{'Grey Goose':1,'Red Bull':4}})">${ic('undo','s')}<div><div class="a">Encore la même chose</div><div class="b">1 Grey Goose · 4 Red Bull · ${eur(252)}</div></div></button>`:''}
+   <div class="cats">${Object.keys(MENU).map(c=>`<button class="${cat===c?'on':''}" onclick="setF({cat:'${c}'})">${c}</button>`).join('')}</div>
+   ${MENU[cat].map(([nm,p])=>{const q=cart[nm]||0;return `<div class="pr"><div class="mid"><div class="a">${nm}</div><div class="b n">${eur(p)}</div></div><div class="qty">${q?`<button onclick="addC('${nm}',-1)">${ic('minus','s')}</button><span class="q n">${q}</span>`:''}<button class="add" onclick="addC('${nm}',1)">${ic('plus','s')}</button></div></div>`;}).join('')}`;
+   foot=`<button class="btn red" ${n?'':'disabled'} onclick="toReview()">${n?`Relire la commande <span class="sub n">· ${n} article${n>1?'s':''} · ${eur(T)}</span>`:'Ajoute un article'}</button>`;}}
+ if(F.k==='move'){
+  if(F.step===1){body=`<div class="tgrid">${TABLES.filter(t=>['under','ok','extra','wait','promise'].includes(stateOf(t.id))).map(t=>`<button class="tt2 c-${stateOf(t.id)}" onclick="setF({from:'${t.id}',step:${F.to?3:2}})"><span class="no">${t.id}</span><span class="nm">${first(D[t.id].name)}</span><span class="sb">${D[t.id].size} pers.</span></button>`).join('')}</div>`;}
+  if(F.step===2){const r=D[F.from];body=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="chip c-${stateOf(F.from)}">${F.from}</span><b style="font-weight:600">${r.name}</b><span style="color:var(--t3);font-size:12.5px">${r.size} pers.</span></div>`+pickPlan(t=>t.cap>=r.size,'to',F.from);
+   foot=`<button class="btn red" ${F.to?'':'disabled'} onclick="setF({step:3})">${F.to?`Vers la ${F.to} ${ic('arrow','s')}`:'Touche une table libre'}</button>`;}
+  if(F.step===3){const r=D[F.from];const zf=zoneOf(F.from),zt=zoneOf(F.to);body=`<div style="text-align:center;margin-top:24px;font-size:14px;color:var(--t2)">${r.name} · ${r.size} pers.</div><div class="mvrow"><span class="tbig c-${stateOf(F.from)}">${F.from}</span><span style="color:var(--t3)">${ic('arrow','xl')}</span><span class="tbig" style="background:#fff;color:#000">${F.to}</span></div>
+   <div class="card" style="margin-top:30px;padding:2px 14px"><div class="ln">${ic('check','s')}<div class="mid">Commandes et consos suivent</div></div><div class="ln">${ic('check','s')}<div class="mid">Les commandes à livrer suivent à la ${F.to}</div></div><div class="ln">${ic('check','s')}<div class="mid">La ${F.from} redevient libre</div></div></div>
+   ${zf!==zt&&zt.min>zf.min?`<div class="flab" style="margin-top:18px">${zt.n} est plus cher : minimum ${zt.min} € au lieu de ${zf.min} €</div><div class="opts">${['Surclassement offert','Différence à régler sur place'].map((x,i)=>`<button class="${(F.up||0)===i?'on':''}" onclick="setF({up:${i}})">${x}</button>`).join('')}</div>`:zf!==zt?`<div class="info n" style="margin-top:12px">${ic('info','s')} ${zt.n} a un minimum de ${zt.min} € (${zf.n} : ${zf.min} €). Le client garde son minimum.</div>`:''}`;
+   foot=`<button class="btn red" onclick="doMove()">${ic('move','s')} Déplacer à la ${F.to}</button>`;}}
+ if(F.k==='cash'){body=`<div class="opts" style="justify-content:center;margin-top:4px">${['Sans table','3 · Hugo','Autre table'].map((x,i)=>`<button class="${i===0?'on':''}">${x}</button>`).join('')}</div><div class="amtv n">120 €</div><div style="text-align:center;color:var(--t3);font-size:13px">Bouteille vendue au comptoir VIP</div><div class="pad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button>${k}</button>`:'<span></span>').join('')}</div>`;
+  foot=`<div class="duo"><button class="btn gh" onclick="doCash('espèces')">${ic('cash','s')} Espèces</button><button class="btn green" onclick="doCash('carte')">${ic('card','s')} Carte · 120 €</button></div>`;}
+ return `<div class="flow"><div class="fh"><div class="r"><button class="x" onclick="${canBack?`setF({step:${F.step-1}})`:'go({flow:null})'}">${ic(canBack?'back':'x')}</button><div class="t"><div class="k">${title}${steps>1?` · ${F.step}/${steps}`:''}</div><h2>${q}</h2></div></div>${steps>1?`<div class="prog">${[...Array(steps)].map((_,i)=>`<i class="${i<F.step?'on':''}"></i>`).join('')}</div>`:''}</div>
+ <div class="fb">${body}</div>${foot?`<div class="ff">${foot}</div>`:''}</div>`;}
+function pickPlan(isSug,key,from){const sel=S.flow[key];return `<div class="mini" id="mbox" style="overflow:auto;scrollbar-width:none;height:400px"><div style="position:relative;width:860px;height:580px">${plan('all',860,580,{quiet:true,dim:t=>!isFree(t)&&t.id!==from,sel,sug:t=>isFree(t)&&isSug(t),lit:t=>isFree(t),on:t=>isFree(t)?`setF({${key}:'${t.id}'})`:''})}</div></div><div style="text-align:center;font-size:12px;color:var(--t3);margin-top:8px">Glisse le plan · contour vert : les tables libres qui conviennent</div>`;}
+
+/* ================= Recherche, scan, modales ================= */
+function searchHTML(){return `<div class="srch"><div style="padding:54px 18px 0;display:flex;gap:10px;align-items:center"><div class="field on" style="flex:1">${ic('search','s')}<span style="color:#fff">léa</span><span class="cur"></span></div><button class="x" onclick="go({search:false})">${ic('x')}</button></div>
+ <div style="padding:4px 18px"><div class="lab">Clients</div><div class="card">
+  <button class="row" onclick="go({search:false});openTable('U1')"><span class="chip c-${stateOf('U1')}">U1</span><div class="mid"><div class="a">Léa M.</div><div class="b">5/8 entrés · ${eur(sumC(D['U1']))} · moment à 01:30</div></div>${ic('right','chev')}</button>
+  <button class="row"><span class="chip c-free">—</span><div class="mid"><div class="a">Léandre P.</div><div class="b">Invité de Mehdi K. · pas encore entré</div></div>${ic('right','chev')}</button></div>
+ <button class="prow" onclick="go({search:false,scan:'aim'})">${ic('scan')}<div><div class="a">Scanner son QR</div><div class="b">Plus rapide si tu l'as sous la main</div></div>${ic('right')}</button></div></div>`;}
+function scanHTML(){return `<div class="cam"><div class="vf"><div class="qrm"></div></div><div class="ctop"><button class="x" onclick="go({scan:null})">${ic('x')}</button><span class="cpill">${ic('users','s')} <span class="n">48</span> VIP entrés</span></div><div class="hint">Vise le QR du client</div>
+ ${S.scan==='ok'?`<div class="verd" onclick="go({scan:'aim'})"><div class="vcard" style="background:var(--gold);color:#1a1205" onclick="event.stopPropagation()">${ic('check','xl')}<div class="big">VIP</div><div class="nm">Clara V.</div><div class="in">Invitée de Léa M.<br><b>Table U1 · Ultra VIP</b> · 6/8 entrés</div><div class="bt"><button class="btn" style="background:#1a1205;color:#fff" onclick="go({scan:null});openTable('U1')">Ouvrir U1</button><button class="btn" style="background:rgba(0,0,0,.08)" onclick="go({scan:'aim'})">Scan suivant</button></div></div></div>`:''}</div>`;}
+const colleagueModal=()=>`<div class="modal"><div class="vcard" style="background:#1a1a1d;border:1px solid var(--bd2)"><div style="width:52px;height:52px;border-radius:50%;background:rgba(234,179,8,.15);color:#EAB308;display:flex;align-items:center;justify-content:center;margin:0 auto">${ic('info','l')}</div><div class="big" style="font-size:22px;font-weight:620;margin-top:12px">Déjà fait</div><div style="font-size:15px;color:var(--t2);margin-top:6px;line-height:1.45">Inès vient de livrer le Belvedere de 25, il y a 20 s. Rien à refaire, la table est à jour.</div><div class="bt"><button class="btn w" onclick="go({modal:null})">OK</button></div></div></div>`;
+
+/* ================= Rendu ================= */
+function render(){const pb0=document.getElementById('pbox');if(pb0&&pb0.dataset.z&&window._jz===S.zone){window._sx=pb0.scrollLeft;window._sy=pb0.scrollTop}const mb0=document.getElementById('mbox');const mk=S.flow?S.flow.k+S.flow.step:'';const msx=mb0&&window._mk===mk?[mb0.scrollLeft,mb0.scrollTop]:null;let h=`<div class="scr"><div class="amb"></div>${statusBar()}`;
+ h+=({home:viewHome,salle:viewSalle,cmd:viewCmd,soiree:viewSoiree,tables:viewTables})[S.tab]();
+ if(S.sheet||S.plus||S.legend){h+=`<div class="veil" onclick="go({sheet:null,plus:false,legend:false})"></div><div class="sheet ${S.plus?'abv':''}">${S.legend?legendSheet():S.plus?plusSheet():S.sheet==='table'?tableSheet():S.sheet==='finish'?finishSheet():momentSheet()}</div>`;if(S.plus)h+=nav().replace('class="nav"','class="nav" style="z-index:32"');}
+ if(S.flow)h+=flowHTML();
+ if(S.review)h+=reviewHTML();
+ if(S.search)h+=searchHTML();
+ if(S.scan)h+=scanHTML();
+ if(S.push)h+=`<button class="push" onclick="go({push:null});openReview('o1')"><span class="ico" style="background:rgba(245,158,11,.15);color:var(--amber)">${ic('bottle')}</span><div class="mid"><div class="a">Nouvelle commande · 21</div><div class="b">Sofia R. · 1 Moët Impérial · 4 Red Bull</div></div><span class="pill w">Relire</span></button>`;
+ if(S.toast)h+=`<div class="toast"><span class="ck ${S.offline?'q':''}">${ic(S.offline?'clock':'check','s')}</span><span>${S.toast[0]}</span>${S.toast[1]?`<button class="u" onclick="undo()">Annuler</button>`:''}</div>`;
+ if(S.modal)h+=colleagueModal();
+ document.getElementById('phone').innerHTML=h+'</div>';const pb1=document.getElementById('pbox');if(pb1&&pb1.dataset.z){if(window._jz!==S.zone){const ts=TABLES.filter(t=>S.zone==='mine'?'VU'.includes(t.z):t.z===S.zone),v=view('all',1400,940),av=k=>ts.reduce((a,t)=>a+t[k],0)/ts.length;window._sx=av('cx')*v.s+v.ox-195;window._sy=av('cy')*v.s+v.oy-225}pb1.scrollLeft=window._sx;pb1.scrollTop=window._sy}if(pb1)window._jz=S.zone;const mb1=document.getElementById('mbox');if(mb1){if(msx){mb1.scrollLeft=msx[0];mb1.scrollTop=msx[1]}else{const f=mb1.querySelector('.tb.sel')||mb1.querySelector('.tb.sug')||mb1.querySelector('.tb.lit');if(f){mb1.scrollLeft=f.offsetLeft-177;mb1.scrollTop=f.offsetTop-200}}window._mk=mk}}
+
+/* ================= Gestes ================= */
+function go(p){Object.assign(S,p);if(p.tab)S.toast=null;render();}
+function setF(p){S.flow={...S.flow,...p};render();}
+function openTable(id){Object.assign(S,{table:id,seg:'cmd',sheet:'table',plus:false,search:false,toast:null});render();}
+function openReview(id){Object.assign(S,{review:id,edit:false,sheet:null,toast:null,push:null});render();}
+function openFlow(k,o){S.flow={k,step:1,n:4,...o,cart:{...(o.cart||{})}};Object.assign(S,{sheet:null,plus:false,search:false,toast:null});render();}
+function toast(t,u){S.toast=[S.offline?t+' · part au retour du réseau':t,u];if(S.offline)S.queue++;}
+function logDone(txt){DONE.unshift(['Toi',txt,NOW]);}
+function install(id){const r=D[id],prev=JSON.stringify(r);r.code=newCode();r.st='seated';r.since=NOW;r.inn=r.size;const pre=O.find(o=>o.t===id&&o.st==='pre');if(pre){pre.st='todo';pre.at=NOW;}
+ undoFn=()=>{D[id]=JSON.parse(prev);if(pre)pre.st='pre'};toast(`${first(r.name)} installé à la ${id} · code de table ${r.code}${pre?' · précommande à livrer':''}`,1);S.sheet=null;render();}
+function validateOrd(id){const o=O.find(x=>x.id===id);o.st='todo';o.at=NOW;o.src=o.src||'client';undoFn=()=>{o.st='review'};S.review=null;S.edit=false;toast(`Commande de la ${o.t} acceptée, à livrer`,1);render();}
+function refuseOrd(id){const o=O.find(x=>x.id===id);O=O.filter(x=>x!==o);S.review=null;toast(`Commande de la ${o.t} refusée, la table est prévenue`);render();}
+function cancelOrd(id){const o=O.find(x=>x.id===id);O=O.filter(x=>x!==o);S.review=null;toast(`Commande annulée`,1);undoFn=()=>O.push(o);render();}
+function serve(id){const o=O.find(x=>x.id===id);const r=D[o.t];o.st='served';o.src='me';o.q=S.offline;r.consos.push([lineTxt(o),tot(o),NOW]);undoFn=()=>{o.st='todo';r.consos.pop()};S.review=null;toast(`${lineTxt(o)} livré à la ${o.t}`,1);render();}
+function edQ(i,d){const o=O.find(x=>x.id===S.review);o.items[i][1]=Math.max(0,o.items[i][1]+d);if(!o.items[i][1])o.items.splice(i,1);render();}
+function ackT(id,k){delete D[id][k];toast(k==='call'?`Noté, tu vas à la ${id}`:'Noté');render();}
+function openBill(id){delete D[id].bill;Object.assign(S,{table:id,sheet:'finish',toast:null});render();}
+const newCode=()=>String(100+Math.floor(Math.random()*900));
+function wkOk(){document.getElementById('wkb').disabled=!(S.flow.name||'').trim()}
+function seeMoment(){D['U1'].seen=1;toast('Noté. Rappel à 01:20');render();}
+function walkinQuick(t){D[t]={name:'Yanis B.',size:4,inn:4,st:'seated',since:NOW,min:zoneOf(t).min,cr:zoneOf(t).cr,form:zoneOf(t).n,consos:[],guests:[],tags:['Sans réservation'],code:newCode()};D._yanis=1;toast(`Yanis B. installé à la ${t} · code de table ${D[t].code}`,1);undoFn=()=>{delete D[t];D._yanis=0};render();}
+function doWalkin(){const F=S.flow;const z=zoneOf(F.table);const m=(F.min||0)===1?0:z.min;D[F.table]={name:F.name||'Walk-in',size:F.n,inn:F.n,st:'seated',since:NOW,min:m,cr:m?z.cr:0,form:m?`Walk-in · minimum ${m} €`:'Walk-in · sans minimum',consos:[],guests:[],tags:['Sans réservation'],email:F.email||'',code:newCode()};if(F.name==='Yanis B.')D._yanis=1;
+ const tb=F.table;S.flow=null;toast(`${first(F.name)} installé à la ${tb} · code de table ${D[tb].code}`,1);undoFn=()=>{delete D[tb]};render();}
+function addC(n,d){const c={...(S.flow.cart||{})};c[n]=Math.max(0,(c[n]||0)+d);if(!c[n])delete c[n];setF({cart:c});}
+function toReview(){const F=S.flow;O=O.filter(o=>o.id!=='draft');O.push({id:'draft',t:F.table,st:'draft',src:'me',at:NOW,items:Object.entries(F.cart)});S.review='draft';S.edit=false;render();}
+function sendDraft(served){const o=O.find(x=>x.id==='draft');o.id='n'+Date.now();const r=D[o.t];if(served){o.st='served';r.consos.push([lineTxt(o),tot(o),NOW]);}else o.st='todo';
+ S.review=null;S.flow=null;S.edit=false;toast(served?`Livrée, ajoutée aux consos de la ${o.t}`:`Commande de la ${o.t} enregistrée, à livrer`,1);undoFn=()=>{O=O.filter(x=>x!==o);if(served)r.consos.pop()};render();}
+function doMove(){const F=S.flow;D[F.to]=D[F.from];delete D[F.from];if(F.up===1){D[F.to].min=zoneOf(F.to).min;D[F.to].cr=zoneOf(F.to).cr}O.forEach(o=>{if(o.t===F.from)o.t=F.to});const a=F.from,b=F.to;S.flow=null;toast(`${D[b].name} déplacé à la ${b}`,1);undoFn=()=>{D[a]=D[b];delete D[b];O.forEach(o=>{if(o.t===b)o.t=a})};render();}
+function doCash(m){S.flow=null;toast(`120 € encaissés (${m})`);render();}
+function finish(id){D[id]={st:'done',name:D[id].name,left:NOW};S.sheet=null;toast(`La ${id} est réglée et libérée`,1);render();}
+function undo(){if(undoFn)undoFn();undoFn=null;S.toast=null;render();}
+
+/* ================= Écrans présentés ================= */
+const P=[
+ ['Les cinq onglets',[
+  ['accueil','Accueil',{}],
+  ['salle','Salle · mes tables, on fait glisser',{tab:'salle'}],
+  ['salle-vip','Salle · VIP',{tab:'salle',zone:'V'}],
+  ['salle-floor','Salle · Floor',{tab:'salle',zone:'F'}],
+  ['legende','Salle · les couleurs',{tab:'salle',legend:true}],
+  ['plus','+ · Sur place',{tab:'salle',plus:true}],
+  ['commandes','Commandes',{tab:'cmd'}],
+  ['tables','Tables · la liste',{tab:'tables'}],
+  ['salle-ultra','Salle · Ultra VIP',{tab:'salle',zone:'U'}],
+  ['salle-tout','Salle · toute la salle',{tab:'salle',zone:'all'}],
+  ['soiree','Derrière l\'avatar : soirée, équipe, réglages',{tab:'soiree'}]]],
+ ['La commande : relire, livrer',[
+  ['nouvelle-commande','Une commande arrive',{tab:'salle',push:true}],
+  ['relire','Relire la commande',{tab:'salle',review:'o1'}],
+  ['relire-modifier','Relire · modifier',{tab:'salle',review:'o1',edit:true}],
+  ['acceptee','Acceptée, à livrer',{tab:'cmd',_do:()=>validateOrd('o1')}],
+  ['commande-a-livrer','Une commande à livrer',{tab:'cmd',review:'o3'}],
+  ['livree','Livrée',{tab:'cmd',_do:()=>serve('o4')}]]],
+ ['Une table',[
+  ['table','Léa M. · U1',{tab:'salle',sheet:'table',table:'U1'}],
+  ['table-relire','21 · commande à relire',{tab:'salle',sheet:'table',table:'21'}],
+  ['table-consos','Ses consos',{tab:'salle',sheet:'table',table:'U1',seg:'conso'}],
+  ['table-invites','Ses invités · 5/8',{tab:'salle',sheet:'table',table:'U1',seg:'inv'}],
+  ['table-attente','Thomas G. attend · 9',{tab:'salle',sheet:'table',table:'9'}],
+  ['table-libre','Table libre · U4',{tab:'salle',sheet:'table',table:'U4'}],
+  ['addition','Addition',{tab:'salle',sheet:'finish',table:'U1'}],
+  ['moment','Prévoir un moment',{tab:'salle',sheet:'moment',table:'U1'}]]],
+ ['Sur place, pas à pas',[
+  ['walkin-1','Walk-in 1/3',{tab:'salle',flow:{k:'walkin',step:1,n:4,cart:{}}}],
+  ['walkin-2','Walk-in 2/3 · le plan',{tab:'salle',flow:{k:'walkin',step:2,n:4,table:'U4',cart:{}}}],
+  ['walkin-3','Walk-in 3/3',{tab:'salle',flow:{k:'walkin',step:3,n:4,table:'U4',cart:{}}}],
+  ['commande-1','Commande 1/3 · la table',{tab:'salle',flow:{k:'order',step:1,cart:{}}}],
+  ['commande-2','Commande 2/3 · la carte',{tab:'salle',flow:{k:'order',step:2,table:'U1',cat:'Vodka',cart:{'Grey Goose':1,'Red Bull':4}}}],
+  ['commande-3','Commande 3/3 · relire avec le client',{tab:'salle',flow:{k:'order',step:2,table:'U1',cart:{'Grey Goose':1,'Red Bull':4}},_do:()=>toReview()}],
+  ['deplacer-2','Déplacer 2/3 · vers où',{tab:'salle',flow:{k:'move',step:2,from:'25',to:'U3',cart:{}}}],
+  ['deplacer-3','Déplacer 3/3',{tab:'salle',flow:{k:'move',step:3,from:'2',to:'U4',cart:{}}}],
+  ['encaisser','Encaisser',{tab:'salle',flow:{k:'cash',step:1,cart:{}}}]]],
+ ['Partout',[
+  ['accueil-prep','Accueil avant l\'ouverture',{phase:'prep'}],
+  ['salle-prep','Salle avant l\'ouverture',{tab:'salle',phase:'prep'}],
+  ['recherche','Recherche',{search:true}],
+  ['scan','Scan',{scan:'aim'}],
+  ['scan-ok','Scan · invitée VIP',{scan:'ok'}],
+  ['collegue','Un collègue l\'a déjà fait',{tab:'cmd',modal:1}],
+  ['horsligne','Hors réseau',{tab:'cmd',offline:true,_do:()=>serve('o2')}],
+  ['reseau-retour','Réseau revenu',{back:true}]]],
+];
+const PM={};P.forEach(g=>g[1].forEach(s=>PM[s[0]]=s));
+function load(k){resetAll();const {_do,...rest}=PM[k][2];Object.assign(S,JSON.parse(JSON.stringify(rest)));if(_do)_do();render();
+ document.querySelectorAll('#panel a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));
+ history.replaceState(null,'','?s='+k+(new URLSearchParams(location.search).has('bare')?'&bare=1':''));}
+document.getElementById('panel').innerHTML=`<h1>App du serveur VIP · v5</h1><p class="sub">Sur le plan du club de la Console, avec ses couleurs : code de table, appels et additions du QR, surclassement au déplacement. Cinq onglets : Accueil, Salle, +, Commandes, Tables. Tout est cliquable.</p>`+P.map(g=>`<h2>${g[0]}</h2>`+g[1].map(s=>`<a data-k="${s[0]}" onclick="load('${s[0]}')">${s[1]}</a>`).join('')).join('');
+const q=new URLSearchParams(location.search);if(q.has('bare'))document.body.classList.add('bare');
+load(PM[q.get('s')]?q.get('s'):'accueil');
+</script>
+</body>
+</html>

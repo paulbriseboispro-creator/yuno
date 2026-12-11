@@ -8,6 +8,7 @@
 // Security) are cross-cutting reference guides that don't map to a single page.
 
 import { DRINKS_PILLAR_LIVE } from '@/lib/drinksPillar';
+import { VIP_REFONTE_LIVE } from '@/vip/lib/flags';
 
 export interface OwnerHelpSection {
   headingKey: string;
@@ -864,6 +865,28 @@ export const ownerHelpCategories: OwnerHelpCategory[] = [
           { headingKey: 'ohelp.pg.livemode.s4h', bodyKey: 'ohelp.pg.livemode.s4b' },
           { headingKey: 'ohelp.pg.livemode.s5h', bodyKey: 'ohelp.pg.livemode.s5b', type: 'tip' },
           { headingKey: 'ohelp.pg.livemode.s6h', bodyKey: 'ohelp.pg.livemode.s6b' },
+        ],
+      }]),
+      // Refonte VIP (09/12) : l'article des six pages VIP, montré à la bascule (VIP_REFONTE_LIVE). Partagé avec le guide
+      // organisateur (même espace de clés `ohelp.vipc.*`).
+      ...gatedArticles(VIP_REFONTE_LIVE, [{
+        id: 'vip-console',
+        titleKey: 'ohelp.vipc.title',
+        descKey: 'ohelp.vipc.desc',
+        icon: 'Crown',
+        actionLink: { labelKey: 'ohelp.action.goToVipService', path: '/vip' },
+        keywords: ['vip', 'tables', 'table', 'mesa', 'bouteille', 'bottle', 'botella', 'réservation', 'reservation', 'reserva', 'plan de salle', 'floor plan', 'plano', 'catégorie', 'category', 'categoría', 'ce soir', 'tonight', 'esta noche', 'qr', 'code de table', 'table code', 'serveur', 'server', 'camarero', 'addition', 'bill', 'cuenta', 'minimum', 'acompte', 'deposit'],
+        sections: [
+          { headingKey: 'ohelp.vipc.s1h', bodyKey: 'ohelp.vipc.s1b' },
+          { headingKey: 'ohelp.vipc.s2h', bodyKey: 'ohelp.vipc.s2b' },
+          { headingKey: 'ohelp.vipc.s3h', bodyKey: 'ohelp.vipc.s3b', type: 'steps' },
+          { headingKey: 'ohelp.vipc.s4h', bodyKey: 'ohelp.vipc.s4b' },
+          { headingKey: 'ohelp.vipc.s5h', bodyKey: 'ohelp.vipc.s5b' },
+          { headingKey: 'ohelp.vipc.s6h', bodyKey: 'ohelp.vipc.s6b', type: 'tip' },
+          { headingKey: 'ohelp.vipc.s7h', bodyKey: 'ohelp.vipc.s7b' },
+          { headingKey: 'ohelp.vipc.s8h', bodyKey: 'ohelp.vipc.s8b' },
+          { headingKey: 'ohelp.vipc.s9h', bodyKey: 'ohelp.vipc.s9b' },
+          { headingKey: 'ohelp.vipc.s10h', bodyKey: 'ohelp.vipc.s10b' },
         ],
       }]),
       {

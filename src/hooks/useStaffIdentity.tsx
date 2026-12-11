@@ -48,6 +48,18 @@ export interface StaffIdentity {
    * d'aucun organisateur.
    */
   organizerUserId: string | null;
+  /**
+   * Organisations dont la personne est SERVEUR VIP (`org_staff.role = 'vip_host'`, invitation acceptée, depuis le
+   * 08/12). L'app du serveur VIP sert une soirée, pas un club : cette portée lui ouvre les soirées de ces
+   * organisations (porte SQL `is_event_vip_host`, liste `get_my_vip_events`).
+   */
+  vipOrganizerUserIds: string[];
+  /**
+   * Club du profil SEULEMENT si la personne y a vraiment un poste d'app VIP en base (`user_roles` vip_host ou owner,
+   * jamais le rôle affiché pour un poste d'organisateur). Un ancien club resté dans `profiles.venue_id` ne doit rien
+   * ouvrir dans l'app du serveur VIP : notifications, plan de repli, fiche client (recontrôle S1 bis, R1).
+   */
+  vipClubVenueId: string | null;
   /** Soirées dont la personne tient la porte NOMMÉMENT (`event_door_staff`), encore ouvertes. */
   doorEventIds: string[];
   /** Les mêmes soirées, nommées : Yuno Pro dit à la personne QUELLE porte elle tient. */
@@ -125,6 +137,14 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
       .maybeSingle();
     organizerUserId = ownOrg?.user_id ?? null;
   }
+  // Serveur VIP d'une ou plusieurs organisations (un poste par organisation).
+  const { data: vipOrgRows } = await supabase
+    .from('org_staff')
+    .select('organizer_user_id')
+    .eq('user_id', user.id)
+    .eq('role', 'vip_host')
+    .eq('invitation_status', 'accepted');
+  const vipOrganizerUserIds = [...new Set((vipOrgRows ?? []).map((r) => r.organizer_user_id))];
   // Porte d'UNE soirée (staff du club invité sur la soirée d'un organisateur) :
   // la base ne rend que les soirées encore ouvertes (jusqu'à 6 h après la fin).
   const { data: doorRows } = await supabase.rpc('get_my_event_door_events' as never) as unknown as {
@@ -132,6 +152,11 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
   };
   const doorEvents = (doorRows ?? []).map((e) => ({ id: e.event_id, title: e.title ?? '', startAt: e.start_at }));
   const doorEventIds = doorEvents.map((e) => e.id);
+  // Club du profil pour l'app VIP : seulement avec un vrai rôle en base, lu AVANT l'ajout du rôle affiché ci-dessous.
+  const vipClubVenueId =
+    profile?.venue_id && (allRoles.includes('vip_host') || allRoles.includes('owner')) ? profile.venue_id : null;
+  // Serveur VIP d'un organisateur : un poste org_staff, sans rôle global (voir orgVipHostRole.ts).
+  if (vipOrganizerUserIds.length > 0 && !allRoles.includes('vip_host')) allRoles.push('vip_host');
   const staffRoles = allRoles.filter((r): r is StaffRole =>
     ['barman', 'bouncer', 'cloakroom', 'vip_host', 'manager'].includes(r)
   );
@@ -168,6 +193,8 @@ async function fetchStaffIdentity(): Promise<StaffIdentity | null> {
     venueId: profile?.venue_id ?? null,
     venueName,
     organizerUserId,
+    vipOrganizerUserIds,
+    vipClubVenueId,
     doorEventIds,
     doorEvents,
     roles: staffRoles,
@@ -208,5 +235,7 @@ export function useStaffIdentity() {
     venueName: data?.venueName ?? null,
     organizerUserId: data?.organizerUserId ?? null,
     doorEventIds: data?.doorEventIds ?? NO_EVENTS,
+    vipOrganizerUserIds: data?.vipOrganizerUserIds ?? NO_EVENTS,
+    vipClubVenueId: data?.vipClubVenueId ?? null,
   };
 }

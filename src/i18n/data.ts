@@ -43,7 +43,7 @@ export async function loadLocale(lang: Language): Promise<Record<string, string>
 // 2 000 clés `ohelp.*`) vivent dans des chunks séparés, fusionnés dans le
 // dictionnaire de la langue UNIQUEMENT quand la surface se monte.
 
-export type LocaleSection = 'help' | 'admin' | 'crm' | 'tixana';
+export type LocaleSection = 'help' | 'admin' | 'crm' | 'tixana' | 'vip';
 
 const sectionCache: Partial<Record<Language, Partial<Record<LocaleSection, Record<string, string>>>>> = {};
 
@@ -88,6 +88,20 @@ export async function loadLocaleSection(lang: Language, section: LocaleSection):
         break;
       default:
         mod = await import('./locales/crm/en');
+        break;
+    }
+  } else if (section === 'vip') {
+    // `vip` = les pages VIP de la Console, la page du client au QR de table et l'app du serveur VIP
+    // (src/i18n/locales/vip/modules/*, un module par session de la refonte).
+    switch (lang) {
+      case 'fr':
+        mod = await import('./locales/vip/fr');
+        break;
+      case 'es':
+        mod = await import('./locales/vip/es');
+        break;
+      default:
+        mod = await import('./locales/vip/en');
         break;
     }
   } else if (section === 'tixana') {

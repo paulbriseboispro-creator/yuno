@@ -21,6 +21,7 @@ Disallow: /barman
 Disallow: /bouncer
 Disallow: /cloakroom
 Disallow: /vip-host
+Disallow: /q/
 Disallow: /vip-menu
 Disallow: /promoter
 Disallow: /setup-pin

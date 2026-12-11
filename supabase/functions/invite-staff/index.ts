@@ -64,8 +64,11 @@ Deno.serve(async (req) => {
 
     const isOrganizerScope = !!organizer_user_id && !venue_id;
 
-    // vip_host / manager only exist in the club (venue) context.
-    if (isOrganizerScope && (role === 'vip_host' || role === 'manager')) {
+    // manager only exists in the club (venue) context. vip_host is open to an
+    // organizer since 08/12 (S1 app hôte VIP) : the VIP app serves an EVENT, and
+    // the only real seller of tables is an organizer in a club without a Yuno
+    // account. Gate: is_event_vip_host (SQL).
+    if (isOrganizerScope && role === 'manager') {
       return new Response(JSON.stringify({ error: 'Ce rôle n\'est disponible que pour les clubs.' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -116,7 +119,8 @@ Deno.serve(async (req) => {
     if (userId) {
       const { data: existingRole } = await supabase
         .from('user_roles').select('user_id').eq('user_id', userId).eq('role', role).limit(1);
-      const hasRole = !!existingRole && existingRole.length > 0;
+      // Serveur VIP d'un organisateur : pas de rôle global (poste org_staff seul), on regarde le poste directement.
+      const hasRole = (!!existingRole && existingRole.length > 0) || (isOrganizerScope && role === 'vip_host');
       let linkedInScope = false;
       if (hasRole) {
         if (isOrganizerScope) {

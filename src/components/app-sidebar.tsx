@@ -16,6 +16,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useOwnerVenueContext } from "@/contexts/OwnerVenueContext";
 import { useMetaIntegrationLive } from "@/lib/metaIntegration";
 import { useTixAnalysesLive, useTixClientsLive } from "@/lib/ticketsAnalyses";
+import { useVipRefonteVisible } from "@/vip/lib/flags";
 import { SidebarProThemeSwitch } from "@/components/ProThemeSwitch";
 import { buildCrmNavGroups } from "@/components/crm/crmNav";
 import { useAccountProductFor } from "@/lib/crmProduct";
@@ -28,9 +29,10 @@ export function AppSidebar() {
 	const metaLive = useMetaIntegrationLive();
 	const tixAnalyses = useTixAnalysesLive();
 	const tixClients = useTixClientsLive();
+	const vip = useVipRefonteVisible();
 	// Yuno CRM : un club qui garde sa billetterie a sa propre barre.
 	const { isCrm, hasCrm } = useAccountProductFor({ venueId });
-	const navGroups = isCrm ? buildCrmNavGroups(t, "/owner", metaLive) : pruneTicketsMarketingNav(buildNavGroups(t, metaLive, tixAnalyses, tixClients));
+	const navGroups = isCrm ? buildCrmNavGroups(t, "/owner", metaLive) : pruneTicketsMarketingNav(buildNavGroups(t, metaLive, tixAnalyses, tixClients, vip));
 	const footerNavLinks = buildFooterNavLinks(t);
 
 	return (

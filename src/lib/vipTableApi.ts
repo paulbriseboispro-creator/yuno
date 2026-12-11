@@ -16,8 +16,14 @@ export interface VipApiError extends VipErrorInfo {
 
 type RpcResult = PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }>;
 // Les types générés ne connaissent pas encore les RPC de la vague A (types.ts à régénérer).
-const rpc = (fn: string, args: Record<string, unknown>): RpcResult =>
-  (supabase as unknown as { rpc: (f: string, a: Record<string, unknown>) => RpcResult }).rpc(fn, args);
+// Hors de l'app du serveur (/vip-host), un geste part de la Console : la base le trace « console » (20270106100000),
+// sinon le patron apparaît comme un serveur en service dans « Ce soir ». Une trace, jamais un droit.
+type Call = RpcResult & { setHeader?: (n: string, v: string) => RpcResult };
+const rpc = (fn: string, args: Record<string, unknown>): RpcResult => {
+  const call = (supabase as unknown as { rpc: (f: string, a: Record<string, unknown>) => Call }).rpc(fn, args);
+  const host = typeof window !== 'undefined' && /^\/vip-host(\/|$)/.test(window.location.pathname);
+  return !host && typeof window !== 'undefined' && call.setHeader ? call.setHeader('x-yuno-vip-surface', 'console') : call;
+};
 
 function toApiError(err: { code?: string | null; message?: string | null; status?: number | null }): VipApiError {
   return {

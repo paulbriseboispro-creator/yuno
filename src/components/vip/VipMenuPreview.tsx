@@ -24,6 +24,13 @@ interface Props {
   displayMode?: 'text' | 'visual';
   /** Minimum spend du pack, pour la barre de progression. */
   minimumSpend?: number;
+  /**
+   * Aperçu de la Console : la feuille « Voir la carte » s'ouvre dans cet élément (l'écran du cadre de téléphone, qui
+   * porte un `transform` pour contenir les positions fixes), sans bloquer le reste de la page.
+   */
+  sheetContainer?: HTMLElement | null;
+  /** Aperçu de la Console : la carte s'affiche déjà dépliée (la feuille du mode visuel ouverte, l'accordéon ouvert). */
+  initialOpen?: boolean;
 }
 
 const CAT_ORDER = ['champagne', 'cognac', 'whisky', 'vodka', 'gin', 'rum', 'tequila', 'wine', 'soft', 'mixer', 'extra', 'other'];
@@ -35,12 +42,12 @@ const CAT_LABEL: Record<string, [string, string, string]> = {
   other: ['Autre', 'Other', 'Otro'],
 };
 
-export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text', minimumSpend }: Props) {
+export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text', minimumSpend, sheetContainer, initialOpen = false }: Props) {
   const { language, t } = useLanguage();
   const tt = (fr: string, en: string, es?: string) => translate(language, fr, en, es);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   // Résumé de commande repliable (la « petite flèche ») dans le pied du Sheet visuel.
   const [cartOpen, setCartOpen] = useState(false);
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -93,6 +100,8 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
   });
   const catLabel = (c: string) => { const l = CAT_LABEL[c]; return l ? tt(l[0], l[1], l[2]) : c; };
   const fmt = (n: number) => (n % 1 === 0 ? `${n}€` : `${n.toFixed(2)}€`);
+  // Un article à 0 € ne montre jamais « 0 € » : il est inclus (décision du 10/12, même règle que la page QR).
+  const priceText = (n: number) => (Number(n) === 0 ? tt('Inclus', 'Included', 'Incluido') : fmt(n));
 
   const bump = (id: string, delta: number) => setQty(prev => bumpBottleQty(prev, id, delta));
   const removeItem = (id: string) => {
@@ -131,7 +140,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
   // Contrôle de droite en mode texte : stepper (pré-commande) ou prix / inclus / sur place
   const rowControl = (it: MenuItem) => (preorderMode && !isIncluded(it)) ? (
     <span className="flex-none flex items-center gap-2">
-      <span className="text-[12px] tabular-nums text-white/70 w-14 text-right">{fmt(priceOf(it))}</span>
+      <span className="text-[12px] tabular-nums text-white/70 w-14 text-right">{priceText(priceOf(it))}</span>
       {stepperFor(it)}
     </span>
   ) : (
@@ -139,7 +148,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
       {isIncluded(it)
         ? <span className="font-mono uppercase text-[9px] font-bold tracking-[0.08em] text-primary">{tt('Inclus', 'Included', 'Incluido')}</span>
         : showPrices
-          ? <span className="text-white/70">{fmt(priceOf(it))}</span>
+          ? <span className="text-white/70">{priceText(priceOf(it))}</span>
           : <span className="text-white/30 font-mono text-[10px] tracking-[0.06em]">{tt('sur place', 'in venue', 'en el local')}</span>}
     </span>
   );
@@ -188,7 +197,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
       <div className="min-w-0 flex-1">
         <div className="text-[13px] text-white/90 font-medium truncate">{it.name}</div>
         <div className="text-[11px] tabular-nums text-white/45">
-          {fmt(priceOf(it))} × {qty[it.id]} = <span className="text-white/75">{fmt(priceOf(it) * (qty[it.id] || 0))}</span>
+          {priceOf(it) === 0 ? <>{priceText(0)} × {qty[it.id]}</> : <>{fmt(priceOf(it))} × {qty[it.id]} = <span className="text-white/75">{fmt(priceOf(it) * (qty[it.id] || 0))}</span></>}
         </div>
       </div>
       {stepperFor(it)}
@@ -227,8 +236,8 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
             : <ChevronRight className="h-4 w-4" style={{ color: 'var(--tx-9a9a9a)' }} />}
         </button>
 
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent side="bottom" className="h-[92vh] rounded-t-3xl bg-[var(--sf-0a0a0a)] border-white/[0.08] p-0 flex flex-col">
+        <Sheet open={open} onOpenChange={setOpen} modal={!sheetContainer}>
+          <SheetContent side="bottom" container={sheetContainer} className={`${sheetContainer ? 'h-[90%]' : 'h-[92vh]'} rounded-t-3xl bg-[var(--sf-0a0a0a)] border-white/[0.08] p-0 flex flex-col`}>
             <SheetHeader className="px-4 pt-4 pb-3 border-b border-white/[0.08]">
               <SheetTitle className="text-white flex items-center gap-2">
                 <Wine className="h-5 w-5 text-primary" />
@@ -285,7 +294,7 @@ export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text'
                           <div className="flex items-center justify-between mt-2 gap-2">
                             {isIncluded(it)
                               ? <span className="font-mono uppercase text-[9px] font-bold tracking-[0.08em] text-primary">{tt('Inclus', 'Included', 'Incluido')}</span>
-                              : <span className="text-[13px] tabular-nums text-white/80">{fmt(priceOf(it))}</span>}
+                              : <span className="text-[13px] tabular-nums text-white/80">{priceText(priceOf(it))}</span>}
                             {preorderMode && !isIncluded(it) && stepperFor(it)}
                           </div>
                         </div>

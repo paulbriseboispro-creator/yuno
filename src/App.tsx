@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { VipLegacyRoute } from "@/vip/shared/VipLegacyRoute";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { UnsavedChangesProvider } from "./contexts/UnsavedChangesContext";
@@ -197,6 +198,11 @@ const CreditNotePage = lazyWithRetry(() => import("./pages/CreditNotePage"));
 const TableGuestPass = lazyWithRetry(() => import("./pages/TableGuestPass"));
 const GuestSpacePage = lazyWithRetry(() => import("./pages/GuestSpacePage"));
 const GuestInvitePage = lazyWithRetry(() => import("./pages/GuestInvitePage"));
+// Page du client par le QR d'une table VIP (session vip-qr-client, src/vip/qr/TableQrPage.tsx). Chargée par
+// import.meta.glob : le build passe que le fichier existe ou non ; la route n'existe que s'il est là.
+const tableQrLoaders = import.meta.glob<{ default: import("react").ComponentType }>("./vip/qr/TableQrPage.tsx");
+const tableQrLoader = tableQrLoaders["./vip/qr/TableQrPage.tsx"];
+const TableQrPage = tableQrLoader ? lazyWithRetry(tableQrLoader) : null;
 const CrmLinkRedirect = lazyWithRetry(() => import("./pages/CrmLinkRedirect"));
 const PromoterEventAnalysis = lazyWithRetry(() => import("./pages/PromoterEventAnalysis"));
 const AcceptPlatformInvitation = lazyWithRetry(() => import("./pages/AcceptPlatformInvitation"));
@@ -228,6 +234,14 @@ const OrgAppTeam = lazyWithRetry(() => import("./pages/organizer-app/OrgAppTeam"
 const OrgAppCustomers = lazyWithRetry(() => import("./pages/organizer-app/OrgAppCustomers"));
 const OrgAppTables = lazyWithRetry(() => import("./pages/organizer-app/OrgAppTables"));
 const OrgAppVipService = lazyWithRetry(() => import("./pages/organizer-app/OrgAppVipService"));
+// Refonte Tables VIP : six pages, une implémentation pour les trois Consoles (src/vip/*). Les anciennes pages
+// (tables, vip-service) passent par VipLegacyRoute : redirigées seulement quand VIP_REFONTE_LIVE est ouvert.
+const VipHomePage = lazyWithRetry(() => import("./vip/home/HomePage"));
+const VipReservationsPage = lazyWithRetry(() => import("./vip/reservations/ReservationsPage"));
+const VipTonightPage = lazyWithRetry(() => import("./vip/tonight/TonightPage"));
+const VipPlanPage = lazyWithRetry(() => import("./vip/plan/PlanPage"));
+const VipRatesPage = lazyWithRetry(() => import("./vip/rates/RatesPage"));
+const VipMenuPage = lazyWithRetry(() => import("./vip/menu/MenuPage"));
 const OrgAppCampaigns = lazyWithRetry(() => import("./pages/organizer-app/OrgAppCampaigns").then(m => ({ default: m.default })));
 const OrgAppCampaignEditor = lazyWithRetry(() => import("./pages/organizer-app/OrgAppCampaigns").then(m => ({ default: m.OrgAppCampaignEditor })));
 const OrgAppCampaignTemplateEditor = lazyWithRetry(() => import("./pages/organizer-app/OrgAppCampaigns").then(m => ({ default: m.OrgAppCampaignTemplateEditor })));
@@ -701,6 +715,8 @@ const App = () => (
                 <Route path="/t/:qr" element={<TableGuestPass />} />
                 {/* Espace invité d'une soirée (club ou organisation) : sans compte (chemin provisoire, à confirmer). */}
                 <Route path="/h/:token" element={<GuestInvitePage />} />
+                {/* QR d'une table VIP : le client voit sa table, la carte, appelle le serveur (sans compte, sans cookie). */}
+                {TableQrPage && <Route path="/q/:token" element={<TableQrPage />} />}
                 <Route path="/invite/:passId" element={<GuestSpacePage />} />
                 <Route path="/go/:code" element={<CrmLinkRedirect />} />
                 
@@ -811,8 +827,14 @@ const App = () => (
                   <Route path="events/:eventId/partners" element={<OrgAppRoute requires="editEvents"><CollabEventPartners /></OrgAppRoute>} />
                   <Route path="ticketing" element={<OrgAppRoute requires="editEvents"><OwnerTicketing /></OrgAppRoute>} />
                   <Route path="promo-codes" element={<OrgAppRoute requires="marketing"><PromoCodes /></OrgAppRoute>} />
-                  <Route path="tables" element={<OrgAppRoute requires="editEvents"><OrgAppTables /></OrgAppRoute>} />
-                  <Route path="vip-service" element={<OrgAppRoute requires="editEvents"><OrgAppVipService /></OrgAppRoute>} />
+                  <Route path="tables" element={<OrgAppRoute requires="editEvents"><VipLegacyRoute><OrgAppTables /></VipLegacyRoute></OrgAppRoute>} />
+                  <Route path="vip-service" element={<OrgAppRoute requires="editEvents"><VipLegacyRoute><OrgAppVipService /></VipLegacyRoute></OrgAppRoute>} />
+                  <Route path="vip" element={<OrgAppRoute requires="editEvents"><VipHomePage /></OrgAppRoute>} />
+                  <Route path="vip/reservations" element={<OrgAppRoute requires="editEvents"><VipReservationsPage /></OrgAppRoute>} />
+                  <Route path="vip/tonight" element={<OrgAppRoute requires="editEvents"><VipTonightPage /></OrgAppRoute>} />
+                  <Route path="vip/plan" element={<OrgAppRoute requires="editEvents"><VipPlanPage /></OrgAppRoute>} />
+                  <Route path="vip/rates" element={<OrgAppRoute requires="editEvents"><VipRatesPage /></OrgAppRoute>} />
+                  <Route path="vip/menu" element={<OrgAppRoute requires="editEvents"><VipMenuPage /></OrgAppRoute>} />
                   {/* Rareté / FOMO — même page que le club, scope organisateur via useVenueContext */}
                   <Route path="scarcity" element={<OrgAppRoute requires="editEvents"><OwnerScarcity /></OrgAppRoute>} />
                   <Route path="orders" element={<OrgAppRoute requires="viewFinance"><OwnerOrders /></OrgAppRoute>} />
@@ -1022,7 +1044,13 @@ const App = () => (
                   <Route path="ticketing" element={<OwnerTicketing />} />
                   <Route path="promo-codes" element={<PromoCodes />} />
                   <Route path="guest-list" element={<OwnerGuestList />} />
-                  <Route path="tables" element={<PlanGuard feature="vip_tables_basic"><OwnerTables /></PlanGuard>} />
+                  <Route path="tables" element={<PlanGuard feature="vip_tables_basic"><VipLegacyRoute><OwnerTables /></VipLegacyRoute></PlanGuard>} />
+                  <Route path="vip" element={<PlanGuard feature="vip_service"><VipHomePage /></PlanGuard>} />
+                  <Route path="vip/reservations" element={<PlanGuard feature="vip_service"><VipReservationsPage /></PlanGuard>} />
+                  <Route path="vip/tonight" element={<PlanGuard feature="vip_service"><VipTonightPage /></PlanGuard>} />
+                  <Route path="vip/plan" element={<PlanGuard feature="vip_tables_basic"><VipPlanPage /></PlanGuard>} />
+                  <Route path="vip/rates" element={<PlanGuard feature="vip_tables_basic"><VipRatesPage /></PlanGuard>} />
+                  <Route path="vip/menu" element={<PlanGuard feature="vip_service"><VipMenuPage /></PlanGuard>} />
                   <Route path="djs" element={<PlanGuard feature="djs_orchestrate"><OwnerDJs /></PlanGuard>} />
                   <Route path="djs/:id" element={<OwnerDJDetail />} />
                   <Route path="book-dj" element={<PlanGuard feature="djs_connect"><BookDJPage /></PlanGuard>} />
@@ -1066,7 +1094,7 @@ const App = () => (
                   <Route path="menu" element={drinksRoute(<PlanGuard feature="menu"><OwnerMenu /></PlanGuard>, "/owner/dashboard")} />
                   <Route path="venue" element={<OwnerVenue />} />
                   <Route path="billing" element={<OwnerBilling />} />
-                  <Route path="vip-service" element={<PlanGuard feature="vip_service"><OwnerVipService /></PlanGuard>} />
+                  <Route path="vip-service" element={<PlanGuard feature="vip_service"><VipLegacyRoute><OwnerVipService /></VipLegacyRoute></PlanGuard>} />
                   <Route path="upsell" element={drinksRoute(<PlanGuard feature="offers_upsell"><OwnerUpsell /></PlanGuard>, "/owner/dashboard")} />
                   <Route path="managers" element={<OwnerManagers />} />
                   <Route path="waitlist" element={<OwnerWaitlist />} />
@@ -1179,9 +1207,15 @@ const App = () => (
                 } />
                 <Route path="/manager/tables" element={
                   <ManagerRoute>
-                    <OwnerTables />
+                    <VipLegacyRoute><OwnerTables /></VipLegacyRoute>
                   </ManagerRoute>
                 } />
+                <Route path="/manager/vip" element={<ManagerRoute><VipHomePage /></ManagerRoute>} />
+                <Route path="/manager/vip/reservations" element={<ManagerRoute><VipReservationsPage /></ManagerRoute>} />
+                <Route path="/manager/vip/tonight" element={<ManagerRoute><VipTonightPage /></ManagerRoute>} />
+                <Route path="/manager/vip/plan" element={<ManagerRoute><VipPlanPage /></ManagerRoute>} />
+                <Route path="/manager/vip/rates" element={<ManagerRoute><VipRatesPage /></ManagerRoute>} />
+                <Route path="/manager/vip/menu" element={<ManagerRoute><VipMenuPage /></ManagerRoute>} />
                 <Route path="/manager/djs" element={
                   <ManagerRoute>
                     <OwnerDJs />
@@ -1288,7 +1322,7 @@ const App = () => (
                 } />
                 <Route path="/manager/vip-service" element={
                   <ManagerRoute>
-                    <OwnerVipService />
+                    <VipLegacyRoute><OwnerVipService /></VipLegacyRoute>
                   </ManagerRoute>
                 } />
                 {/* Legacy /manager/organizations* removed */}

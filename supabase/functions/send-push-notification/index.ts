@@ -826,6 +826,31 @@ function staffPushCopy(type: string, lang: Lang, md: StaffPushMetadata | null): 
   }
 }
 
+// Push du serveur VIP passés par le registre super admin (clé, textes AUTO_PUSH, semés éteints). Les autres types
+// staff gardent leur texte (staffPushCopy) et ne sont pas gatés.
+const STAFF_REGISTRY_KEY: Record<string, string> = {
+  vip_client_call: 'vip_host_call',
+  vip_bill_request: 'vip_host_bill',
+  vip_arrived_waiting: 'vip_host_waiting',
+  vip_moment_soon: 'vip_host_moment',
+};
+
+const VIP_FALLBACK: Record<Lang, { table: string; guest: string }> = {
+  fr: { table: 'Une table', guest: 'Le client' },
+  en: { table: 'A table', guest: 'The guest' },
+  es: { table: 'Una mesa', guest: 'El cliente' },
+};
+
+/** Lien profond du serveur VIP : la soirée, puis la commande ou la réservation visée. */
+function vipHostDeeplink(notif: { event_id: string | null; reference_type: string | null; reference_id: string | null }): string {
+  const q = new URLSearchParams();
+  if (notif.event_id) q.set('event', notif.event_id);
+  if (notif.reference_id && notif.reference_type === 'vip_table_order') q.set('order', notif.reference_id);
+  if (notif.reference_id && notif.reference_type === 'table_reservation') q.set('reservation', notif.reference_id);
+  const qs = q.toString();
+  return qs ? `/vip-host?${qs}` : '/vip-host';
+}
+
 async function handleStaffNotification(supabase: SupabaseClient, body: { notification_id?: string }): Promise<Response> {
   const json = (payload: unknown, status = 200) =>
     new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -835,20 +860,45 @@ async function handleStaffNotification(supabase: SupabaseClient, body: { notific
 
   const { data: notif } = await supabase
     .from('staff_notifications')
-    .select('id, venue_id, target_role, notification_type, metadata')
+    .select('id, venue_id, event_id, target_role, notification_type, metadata, reference_type, reference_id')
     .eq('id', notificationId)
     .maybeSingle();
   if (!notif) return json({ message: 'notification not found', sent: 0 });
 
-  const url = ROLE_DEEPLINK[notif.target_role];
-  if (!url) return json({ message: `role ${notif.target_role} not in the Pro app`, sent: 0 });
+  const baseUrl = ROLE_DEEPLINK[notif.target_role];
+  if (!baseUrl) return json({ message: `role ${notif.target_role} not in the Pro app`, sent: 0 });
+  // Le serveur VIP atterrit sur la bonne soirée et la bonne table / commande (vip_entry, vip_order_request compris).
+  const registryKey = STAFF_REGISTRY_KEY[notif.notification_type];
+  const url = notif.target_role === 'vip_host'
+    ? (registryKey ? autoTrackUrl(vipHostDeeplink(notif), registryKey) : vipHostDeeplink(notif))
+    : baseUrl;
+  if (registryKey && !(await isAutoPushEnabled(supabase, registryKey))) {
+    return json({ message: `${registryKey} disabled`, sent: 0 });
+  }
 
-  // Destinataires : le staff de CE club qui porte CE rôle. Le rattachement
-  // staff↔club vit sur profiles.venue_id (user_roles ne porte pas de venue_id) —
-  // même source de vérité que useStaffVenue() côté app.
-  const { data: staffRows } = await supabase
-    .from('profiles').select('id, preferred_language').eq('venue_id', notif.venue_id);
-  const staff = staffRows ?? [];
+  // Notification portée par la SOIRÉE (venue_id NULL, migration 20270101100000) :
+  // soirée sans club, ou organisateur qui a ses propres serveurs VIP. Les
+  // destinataires sont les serveurs VIP de l'organisateur (org_staff), lus par
+  // vip_event_host_user_ids — jamais le staff d'un club.
+  let staff: { id: string; preferred_language: string | null }[];
+  if (!notif.venue_id) {
+    if (!notif.event_id || notif.target_role !== 'vip_host') {
+      return json({ message: 'event-scoped notification without event or for another role', sent: 0 });
+    }
+    const { data: hostRows } = await supabase.rpc('vip_event_host_user_ids', { p_event_id: notif.event_id });
+    const hostIds = ((hostRows ?? []) as { user_id: string }[]).map((r) => r.user_id);
+    if (!hostIds.length) return json({ message: 'no event vip host', sent: 0 });
+    const { data: hostProfiles } = await supabase
+      .from('profiles').select('id, preferred_language').in('id', hostIds);
+    staff = hostProfiles ?? [];
+  } else {
+    // Destinataires : le staff de CE club qui porte CE rôle. Le rattachement
+    // staff↔club vit sur profiles.venue_id (user_roles ne porte pas de venue_id) —
+    // même source de vérité que useStaffVenue() côté app.
+    const { data: staffRows } = await supabase
+      .from('profiles').select('id, preferred_language').eq('venue_id', notif.venue_id);
+    staff = staffRows ?? [];
+  }
 
   // Résolution des destinataires.
   //  • cas normal : le staff de ce club qui porte CE rôle.
@@ -856,7 +906,9 @@ async function handleStaffNotification(supabase: SupabaseClient, body: { notific
   //    confondus, + le patron (souvent rattaché via venues.owner_id plutôt que
   //    profiles.venue_id) — sans filtre de rôle.
   let recipients: Set<string>;
-  if (notif.target_role === 'all_staff') {
+  if (!notif.venue_id) {
+    recipients = new Set<string>(staff.map((s) => s.id));
+  } else if (notif.target_role === 'all_staff') {
     const { data: venue } = await supabase
       .from('venues').select('owner_id').eq('id', notif.venue_id).maybeSingle();
     if (venue?.owner_id && !staff.some((s: { id: string }) => s.id === venue.owner_id)) {
@@ -896,13 +948,26 @@ async function handleStaffNotification(supabase: SupabaseClient, body: { notific
   let sent = 0;
   let failed = 0;
   for (const sub of subscriptions) {
-    const copy = staffPushCopy(notif.notification_type, langById.get(sub.user_id) ?? 'fr', notif.metadata ?? {});
+    const lang = langById.get(sub.user_id) ?? 'fr';
+    let copy: { title: string; body: string } | null;
+    if (registryKey) {
+      const md = (notif.metadata ?? {}) as Record<string, unknown>;
+      const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+      copy = renderAutoTpl(registryKey, lang, {
+        table: str(md.table_label) ?? VIP_FALLBACK[lang].table,
+        guest: str(md.guest_name) ?? VIP_FALLBACK[lang].guest,
+        moment: str(md.moment_label) ?? '',
+      });
+    } else {
+      copy = staffPushCopy(notif.notification_type, lang, notif.metadata ?? {});
+    }
     if (!copy) continue;
     const res = await sendToApns(supabase, sub, { ...copy, url });
     if (res === 'ok') sent++; else failed++;
+    if (registryKey) await logAutoPushOutcome(supabase, registryKey, sub.user_id, res === 'ok' ? 'sent' : 'failed', copy.title);
   }
 
-  console.log(`[StaffPush] ${notif.notification_type} → ${notif.target_role}@${notif.venue_id}: ${sent}/${subscriptions.length}`);
+  console.log(`[StaffPush] ${notif.notification_type} → ${notif.target_role}@${notif.venue_id ?? `event:${notif.event_id}`}: ${sent}/${subscriptions.length}`);
   return json({ success: true, sent, failed, total: subscriptions.length });
 }
 

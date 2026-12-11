@@ -17,6 +17,11 @@
   Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(self)
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://js.stripe.com https://*.posthog.com https://static.cloudflareinsights.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.posthog.com https://api.stripe.com https://api.mapbox.com https://events.mapbox.com https://cloudflareinsights.com https://www.facebook.com https://connect.facebook.net; img-src 'self' data: blob: https://yunoapp.eu https://*.supabase.co https://res.cloudinary.com https://assets.shotgun.live https://*.stripe.com https://api.mapbox.com https://cdn.simpleicons.org https://www.facebook.com https://graph.facebook.com https://*.fbcdn.net; media-src 'self' data: blob: https://*.supabase.co; font-src 'self' data: https://fonts.gstatic.com; frame-src https://js.stripe.com https://hooks.stripe.com https://www.facebook.com https://business.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'
 
+# QR d'une table VIP (/q/<jeton>) : le jeton ouvre la table, il ne part ni dans un Referer ni dans un index.
+/q/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+
 # Assets hashés (Vite) : le nom porte le hash de contenu → jamais réutilisé pour
 # un contenu différent, donc cache immuable 1 an. Évite les revalidations pour les
 # contextes sans service worker (1re visite, navigateur SW désactivé).

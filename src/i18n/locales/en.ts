@@ -6127,8 +6127,8 @@ const en: Record<string, string> = {
   'vipHost.reassignGuest': 'Move {name}',
   'vipHost.reassignTable': 'Move table',
   'vipHost.connectionStale': 'Connection lost — reconnecting, data may be out of date',
-  'vipHost.noVenueTitle': 'No venue linked',
-  'vipHost.noVenueBody': "Your account is a VIP host, but it isn't linked to any venue yet. Ask the venue owner to add you to their team to see tonight's reservations.",
+  'vipHost.noVenueTitle': "No venue or organization linked",
+  'vipHost.noVenueBody': "Your account is a VIP host, but no venue or organization has added you to their team yet. Ask the venue or the organizer to invite you as a \"VIP host\" to see the tables of their events.",
   'vipHost.tableTaken': 'This table is already taken by another guest.',
   'vipHost.tableMissing': 'This table is no longer on the floor plan. Refresh and pick another.',
   'vipHost.bgOpacity': 'Background opacity',
@@ -17648,6 +17648,15 @@ const en: Record<string, string> = {
   'vipHost.tableRotation': 'Rotation',
   'vipHost.rotateTable': 'Rotate 45°',
   'vipHost.shortcuts.rotate': 'Rotate the table by 45°',
+  // --- Refonte VIP (socle) : groupe « VIP » des barres latérales ---
+  'sidebar.group.vip': 'VIP',
+  'sidebar.vip.home': 'Overview',
+  'sidebar.vip.reservations': 'Reservations',
+  'sidebar.vip.tonight': 'Tonight',
+  'sidebar.vip.plan': 'Floor plan',
+  'sidebar.vip.rates': 'Tables and prices',
+  'sidebar.vip.menu': 'Bottle menu',
+  'sidebar.vip.newBadge': 'New',
 };
 
 export default en;

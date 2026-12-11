@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { withOrgVipHostRole } from '@/lib/orgVipHostRole';
 import { isPreviewActive } from '@/contexts/PreviewModeContext';
 import { PageFade } from '@/components/PageFade';
 import { ProfileSkeleton } from '@/components/skeletons/ProfileSkeleton';
@@ -89,8 +90,9 @@ export default function Profile() {
         supabase.from('profiles').select('profile_type').eq('id', user?.id).maybeSingle(),
       ]);
 
-      if (roles && roles.length > 0) {
-        const roleList = roles.map((r) => r.role);
+      // Serveur VIP d'un organisateur : poste org_staff, sans rôle global (voir orgVipHostRole.ts).
+      const roleList = user?.id ? await withOrgVipHostRole(user.id, (roles ?? []).map((r) => r.role as string)) : [];
+      if (roleList.length > 0) {
         setUserRoles(roleList);
         setIsAffiliate(roleList.includes('affiliate') && !roleList.includes('affiliate_member'));
         setIsAffiliatePromoter(roleList.includes('affiliate_member'));

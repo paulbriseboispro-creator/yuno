@@ -26,7 +26,7 @@ import {
   useMarketingConsent, usePlatformMarketingConsent,
   recordConsentGrant, recordPlatformConsentGrant, marketingConsentWording,
 } from '@/hooks/useMarketingConsent';
-import { ClientFloorPlanPicker } from '@/components/vip/ClientFloorPlanPicker';
+import { ClientVipPlanPicker } from '@/components/vip/ClientVipPlanPicker';
 import { VipMenuPreview, type PreorderSelection } from '@/components/vip/VipMenuPreview';
 import { toPreorderPayload } from '@/lib/tableBottles';
 import { VipTableWaitlistDialog } from '@/components/vip/VipTableWaitlistDialog';
@@ -230,6 +230,8 @@ export default function TableCheckout() {
   // lire la formule fixée d'une table du plan et à basculer dessus.
   const allPacks = useMemo(() => Object.values(packsByZone).flat(), [packsByZone]);
   const packNames = useMemo(() => Object.fromEntries(allPacks.map((p) => [p.id, p.name])), [allPacks]);
+  const zoneNames = useMemo(() => Object.fromEntries(allZones.map((z) => [z.id, z.name])), [allZones]);
+  const zoneColors = useMemo(() => Object.fromEntries(allZones.filter((z) => !!z.color).map((z) => [z.id, z.color])), [allZones]);
   // Formules encore proposables à la bascule de zone : une formule marquée
   // complète ne s'offre pas en alternative (le serveur la refuserait).
   const sellablePacksByZone = useMemo(() => {
@@ -1282,16 +1284,18 @@ export default function TableCheckout() {
                         </button>
                       </div>
                     ) : (
-                      <ClientFloorPlanPicker
+                      <ClientVipPlanPicker
                         eventId={eventId}
                         floorPlan={floorPlan}
                         unavailableTableIds={unavailableTableIds}
                         selectedTableId={selectedTableId}
                         onSelectTable={setSelectedTableId}
                         onSkip={handleSkipPlacement}
-                        primaryZoneId={zoneId || undefined}
+                        primaryZoneId={activeZoneId || undefined}
                         packId={pack.id}
                         packNames={packNames}
+                        zoneNames={zoneNames}
+                        zoneColors={zoneColors}
                         onUpsellTable={handleTableUpsell}
                         guestCount={guestCount}
                         focusZone={focusZone}

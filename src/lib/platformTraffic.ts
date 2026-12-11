@@ -19,6 +19,8 @@ const SKIP_PREFIXES = [
   // Dashboards — attention : /affiliate-event et /affiliate-venue sont publics,
   // d'où le test « segment exact » (p === x || p.startsWith(x + '/')).
   '/affiliate', '/promoter',
+  // Service à table par le QR d'une table VIP : pas de l'audience (et le jeton est dans l'adresse).
+  '/q',
 ];
 
 let currentSession: string | null = null;

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { withOrgVipHostRole } from '@/lib/orgVipHostRole';
 import { uniqueChannel } from '@/lib/realtime';
 import { Role } from '@/types';
 
@@ -51,10 +52,11 @@ export function useUserRoles() {
         console.error('Error fetching user roles:', error);
         setRoles(['client']); // Default to client on error
       } else if (data && data.length > 0) {
-        setRoles(data.map(r => r.role as Role));
+        // Serveur VIP d'un organisateur : poste org_staff, sans rôle global (voir orgVipHostRole.ts).
+        setRoles(await withOrgVipHostRole(user.id, data.map(r => r.role as Role)));
       } else {
-        // No roles assigned, default to client
-        setRoles(['client']);
+        // No roles assigned, default to client (or org VIP host post)
+        setRoles(await withOrgVipHostRole(user.id, ['client'] as Role[]));
       }
     } catch (error) {
       console.error('Error in fetchUserRoles:', error);

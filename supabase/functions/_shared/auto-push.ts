@@ -100,6 +100,52 @@ export const AUTO_PUSH: Record<string, AutoPushDef> = {
       },
     },
   },
+  // ── Serveur VIP (app Pro) — émis par la base (staff_notifications, migration 20270105100000), envoyés par
+  // send-push-notification (action staff_notification) qui lit CE registre et CES textes. Semés ÉTEINTS.
+  vip_host_call: {
+    logType: "transactional",
+    audience: "pro",
+    variants: {
+      default: {
+        fr: { title: "🔔 {table} t'appelle", body: "{guest} demande un serveur." },
+        en: { title: "🔔 {table} is calling", body: "{guest} is asking for a server." },
+        es: { title: "🔔 {table} te llama", body: "{guest} pide un camarero." },
+      },
+    },
+  },
+  vip_host_bill: {
+    logType: "transactional",
+    audience: "pro",
+    variants: {
+      default: {
+        fr: { title: "🧾 Addition demandée : {table}", body: "{guest} veut régler." },
+        en: { title: "🧾 Bill requested: {table}", body: "{guest} wants to pay." },
+        es: { title: "🧾 Cuenta pedida: {table}", body: "{guest} quiere pagar." },
+      },
+    },
+  },
+  vip_host_waiting: {
+    logType: "reminder",
+    audience: "pro",
+    variants: {
+      default: {
+        fr: { title: "⏳ Client à installer", body: "{guest} est arrivé il y a 10 min et n'est pas encore installé." },
+        en: { title: "⏳ Guest to seat", body: "{guest} arrived 10 min ago and is not seated yet." },
+        es: { title: "⏳ Cliente por sentar", body: "{guest} llegó hace 10 min y aún no está sentado." },
+      },
+    },
+  },
+  vip_host_moment: {
+    logType: "reminder",
+    audience: "pro",
+    variants: {
+      default: {
+        fr: { title: "🎉 Dans 10 min : {moment}", body: "{table} · {guest}" },
+        en: { title: "🎉 In 10 min: {moment}", body: "{table} · {guest}" },
+        es: { title: "🎉 En 10 min: {moment}", body: "{table} · {guest}" },
+      },
+    },
+  },
   // Bilan du lendemain (plan de simplification de l'analyse, lot 7) : trois
   // chiffres, un constat, un lien — le Rapport de soirée. {compare} est vide ou
   // porte déjà sa ponctuation (« , +12 % d'entrées vs Amore Night »).

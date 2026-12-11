@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { withOrgVipHostRole } from '@/lib/orgVipHostRole';
 import { User, Session } from '@supabase/supabase-js';
 import { Role } from '@/types';
 import { clearStaffSession } from '@/components/RequireStaffSession';
@@ -92,9 +93,11 @@ async function loadRoles(userId: string) {
       .eq('user_id', userId);
 
     if (error) throw error;
+    // Serveur VIP d'un organisateur : poste org_staff, sans rôle global (voir orgVipHostRole.ts).
+    const roles = await withOrgVipHostRole(userId, data?.map((r) => r.role as Role) ?? []);
     // Une réponse tardive ne doit pas écraser les rôles d'un AUTRE compte.
     if (snapshot.user?.id !== userId) return;
-    emit({ roles: data?.map((r) => r.role as Role) ?? EMPTY_ROLES });
+    emit({ roles: roles.length ? roles : EMPTY_ROLES });
   } catch (error) {
     console.error('Error fetching roles:', error);
     if (snapshot.user?.id !== userId) return;

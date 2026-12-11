@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isCreditNotePath, isSecretLinkPath, isGuestPassPath, scrubGuestPassProps, scrubGuestPassUrl } from '../posthogScrub';
+import { isCreditNotePath, isSecretLinkPath, isGuestPassPath, isTableQrPath, scrubGuestPassProps, scrubGuestPassUrl } from '../posthogScrub';
 
 describe('posthogScrub', () => {
   it('masque le QR dans toute URL /t/<qr>', () => {
@@ -30,5 +30,12 @@ describe('posthogScrub', () => {
     expect(isSecretLinkPath('/avoir/abc')).toBe(true);
     expect(isSecretLinkPath('/t/TG-1')).toBe(true);
     expect(isSecretLinkPath('/explore')).toBe(false);
+  });
+  it('masque le jeton du QR d une table VIP et coupe le replay', () => {
+    expect(scrubGuestPassUrl('https://yunoapp.eu/q/Ab12Cd34?lang=fr')).toBe('https://yunoapp.eu/q/:token');
+    expect(scrubGuestPassUrl('/q/Ab12Cd34')).toBe('/q/:token');
+    expect(isTableQrPath('/q/Ab12Cd34')).toBe(true);
+    expect(isTableQrPath('/quiz')).toBe(false);
+    expect(isSecretLinkPath('/q/Ab12Cd34')).toBe(true);
   });
 });

@@ -6028,8 +6028,8 @@ const fr: Record<string, string> = {
   'vipHost.reassignGuest': 'Déplacer {name}',
   'vipHost.reassignTable': 'Changer de table',
   'vipHost.connectionStale': 'Connexion perdue — reconnexion, données possiblement périmées',
-  'vipHost.noVenueTitle': 'Aucun club rattaché',
-  'vipHost.noVenueBody': "Ton compte est bien hôte VIP, mais il n'est rattaché à aucun club. Demande au gérant de t'ajouter à son équipe pour voir les réservations du soir.",
+  'vipHost.noVenueTitle': "Aucun club ni organisation",
+  'vipHost.noVenueBody': "Ton compte est bien serveur VIP, mais aucun club ni aucune organisation ne t'a encore ajouté à son équipe. Demande au club ou à l'organisateur de t'inviter au poste « Serveur VIP » pour voir les tables de ses soirées.",
   'vipHost.tableTaken': 'Cette table est déjà prise par un autre client.',
   'vipHost.tableMissing': 'Cette table n\'est plus sur le plan. Actualisez et choisissez-en une autre.',
   'vipHost.bgOpacity': 'Opacité du fond',
@@ -17621,6 +17621,15 @@ const fr: Record<string, string> = {
   'vipHost.tableRotation': 'Rotation',
   'vipHost.rotateTable': 'Tourner de 45°',
   'vipHost.shortcuts.rotate': 'Tourner la table de 45°',
+  // --- Refonte VIP (socle) : groupe « VIP » des barres latérales ---
+  'sidebar.group.vip': 'VIP',
+  'sidebar.vip.home': "Vue d'ensemble",
+  'sidebar.vip.reservations': 'Réservations',
+  'sidebar.vip.tonight': 'Ce soir',
+  'sidebar.vip.plan': 'Plan de salle',
+  'sidebar.vip.rates': 'Tables et tarifs',
+  'sidebar.vip.menu': 'Carte des bouteilles',
+  'sidebar.vip.newBadge': 'Nouveau',
 };
 
 export default fr;

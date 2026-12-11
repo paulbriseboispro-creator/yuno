@@ -33,6 +33,7 @@ import {
   Crown
 } from 'lucide-react';
 import { ticketsMarketingHidden } from '@/lib/ticketsMarketing';
+import { useVipRefonteVisible, VIP_REFONTE_LIVE } from '@/vip/lib/flags';
 
 // ─── Yuno Design Tokens ───────────────────────────────────────────────────────
 const RED      = '#E8192C';
@@ -58,6 +59,8 @@ interface DashboardCard {
 export default function ManagerDashboard() {
   const { venue, permissions } = useManagerVenueContext();
   const { t } = useLanguage();
+  // Refonte VIP : la tuile « VIP » (six pages, onglets en tête de page) ; l'ancienne « Tables VIP » s'efface à l'ouverture.
+  const vipRefonte = useVipRefonteVisible();
   const [quickStats, setQuickStats] = useState<Record<string, number>>({});
 
   // Fetch quick stats for dashboard cards
@@ -148,12 +151,22 @@ export default function ManagerDashboard() {
       color: 'from-pink-500/20 to-pink-600/10',
     },
     {
+      id: 'vip',
+      title: t('sidebar.group.vip'),
+      description: t('manager.reservationsZones'),
+      icon: <LayoutGrid className="h-6 w-6" />,
+      path: '/manager/vip',
+      // Un manager au seul « Service VIP » garde son accès après la bascule (Réservations, Ce soir).
+      permission: (permissions.canManageTables || permissions.canManageVipService) && vipRefonte,
+      color: 'from-amber-500/20 to-amber-600/10',
+    },
+    {
       id: 'tables',
       title: t('tables.vipTables'),
       description: t('manager.reservationsZones'),
       icon: <LayoutGrid className="h-6 w-6" />,
       path: '/manager/tables',
-      permission: permissions.canManageTables,
+      permission: permissions.canManageTables && !VIP_REFONTE_LIVE,
       color: 'from-amber-500/20 to-amber-600/10',
     },
     {
@@ -309,7 +322,8 @@ export default function ManagerDashboard() {
       description: t('manager.vipServiceDesc') || 'VIP service settings',
       icon: <Crown className="h-6 w-6" />,
       path: '/manager/vip-service',
-      permission: permissions.canManageVipService,
+      // À la bascule VIP, la tuile « VIP » (refonte) la remplace : sinon deux tuiles mènent au même endroit.
+      permission: permissions.canManageVipService && !VIP_REFONTE_LIVE,
       color: 'from-amber-500/20 to-amber-600/10',
     },
   ];

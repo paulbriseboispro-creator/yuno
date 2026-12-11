@@ -26,6 +26,9 @@ const OPENAI_MODEL = "gpt-4.1-mini";
 // qu'elle est à false, aucune carte de bar n'est chargée ni décrite au modèle,
 // et le mode d'emploi parle de deux piliers (billets + tables VIP).
 const DRINKS_PILLAR_LIVE = false; // pilier boissons en pause (2026-10-01), miroir de src/lib/drinksPillar.ts
+// Refonte VIP (09/12) : QR de table et code à 3 chiffres. Miroir de VIP_REFONTE_LIVE (src/vip/lib/flags.ts) : les deux
+// s'allument ENSEMBLE (redéployer cette fonction). La commande au QR d'une table VIP n'est PAS le pilier boissons.
+const VIP_REFONTE_LIVE = false;
 
 /**
  * Bloc de formatage — il DÉPEND de ce que le client sait afficher.
@@ -243,7 +246,7 @@ ${DRINKS_PILLAR_LIVE ? "3. Choisis tes bouteilles ; pour certaines, l'app te dem
    Table de plusieurs personnes : chaque personne a son propre QR (toi, puis « Invité 1 », « Invité 2 »…), sur la confirmation et dans Mes commandes (fais glisser). Tu les partages toi-même, sans rien saisir : bouton « Partager » (ou WhatsApp) sous chaque QR, qui envoie un lien vers une page avec ce seul QR. Chaque QR est indépendant (on ne peut pas remonter à celui de la table) ; l'invité entre seul à la porte, même s'il arrive après toi. Le QR de ta réservation (celui d'Apple Wallet) fait entrer d'un coup ceux qui ne sont pas encore passés.
    Bouteilles d'une table : quand le club (ou l'organisateur) montre sa carte, la page de réservation propose de précommander des bouteilles. Tu coches, rien n'est payé en ligne et rien n'est ajouté au paiement : la précommande s'affiche en « À régler sur place » sur ta confirmation et dans Mes commandes, le club prépare tes bouteilles et tu les règles à ta table le soir même. Si tu ne vois pas de carte, ce club ne la montre pas. Ce n'est pas la commande de boissons au bar.
    Placement : la table que tu as choisie est parfois confirmée par le club avant la soirée, ou attribuée à ton arrivée. Si le club change ta table, tu reçois un e-mail qui te le dit ; s'il te place sur une formule différente, il peut t'offrir le surclassement ou te demander la différence sur place (jamais de nouveau paiement en ligne). Si le club annule ta table, tu es remboursé de tout, frais de service compris, et l'e-mail te le dit.
-${DRINKS_PILLAR_LIVE ? "5. Depuis ta table, tu peux recommander des bouteilles directement dans l'app.\n" : ""}
+${VIP_REFONTE_LIVE ? `   QR DE TABLE : sur ta table VIP, un QR. Sans code, il montre la carte des bouteilles du club. Quand le serveur t'installe, il te donne un CODE À 3 CHIFFRES : tape-le (avec ton prénom) et tu peux commander des bouteilles (chaque commande est relue par un serveur avant d'être préparée, rien n'est payé sur ton téléphone), « Appeler le serveur » et « Demander l'addition ». Tu vois « Il vous reste X € inclus » jusqu'à ton minimum, puis plus aucun montant. Le code ne marche plus quand la table est libérée ; trois codes faux bloquent le téléphone (redemande-le au serveur). Si la page dit que la commande n'est pas activée, c'est que le club ne l'a pas ouverte : fais signe à un serveur. Pas de compte ni d'appli à installer.\n` : ""}${DRINKS_PILLAR_LIVE ? "5. Depuis ta table, tu peux recommander des bouteilles directement dans l'app.\n" : ""}
 ${DRINKS_PILLAR_LIVE ? CLIENT_KNOWLEDGE_DRINKS : CLIENT_KNOWLEDGE_DRINKS_PAUSED}
 🤝 ACCORD DE COLLABORATION
 - Sur certaines soirées co-organisées, l'accord entre le club et l'organisateur peut limiter ce qui se vend dans l'app (par ex. uniquement les tables VIP) : si l'achat de billets${DRINKS_PILLAR_LIVE ? ' ou la commande de boissons' : ''} est refusé avec un message d'accord de collaboration, c'est voulu par les organisateurs — ces ventes se font alors sur place ou pas du tout, réessayer ne changera rien.

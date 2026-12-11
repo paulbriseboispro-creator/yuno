@@ -8,7 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { translate } from '@/i18n/orgTranslate';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Plus, Users, Trash2, Settings2, Beer, ShieldAlert, Shirt, Loader2, RefreshCw } from 'lucide-react';
+import { Plus, Users, Trash2, Settings2, Beer, ShieldAlert, Shirt, Loader2, RefreshCw, Crown } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   OrgPage, OrgPageHeader, OrgCard, OrgPill, OrgButton, OrgEmptyState,
@@ -21,7 +21,7 @@ import { DRINKS_PILLAR_LIVE } from '@/lib/drinksPillar';
 import { useCrmLimitToast } from '@/hooks/useCrmLimitToast';
 
 type TeamRole = 'admin' | 'editor' | 'scanner';
-type StaffRole = 'barman' | 'bouncer' | 'cloakroom';
+type StaffRole = 'barman' | 'bouncer' | 'cloakroom' | 'vip_host';
 
 interface Member {
   id: string; member_email: string; member_user_id: string | null; role: TeamRole;
@@ -219,11 +219,17 @@ export default function OrgAppTeam() {
     r === 'admin' ? 'default' : r === 'editor' ? 'info' : 'success';
 
   const staffRoleLabel = (r: StaffRole) =>
-    r === 'barman' ? t('Barman', 'Barman') : r === 'bouncer' ? t('Videur', 'Bouncer') : t('Vestiaire', 'Cloakroom');
+    r === 'barman' ? t('Barman', 'Barman')
+      : r === 'bouncer' ? t('Videur', 'Bouncer', 'Portero')
+      : r === 'vip_host' ? t('Serveur VIP', 'VIP host', 'Anfitrión VIP')
+      : t('Vestiaire', 'Cloakroom', 'Guardarropa');
   const staffRoleIcon = (r: StaffRole) =>
-    r === 'barman' ? <Beer className="h-4 w-4" /> : r === 'bouncer' ? <ShieldAlert className="h-4 w-4" /> : <Shirt className="h-4 w-4" />;
+    r === 'barman' ? <Beer className="h-4 w-4" />
+      : r === 'bouncer' ? <ShieldAlert className="h-4 w-4" />
+      : r === 'vip_host' ? <Crown className="h-4 w-4" />
+      : <Shirt className="h-4 w-4" />;
   const staffRoleTone = (r: StaffRole): 'warn' | 'danger' | 'info' =>
-    r === 'barman' ? 'warn' : r === 'bouncer' ? 'danger' : 'info';
+    r === 'barman' || r === 'vip_host' ? 'warn' : r === 'bouncer' ? 'danger' : 'info';
 
   const dialogStyle = { background: 'var(--sf-0a0a0c)', border: `1px solid ${BORDER}`, borderRadius: 18 } as const;
 
@@ -294,7 +300,7 @@ export default function OrgAppTeam() {
       {tab === 'staff' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p style={{ color: T3, fontSize: 12.5 }}>{t("Barmans, videurs, vestiaires. Ils définissent leur propre PIN après connexion à leur compte.", 'Barmen, bouncers, cloakroom staff. They set their own PIN after logging into their account.')}</p>
+            <p style={{ color: T3, fontSize: 12.5 }}>{t("Videurs, serveurs VIP, vestiaires. Ils définissent leur propre PIN après connexion à leur compte.", 'Bouncers, VIP hosts, cloakroom staff. They set their own PIN after logging into their account.', 'Porteros, anfitriones VIP, guardarropa. Eligen su propio PIN al conectarse a su cuenta.')}</p>
             <OrgButton variant="primary" onClick={() => setStaffOpen(true)}>
               <Plus className="h-4 w-4" />{t('Inviter un staff', 'Invite staff')}
             </OrgButton>
@@ -324,7 +330,7 @@ export default function OrgAppTeam() {
           {loadingStaff ? (
             <Loading />
           ) : staff.length === 0 ? (
-            <OrgEmptyState icon={Beer} title={t("Aucun staff opérationnel.", 'No operational staff yet.')} description={t('Ajoutez vos barmans, videurs et vestiaires.', 'Add your barmen, bouncers and cloakroom team.')} />
+            <OrgEmptyState icon={Beer} title={t("Aucun staff opérationnel.", 'No operational staff yet.')} description={t('Ajoutez vos videurs, serveurs VIP et vestiaires.', 'Add your bouncers, VIP hosts and cloakroom team.', 'Añade tus porteros, anfitriones VIP y guardarropa.')} />
           ) : (
             <div className="space-y-2">
               {staff.map((s) => {
@@ -431,6 +437,7 @@ export default function OrgAppTeam() {
                   <option value="barman" style={{ background: 'var(--sf-0a0a0c)' }}>🍺 {t('Barman · gère les boissons offertes', 'Barman · manages free drinks')}</option>
                   )}
                   <option value="bouncer" style={{ background: 'var(--sf-0a0a0c)' }}>🛡️ {t('Videur · check-in entrée', 'Bouncer · entry check-in')}</option>
+                  <option value="vip_host" style={{ background: 'var(--sf-0a0a0c)' }}>👑 {t('Serveur VIP · tables et service de vos soirées', 'VIP host · tables and service at your events', 'Anfitrión VIP · mesas y servicio de tus fiestas')}</option>
                   <option value="cloakroom" style={{ background: 'var(--sf-0a0a0c)' }}>🧥 {t('Vestiaire · gestion des dépôts', 'Cloakroom · deposit management')}</option>
                 </DarkSelect>
               </div>

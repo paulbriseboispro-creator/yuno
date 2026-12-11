@@ -21,8 +21,9 @@ type RequestBody = Record<string, unknown>;
 // cap forbids creating brand-new functions — updating an existing one is allowed.
 const ALL_LINK_ROLES = ['owner', 'organizer', 'barman', 'bouncer', 'cloakroom', 'vip_host', 'manager', 'dj', 'promoter'];
 const STAFF_ROLES = new Set(['barman', 'bouncer', 'cloakroom', 'vip_host', 'manager']);
-const VENUE_ONLY_STAFF = new Set(['vip_host', 'manager']);
-const ORG_STAFF_ROLES = new Set(['barman', 'bouncer', 'cloakroom']);
+const VENUE_ONLY_STAFF = new Set(['manager']);
+// vip_host : serveur VIP d'un organisateur (org_staff, porte SQL is_event_vip_host), depuis le 08/12.
+const ORG_STAFF_ROLES = new Set(['barman', 'bouncer', 'cloakroom', 'vip_host']);
 const SUPERADMIN_ROLES = new Set(['owner', 'organizer']);
 const REDIRECTS: Record<string, string> = {
   owner: '/owner', organizer: '/organizer-app', dj: '/dj', promoter: '/promoter',
@@ -37,7 +38,7 @@ const DEMO_EMAIL_BY_ACCOUNT: Record<string, string> = {
   owner: 'owner@womber.fr', organizer: 'organizer@womber.fr', bde: 'bde@womber.fr', crm: 'crm@womber.fr',
   promoter: 'promoter@womber.fr', agency: 'agency@womber.fr', dj: 'dj@womber.fr',
   affiliate: 'affiliate@womber.fr', bouncer: 'bouncer@womber.fr', barman: 'barman@womber.fr',
-  cloakroom: 'cloakroom@womber.fr', vip_host: 'viphost@womber.fr',
+  cloakroom: 'cloakroom@womber.fr', vip_host: 'viphost@womber.fr', manager: 'manager@womber.fr',
 };
 
 function json(body: unknown, status = 200) {
@@ -324,7 +325,11 @@ async function handleRedeemOnboardingLink(req: Request, supabase: SupabaseClient
 
   // Per-role grant (idempotent). Mirrors the accept-* functions.
   if (STAFF_ROLES.has(role)) {
-    await supabase.from('user_roles').upsert({ user_id: userId, role, email: userEmail }, { onConflict: 'user_id,role' });
+    // Serveur VIP d'un organisateur : le poste org_staff SEUL. Le rôle global `vip_host` ouvrirait le club inscrit sur
+    // le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
+    if (!(isOrgScope && role === 'vip_host')) {
+      await supabase.from('user_roles').upsert({ user_id: userId, role, email: userEmail }, { onConflict: 'user_id,role' });
+    }
     if (isOrgScope) {
       await supabase.from('org_staff').upsert({
         organizer_user_id: orgId, user_id: userId, email: userEmail,
@@ -897,9 +902,13 @@ Deno.serve(async (req) => {
     };
 
     // Assign the role (idempotent). NO PIN is set — the employee sets it after login.
-    const { error: roleError } = await supabase.from('user_roles')
-      .upsert({ user_id: userId, role: invitation.role, email: userEmail.toLowerCase() }, { onConflict: 'user_id,role' });
-    if (roleError) return linkFailed('user_roles', roleError.message);
+    // Serveur VIP d'un organisateur : le poste org_staff SEUL, jamais le rôle global `vip_host`, qui ouvrirait le club
+    // inscrit sur le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
+    if (!(isOrganizerScope && invitation.role === 'vip_host')) {
+      const { error: roleError } = await supabase.from('user_roles')
+        .upsert({ user_id: userId, role: invitation.role, email: userEmail.toLowerCase() }, { onConflict: 'user_id,role' });
+      if (roleError) return linkFailed('user_roles', roleError.message);
+    }
 
     if (isOrganizerScope) {
       // Link the org staff membership (no pin_hash).
