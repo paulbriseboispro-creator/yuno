@@ -150,6 +150,8 @@ const dict: Record<string, Triple> = {
   // ── Scan ──
   'vip.server.scan.title': ['Scan a QR', 'Scanner un QR', 'Escanear un QR'],
   'vip.server.scan.hint': ['A guest\'s ticket or a table QR: it opens the table. Entry stays at the door.', 'Le billet d\'un invité ou le QR d\'une table : ça ouvre la table. L\'entrée reste à la porte.', 'La entrada de un invitado o el QR de una mesa: abre la mesa. El acceso sigue en la puerta.'],
+  'vip.server.scan.failed': ['Could not read this QR', 'Impossible de lire ce QR', 'No se pudo leer este QR'],
+  'vip.server.scan.failedSub': ['No answer from Yuno: check the connection, then scan again.', 'Pas de réponse de Yuno : vérifie la connexion, puis scanne à nouveau.', 'Sin respuesta de Yuno: revisa la conexión y vuelve a escanear.'],
   'vip.server.scan.unknown': ['Not a VIP of tonight', 'Pas un VIP de ce soir', 'No es un VIP de esta noche'],
   'vip.server.scan.unknownSub': ['This QR doesn\'t match any table of this night.', 'Ce QR ne correspond à aucune table de la soirée.', 'Este QR no corresponde a ninguna mesa de la noche.'],
   'vip.server.scan.tableQr': ['Table QR', 'QR de table', 'QR de mesa'],

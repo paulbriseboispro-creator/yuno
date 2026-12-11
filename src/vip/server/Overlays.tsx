@@ -80,7 +80,7 @@ function ResultRow({ r }: { r: VipReservation }) {
   );
 }
 
-type ScanHit = { kind: 'guest' | 'reservation'; r: VipReservation; guestName: string | null } | { kind: 'table'; tableId: string } | { kind: 'unknown' };
+type ScanHit = { kind: 'guest' | 'reservation'; r: VipReservation; guestName: string | null } | { kind: 'table'; tableId: string } | { kind: 'unknown' } | { kind: 'failed' };
 
 export function ScanOverlay() {
   const s = useServer();
@@ -93,18 +93,32 @@ export function ScanOverlay() {
     const text = raw.trim();
     const m = text.match(/\/q\/([A-Za-z0-9_-]+)/);
     if (m) {
-      const { data } = await supabase.rpc('vip_qr_open' as never, { p_token: m[1] } as never);
-      const d = data as { ok?: boolean; event?: { id?: string } | null; table?: { label?: string; category?: string | null } } | null;
-      if (d?.ok && d.event?.id === s.event?.id && d.table?.label) {
-        const tb = s.plan.tables.find((x) => tableNumber(x) === d.table!.label && (!d.table!.category || s.categoryById.get(x.zoneId ?? '')?.name === d.table!.category));
-        if (tb) return { kind: 'table', tableId: tb.id };
+      const { data, error } = await supabase.rpc('vip_qr_open' as never, { p_token: m[1] } as never);
+      // Une panne n'est pas un « QR inconnu » : le serveur doit pouvoir réessayer.
+      if (error) return { kind: 'failed' };
+      const d = data as { ok?: boolean; event?: { id?: string } | null; table?: { id?: string | null; label?: string; category?: string | null } } | null;
+      if (d?.ok && d.event?.id === s.event?.id && d.table) {
+        // Par identifiant (rendu par vip_qr_open depuis 20270109100000) ; sinon par numéro + catégorie, seulement si
+        // une SEULE table correspond (deux tables « 12 » dans deux catégories sans nom = ambigu, jamais deviné).
+        const byId = d.table.id ? s.plan.tables.find((x) => x.id === d.table!.id) : undefined;
+        if (byId) return { kind: 'table', tableId: byId.id };
+        if (!d.table.id && d.table.label) {
+          const cands = s.plan.tables.filter((x) => tableNumber(x) === d.table!.label && (!d.table!.category || s.categoryById.get(x.zoneId ?? '')?.name === d.table!.category));
+          if (cands.length === 1) return { kind: 'table', tableId: cands[0].id };
+        }
       }
       return { kind: 'unknown' };
     }
     const code = text.replace(/^.*[?&]qr=/, '');
     const g = await supabase.from('table_reservation_guests').select('reservation_id, full_name').eq('qr_code', code).maybeSingle();
+    if (g.error) return { kind: 'failed' };
     const gid = (g.data as { reservation_id?: string; full_name?: string | null } | null);
-    const resId = gid?.reservation_id ?? ((await supabase.from('table_reservations').select('id').eq('qr_code', code).eq('event_id', s.event?.id ?? '').maybeSingle()).data as { id?: string } | null)?.id;
+    let resId = gid?.reservation_id;
+    if (!resId) {
+      const tr = await supabase.from('table_reservations').select('id').eq('qr_code', code).eq('event_id', s.event?.id ?? '').maybeSingle();
+      if (tr.error) return { kind: 'failed' };
+      resId = (tr.data as { id?: string } | null)?.id;
+    }
     const r = resId ? s.resById.get(resId) : undefined;
     if (!r) return { kind: 'unknown' };
     return { kind: gid ? 'guest' : 'reservation', r, guestName: gid?.full_name ?? null };
@@ -115,11 +129,11 @@ export function ScanOverlay() {
     const raw = codes[0]?.rawValue;
     if (!raw) return false;
     setBusy(true);
-    void resolve(raw).then((h) => { setHit(h); s.buzz(h.kind === 'unknown' ? 'error' : 'success'); }).finally(() => setBusy(false));
+    void resolve(raw).then((h) => { setHit(h); s.buzz(h.kind === 'unknown' || h.kind === 'failed' ? 'error' : 'success'); }).finally(() => setBusy(false));
     return true;
   };
 
-  const tableOf = hit && hit.kind !== 'unknown' ? (hit.kind === 'table' ? hit.tableId : hit.r.assigned_table_id) : null;
+  const tableOf = hit && hit.kind !== 'unknown' && hit.kind !== 'failed' ? (hit.kind === 'table' ? hit.tableId : hit.r.assigned_table_id) : null;
 
   return (
     <div className="vs-ovl vs-scan" role="dialog" aria-label={s.t('vip.server.scan.title')}>
@@ -141,7 +155,9 @@ export function ScanOverlay() {
       {!hit && <p className="px-6 pt-3 text-center text-[13px]" style={{ color: 'var(--vs-t2)' }}><QrCode className="mr-1 inline h-4 w-4" />{s.t('vip.server.scan.hint')}</p>}
       {hit && (
         <div className="vs-scanok">
-          {hit.kind === 'unknown' ? (
+          {hit.kind === 'failed' ? (
+            <><b className="text-[18px]">{s.t('vip.server.scan.failed')}</b><p className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{s.t('vip.server.scan.failedSub')}</p></>
+          ) : hit.kind === 'unknown' ? (
             <><b className="text-[18px]">{s.t('vip.server.scan.unknown')}</b><p className="text-[13px]" style={{ color: 'var(--vs-t2)' }}>{s.t('vip.server.scan.unknownSub')}</p></>
           ) : hit.kind === 'table' ? (
             <><div className="k">{s.t('vip.server.scan.tableQr')}</div><b className="text-[22px]">{s.tx('vip.server.scan.table', { table: s.tableLabel(hit.tableId) })}</b>
