@@ -117,6 +117,18 @@ describe('classifyFailure', () => {
 });
 
 describe('GestureOutbox', () => {
+  it('un geste mis derrière la file, en ligne, prévient les abonnés quand il part (relecture, code de table)', async () => {
+    let online = false;
+    const box = new GestureOutbox({ storage: new MemStorage(), key: 'k', isOnline: () => online, send: async () => ({ ok: true }) });
+    await box.run(gesture('a'));
+    online = true;
+    const reports: unknown[] = [];
+    box.onFlush((r) => reports.push(r));
+    const r = await box.run(gesture('b'));
+    expect(r.status).toBe('queued');
+    await box.flush();
+    expect(reports).toEqual([{ sent: 2, rejected: 0, stillPending: 0 }]);
+  });
   it('un refus de la base ne bloque pas la file : il est retiré et le geste suivant part', async () => {
     let online = false;
     const sent: string[] = [];

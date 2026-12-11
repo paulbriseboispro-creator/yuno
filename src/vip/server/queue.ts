@@ -188,6 +188,14 @@ export class GestureOutbox {
     return this.state;
   }
 
+  private readonly flushListeners = new Set<(r: FlushReport) => void>();
+
+  /** Chaque vidage qui a envoyé ou refusé quelque chose, quel qu'en soit le déclencheur (retour réseau, geste mis derrière la file). */
+  onFlush(fn: (r: FlushReport) => void): () => void {
+    this.flushListeners.add(fn);
+    return () => { this.flushListeners.delete(fn); };
+  }
+
   subscribe(fn: (s: QueueState) => void): () => void {
     this.listeners.add(fn);
     return () => { this.listeners.delete(fn); };
@@ -247,7 +255,9 @@ export class GestureOutbox {
           rejected++;
         }
       }
-      return { sent, rejected, stillPending: this.state.pending.length };
+      const report = { sent, rejected, stillPending: this.state.pending.length };
+      if (sent > 0 || rejected > 0) for (const l of this.flushListeners) l(report);
+      return report;
     })().finally(() => { this.flushing = null; });
     return this.flushing;
   }

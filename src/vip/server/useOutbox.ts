@@ -44,11 +44,13 @@ export function useOutbox(userId: string | null, onFlushed?: (r: FlushReport) =>
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const online = useOnline();
 
+  // Tout vidage (y compris celui lancé par un geste mis derrière la file) relit la soirée.
+  useEffect(() => (box && onFlushed ? box.onFlush(onFlushed) : undefined), [box, onFlushed]);
+
   const flush = useCallback(async () => {
     if (!box || box.snapshot.pending.length === 0) return;
-    const r = await box.flush();
-    if (r.sent > 0 || r.rejected > 0) onFlushed?.(r);
-  }, [box, onFlushed]);
+    await box.flush();
+  }, [box]);
 
   useEffect(() => { if (online) void flush(); }, [online, flush]);
   useEffect(() => {
