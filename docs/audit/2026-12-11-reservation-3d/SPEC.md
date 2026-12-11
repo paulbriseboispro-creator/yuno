@@ -61,11 +61,12 @@ section **Tables VIP** change, et elle devient très courte :
 
 ### 2.1 bis Étape 1 du plein écran : « Vous serez combien ? » (écran `c1g`)
 
-- Toujours la première étape. Feuille en bas : « Réserver une table / Vous serez combien ? », gros compteur − 6 +
-  (style `VipGuestCounter`), raccourcis 2 · 4 · 6 · 8 · 10, bouton « Voir les 5 tables pour 6 ».
+- Toujours la première étape, et **le plan garde tout l'écran** : une seule barre compacte en bas (≈ 110 px). En
+  haut de la barre, « Vous serez combien ? » en petit à gauche et, à droite, « 5 tables libres pour 6 » (vert, ou
+  rouge « Aucune table libre pour 12 »). Dessous, sur une ligne : le compteur en pilule « − 6 pers. + » et le bouton
+  rouge « Voir les tables ». Pas de raccourcis de nombres.
 - **Le plan réagit en direct** : à chaque changement du nombre, seules les tables libres assez grandes restent
-  allumées, les autres s'éteignent presque (10 %). Aucune table assez grande : bouton grisé « Aucune table libre pour
-  12 » et une ligne « Les plus grandes tables accueillent 10 personnes ».
+  allumées, les autres s'éteignent presque (10 %). Aucune table assez grande : « Voir les tables » est grisé.
 - Valider : les tables qui conviennent s'illuminent d'un éclat (1,3 s), la feuille devient « Tables pour vous » (une
   carte par catégorie : prix, « 2 tables pour 8 », estompée s'il n'y en a aucune), et on suit le modèle de Madrid.
 - La pastille « 8 pers. » de la barre du haut rouvre la question ; le nombre part au paiement (`guests=`).
