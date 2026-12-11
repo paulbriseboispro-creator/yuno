@@ -2,7 +2,7 @@
  * Feuilles courtes : l'addition (« Réglé, libérer »), prévoir un moment, le menu « + » (sur place), les couleurs du plan,
  * et derrière l'avatar : la soirée, l'équipe, mes tables, sons et vibrations, fin de service.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight, Check, ChevronRight, Info, LogOut, Receipt, ScanLine, Search, Users, Wine,
@@ -75,7 +75,15 @@ export function MomentSheet() {
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [reqId] = useState(() => newRequestId());
+  // Un identifiant NEUF à chaque ouverture de la feuille (la feuille reste montée) : stable tant qu'elle est ouverte,
+  // donc un rejeu du même geste ne crée pas de second moment, mais le moment suivant de la soirée s'écrit bien.
+  const [reqId, setReqId] = useState(() => newRequestId());
+  const openSheet = s.sheet?.kind === 'moment' ? s.sheet : null;
+  useEffect(() => {
+    if (!openSheet) return;
+    setReqId(newRequestId());
+    setKinds(['cake']); setWhen(0); setLabel(''); setErr(null);
+  }, [openSheet]);
   const slots = useMemo(() => {
     const now = Date.now();
     const next = new Date(now); next.setMinutes(next.getMinutes() < 30 ? 30 : 60, 0, 0);
