@@ -98,6 +98,14 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    - les autres tables libres de la même catégorie en pastilles (« Table 1 · Table 2 ») : passer de l'une à l'autre
      sans vol (fondu) ;
    - bouton rouge « Réserver la table 3 » ; icône de partage.
+   **Changer de table sans quitter la vue assise** (club qui laisse choisir sa table, une vue par table) : deux flèches
+   rondes, à gauche et à droite à mi-hauteur, passent à la table suivante ou précédente **de la zone choisie**
+   (Backstage : tables 1 à 4, tous prix confondus ; la carte suit le prix de la table). Ne défilent que les tables
+   libres et assez grandes pour le groupe, dans l'ordre de la salle, en boucle. Glisser la carte du bas fait la même
+   chose ; glisser la vue, non (il tourne la tête). Repère sous le nom : des points et « 2 sur 3 ». Transition :
+   fondu de 0,3 s qui glisse dans le sens de la flèche, même direction du regard ; un vol entre deux tables voisines
+   viendra plus tard (un rendu par paire). Pas de flèches quand la zone n'a qu'une table possible, ni pour un club
+   qui ne place pas (une vue par prix). Mesure : `vip_3d_table_switched`.
 4. **États d'une table** (`c5`, une seule règle : `clientTableAction` d'aujourd'hui, étendue) :
 
    | État | Sur le plan | Carte |
