@@ -531,20 +531,20 @@ function toScreen(v, key, n) {
   return [v.tx + (im.width * v.s) / 2 + dx * Math.cos(a) - dy * Math.sin(a), v.ty + (im.height * v.s) / 2 + dx * Math.sin(a) + dy * Math.cos(a)];
 }
 // Cadres des zones : trait fin, à peine teinté. Une zone à plusieurs prix prend le dégradé de ses couleurs.
+// Rectangles [x0, y0, x1, y1] en fraction de l'image : chaque cadre serre l'espace VIP (tables + banquettes), sans déborder.
 const FRAMES = {
-  top: [{ area: "backstage", cats: ["cabina", "pasillo"] }, { area: "alcova", cats: ["palco"] }, { area: "pista", cats: ["pista"] }],
-  zoom_bs: [{ area: "cabina", cats: ["cabina"] }, { area: "pasillo", cats: ["pasillo"] }],
+  top: [{ area: "backstage", cats: ["cabina", "pasillo"], rect: [0.695, 0.274, 0.795, 0.561] }, { area: "alcova", cats: ["palco"], rect: [0.802, 0.568, 0.895, 0.77] }, { area: "pista", cats: ["pista"], rect: [0.355, 0.495, 0.605, 0.556] }],
+  zoom_bs: [{ area: "cabina", cats: ["cabina"], rect: [0.48, 0.15, 0.68, 0.495] }, { area: "pasillo", cats: ["pasillo"], rect: [0.48, 0.535, 0.68, 0.875] }],
 };
 function drawZoneFrames(ctx, v, key, opt) {
   const r = SCENE[key].res;
   for (const f of FRAMES[key] || []) {
-    const pts = SCENE[key].areas[f.area].map((n) => [n[0] * r[0] * v.s + v.tx, n[1] * r[1] * v.s + v.ty]);
-    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const [x0, y0, x1, y1] = [f.rect[0] * r[0] * v.s + v.tx, f.rect[1] * r[1] * v.s + v.ty, f.rect[2] * r[0] * v.s + v.tx, f.rect[3] * r[1] * v.s + v.ty];
     const isFull = f.cats.every((c) => full(c)), on = opt.focus && (f.cats.includes(opt.focus) || f.area === opt.focusArea);
     let stroke;
     if (f.cats.length > 1) { stroke = ctx.createLinearGradient(x0, y0, x0, y1); f.cats.forEach((c, i) => stroke.addColorStop(i / (f.cats.length - 1), CATS[c].hex)); }
     else stroke = isFull ? "#5A5A5E" : CATS[f.cats[0]].hex;
-    const pad = 4, rad = 6;
+    const pad = 0, rad = 6;
     ctx.save(); ctx.beginPath(); ctx.roundRect(x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad, rad);
     ctx.globalAlpha = isFull ? 0.04 : on ? 0.12 : 0.05; ctx.fillStyle = f.cats.length > 1 ? CATS[f.cats[0]].hex : stroke; ctx.fill();
     ctx.globalAlpha = isFull ? 0.35 : on ? 0.95 : 0.55; ctx.strokeStyle = stroke; ctx.lineWidth = on ? 1.6 : 1.1; ctx.setLineDash(isFull ? [4, 4] : []); ctx.stroke();

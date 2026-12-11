@@ -80,7 +80,7 @@ Il pousse une entrée d'historique : le retour du téléphone, le geste de retou
 cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soirée, date · club), DA publique.
 
 1. **Vue de haut** (`c2`). Toute la salle. Chaque table brille à la couleur de sa catégorie. Étiquettes de zone avec
-   prix. Repères DJ, bar, entrée. **Chaque zone est cernée d'un cadre fin** (trait 1 px, fond à peine teinté) : couleur
+   prix. Repères DJ, bar, entrée. **Chaque zone est cernée d'un cadre fin** (trait 1 px, fond à peine teinté) qui serre les tables et leurs banquettes sans déborder (rectangle propre à chaque zone dans le paquet, `frame`) : couleur
    de sa catégorie, dégradé de ses couleurs quand elle a plusieurs prix (Backstage : or → bleu), pointillés gris quand
    elle est complète ; le cadre s'affirme quand la zone est choisie. Pas de cadre dans l'aperçu de la page.
    En bas, **une carte par ZONE** (pas par catégorie) : zone à un seul prix → « Palco · 300 € · 2 tables pour 6 », un
