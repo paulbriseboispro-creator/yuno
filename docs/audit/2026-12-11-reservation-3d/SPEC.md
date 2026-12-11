@@ -31,27 +31,37 @@ se charge quand le client ouvre l'expérience, puis au fil de ses appuis.
 
 ## 2. Parcours du client
 
-### 2.1 Page « Billets » — en tête des Tables VIP, le plan horizontal (écrans `c1`, `c1p`)
+### 2.1 Page « Billets » — la section Tables VIP devient une porte (écrans `c1`, `c1p`)
 
-Retour de Paul (11/12) : l'aperçu vit sur la **vraie page de sélection** (`/billets`, `TicketSelection`), avec son
-design tel qu'il est (en-tête flou, étapes, onglets Billets / Tables VIP, cartes d'offre `OfferCard`, guest list,
-puces de zone, formules). Rien de cette page ne change, sauf le haut de la section Tables VIP :
+Retours de Paul (11/12) : l'aperçu vit sur la **vraie page de sélection** (`/billets`, `TicketSelection`), dont le
+design ne change pas (en-tête flou, étapes, onglets Billets / Tables VIP, cartes de billets, guest list). Seule la
+section **Tables VIP** change, et elle devient très courte :
 
-- Sous le séparateur « Tables VIP », **une carte de la famille `OfferCard`** : en haut, le plan 3D **à l'horizontale**
-  (vue de haut tournée d'un quart de tour, cadre 3:2, la salle remplit la carte), lumières des tables à la couleur de
-  leur catégorie, tables prises éteintes, étiquettes de zone avec prix, pastille « Vue 3D », bouton « Entrer dans la
-  salle ». Dessous, comme une offre : titre « Choisir ma table », pastille « 5 libres », une phrase, « 4 catégories ·
-  dès 300 € » à gauche, bouton rouge « Entrer » à droite.
-- Les puces de zone existantes allument la catégorie choisie sur le plan ; les cartes de formule restent dessous et
-  réservables comme aujourd'hui (formule d'abord, table au paiement).
+- Le **plan à l'horizontale** (vue de haut tournée d'un quart de tour, cadre 3:2, toute la salle dans le cadre),
+  lumières des tables à la couleur de leur catégorie, tables prises éteintes, étiquettes de zone avec prix, pastille
+  « Vue 3D ».
+- Dessous, **un seul bouton** rouge plein largeur « Réserver une table · dès 300 € ». Plus de puces de zone, plus de
+  cartes de formule, plus de texte : tout se passe en plein écran.
+- Le plan et le bouton font la même chose : ils ouvrent le plein écran sur l'étape « Vous serez combien ? ».
 - Seules la vue de haut et son masque se chargent avec la page (≈ 110 Ko), en paresseux.
-- **Le pivot** : appuyer sur le plan ou sur « Entrer » lance une animation de 1,05 s. Le plan quitte la carte, se
-  soulève (légère perspective, lueur rouge dessous), tourne d'un quart de tour et s'agrandit jusqu'au plein écran,
-  pendant que le fond noircit ; puis la barre du haut et les cartes de zone glissent en place. Même courbe de vitesse
-  que les vols de Blender (départ doux, milieu rapide, longue arrivée). Retour : le chemin inverse, le plan se recouche
-  dans la carte. « Réduire les animations » : simple fondu. Le plan est dessiné sur un canvas, la rotation est un
-  calcul de la vue (pas une image tournée par CSS) : les étiquettes restent droites pendant tout le mouvement.
-- La page de la soirée (`EventDetails`) ne change pas ; son bouton mène toujours à `/billets` (D2).
+- **Le pivot** (1,05 s) : le plan quitte la carte, se soulève (légère perspective, lueur rouge dessous), tourne d'un
+  quart de tour et s'agrandit jusqu'au plein écran pendant que le fond noircit ; puis la barre du haut et la feuille du
+  bas glissent en place. Courbe de vitesse des vols de Blender. Retour : le chemin inverse, le plan se recouche dans la
+  carte. « Réduire les animations » : simple fondu. Le plan est dessiné sur un canvas, la rotation est un calcul de la
+  vue : les étiquettes restent droites pendant tout le mouvement.
+- La page de la soirée (`EventDetails`) ne change pas ; son bouton mène toujours à `/billets`.
+
+### 2.1 bis Étape 1 du plein écran : « Vous serez combien ? » (écran `c1g`)
+
+- Toujours la première étape. Feuille en bas : « Réserver une table / Vous serez combien ? », gros compteur − 6 +
+  (style `VipGuestCounter`), raccourcis 2 · 4 · 6 · 8 · 10, bouton « Voir les 5 tables pour 6 ».
+- **Le plan réagit en direct** : à chaque changement du nombre, seules les tables libres assez grandes restent
+  allumées, les autres s'éteignent presque (10 %). Aucune table assez grande : bouton grisé « Aucune table libre pour
+  12 » et une ligne « Les plus grandes tables accueillent 10 personnes ».
+- Valider : les tables qui conviennent s'illuminent d'un éclat (1,3 s), la feuille devient « Tables pour vous » (une
+  carte par catégorie : prix, « 2 tables pour 8 », estompée s'il n'y en a aucune), et on suit le modèle de Madrid.
+- La pastille « 8 pers. » de la barre du haut rouvre la question ; le nombre part au paiement (`guests=`).
+- Règle de capacité : celle d'aujourd'hui (`clientTableAction`, places + personnes en supplément).
 
 ### 2.2 L'expérience plein écran (écrans `c2` à `c5`)
 
@@ -81,11 +91,10 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    | Prise (réservée, en cours d'achat) | éteinte, contour sombre, croix | « Déjà réservée », autres tables libres proposées, pas de vue assise par défaut (« Voir quand même » ouvre la vue) |
    | Bloquée par le club | éteinte, hachures | « Pas disponible ce soir », sans vue |
    | Catégorie complète | toutes ses tables éteintes | « Complet », liste d'attente si la soirée l'a |
-   | Trop petite pour le groupe | lumière à 40 % | « Jusqu'à 6 personnes : vous êtes 8 » + tables assez grandes proposées |
+   | Trop petite pour le groupe | presque éteinte (10 %) | « Jusqu'à 6 personnes : vous êtes 8 » + tables assez grandes proposées |
    | Club qui place lui-même (`vip_placement_enabled = false`) | lumières par zone, pas de table choisissable | Carte de la ZONE : « Le club vous place dans cette zone » + « Réserver en Backstage · Cabina » |
 
-5. **Taille du groupe** : une pastille « Groupe » dans la barre du haut, vide par défaut. Si le client la règle, les
-   tables trop petites passent à 40 % et le nombre part au paiement. Sinon le paiement le demande, comme aujourd'hui.
+5. **Taille du groupe** : demandée d'abord (2.1 bis), modifiable par la pastille de la barre du haut.
 6. **Lien d'une table** : le partage envoie `…/events/<club>/<soirée>?table=3`. Ouvrir ce lien ouvre la page de la
    soirée puis le calque, assis à la table 3. Table prise entre-temps : vue de haut + message « La table 3 est déjà
    prise ». Club sans 3D : la page Billets, section Tables VIP.
@@ -100,6 +109,8 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
   d'aujourd'hui (`ClientVipPlanPicker`) avec « Changer », qui rouvre le calque. Le plan 2D plus bas disparaît.
 - Si la table n'est plus libre à l'arrivée : bandeau « La table 3 vient d'être prise » et l'expérience s'ouvre sur la
   vue de haut. Le prix et le serveur restent juges : `create-table-checkout` revérifie tout comme aujourd'hui.
+- **Plusieurs formules dans une catégorie** (mode avancé de « Tables et tarifs ») : la carte de la table les propose
+  en pastilles avant « Réserver » ; une seule formule = rien à choisir.
 - **Aucun changement du chemin d'argent** : même formule, même acompte, même `requestedTableId`, même code promo, même
   carte de bouteilles. Seul le choix de la table arrive pré-rempli.
 

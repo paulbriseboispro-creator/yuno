@@ -124,6 +124,25 @@ body.bare{background:#0A0A0A}
 .pimg .lbl{padding:3px 6px}.pimg .lbl b{font-size:10px}.pimg .lbl small{font-size:8.5px}.pimg .mk{font-size:8px;padding:3px 6px}
 .freeb{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.025em;color:#4ade80;background:rgba(74,222,128,.1);padding:2px 7px;border-radius:2px}
 .hid{visibility:hidden}
+.vipbtn{display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;padding:0 18px;border-radius:4px;background:#E8192C;color:#fff;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.vipbtn .pz{font-weight:500;opacity:.85;letter-spacing:.04em}
+.vipbtn:active{transform:scale(.98)}
+/* étape « Vous serez combien ? » */
+.gstep{padding:18px 16px 16px;border-radius:4px;background:rgba(12,12,14,.86);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.gstep .k{font:500 10px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:#9A9A9A;text-align:center}
+.gstep h3{font-family:'Space Grotesk';font-weight:700;font-size:22px;text-transform:uppercase;text-align:center;margin-top:4px}
+.grow{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:14px}
+.grow button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);font-size:22px}
+.grow button.p{background:rgba(232,25,44,.85);border:0}
+.gnum{width:84px;text-align:center}
+.gnum b{display:block;font-family:'Space Grotesk';font-weight:700;font-size:52px;letter-spacing:-.04em;line-height:1}
+.gnum small{display:block;font:500 9px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:#5A5A5E;margin-top:5px}
+.gq{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.gq button{min-width:42px;height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font:600 12px 'JetBrains Mono';color:#9A9A9A}
+.gq button.on{background:#fff;color:#0a0a0c;border-color:#fff}
+.gstep .btn-red{margin-top:14px;height:50px;font-size:14px}
+.gstep .btn-red[disabled]{background:rgba(255,255,255,.1);color:#9A9A9A}
+.gstep .hint{text-align:center;font-size:12px;color:#9A9A9A;margin-top:8px}
 /* paiement (TableCheckout + CheckoutStepHeader + VipGuestCounter + CheckoutSummaryBar) */
 .ckh{position:sticky;top:0;z-index:40;background:rgba(10,10,10,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07);padding-top:44px}
 .ckh .r{height:56px;display:flex;align-items:center;gap:12px;padding:0 16px}
@@ -492,7 +511,7 @@ function drawPlanRaw(ctx, v, key, opt = {}) {
   for (const tid of Object.keys(tabs)) {
     const c = catOf(tid), st = tstate(tid);
     if (key === "zoom_bs" && CATS[c].sector !== "backstage") continue;
-    let a = st === "free" ? 0.85 : st === "small" ? 0.32 : 0.14;
+    let a = st === "free" ? 0.85 * (1 + 0.7 * (opt.flash || 0)) : st === "small" ? 0.1 : 0.14;
     if (opt.focus && st === "free") a = opt.focus === c ? (opt.still ? 1 : 0.7 + 0.45 * breath) : 0.3;
     const sp = sprite(key, tid, CATS[c].hex); ctx.globalAlpha = Math.min(1, a);
     ctx.drawImage(sp.c, (sp.cx - sp.R) * v.s + v.tx, (sp.cy - sp.R) * v.s + v.ty, sp.R * 2 * v.s, sp.R * 2 * v.s);
@@ -564,7 +583,8 @@ const SCREENS = [
   ["Client (page publique)", null],
   ["c1", "Page Billets", "Plan horizontal en tête des Tables VIP"],
   ["c1p", "Le pivot (figé à mi-course)", "Le plan se soulève et tourne"],
-  ["c2", "Calque · vue de haut", "Après le pivot : plein écran"],
+  ["c1g", "Vous serez combien ?", "1re étape du plein écran"],
+  ["c2", "Calque · vue de haut", "Tables pour 8 allumées"],
   ["c3", "Calque · vue rapprochée", "Backstage : deux prix côte à côte"],
   ["c4", "Calque · vue assise", "Table 3, regard au doigt, carte"],
   ["c5", "Calque · états", "Table prise, groupe trop grand"],
@@ -611,7 +631,6 @@ const plain = (n) => String(n); // la page Billets écrit « 1000 € » (pas de
 let ZSEL = "cabina";
 // Page « Billets » (/billets) : la vraie page, avec le plan HORIZONTAL en tête de la section Tables VIP.
 function billetsHTML() {
-  const freeAll = Object.keys(CATS).reduce((n, c) => n + freeOf(c).length, 0);
   const packs = [ZSEL].map((c) => { const C = CATS[c];
     return `<div class="ocard"><div class="in"><h3>${C.name}</h3><div style="margin-top:8px;display:flex;flex-direction:column;gap:4px"><p class="tx" style="margin:0">jusqu'à ${C.cap} pers.</p><p class="amb">Min. ${plain(C.min)} €</p><p class="tx" style="margin:0"><span style="color:rgba(255,255,255,.75);font-weight:500">Acompte ${plain(C.dep)} €</span> · ${plain(C.min - C.dep)} € au club</p></div>
       <div class="ft"><span class="pr">${plain(C.min)} €</span><button class="bsm" data-pack="${c}">Réserver</button></div></div></div>`; }).join("");
@@ -626,13 +645,9 @@ function billetsHTML() {
       <div class="glc"><div><div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px">Guest list</b><span class="tg">Gratuit</span></div><p>Entrée gratuite avant 01:00</p></div><span class="z">0 €</span></div>
       <div id="tables" class="divd"><i></i><span>${USERS}Tables VIP</span><i></i></div>
       <div class="ocard" id="plancard">
-        <div class="pimg" id="pv" role="button" tabindex="0" aria-label="Entrer dans la salle et choisir ma table"><canvas id="pvc"></canvas><div id="pvl"></div><span class="tag">Vue 3D</span><span class="ent">Entrer dans la salle <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></span></div>
-        <div class="in"><div style="display:flex;align-items:center;gap:8px"><h3>Choisir ma table</h3><span class="freeb">${freeAll} libres</span></div><p class="tx">Promenez-vous dans la salle, asseyez-vous à une table, réservez-la.</p>
-          <div class="ft"><span class="tx" style="margin:0">4 catégories · dès 300 €</span><button class="bsm" id="choose">Entrer</button></div></div>
+        <div class="pimg" id="pv" role="button" tabindex="0" aria-label="Réserver une table : ouvrir la salle"><canvas id="pvc"></canvas><div id="pvl"></div><span class="tag">Vue 3D</span></div>
       </div>
-      <div class="zch">${["cabina", "pasillo", "palco", "pista"].map((c) => { const C = CATS[c], on = ZSEL === c;
-        return `<button data-z="${c}" class="${full(c) ? "off" : ""}" style="${on ? `background:${C.hex}2e;border-color:${C.hex}8c;color:${C.hex}` : ""}"><i style="background:${C.hex}"></i>${C.name}${full(c) ? " · Complet" : ""}</button>`; }).join("")}</div>
-      ${packs}
+      <button class="vipbtn" id="choose"><span>Réserver une table</span><span class="pz">dès 300 €</span></button>
       <div style="height:150px"></div>
     </div>
   </div>`;
@@ -677,9 +692,10 @@ function renderClient(view) {
   baseP.then(async () => {
     await new Promise((r) => setTimeout(r, 60));
     if (CUR === "c1p") X.open(null, null, { pivot: true, freeze: +(Q.get("pivot") || 0.5) });
-    if (CUR === "c2") X.open(null, null, { pivot: true });
-    if (CUR === "c3") { await X.open(); await X.zoom(true); }
-    if (CUR === "c4") { await X.open(); await X.zoom(true); await X.seat("3", true); }
+    if (CUR === "c1g") X.open(null, null, { pivot: true });
+    if (CUR === "c2") { GROUP = 8; X.open(null, null, { pivot: true }); }
+    if (CUR === "c3") { GROUP = 6; await X.open(); await X.zoom(true); }
+    if (CUR === "c4") { GROUP = 6; await X.open(); await X.zoom(true); await X.seat("3", true); }
     if (CUR === "c5") { GROUP = 8; await X.open(); X.peek("2"); }
     if (CUR === "c7") X.open("2d");
   });
@@ -687,12 +703,12 @@ function renderClient(view) {
   function showBillets() {
     $("#page").innerHTML = billetsHTML();
     const paint = () => { const cv = $("#pvc"); if (!cv) return; const v = paintLand(cv, ZSEL); const L = $("#pvl"); L.innerHTML = labelsHTML("top"); L.querySelectorAll(".tn").forEach((e) => e.remove()); placeLabels(L, "top", v); };
-    baseP.then(() => { paint(); if (["c1p", "c2"].includes(CUR) || Q.get("scroll") === "tables") $("#ps").scrollTop = $("#tables").offsetTop - 96; });
-    const enter = () => X.open(null, ZSEL, { pivot: true });
+    baseP.then(() => { paint(); if (["c1p", "c1g", "c2"].includes(CUR) || Q.get("scroll") === "tables") $("#ps").scrollTop = $("#tables").offsetTop - 96; });
+    const enter = () => X.open(null, null, { pivot: true });
     $("#pv").onclick = enter; $("#choose").onclick = enter;
     $("#tabV").onclick = () => $("#ps").scrollTo({ top: $("#tables").offsetTop - 96, behavior: "smooth" });
     $("#tabT").onclick = () => $("#ps").scrollTo({ top: 0, behavior: "smooth" });
-    $("#page").querySelectorAll(".zch button").forEach((b) => (b.onclick = () => { if (full(b.dataset.z)) return; ZSEL = b.dataset.z; const y = $("#ps").scrollTop; showBillets(); $("#ps").scrollTop = y; }));
+    if (0) $("#page").querySelectorAll(".zch button").forEach((b) => (b.onclick = () => { if (full(b.dataset.z)) return; ZSEL = b.dataset.z; const y = $("#ps").scrollTop; showBillets(); $("#ps").scrollTop = y; }));
     $("#page").querySelectorAll("[data-pack]").forEach((b) => (b.onclick = () => toast("Parcours d'aujourd'hui : formule d'abord, table au paiement")));
   }
   function showCheckout(tid) {
@@ -710,9 +726,10 @@ function renderClient(view) {
 function toast(t) { const e = $("#toast"); if (!e) return; e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2000); }
 function clientNote() {
   const N = {
-    c1: `<h3>Page Billets (la vraie)</h3><ul><li>Reprise de <b>TicketSelection</b> : en-tête flou, étapes, onglets Billets / Tables VIP, cartes d'offre, guest list, puces de zone, formules.</li><li>Nouveau : en tête des <b>Tables VIP</b>, le plan <b>horizontal</b> (vue de haut tournée d'un quart de tour), dans une carte de la même famille que les offres.</li><li>Les puces de zone allument la catégorie sur le plan. La formule reste réservable comme aujourd'hui.</li><li><b>Appuyez sur le plan</b> : il se soulève, pivote et passe en plein écran.</li></ul>`,
+    c1: `<h3>Page Billets (la vraie)</h3><ul><li>Reprise de <b>TicketSelection</b> : en-tête flou, étapes, onglets Billets / Tables VIP, cartes de billets, guest list.</li><li>Section <b>Tables VIP</b> : le plan à l'horizontale et <b>un seul bouton</b> « Réserver une table ». Plus de puces de zone ni de cartes de formule sur la page : tout se passe en plein écran.</li><li>Le plan et le bouton font la même chose : le plan pivote et passe en plein écran, sur la question « Vous serez combien ? ».</li></ul>`,
+    c1g: `<h3>Vous serez combien ?</h3><ul><li>1re étape, toujours. Le plan réagit en direct : quand le nombre change, seules les tables assez grandes et libres restent allumées.</li><li>Raccourcis 2 · 4 · 6 · 8 · 10, ou − / +.</li><li>« Voir les 5 tables pour 6 » : les tables qui conviennent s'illuminent d'un éclat, puis on suit le modèle de Madrid (zone → table → vue assise).</li><li>Le nombre reste modifiable dans la barre du haut et part au paiement.</li></ul>`,
     c1p: `<h3>Le pivot</h3><ul><li>1,05 s : le plan quitte la carte, se soulève (légère perspective et lueur rouge), tourne d'un quart de tour et s'agrandit jusqu'au plein écran ; le fond noircit en même temps.</li><li>Puis la barre du haut et les cartes des zones glissent en place.</li><li>Retour : le chemin inverse, le plan se recouche dans la carte.</li><li>« Réduire les animations » : simple fondu.</li><li>Image figée à mi-course pour la capture (<code>&pivot=0.5</code>).</li></ul>`,
-    c2: `<h3>Calque plein écran · vue de haut</h3><ul><li>Un calque sur la page, pas le plein écran du navigateur (Instagram le refuse). Le retour du téléphone ferme l'étape.</li><li>Lumière = catégorie ; éteinte + croix = prise ; hachures = bloquée (table 6).</li><li>Appuyez sur Backstage (vol puis vue rapprochée), sur une table du Palco, ou sur une carte en bas. « Liste » = la même chose sans image (accessibilité).</li><li>« Groupe » : facultatif, éteint à demi les tables trop petites (D11).</li></ul>`,
+    c2: `<h3>Calque plein écran · vue de haut</h3><ul><li>Un calque sur la page, pas le plein écran du navigateur (Instagram le refuse). Le retour du téléphone ferme l'étape.</li><li>Lumière = catégorie ; éteinte + croix = prise ; hachures = bloquée (table 6).</li><li>Appuyez sur Backstage (vol puis vue rapprochée), sur une table du Palco, ou sur une carte en bas. « Liste » = la même chose sans image (accessibilité).</li><li>Ici, groupe de 8 : le Palco (6 places) reste éteint. La pastille « 8 pers. » rouvre la question.</li></ul>`,
     c3: `<h3>Vue rapprochée</h3><ul><li>Une zone où deux prix se côtoient : Cabina (or) et Pasillo (bleu).</li><li>Le paquet 3D ne connaît aucun prix : couleurs et prix viennent de la base, en direct.</li><li>Appuyez sur la table 1, 3 ou 4.</li></ul>`,
     c4: `<h3>Vue assise</h3><ul><li>Glissez pour regarder, pincez (ou molette) pour zoomer. Repères DJ / Bar qui suivent le regard.</li><li>Carte : catégorie, table, places, minimum, acompte, par personne, autres tables libres de la catégorie, partage.</li><li>« Réserver la table 3 » ouvre le paiement avec table et formule déjà choisies.</li><li>Maquette : la vue de la Cabina sert aux tables 1-2, celle du Pasillo aux 3-4, celle de la table 5 au Palco.</li></ul>`,
     c5: `<h3>États</h3><ul><li>Groupe réglé à 8 : le Palco (6 places) passe à demi-lumière.</li><li>Table 2 prise : pas de bouton de réservation, « Voir quand même » (D12) et les tables libres à côté.</li><li>Essayez la table 6 (bloquée) ou la Pista (complète).</li></ul>`,
@@ -725,13 +742,13 @@ function clientNote() {
 /* ─── Le calque : vue de haut → rapprochée → assise ─── */
 function makeExperience() {
   const ov = $("#ov"), stage = $("#stage"), plan = $("#plan"), ctx = plan.getContext("2d"), fly = $("#fly");
-  let W = 0, H = 0, DPR = 1, mode = "top", view = null, focus = null, curT = null, alive = true, anim = null;
+  let flashT = 0, W = 0, H = 0, DPR = 1, mode = "top", view = null, focus = null, curT = null, alive = true, anim = null;
   const BAR = 96, SHEET = () => $("#sheet").offsetHeight;
   function resize() { const r = stage.getBoundingClientRect(); W = r.width; H = r.height; DPR = Math.min(devicePixelRatio || 1, 2); plan.width = W * DPR; plan.height = H * DPR; if (mode !== "seat" && SCENE && view) view = fit(view.img); pano.resize(); }
   function fit(key) { const im = IMG[key], bot = H - SHEET() + 26, s = Math.min(W / im.width, (bot - BAR) / im.height); return { s, tx: (W - im.width * s) / 2, ty: BAR + (bot - BAR - im.height * s) / 2, img: key }; }
   function loop() {
     if (!alive) return;
-    if (ov.classList.contains("on") && view && (mode === "top" || mode === "zoom" || mode === "peek")) {
+    if (ov.classList.contains("on") && view && (mode === "top" || mode === "zoom" || mode === "peek" || mode === "group")) {
       if (anim) {
         let k = Math.min(1, (performance.now() - anim.t0) / anim.ms); if (anim.freeze != null) k = anim.freeze;
         const e = anim.pivot ? easePivot(k) : 1 - Math.pow(1 - k, 3);
@@ -745,7 +762,8 @@ function makeExperience() {
         if (k >= 1 && anim.freeze == null) { const d = anim.done; anim = null; plan.style.transform = plan.style.filter = ""; if (d) d(); }
       }
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
-      drawPlan(ctx, view, view.img, { focus }); placeLabels($("#labels"), view.img, view);
+      const flash = Math.max(0, 1 - (performance.now() - flashT) / 1300);
+      drawPlan(ctx, view, view.img, { focus, flash: flash * flash }); placeLabels($("#labels"), view.img, view);
     }
     if (mode === "seat") pano.draw();
     requestAnimationFrame(loop);
@@ -767,11 +785,30 @@ function makeExperience() {
   addEventListener("resize", resize);
 
   // ── fiches en bas ──
+  // Étape 1 du plein écran : « Vous serez combien ? ». Le plan réagit en direct : seules les tables assez grandes restent allumées.
+  function groupStep() {
+    mode = "group"; if (!GROUP) GROUP = 6; const confirmed = false;
+    const fits = () => Object.keys(CATS).reduce((n, c) => n + freeOf(c).length, 0);
+    const draw = () => {
+      const n = fits();
+      $("#sheet").innerHTML = `<div class="gstep"><div class="k">Réserver une table</div><h3>Vous serez combien ?</h3>
+        <div class="grow"><button id="gsm" aria-label="Une personne de moins">−</button><div class="gnum"><b>${GROUP}</b><small>personne${GROUP > 1 ? "s" : ""}</small></div><button class="p" id="gsp" aria-label="Une personne de plus">+</button></div>
+        <div class="gq">${[2, 4, 6, 8, 10].map((q) => `<button data-q="${q}" class="${GROUP === q ? "on" : ""}">${q}</button>`).join("")}</div>
+        <button class="btn-red" id="gsgo" ${n ? "" : "disabled"}>${n ? `Voir les ${n} table${n > 1 ? "s" : ""} pour ${GROUP}` : "Aucune table libre pour " + GROUP}</button>
+        ${n ? "" : `<p class="hint">Les plus grandes tables accueillent 10 personnes.</p>`}</div>`;
+      $("#gsm").onclick = () => { GROUP = Math.max(1, GROUP - 1); draw(); };
+      $("#gsp").onclick = () => { GROUP = Math.min(20, GROUP + 1); draw(); };
+      $("#sheet").querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { GROUP = +b.dataset.q; draw(); }));
+      $("#gsgo").onclick = () => { if (!fits()) return; mode = "top"; syncGroup(); cardsTop(); flashT = performance.now(); };
+      $("#grpl").textContent = GROUP + " pers.";
+    };
+    draw();
+  }
   function cardsTop() {
-    $("#sheet").innerHTML = `<div class="sk"><span>${mode === "zoom" ? "Backstage · 2 prix" : "Choisissez une zone"}</span><span>${GROUP ? GROUP + " pers." : ""}</span></div><div class="cards">${
+    $("#sheet").innerHTML = `<div class="sk"><span>${mode === "zoom" ? "Backstage · 2 prix" : "Tables pour vous"}</span><span>${GROUP ? GROUP + " pers." : ""}</span></div><div class="cards">${
       (mode === "zoom" ? ["cabina", "pasillo"] : ["cabina", "pasillo", "palco", "pista"]).map((c) => { const C = CATS[c], f = freeOf(c).length;
         if (full(c)) return `<button class="zc full" data-c="${c}" style="--c:${C.rgb}"><span class="zk"><i></i>${C.name}</span><b>Complet</b><small>Liste d'attente</small></button>`;
-        return `<button class="zc ${focus === c ? "on" : ""}" data-c="${c}" style="--c:${C.rgb}"><span class="zk"><i></i>${C.sector === "backstage" && mode !== "zoom" ? "Backstage · " : ""}${C.name}</span><b>${eur(C.min)}</b><small>${f} table${f > 1 ? "s" : ""} libre${f > 1 ? "s" : ""} · ${C.cap} pers.</small></button>`; }).join("")}</div>`;
+        return `<button class="zc ${focus === c ? "on" : ""}" data-c="${c}" style="--c:${C.rgb};${f ? "" : "opacity:.45"}"><span class="zk"><i></i>${C.sector === "backstage" && mode !== "zoom" ? "Backstage · " : ""}${C.name}</span><b>${eur(C.min)}</b><small>${f ? `${f} table${f > 1 ? "s" : ""} pour ${GROUP || C.cap}` : `Jusqu'à ${C.cap} pers.`}</small></button>`; }).join("")}</div>`;
     $("#sheet").querySelectorAll(".zc").forEach((b) => (b.onclick = () => pickCat(b.dataset.c)));
   }
   function pickCat(c) {
@@ -850,7 +887,8 @@ function makeExperience() {
     const from = opt.pivot && !NOFLY ? cardView() : null;
     ov.classList.add("on"); ov.classList.remove("seat"); resize();
     if (kind === "2d") return open2d();
-    syncGroup(); mode = "top"; focus = cat || null; $("#labels").innerHTML = labelsHTML("top"); cardsTop();
+    focus = cat || null; $("#labels").innerHTML = labelsHTML("top");
+    if (GROUP) { mode = "top"; syncGroup(); cardsTop(); flashT = performance.now() + 1050; } else groupStep();
     const to = { ...fit("top"), a: 0 };
     zoomP();
     if (from) {  // le plan de la page se soulève, pivote d'un quart de tour et s'agrandit jusqu'au plein écran
@@ -898,10 +936,11 @@ function makeExperience() {
   $("#back").onclick = () => {
     if (mode === "seat" || mode === "peek") { ov.classList.remove("seat"); const z = CATS[catOf(curT)].sector === "backstage" && IMG.zoom_bs; mode = z ? "zoom" : "top"; view = fit(z ? "zoom_bs" : "top"); $("#labels").innerHTML = labelsHTML(view.img); cardsTop(); return; }
     if (mode === "zoom") { mode = "top"; focus = null; view = fit("top"); $("#labels").innerHTML = labelsHTML("top"); cardsTop(); return; }
+    if (mode === "group") { mode = "top"; }
     close();
   };
   // groupe
-  $("#grpb").onclick = () => $("#grp").classList.toggle("on");
+  $("#grpb").onclick = () => { if (mode === "top" || mode === "zoom" || mode === "group") { if (mode === "zoom") { view = fit("top"); $("#labels").innerHTML = labelsHTML("top"); } groupStep(); } };
   $("#grp").onclick = (e) => { const b = e.target.closest("[data-d]"); if (b) { GROUP = Math.max(1, Math.min(20, (GROUP || 8) + +b.dataset.d)); } else if (e.target.id === "grpx") { GROUP = 0; } else return; syncGroup(); };
   function syncGroup() { $("#grpn").textContent = GROUP || 8; $("#grpl").textContent = GROUP ? GROUP + " pers." : "Groupe"; $("#grpb").classList.toggle("on", !!GROUP); if (mode === "top" || mode === "zoom") cardsTop(); if (mode === "peek" || mode === "seat") tableCard(curT); }
   // liste accessible
