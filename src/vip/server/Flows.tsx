@@ -230,17 +230,29 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
   const items = cart.map((l) => ({ menu_item_id: l.id, quantity: l.qty }));
   const table = s.tableLabel(r?.assigned_table_id);
 
-  /** « Enregistrer » : l'écran de relecture avec le client EST le résumé ; le bouton confirme. */
-  const save = async () => {
+  /** « Enregistrer » : après la relecture avec le client, un résumé à double validation (règle de Paul). */
+  const save = () => {
     if (!r || busy) return;
-    setBusy(true); setErr(null);
-    try {
-      const res = await s.act({ fn: 'vip_take_order', requestId, args: { p_reservation_id: r.id, p_items: items, p_note: null }, label: s.tx('vip.server.done.taken', { table }) });
-      s.setFlow(null);
-      if (res.status === 'done') s.done(s.tx('vip.server.done.taken', { table }), s.t('vip.server.done.takenSub'));
-    } catch (e) {
-      setErr(s.t(e instanceof VipRpcError ? e.i18nKey : 'vip.err.generic'));
-    } finally { setBusy(false); }
+    setErr(null);
+    const eff = afterOrder(r, total);
+    s.ask({
+      title: s.tx('vip.server.confirm.take.title', { table }),
+      summary: [
+        { label: s.t('vip.server.sum.table'), value: `${table} · ${s.name(r)}` },
+        { label: s.t('vip.server.sum.what'), value: cart.map((l) => `${l.qty}× ${l.name}`).join(', ') },
+        { label: s.t('vip.server.sum.total'), value: a.eur(total), tone: 'strong' },
+      ],
+      changes: [s.t('vip.server.change.toDeliver'), ...(eff.hasMinimum ? [a.afterLine(eff)] : [])],
+      confirmLabel: s.t('vip.server.act.saveOrder'),
+      onConfirm: async () => {
+        setBusy(true);
+        try {
+          const res = await s.act({ fn: 'vip_take_order', requestId, args: { p_reservation_id: r.id, p_items: items, p_note: null }, label: s.tx('vip.server.done.taken', { table }) });
+          s.setFlow(null);
+          if (res.status === 'done') s.done(s.tx('vip.server.done.taken', { table }), s.t('vip.server.done.takenSub'));
+        } finally { setBusy(false); }
+      },
+    });
   };
 
   /** Servie tout de suite (« Déjà livrée », Encaisser) : entre au compte → double validation. */

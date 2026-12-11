@@ -353,11 +353,24 @@ export function useTodoActions() {
     });
   }, [s, t, tx]);
 
-  const newCode = useCallback(async (r: VipReservation) => {
-    try {
-      const res = await s.act<{ code?: string }>({ fn: 'vip_regenerate_table_code', args: { p_reservation_id: r.id }, label: tx('vip.server.done.newCode', { table: s.tableLabel(r.assigned_table_id) }) });
-      if (res.status === 'done') s.done(tx('vip.server.done.newCode', { table: s.tableLabel(r.assigned_table_id) }), res.result?.code ? tx('vip.server.done.code', { code: res.result.code }) : undefined);
-    } catch (e) { s.info(t(e instanceof VipRpcError ? e.i18nKey : 'vip.err.generic')); }
+  /** Nouveau code : il sort tous les téléphones de la table, donc double validation avec résumé (règle de Paul). */
+  const newCode = useCallback((r: VipReservation) => {
+    const table = s.tableLabel(r.assigned_table_id);
+    const current = s.tonight?.sessions.find((x) => x.reservation_id === r.id)?.code ?? null;
+    const requestId = newRequestId();
+    s.ask({
+      title: tx('vip.server.confirm.newCode.title', { table }),
+      summary: [
+        { label: t('vip.server.sum.client'), value: `${s.name(r)} · ${table}` },
+        ...(current ? [{ label: t('vip.server.sum.currentCode'), value: current }] : []),
+      ],
+      changes: [t('vip.server.change.oldCodeDead'), t('vip.server.change.phonesOut')],
+      confirmLabel: t('vip.server.act.newCode'),
+      onConfirm: async () => {
+        const res = await s.act<{ code?: string }>({ fn: 'vip_regenerate_table_code', requestId, args: { p_reservation_id: r.id }, label: tx('vip.server.done.newCode', { table }) });
+        if (res.status === 'done') s.done(tx('vip.server.done.newCode', { table }), res.result?.code ? tx('vip.server.done.code', { code: res.result.code }) : undefined);
+      },
+    });
   }, [s, t, tx]);
 
   /** Choix D3 obligatoire quand la table est liée à une autre formule. */
