@@ -89,7 +89,7 @@ export function TonightActionHost({ action, money, onClose }: { action: TonightA
         { label: k('due'), value: eur(Math.max(0, due)), tone: 'strong' as const }] : [])];
       changes = [k('finish.c1'), k('finish.c2')];
       if (a.openOrders > 0) {
-        changes.push(fill(k('finish.open'), { n: a.openOrders }));
+        changes.push(fill(k(a.openOrders === 1 ? 'finish.openOne' : 'finish.open'), { n: a.openOrders }));
         extra = <label className="flex items-start gap-2 text-[13px]" style={{ color: 'var(--acc-fbbf24)' }}>
           <input type="checkbox" checked={force} onChange={(e) => setForce(e.target.checked)} className="mt-1" />{k('finish.force')}</label>;
         disabled = !force;

@@ -22,7 +22,7 @@ export function AdvancedPacks({ category }: { category: VipCategory }) {
     <div className="rounded-[12px]" style={{ background: 'rgb(var(--ink)/0.03)', border: '1px solid rgb(var(--ink)/0.07)' }}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left">
         <span className="text-[13px] font-medium" style={{ color: 'rgb(var(--ink)/0.8)' }}>
-          {t('vip.rates.adv.title').replace('{n}', String(others.length))}
+          {t(others.length === 1 ? 'vip.rates.adv.titleOne' : 'vip.rates.adv.title').replace('{n}', String(others.length))}
         </span>
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} style={{ color: 'rgb(var(--ink)/0.5)' }} />
       </button>

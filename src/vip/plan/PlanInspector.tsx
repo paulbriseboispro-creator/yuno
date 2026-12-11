@@ -165,7 +165,7 @@ function TableInspector(p: PlanInspectorProps & { table: PlanTable; close: React
       {held.length > 0 && (
         <div className="mt-3 rounded-[12px] px-3 py-2.5 text-[12.5px]" style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.35)', color: INK(0.85) }}>
           {t('vip.plan.insp.heldBy', { name: held[0].guestName ?? '—', event: held[0].eventTitle ?? '', date: held[0].eventStart ? p.formatDate(held[0].eventStart) : '' })}
-          {held.length > 1 && ` ${t('vip.plan.insp.heldMore', { n: held.length - 1 })}`}
+          {held.length > 1 && ` ${t(held.length === 2 ? 'vip.plan.insp.heldMoreOne' : 'vip.plan.insp.heldMore', { n: held.length - 1 })}`}
         </div>
       )}
 

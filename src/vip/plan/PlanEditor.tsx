@@ -369,12 +369,12 @@ export function PlanEditor(p: PlanEditorProps) {
     { label: t('vip.plan.save.tables'), value: `${base.doc.plan.tables.length} → ${doc.plan.tables.length}`, tone: 'strong' as const },
   ];
   const saveChanges = [
-    ...(diff.added.length ? [t('vip.plan.save.added', { n: diff.added.length, list: diff.added.slice(0, 12).join(', ') })] : []),
-    ...(diff.removed.length ? [t('vip.plan.save.removed', { n: diff.removed.length, list: diff.removed.slice(0, 12).join(', ') })] : []),
+    ...(diff.added.length ? [t(diff.added.length === 1 ? 'vip.plan.save.addedOne' : 'vip.plan.save.added', { n: diff.added.length, list: diff.added.slice(0, 12).join(', ') })] : []),
+    ...(diff.removed.length ? [t(diff.removed.length === 1 ? 'vip.plan.save.removedOne' : 'vip.plan.save.removed', { n: diff.removed.length, list: diff.removed.slice(0, 12).join(', ') })] : []),
     ...diff.renumbered.slice(0, 6).map((r) => t('vip.plan.save.renumbered', { from: r.from, to: r.to })),
-    ...(diff.renumbered.length > 6 ? [t('vip.plan.save.renumberedMore', { n: diff.renumbered.length - 6 })] : []),
+    ...(diff.renumbered.length > 6 ? [t(diff.renumbered.length === 7 ? 'vip.plan.save.renumberedMoreOne' : 'vip.plan.save.renumberedMore', { n: diff.renumbered.length - 6 })] : []),
     ...diff.recategorized.slice(0, 6).map((r) => t('vip.plan.save.recategorized', { n: r.number, cat: r.to ?? '—' })),
-    ...(diff.recategorized.length > 6 ? [t('vip.plan.save.recategorizedMore', { n: diff.recategorized.length - 6 })] : []),
+    ...(diff.recategorized.length > 6 ? [t(diff.recategorized.length === 7 ? 'vip.plan.save.recategorizedMoreOne' : 'vip.plan.save.recategorizedMore', { n: diff.recategorized.length - 6 })] : []),
     // Une table réservée qui change de catégorie : la réservation garde la formule achetée (son prix, son acompte),
     // la table affiche la nouvelle. On le dit avant d'enregistrer, nom et soirée à l'appui.
     ...diff.recategorized.filter((r) => held.has(r.id)).flatMap((r) => (held.get(r.id) ?? []).map((h) =>
@@ -460,7 +460,7 @@ export function PlanEditor(p: PlanEditorProps) {
               <b>{t('vip.plan.check.title')}</b>
               {issues.map((i) => (
                 <div key={i.code} className="flex flex-wrap items-center gap-2">
-                  <span>{t(`vip.plan.check.${i.code}`, { n: i.numbers.join(', '), count: i.tableIds.length })}</span>
+                  <span>{t(i.code === 'empty_number' && i.tableIds.length === 1 ? 'vip.plan.check.empty_numberOne' : `vip.plan.check.${i.code}`, { n: i.numbers.join(', '), count: i.tableIds.length })}</span>
                   {i.tableIds.length > 0 && <button type="button" className="text-[12.5px] font-semibold underline" onClick={() => { const refs = i.tableIds.map((id) => ({ kind: 'table' as const, id })); setSelection(refs); canvas.current?.focus(refs); }}>{t('vip.plan.check.show')}</button>}
                   {i.code === 'duplicate_number' && <button type="button" className="text-[12.5px] font-semibold underline" onClick={() => { setSelection(i.tableIds.map((id) => ({ kind: 'table' as const, id }))); }}>{t('vip.plan.check.renumber')}</button>}
                 </div>

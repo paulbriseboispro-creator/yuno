@@ -142,7 +142,8 @@ const dict: Record<string, Triple> = {
   'vip.tonight.fk.moved': ['Moved', 'Déplacé', 'Movido'],
   'vip.tonight.fk.unplaced': ['Table removed', 'Table retirée', 'Mesa retirada'],
   'vip.tonight.fk.installed': ['Seated', 'Installé', 'Sentado'],
-  'vip.tonight.fk.preorders': ['{n} pre-order(s) to deliver', '{n} précommande(s) à livrer', '{n} pedido(s) anticipado(s) por entregar'],
+  'vip.tonight.fk.preorders': ['{n} pre-orders to deliver', '{n} précommandes à livrer', '{n} pedidos anticipados por entregar'],
+  'vip.tonight.fk.preordersOne': ['{n} pre-order to deliver', '{n} précommande à livrer', '{n} pedido anticipado por entregar'],
   'vip.tonight.fk.arrived': ['Marked as arrived', 'Marqué arrivé', 'Marcado como llegado'],
   'vip.tonight.fk.no_show': ['No-show', 'Absent', 'No vino'],
   'vip.tonight.fk.finished': ['Finished, table freed', 'Terminé, table libérée', 'Terminado, mesa liberada'],
@@ -213,7 +214,8 @@ const dict: Record<string, Triple> = {
   'vip.tonight.act.finish.confirm': ['Settled, free the table', 'Réglé, libérer', 'Pagado, liberar'],
   'vip.tonight.act.finish.c1': ['The table code stops working.', 'Le code de table ne fonctionne plus.', 'El código de mesa deja de funcionar.'],
   'vip.tonight.act.finish.c2': ['The table is free again on the plan.', 'La table redevient libre sur le plan.', 'La mesa vuelve a quedar libre en el plano.'],
-  'vip.tonight.act.finish.open': ['{n} order(s) still open at this table.', '{n} commande(s) encore ouverte(s) à cette table.', '{n} pedido(s) aún abierto(s) en esta mesa.'],
+  'vip.tonight.act.finish.open': ['{n} orders still open at this table.', '{n} commandes encore ouvertes à cette table.', '{n} pedidos aún abiertos en esta mesa.'],
+  'vip.tonight.act.finish.openOne': ['{n} order still open at this table.', '{n} commande encore ouverte à cette table.', '{n} pedido aún abierto en esta mesa.'],
   'vip.tonight.act.finish.force': ['Free it anyway, the open orders are closed.', 'Libérer quand même, les commandes ouvertes sont closes.', 'Liberar igualmente, los pedidos abiertos se cierran.'],
 };
 

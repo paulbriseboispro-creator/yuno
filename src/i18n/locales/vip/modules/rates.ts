@@ -100,7 +100,8 @@ const dict: Record<string, Triple> = {
   ],
 
   // ── Mode avancé ──
-  'vip.rates.adv.title': ['{n} other formula(s) in this category', '{n} autre(s) formule(s) dans cette catégorie', '{n} fórmula(s) más en esta categoría'],
+  'vip.rates.adv.title': ['{n} other formulas in this category', '{n} autres formules dans cette catégorie', '{n} fórmulas más en esta categoría'],
+  'vip.rates.adv.titleOne': ['{n} other formula in this category', '{n} autre formule dans cette catégorie', '{n} fórmula más en esta categoría'],
   'vip.rates.adv.lead': [
     'Your account sells several formulas in this category. They stay on sale exactly as they are; you can edit them here.',
     'Ton compte vend plusieurs formules dans cette catégorie. Elles restent en vente telles quelles ; tu peux les modifier ici.',

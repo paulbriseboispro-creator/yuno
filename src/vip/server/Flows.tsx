@@ -273,7 +273,7 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
 
   if (step === 2 && r) return (
     <FlowShell kicker={kicker} step={2} steps={3} title={s.t('vip.server.order.what')} onBack={initialReservation ? undefined : () => setStep(1)} onClose={close}
-      footer={<button type="button" className="vs-btn red" disabled={!count} onClick={() => setStep(3)}>{s.t(mode === 'cash' ? 'vip.server.cash.review' : 'vip.server.order.review')} <span className="sub vs-n">· {s.tx('vip.server.order.items', { n: count })} · {a.eur(total)}</span></button>}>
+      footer={<button type="button" className="vs-btn red" disabled={!count} onClick={() => setStep(3)}>{s.t(mode === 'cash' ? 'vip.server.cash.review' : 'vip.server.order.review')} <span className="sub vs-n">· {s.tx(count <= 1 ? 'vip.server.order.itemsOne' : 'vip.server.order.items', { n: count })} · {a.eur(total)}</span></button>}>
       <div className="flex items-center gap-2.5">
         <TableChip label={table} state="seated" />
         <b className="text-[15px]">{s.name(r)}</b><span className="vs-n text-[13px]" style={{ color: 'var(--vs-t3)' }}>{a.accountShort(r)}</span>

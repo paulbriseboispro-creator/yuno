@@ -23,7 +23,7 @@ function lineOf(a: VipActivity, data: VipTonight, t: (k: string) => string, eur:
   const total = (a.detail as { total?: number }).total;
   if (data.money_visible && typeof total === 'number' && (a.kind === 'order_delivered' || a.kind === 'order_accepted')) bits.push(eur(total));
   const preorders = (a.detail as { preorders?: number }).preorders;
-  if (a.kind === 'installed' && preorders) bits.push(fill(t('vip.tonight.fk.preorders'), { n: preorders }));
+  if (a.kind === 'installed' && preorders) bits.push(fill(t(preorders === 1 ? 'vip.tonight.fk.preordersOne' : 'vip.tonight.fk.preorders'), { n: preorders }));
   return bits.join(' · ');
 }
 

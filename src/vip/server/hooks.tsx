@@ -87,7 +87,7 @@ export function useTodoActions() {
       ],
       changes: [
         t('vip.server.change.codeCreated'),
-        ...(preorders.length ? [tx('vip.server.change.preorders', { n: preorders.length })] : []),
+        ...(preorders.length ? [tx(preorders.length === 1 ? 'vip.server.change.preordersOne' : 'vip.server.change.preorders', { n: preorders.length })] : []),
         ...(r.assigned_table_id && r.assigned_table_id !== tableId ? [tx('vip.server.change.freed', { table: s.tableLabel(r.assigned_table_id) })] : []),
       ],
       confirmLabel: tx(guestKey('vip.server.act.installAt', r.guest_count), { table: label }),
@@ -325,7 +325,7 @@ export function useTodoActions() {
         { label: t('vip.server.sum.client'), value: `${s.name(r)} · ${table}` },
         ...(a.consumed !== null ? [{ label: t('vip.server.bill.consumed'), value: eur(a.consumed) }] : []),
         ...(a.due !== null ? [{ label: t('vip.server.bill.due'), value: eur(a.due), tone: 'strong' as const }] : [{ label: t('vip.server.bill.gross'), value: eur(a.gross), tone: 'strong' as const }]),
-        ...(open.length ? [{ label: t('vip.server.sum.openOrders'), value: tx('vip.server.sum.openOrdersN', { n: open.length }), tone: 'warn' as const }] : []),
+        ...(open.length ? [{ label: t('vip.server.sum.openOrders'), value: tx(open.length === 1 ? 'vip.server.sum.openOrdersNOne' : 'vip.server.sum.openOrdersN', { n: open.length }), tone: 'warn' as const }] : []),
       ],
       changes: [tx('vip.server.change.finished', { table }), t('vip.server.change.codeDies'), ...(open.length ? [t('vip.server.change.openStay')] : [])],
       confirmLabel: tx(open.length ? 'vip.server.act.finishForce' : 'vip.server.act.finish', { table }),
