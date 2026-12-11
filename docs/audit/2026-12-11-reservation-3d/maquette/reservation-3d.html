@@ -541,7 +541,7 @@ function previewView(W, H, zoom = 1.15) { const im = IMG.top, s = (W / im.width)
 const LAND = -Math.PI / 2;
 function landView(W, H) {
   // la salle (sans les marges noires du rendu) remplit la carte : centre de la salle au centre de la carte
-  const im = IMG.top, s = Math.min(W / (0.9 * im.height), H / (0.8 * im.width)), P = [0.55 * im.width, 0.535 * im.height];
+  const im = IMG.top, s = Math.min(W / im.height, H / im.width) * 1.02, P = [0.5 * im.width, 0.5 * im.height];
   const dx = (P[0] - im.width / 2) * s, dy = (P[1] - im.height / 2) * s, a = LAND;
   const cx = W / 2 - (dx * Math.cos(a) - dy * Math.sin(a)), cy = H / 2 - (dx * Math.sin(a) + dy * Math.cos(a));
   return { s, tx: cx - (im.width * s) / 2, ty: cy - (im.height * s) / 2, a, img: "top" };
