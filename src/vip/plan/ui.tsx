@@ -100,7 +100,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
       className="relative h-[22px] w-[38px] shrink-0 rounded-full transition-colors" style={{ background: on ? RED : INK(0.18) }}>
-      <span className="absolute top-[3px] h-4 w-4 rounded-full bg-white transition-all" style={{ left: on ? 19 : 3 }} />
+      <span className="absolute top-[3px] h-4 w-4 rounded-full transition-all" style={{ left: on ? 19 : 3, background: '#fff' }} />
     </button>
   );
 }
