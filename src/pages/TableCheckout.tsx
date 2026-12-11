@@ -1291,7 +1291,7 @@ export default function TableCheckout() {
                         selectedTableId={selectedTableId}
                         onSelectTable={setSelectedTableId}
                         onSkip={handleSkipPlacement}
-                        primaryZoneId={zoneId || undefined}
+                        primaryZoneId={activeZoneId || undefined}
                         packId={pack.id}
                         packNames={packNames}
                         zoneNames={zoneNames}
