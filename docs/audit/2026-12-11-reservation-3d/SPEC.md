@@ -114,8 +114,8 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    fiche en perspective dans la vue : illisible sur téléphone, elle bougerait avec le regard et cacherait la salle.
    Toucher l'étiquette remplace la carte du bas par une **comparaison** : pastille de l'écart + ce qui change (upsell :
    l'atout de la catégorie, « Au bord de la scène, face au DJ » ; downsell : « 200 € de moins, toujours assez grande
-   pour vous »), deux colonnes « Votre table » → l'autre (minimum, places, par personne pour le groupe, acompte), puis
-   « Garder la table 3 » et « Voir la table 1 » (blanc, jamais le rouge de la réservation). « Voir » passe à sa vue
+   pour vous »), deux colonnes « Votre table » → l'autre (minimum, places, acompte : rien de plus), puis
+   « Garder la table 3 » et « Voir la table 1 », de même taille (blanc, jamais le rouge de la réservation). « Voir » passe à sa vue
    assise par un fondu ; de là, ses propres étiquettes proposent le chemin inverse. Les flèches se cachent pendant la
    comparaison. Données du paquet : `seat_views[].tags = [{ table, u, v }]` (position de chaque autre table dans le
    panorama), l'atout d'une catégorie est un texte du club (`perk`, facultatif). Mesures : `vip_3d_upsell_viewed`,

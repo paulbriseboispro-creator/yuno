@@ -326,7 +326,7 @@ body.bare{background:#0A0A0A}
 .cc dl{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;margin-top:9px;font-size:11.5px}
 .cc dt{color:#9A9A9A}.cc dd{text-align:right;font-family:'JetBrains Mono';font-weight:600;white-space:nowrap}
 .ov.cmpon .snav{display:none!important}
-.cbtns{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:12px}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .cbtns .ghostbtn{margin:0}
 .whitebtn{height:46px;border-radius:999px;background:#fff;color:#0a0a0c;font:700 13px Inter}
 .pm i{width:1px;height:28px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.12))}
@@ -1012,7 +1012,7 @@ function makeExperience() {
     capture(up ? "vip_3d_upsell_viewed" : "vip_3d_downsell_viewed", t);
     $("#pmarks").querySelectorAll(".tg").forEach((el) => el.classList.toggle("sel", el.dataset.t === String(t)));
     const col = (tid, C, lab) => `<div class="cc" style="--c:${C.rgb}"><small>${lab}</small><b>Table ${tid}</b><span class="k2"><i></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</span>
-      <dl><dt>Minimum</dt><dd>${eur(C.min)}</dd><dt>Places</dt><dd>${C.cap}</dd><dt>Par pers.</dt><dd>${eur(Math.ceil(C.min / Math.max(GROUP || C.cap, 1)))}</dd><dt>Acompte</dt><dd>${eur(C.dep)}</dd></dl></div>`;
+      <dl><dt>Minimum</dt><dd>${eur(C.min)}</dd><dt>Places</dt><dd>${C.cap}</dd><dt>Acompte</dt><dd>${eur(C.dep)}</dd></dl></div>`;
     ov.classList.add("cmpon");
     $("#sheet").innerHTML = `<div class="card cmp"><div class="ch"><span class="pill ${up ? "up" : "down"}">${up ? "+" : "−"}${eur(Math.abs(d))}</span><span class="why">${up ? PERK[catOf(t)] : `${eur(Math.abs(d))} de moins, ${B.cap >= (GROUP || 0) ? "toujours assez grande pour vous" : ""}`}</span><button class="x" id="cmpx" aria-label="Fermer">×</button></div>
       <div class="cols">${col(a, A, "Votre table")}<span class="vs">→</span>${col(t, B, up ? "Plus près du DJ" : "Moins cher")}</div>
