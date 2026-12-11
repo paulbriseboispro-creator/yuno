@@ -10,7 +10,7 @@
  *
  * Ce fichier est pur (aucun React, aucun réseau) : la logique est testée avec un faux envoi et un faux stockage.
  */
-import { parseVipError } from '../lib/rpc';
+import { parseVipError, vipFailureIsRetryable } from '../lib/rpc';
 import type { VipOrderStatus, VipReservation } from '../lib/types';
 
 /** Ce que l'écran applique tout de suite, avant que la base ait répondu. */
@@ -51,24 +51,38 @@ export const EMPTY_QUEUE: QueueState = { pending: [], rejected: [] };
 
 /** Au-delà, un geste resté sur un téléphone éteint toute la nuit n'a plus de sens (le journal serveur garde 7 jours). */
 export const QUEUE_MAX_AGE_MS = 18 * 3600_000;
-/** Une erreur inconnue est retentée ; au bout de tant d'essais, elle devient un refus (jamais une boucle infinie). */
+/** Une VRAIE panne (5xx, 429…) est retentée ; au bout de tant d'essais, elle devient un refus (jamais une boucle infinie). */
 export const GENERIC_MAX_ATTEMPTS = 5;
 
 export type FailureKind = 'retry' | 'definitive';
 
+/** Ce qu'on sait d'un échec d'envoi : le message, le code déjà lu, le statut HTTP (null = aucune réponse). */
+export type FailureInput = string | null | undefined | { message?: string | null; code?: string | null; status?: number | null };
+
 /**
- * Réseau coupé ou réponse perdue = on garde et on réessaie. Une règle métier (déjà fait, table prise, pas les
- * droits…) = refus définitif : le renvoyer ne changerait rien. Une erreur inconnue est retentée quelques fois.
+ * Seule une vraie panne se réessaie : pas de réponse (réseau coupé, réponse perdue), délai, 408 / 425 / 429, 5xx. Toute
+ * réponse de la base avec une règle métier (déjà fait, table prise, catégorie complète, pas les droits…) est un REFUS
+ * définitif : le renvoyer ne changerait rien, la file continue derrière lui. Une panne qui dure (5xx) finit en refus
+ * au bout de GENERIC_MAX_ATTEMPTS ; une coupure réseau attend autant qu'il faut (âge maximal de la file).
  */
-export function classifyFailure(message: string | null | undefined, attempts: number): { kind: FailureKind; code: string } {
-  const { code } = parseVipError(message);
-  if (code === 'network') return { kind: 'retry', code };
-  if (code === 'generic') {
-    // Erreurs de passerelle / délai dépassé : passagères.
-    if (/timeout|timed out|504|503|502|fetch|aborted|abort/i.test(message ?? '')) return { kind: 'retry', code: 'network' };
-    return attempts + 1 >= GENERIC_MAX_ATTEMPTS ? { kind: 'definitive', code } : { kind: 'retry', code };
+export function classifyFailure(input: FailureInput, attempts: number): { kind: FailureKind; code: string } {
+  type F = { message?: string | null; code?: string | null; status?: number | null };
+  const f: F = typeof input === 'object' && input !== null ? (input as F) : { message: (input as string | null | undefined) ?? null };
+  const parsed = parseVipError(f.message);
+  const code = f.code && f.code !== 'generic' ? f.code : parsed.code;
+  if (vipFailureIsRetryable({ code, status: f.status ?? null, message: f.message ?? null })) {
+    // Aucune réponse (réseau, délai sans statut) : on attend le retour du réseau, sans plafond.
+    if (code === 'network' || !f.status) return { kind: 'retry', code: 'network' };
+    return attempts + 1 >= GENERIC_MAX_ATTEMPTS ? { kind: 'definitive', code: 'generic' } : { kind: 'retry', code: 'network' };
   }
-  return { kind: 'definitive', code };
+  // Refus de la base sans code connu : définitif, dit « refusé » (jamais « réessaie »).
+  return { kind: 'definitive', code: code === 'generic' ? 'refused' : code };
+}
+
+/** Lecture d'une erreur d'envoi (VipRpcError ou autre). */
+function failureOf(e: unknown): FailureInput {
+  const err = e as { message?: string; code?: string; status?: number | null } | null;
+  return { message: err?.message ?? String(e), code: err?.code ?? null, status: typeof err?.status === 'number' ? err.status : null };
 }
 
 export function enqueue(state: QueueState, g: PendingGesture): QueueState {
@@ -201,14 +215,12 @@ export class GestureOutbox {
       const result = await this.opts.send(gesture.fn, { ...gesture.args, p_request_id: gesture.requestId });
       return { status: 'done', result: result as T };
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
-      const code = (e as { code?: string })?.code;
-      const f = classifyFailure(code && code !== 'generic' ? code : message, 0);
+      const f = classifyFailure(failureOf(e), 0);
       if (f.kind === 'retry') {
         this.set(enqueue(this.state, gesture));
         return { status: 'queued' };
       }
-      throw new GestureRejected(f.code, message);
+      throw new GestureRejected(f.code, e instanceof Error ? e.message : String(e));
     }
   }
 
@@ -226,9 +238,7 @@ export class GestureOutbox {
           this.set(removePending(this.state, g.requestId));
           sent++;
         } catch (e) {
-          const message = e instanceof Error ? e.message : String(e);
-          const code = (e as { code?: string })?.code;
-          const f = classifyFailure(code && code !== 'generic' ? code : message, g.attempts);
+          const f = classifyFailure(failureOf(e), g.attempts);
           if (f.kind === 'retry') {
             this.set(bumpAttempt(this.state, g.requestId));
             break;

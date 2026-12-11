@@ -5,7 +5,7 @@
  * les gestes du socle (rejouables). Chaque fonction LÈVE une erreur lisible par <VipConfirm> (VipRpcError).
  */
 import { cancelTable, sendTableChangedEmail, setTablePlacement, saveReservationNote, type VipApiError } from '@/lib/vipTableApi';
-import { VipRpcError, vipGestures } from '../lib/rpc';
+import { parseVipError, VipRpcError, vipGestures } from '../lib/rpc';
 
 /** Erreur dont la clé de traduction est choisie ici (les anciennes clés `tblg.err.*` restent les bonnes pour leurs codes). */
 export class ResaError extends VipRpcError {
@@ -24,6 +24,9 @@ function fromApi(err: VipApiError | null): ResaError {
   const msg = (err?.message ?? '').toLowerCase();
   if (err?.code === 'YU007' || msg.includes('table_taken')) return new ResaError('vip.err.table_taken');
   if (err?.code === 'YU004' || msg.includes('placement_changed')) return new ResaError('vip.reservations.err.placementChanged');
+  // Même lecture que l'app du serveur : un message de la base connu a son texte VIP (catégorie complète, table bloquée…).
+  const parsed = parseVipError(err?.message);
+  if (parsed.code !== 'generic' && parsed.code !== 'network') return new ResaError(`vip.err.${parsed.code}`, err?.message);
   return new ResaError(err?.key ?? 'vip.err.generic', err?.message);
 }
 

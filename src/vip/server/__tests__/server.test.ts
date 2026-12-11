@@ -58,14 +58,85 @@ describe('classifyFailure', () => {
     expect(classifyFailure('table_taken', 0).kind).toBe('definitive');
     expect(classifyFailure('not_allowed', 0).kind).toBe('definitive');
   });
-  it('réessaie une erreur inconnue quelques fois puis la refuse', () => {
-    expect(classifyFailure('boom', 0).kind).toBe('retry');
-    expect(classifyFailure('boom', 4).kind).toBe('definitive');
+  it('réessaie seulement une vraie panne : pas de réponse, délai, 408 / 425 / 429, 5xx', () => {
     expect(classifyFailure('upstream 504 gateway', 9)).toEqual({ kind: 'retry', code: 'network' });
+    expect(classifyFailure({ message: 'Failed to fetch', status: null }, 30)).toEqual({ kind: 'retry', code: 'network' });
+    for (const status of [408, 425, 429, 500, 502, 503, 504]) {
+      expect(classifyFailure({ message: 'boom', status }, 0)).toEqual({ kind: 'retry', code: 'network' });
+    }
+    // Une panne qui dure finit en refus : jamais une file bloquée pour la nuit.
+    expect(classifyFailure({ message: 'boom', status: 500 }, 4)).toEqual({ kind: 'definitive', code: 'generic' });
+  });
+  it('toute réponse de la base est un refus définitif, avec son code traduit', () => {
+    // Messages relevés dans les RAISE EXCEPTION de la prod (12/12) : créations, placement, commandes, tables voisines.
+    const cases: [string, string][] = [
+      ['Cette table est déjà prise.', 'table_taken'],
+      ['Cette table vient d\u2019être réservée par quelqu\u2019un d\u2019autre. Choisis une autre table sur le plan.', 'table_taken'],
+      ["Cette table vient d'être réservée par quelqu'un d'autre. Choisis une autre table sur le plan.", 'table_taken'],
+      ["Cette table n'est pas disponible. Choisis une autre table sur le plan.", 'vip_table_blocked'],
+      ['La zone "VIP" est complète (6/6 tables).', 'vip_zone_full'],
+      ['guest_count_out_of_range', 'guest_count_out_of_range'],
+      ['guest_count_below_entered', 'guest_count_below_entered'],
+      ['guest_count_changed', 'guest_count_changed'],
+      ['forbidden', 'not_allowed'],
+      ['not authenticated', 'not_allowed'],
+      ['not_authenticated', 'not_allowed'],
+      ['pack_not_in_zone', 'vip_pack_invalid'],
+      ['pack_not_in_event', 'vip_pack_invalid'],
+      ['menu item unavailable: 1f2e', 'vip_menu_item_unavailable'],
+      ['vip_menu_item_unavailable', 'vip_menu_item_unavailable'],
+      ['reservation closed', 'reservation_not_active'],
+      ['reservation not found', 'reservation_not_found'],
+      ['order not found', 'order_not_found'],
+      ['empty order', 'vip_order_invalid'],
+      ['invalid_adjustment', 'vip_invalid_adjustment'],
+      ['invalid_adjustment_amount', 'vip_invalid_adjustment'],
+      ['already_seated', 'already_seated'],
+      ['placement_changed', 'placement_changed'],
+      ['zone not found', 'vip_zone_invalid'],
+      ['zone not in event', 'vip_zone_invalid'],
+      ['event not in venue', 'vip_zone_invalid'],
+      ['table_not_found', 'table_unknown'],
+      ['table_unknown', 'table_unknown'],
+      ['formula_change_requires_adjustment', 'formula_change_requires_adjustment'],
+      ['order_state:served', 'order_state'],
+      ['orders_open:2', 'orders_open'],
+      ['vip_walkin_invalid:guests', 'vip_walkin_invalid'],
+      ['permission denied for function vip_open_walkin', 'not_allowed'],
+    ];
+    for (const [message, code] of cases) {
+      expect(classifyFailure({ message, status: 400 }, 0), message).toEqual({ kind: 'definitive', code });
+      expect(classifyFailure(message, 0), message).toEqual({ kind: 'definitive', code });
+    }
+  });
+  it('un refus inconnu de la base est définitif et dit « refusé », jamais « réessaie »', () => {
+    expect(classifyFailure({ message: 'duplicate key value violates unique constraint', status: 409 }, 0)).toEqual({ kind: 'definitive', code: 'refused' });
+    expect(classifyFailure({ message: 'boom', status: 400 }, 0)).toEqual({ kind: 'definitive', code: 'refused' });
+    expect(classifyFailure('boom', 0)).toEqual({ kind: 'definitive', code: 'refused' });
   });
 });
 
 describe('GestureOutbox', () => {
+  it('un refus de la base ne bloque pas la file : il est retiré et le geste suivant part', async () => {
+    let online = false;
+    const sent: string[] = [];
+    const box = new GestureOutbox({
+      storage: new MemStorage(), key: 'k', isOnline: () => online,
+      send: async (_fn, args) => {
+        const id = String(args.p_order_id);
+        if (id === 'o-a') throw Object.assign(new Error('Cette table est déjà prise.'), { status: 400 });
+        sent.push(id);
+        return { ok: true };
+      },
+    });
+    await box.run(gesture('a'));
+    await box.run(gesture('b'));
+    online = true;
+    const report = await box.flush();
+    expect(report).toEqual({ sent: 1, rejected: 1, stillPending: 0 });
+    expect(sent).toEqual(['o-b']);
+    expect(box.snapshot.rejected[0]).toMatchObject({ requestId: 'a', code: 'table_taken' });
+  });
   it('hors réseau : garde le geste, puis l’envoie au retour avec le MÊME identifiant', async () => {
     let online = false;
     const sent: { fn: string; args: Record<string, unknown> }[] = [];

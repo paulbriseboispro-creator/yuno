@@ -6,7 +6,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { VipAddResult, VipBrief, VipCategory, VipCombineResult, VipEventHost, VipInstallResult, VipMoment, VipPaymentMethod, VipSaleResult, VipTableBalance } from './types';
 
-type RpcResult = { data: unknown; error: { message: string; code?: string } | null };
+type RpcResult = { data: unknown; error: { message: string; code?: string } | null; status?: number };
 type RpcBuilder = PromiseLike<RpcResult> & { setHeader?: (name: string, value: string) => RpcBuilder };
 type RpcFn = (fn: string, args?: Record<string, unknown>) => RpcBuilder;
 const rpcRaw = supabase.rpc.bind(supabase) as unknown as RpcFn;
@@ -26,12 +26,15 @@ export class VipRpcError extends Error {
   readonly code: string;
   readonly detail: string | null;
   readonly sqlState: string | null;
-  constructor(message: string, sqlState: string | null) {
+  /** Statut HTTP de la réponse (null = aucune réponse : réseau coupé, requête abandonnée). */
+  readonly status: number | null;
+  constructor(message: string, sqlState: string | null, status: number | null = null) {
     super(message);
     const parsed = parseVipError(message);
     this.code = parsed.code;
     this.detail = parsed.detail;
     this.sqlState = sqlState;
+    this.status = status;
   }
   /** Clé i18n du message à montrer. */
   get i18nKey(): string {
@@ -46,7 +49,29 @@ const KNOWN = new Set([
   'vip_rates_invalid', 'vip_category_not_found', 'vip_brief_invalid', 'order_not_found', 'request_not_found', 'request_id_required',
   'vip_saved_plan_not_found', 'vip_saved_plan_scope', 'vip_scope_required', 'vip_sections_invalid', 'vip_walkin_invalid',
   'vip_order_invalid', 'invalid_status', 'invalid_action', 'vip_minimum_invalid',
+  'guest_count_out_of_range', 'guest_count_below_entered', 'guest_count_changed', 'already_seated', 'placement_changed',
+  'vip_menu_item_unavailable', 'vip_table_blocked', 'vip_zone_full', 'vip_pack_invalid', 'vip_invalid_adjustment', 'vip_zone_invalid',
 ]);
+
+/**
+ * Messages de la base qui ne commencent pas par un code (textes en clair des anciennes fonctions de réservation,
+ * messages en anglais des commandes) → code stable. Relevés dans les RAISE EXCEPTION de la prod le 12/12.
+ */
+const MESSAGE_CODES: [RegExp, string][] = [
+  [/déjà prise|vient d.être réservée/i, 'table_taken'],
+  [/n.est pas disponible/i, 'vip_table_blocked'],
+  [/^la zone .* est complète/i, 'vip_zone_full'],
+  [/^(forbidden|not authenticated|not_authenticated)\b/i, 'not_allowed'],
+  [/^(pack_not_in_zone|pack_not_in_event)\b/i, 'vip_pack_invalid'],
+  [/^(invalid_adjustment|invalid_adjustment_amount)\b/i, 'vip_invalid_adjustment'],
+  [/menu item unavailable/i, 'vip_menu_item_unavailable'],
+  [/^reservation closed\b/i, 'reservation_not_active'],
+  [/^reservation not found\b/i, 'reservation_not_found'],
+  [/^order not found\b/i, 'order_not_found'],
+  [/^empty order\b/i, 'vip_order_invalid'],
+  [/^(zone not found|zone not in event|event not in venue)\b/i, 'vip_zone_invalid'],
+  [/^table_not_found\b/i, 'table_unknown'],
+];
 
 /** « orders_open:2 » → {code: orders_open, detail: 2} ; message inconnu → generic. Pur, testé. */
 export function parseVipError(message: string | null | undefined): { code: string; detail: string | null } {
@@ -55,6 +80,7 @@ export function parseVipError(message: string | null | undefined): { code: strin
   const [head, ...rest] = m.split(':');
   const code = head.trim();
   if (KNOWN.has(code)) return { code, detail: rest.length ? rest.join(':').trim() : null };
+  for (const [re, c] of MESSAGE_CODES) if (re.test(m)) return { code: c, detail: c === 'vip_zone_full' ? m : null };
   if (/^vip_category_invalid/.test(code)) return { code: 'vip_category_invalid', detail: rest.join(':') || null };
   if (code === 'vip_add_invalid') return { code: 'vip_add_invalid', detail: rest.join(':') || null };
   if (code === 'vip_moment_invalid' || code === 'vip_moment_state') return { code: 'vip_moment_invalid', detail: rest.join(':') || null };
@@ -62,9 +88,21 @@ export function parseVipError(message: string | null | undefined): { code: strin
   // « vip_plan_invalid:duplicate_number:12 » → code dédié, détail = le numéro en double.
   if (code === 'vip_plan_invalid' && rest[0] === 'duplicate_number') return { code: 'vip_plan_duplicate_number', detail: rest.slice(1).join(':') || null };
   if (code === 'vip_plan_invalid') return { code: 'vip_plan_invalid', detail: rest.join(':') || null };
-  if (/menu item unavailable/i.test(m)) return { code: 'vip_menu_item_unavailable', detail: null };
   if (/insufficient_privilege|permission denied/i.test(m)) return { code: 'not_allowed', detail: null };
   return { code: 'generic', detail: m || null };
+}
+
+/**
+ * Un échec à RÉESSAYER (vraie panne : pas de réponse, délai, 408 / 425 / 429, 5xx) ou un REFUS définitif (la base a
+ * répondu avec une règle métier : le renvoyer ne changerait rien). Pur, testé.
+ */
+export function vipFailureIsRetryable(f: { code?: string | null; status?: number | null; message?: string | null }): boolean {
+  const code = f.code && f.code !== 'generic' ? f.code : parseVipError(f.message).code;
+  if (code === 'network') return true;
+  const st = f.status ?? null;
+  if (st !== null && st > 0) return st === 408 || st === 425 || st === 429 || st >= 500;
+  // Sans statut : seule une panne de transport se réessaie.
+  return code === 'generic' && /timeout|timed out|aborted|abort|504|503|502|gateway/i.test(f.message ?? '');
 }
 
 /** Appelle une RPC VIP ; lève VipRpcError. */
@@ -77,7 +115,7 @@ export async function vipRpc<T>(fn: string, args: Record<string, unknown> = {}):
   } catch (e) {
     throw new VipRpcError(e instanceof Error ? e.message : 'network', null);
   }
-  if (res.error) throw new VipRpcError(res.error.message, res.error.code ?? null);
+  if (res.error) throw new VipRpcError(res.error.message, res.error.code ?? null, typeof res.status === 'number' ? res.status : null);
   return res.data as T;
 }
 
