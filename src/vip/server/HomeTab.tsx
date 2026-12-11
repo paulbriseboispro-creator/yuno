@@ -186,8 +186,10 @@ function LiveHome({ todo, now }: { todo: TodoItem[]; now: number }) {
   const stages = reservations.map((r) => reservationStage(r));
   const seated = stages.filter((x) => x === 'seated').length;
   const expected = stages.filter((x) => x === 'placed' || x === 'to_place').length;
-  const guestsIn = reservations.reduce((n, r) => n + (Number(r.guests_in) || 0), 0);
-  const guestsTotal = reservations.filter((r) => !['cancelled', 'no_show'].includes(reservationStage(r))).reduce((n, r) => n + (Number(r.guests_total) || 0), 0);
+  // Personnes entrées / attendues : la définition unique de la base (_vip_event_figures, celle de la Console : billet
+  // par personne scanné, sinon le groupe entier dès l'arrivée ou l'installation). Jamais « 0/0 » pour un ajout manuel.
+  const guestsIn = Number(t0.figures?.entered) || 0;
+  const guestsTotal = Number(t0.figures?.expected) || 0;
   const o = openOrders(t0.orders);
   const upcoming = reservations.filter((r) => reservationStage(r) === 'placed' || reservationStage(r) === 'to_place')
     .sort((a, b) => (a.arrival_deadline ?? '99').localeCompare(b.arrival_deadline ?? '99')).slice(0, 6);
