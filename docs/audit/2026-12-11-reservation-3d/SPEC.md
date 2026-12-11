@@ -31,23 +31,31 @@ se charge quand le client ouvre l'expérience, puis au fil de ses appuis.
 
 ## 2. Parcours du client
 
-### 2.1 Page de la soirée — section « Tables » (écran `c1`)
+### 2.1 Page « Billets » — en tête des Tables VIP, le plan horizontal (écrans `c1`, `c1p`)
 
-- Place : **après** les offres d'entrée (billets, guest list), jamais en haut de page. Titre de section à filet rouge
-  « Les tables » (DA publique, `section-label-ruled`).
-- Une carte « affiche » : la vue de haut recadrée (4:5), lumières des tables allumées à la couleur de leur catégorie,
-  tables prises éteintes avec une croix, étiquettes de zone avec leur prix (« Backstage · dès 800 € »). Pastille
-  discrète « Vue 3D » en coin (nom à trancher, D1).
-- Sous l'image, une ligne par catégorie (pastille de couleur, nom, « dès 1 000 € · jusqu'à 10 », tables libres :
-  « 2 libres » / « Complet »). Appuyer une ligne ouvre l'expérience sur cette zone.
-- Bouton plein largeur rouge « Choisir ma table » (nom à trancher, D1). Il ouvre l'expérience.
-- L'image se charge en paresseux (quand la section approche de l'écran). Avant : un aplat noir à la bonne proportion.
-- Sur `/billets` (onglet Tables de la page de réservation), la même carte remplace le plan 2D en lecture seule
-  d'aujourd'hui (`ClientFloorPlanPicker readOnly`), au-dessus des formules (D2).
+Retour de Paul (11/12) : l'aperçu vit sur la **vraie page de sélection** (`/billets`, `TicketSelection`), avec son
+design tel qu'il est (en-tête flou, étapes, onglets Billets / Tables VIP, cartes d'offre `OfferCard`, guest list,
+puces de zone, formules). Rien de cette page ne change, sauf le haut de la section Tables VIP :
+
+- Sous le séparateur « Tables VIP », **une carte de la famille `OfferCard`** : en haut, le plan 3D **à l'horizontale**
+  (vue de haut tournée d'un quart de tour, cadre 3:2, la salle remplit la carte), lumières des tables à la couleur de
+  leur catégorie, tables prises éteintes, étiquettes de zone avec prix, pastille « Vue 3D », bouton « Entrer dans la
+  salle ». Dessous, comme une offre : titre « Choisir ma table », pastille « 5 libres », une phrase, « 4 catégories ·
+  dès 300 € » à gauche, bouton rouge « Entrer » à droite.
+- Les puces de zone existantes allument la catégorie choisie sur le plan ; les cartes de formule restent dessous et
+  réservables comme aujourd'hui (formule d'abord, table au paiement).
+- Seules la vue de haut et son masque se chargent avec la page (≈ 110 Ko), en paresseux.
+- **Le pivot** : appuyer sur le plan ou sur « Entrer » lance une animation de 1,05 s. Le plan quitte la carte, se
+  soulève (légère perspective, lueur rouge dessous), tourne d'un quart de tour et s'agrandit jusqu'au plein écran,
+  pendant que le fond noircit ; puis la barre du haut et les cartes de zone glissent en place. Même courbe de vitesse
+  que les vols de Blender (départ doux, milieu rapide, longue arrivée). Retour : le chemin inverse, le plan se recouche
+  dans la carte. « Réduire les animations » : simple fondu. Le plan est dessiné sur un canvas, la rotation est un
+  calcul de la vue (pas une image tournée par CSS) : les étiquettes restent droites pendant tout le mouvement.
+- La page de la soirée (`EventDetails`) ne change pas ; son bouton mène toujours à `/billets` (D2).
 
 ### 2.2 L'expérience plein écran (écrans `c2` à `c5`)
 
-Un **calque** posé sur la page (pas l'API plein écran : le trafic vient du navigateur d'Instagram, qui la refuse).
+Un **calque** posé sur la page `/billets` (pas l'API plein écran : le trafic vient du navigateur d'Instagram, qui la refuse).
 Il pousse une entrée d'historique : le retour du téléphone, le geste de retour d'iOS ou le « < » ferment l'étape en
 cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soirée, date · club), DA publique.
 
@@ -86,9 +94,10 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
 
 ### 2.3 Paiement — étape « Votre table » (écran `c6`)
 
-- Avec `table=` valide (table libre, de la bonne formule, assez grande) : l'étape « Votre table » devient un
-  **récapitulatif** : vignette de la vue assise, « Table 3 · Cabina », « jusqu'à 10 », nombre de convives (réglable),
-  prix et acompte, bouton « Changer » qui rouvre l'expérience (sur la page de paiement, même calque).
+- Avec `table=` valide (table libre, de la bonne formule, assez grande) : l'étape 1 de `TableCheckout` garde son
+  design (en-tête « Votre table · Étape 1 sur 3 », nom de la zone, compteur de personnes `VipGuestCounter`, date,
+  bloc des prix, barre du bas) ; en tête s'ajoutent la vignette de la vue assise et la pastille « Table sélectionnée »
+  d'aujourd'hui (`ClientVipPlanPicker`) avec « Changer », qui rouvre le calque. Le plan 2D plus bas disparaît.
 - Si la table n'est plus libre à l'arrivée : bandeau « La table 3 vient d'être prise » et l'expérience s'ouvre sur la
   vue de haut. Le prix et le serveur restent juges : `create-table-checkout` revérifie tout comme aujourd'hui.
 - **Aucun changement du chemin d'argent** : même formule, même acompte, même `requestedTableId`, même code promo, même
@@ -333,7 +342,7 @@ dossier, l'ancien reste lisible 30 jours (pages ouvertes) puis est effacé par u
 | 0 | La refonte VIP en ligne : plan 2D v2 (ids de tables, numéros, catégories), `ClientVipPlanPicker` au paiement | Mise en prod de `claude/vip-integration-7ba7b3` |
 | 1 | Base : 2 tables, empreinte + écart (SQL + miroir TS testés), déclencheur, RPC club / admin / publique, seau `vip-3d` et policies, types de notification (`admin_vip_3d_request`, `vip_3d_live`, `vip_3d_outdated`), smoke annulé | 0 |
 | 2 | Lecteur : `src/vip/plan3d/*` (format, états, vue de haut, vue assise, vols, replis, liste accessible), banc local avec le paquet Casanova | 1 (format) |
-| 3 | Client : section « Les tables » de la page de la soirée et de `/billets`, calque, lien `?table=`, récapitulatif au paiement, mesure | 2 |
+| 3 | Client : carte du plan horizontal en tête des Tables VIP de `/billets`, pivot, calque, lien `?table=`, récapitulatif au paiement, mesure | 2 |
 | 4 | Console : onglets 2D / 3D, quatre états, demande, interrupteur, confirmation dans l'éditeur, plans enregistrés, avertissement organisateur | 1 |
 | 5 | Admin : Pros › Plans 3D, demande, export du plan 2D, dépôt et contrôle du paquet, aperçu, activation | 1, 2 |
 | 6 | Casanova en vrai : exporter le plan 2D Yuno du Casanova, refaire / caler la 3D Blender sur CE plan (la démo part du plan papier : les 9 tables doivent correspondre), export format v1, livraison par l'écran admin | 5 + travail Blender de Paul |
