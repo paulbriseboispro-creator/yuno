@@ -8,7 +8,7 @@ Rien n'est codé tant que Paul n'a pas validé ce document et la maquette.
 
 ## 0. En une phrase
 
-Un club dont Paul a fabriqué le plan 3D montre sa salle « en vrai » sur la page de la soirée ; le client s'y promène
+Un club dont Paul a fabriqué le plan 3D montre sa salle « en vrai » sur la page Billets (`/billets`) ; le client s'y promène
 (vue de haut → zone → assis à la table), choisit sa table et arrive au paiement avec la table et la formule déjà
 prises. Tout le reste de Yuno ne change pas : le club gère en 2D, l'argent suit le chemin d'aujourd'hui, et dès que la
 3D n'est pas sûre, le client retombe sur la 2D.
@@ -26,7 +26,7 @@ Ce n'est pas de la 3D temps réel. Ce sont des **images calculées à l'avance d
 | Vue assise par table (panorama partiel 200° × 105°) | Ce que le client voit assis à sa table ; il regarde au doigt | 400 Ko |
 | Fichier de scène (`manifest.json`) | Coordonnées de chaque table et de chaque zone sur chaque image, repères (DJ, bar, entrée…) | 2 Ko |
 
-Avec la page de la soirée ne se chargent que la vue de haut, son masque et le fichier de scène (≈ 110 Ko). Le reste
+Avec la page Billets ne se chargent que la vue de haut, son masque et le fichier de scène (≈ 110 Ko). Le reste
 se charge quand le client ouvre l'expérience, puis au fil de ses appuis.
 
 ## 2. Parcours du client
@@ -88,7 +88,7 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    tables trop petites passent à 40 % et le nombre part au paiement. Sinon le paiement le demande, comme aujourd'hui.
 6. **Lien d'une table** : le partage envoie `…/events/<club>/<soirée>?table=3`. Ouvrir ce lien ouvre la page de la
    soirée puis le calque, assis à la table 3. Table prise entre-temps : vue de haut + message « La table 3 est déjà
-   prise ». Club sans 3D : la page de la soirée, section Tables.
+   prise ». Club sans 3D : la page Billets, section Tables VIP.
 7. **« Réserver la table 3 »** ferme le calque et ouvre le paiement :
    `…/table/<formule>?zone=<catégorie>&guests=<groupe>&table=<id de la table>&from=3d`.
 
