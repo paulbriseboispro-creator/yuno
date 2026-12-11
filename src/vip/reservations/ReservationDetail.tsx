@@ -254,8 +254,9 @@ export function ReservationDetail(p: Props) {
   );
 }
 
+/** Le bloc argent (prix, acompte, frais, à régler) : seulement pour qui voit l'argent de la soirée, quel que soit le paiement. */
 function moneyVisible(p: Props, detail: OwnerVipReservation | undefined): boolean {
-  return p.moneyVisible || (!!detail && !detail.hasOnlinePayment);
+  return p.moneyVisible && !!detail;
 }
 
 function itemsText(o: VipOrder): string {
