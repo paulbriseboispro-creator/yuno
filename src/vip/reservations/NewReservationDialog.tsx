@@ -4,7 +4,7 @@
  * résumé (double validation), puis vipGestures.addReservation (RPC vip_add_reservation, « à placer » sans table) ;
  * l'e-mail de confirmation part ensuite par send-vip-confirmation, comme l'ancienne Console.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -48,10 +48,15 @@ export function NewReservationDialog(p: NewReservationProps) {
   const [amount, setAmount] = useState('');
   const [touched, setTouched] = useState(false);
   const [review, setReview] = useState(false);
+  // Un jeton par OUVERTURE de la fenêtre : « Continuer » plusieurs fois, ou une réponse perdue puis rejouée, recrée
+  // toujours la même réservation (jamais deux).
   const [requestId, setRequestId] = useState(newRequestId);
+  // Réservations dont l'e-mail est déjà parti depuis cette fenêtre : un rejeu (réponse perdue) l'envoie une fois.
+  const mailed = useRef(new Set<string>());
 
   useEffect(() => {
     if (!p.open) return;
+    setRequestId(newRequestId());
     setFirst(''); setLast(''); setPhone(''); setEmail(''); setSend(false); setGuests('4'); setTouched(false); setReview(false);
     const z = p.presetTable?.zoneId ?? p.categories[0]?.zone_id ?? '';
     setZone(z);
@@ -91,7 +96,9 @@ export function NewReservationDialog(p: NewReservationProps) {
       totalPrice: total, minimumSpend: total, sendConfirmation: wantsEmail,
     }, requestId);
     let mail: 'none' | 'sent' | 'queued' | 'failed' = 'none';
-    if (wantsEmail && res?.reservation_id && !res.replayed) {
+    // Rejeu : la première réponse a été perdue, donc l'e-mail n'est jamais parti d'ici ; il part maintenant, une fois.
+    if (wantsEmail && res?.reservation_id && !mailed.current.has(res.reservation_id)) {
+      mailed.current.add(res.reservation_id);
       const sent = await sendVipEmail(res.reservation_id, 'confirmed');
       mail = sent.error ? 'failed' : sent.queued ? 'queued' : 'sent';
     }
@@ -146,7 +153,7 @@ export function NewReservationDialog(p: NewReservationProps) {
       <p className="text-[12px]" style={{ color: ink(0.5) }}>{t('vip.reservations.new.payHint')}</p>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Btn onClick={() => p.onOpenChange(false)}>{t('vip.confirm.back')}</Btn>
-        <Btn tone="primary" onClick={() => { setTouched(true); if (valid) { setRequestId(newRequestId()); setReview(true); } }}>{t('vip.reservations.new.continue')}</Btn>
+        <Btn tone="primary" onClick={() => { setTouched(true); if (valid) setReview(true); }}>{t('vip.reservations.new.continue')}</Btn>
       </div>
     </div>
   );
