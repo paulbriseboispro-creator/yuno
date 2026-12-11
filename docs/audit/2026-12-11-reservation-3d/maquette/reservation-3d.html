@@ -223,7 +223,7 @@ body.bare{background:#0A0A0A}
 .seat #gl{opacity:1}
 #flat{position:absolute;inset:0;background-size:auto 100%;background-repeat:no-repeat;background-position:50% 50%;display:none}
 .seat.flatmode #flat{display:block}
-.seat.flatmode #gl,.seat.flatmode #pmarks,.seat.flatmode .looks{display:none}
+.seat.flatmode #gl,.seat.flatmode .looks,.seat.flatmode .pm:not(.tg){display:none}
 .seat #plan,.seat .lbl,.seat #labels{opacity:0;pointer-events:none}
 #fly{position:absolute;left:0;top:0;object-fit:fill;opacity:0;pointer-events:none;z-index:2;background:#000;transition:opacity .2s}
 #fly.on{opacity:1}
@@ -298,6 +298,37 @@ body.bare{background:#0A0A0A}
 .flying #pmarks{opacity:0}
 .pm{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center}
 .pm b{font:500 11px/1 'JetBrains Mono';letter-spacing:.2em;text-transform:uppercase;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px}
+.pm.tg{--c:255,255,255;pointer-events:auto}
+.pm.tg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px 7px;border-radius:4px;background:rgba(8,8,10,.78);border:1px solid rgba(var(--c),.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .2s}
+.pm.tg .n{display:flex;align-items:center;gap:5px;font:600 10px/1 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:#E5E5E5}
+.pm.tg .n i{width:6px;height:6px;border-radius:50%;background:rgb(var(--c))}
+.pm.tg .d{font:700 14px/1 'JetBrains Mono';color:rgb(var(--c))}
+.pm.tg.down .d{color:#4ade80}.pm.tg.same .d{color:#E5E5E5}
+.pm.tg.off button{border-color:rgba(255,255,255,.14);background:rgba(8,8,10,.6)}.pm.tg.off .d{color:#9A9A9A;font-size:11px}.pm.tg.off .n{color:#9A9A9A}
+.pm.tg.sel button{transform:scale(1.08);border-color:rgb(var(--c));box-shadow:0 0 22px rgba(var(--c),.45)}
+.pm.tg .st{width:1px;height:22px;background:linear-gradient(rgba(var(--c),.8),rgba(var(--c),.1))}
+.pm.tg em{background:rgb(var(--c));box-shadow:0 0 8px rgb(var(--c))}
+.pm.tg.off .st,.pm.tg.off em{opacity:.4}
+.cmp .ch{display:flex;align-items:center;gap:9px}
+.cmp .pill{font:700 13px/1 'JetBrains Mono';padding:6px 9px;border-radius:3px}
+.cmp .pill.up{background:rgba(242,178,60,.16);color:#F2B23C;border:1px solid rgba(242,178,60,.4)}
+.cmp .pill.down{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.35)}
+.cmp .why{flex:1;font-size:12.5px;color:#E5E5E5}
+.cmp .x{width:30px;height:30px;border-radius:50%;font-size:18px;color:#9A9A9A;background:rgba(255,255,255,.06)}
+.cmp .cols{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-top:12px}
+.cmp .vs{align-self:center;color:#5A5A5E;font-size:16px}
+.cc{padding:10px 11px;border-radius:4px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.cc:last-child{border-color:rgba(var(--c),.55);background:rgba(var(--c),.07)}
+.cc small{display:block;font:500 8.5px/1 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:#9A9A9A}
+.cc b{display:block;font-family:'Space Grotesk';font-weight:700;font-size:17px;text-transform:uppercase;margin-top:6px}
+.cc .k2{display:flex;align-items:center;gap:5px;font-size:11px;color:#9A9A9A;margin-top:2px}
+.cc .k2 i{width:6px;height:6px;border-radius:50%;background:rgb(var(--c))}
+.cc dl{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;margin-top:9px;font-size:11.5px}
+.cc dt{color:#9A9A9A}.cc dd{text-align:right;font-family:'JetBrains Mono';font-weight:600;white-space:nowrap}
+.ov.cmpon .snav{display:none!important}
+.cbtns{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:12px}
+.cbtns .ghostbtn{margin:0}
+.whitebtn{height:46px;border-radius:999px;background:#fff;color:#0a0a0c;font:700 13px Inter}
 .pm i{width:1px;height:28px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.12))}
 .pm em{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;margin-top:-1px}
 .toast{position:absolute;left:50%;top:108px;z-index:60;transform:translate(-50%,-8px);opacity:0;padding:9px 14px;border-radius:999px;background:rgba(14,14,16,.92);border:1px solid rgba(255,255,255,.18);font-size:13px;transition:.25s;white-space:nowrap;pointer-events:none}
@@ -499,8 +530,8 @@ const freeOf = (c) => CATS[c].tables.filter((t) => tstate(t) === "free");
 const full = (c) => CATS[c].tables.every((t) => ["taken", "blocked"].includes(tstate(t)));
 // vues assises disponibles dans la maquette (les vues par table arrivent avec la 3D finie)
 const SEATS = {
-  cabina:  { img: "pano_cabina.jpg",  lat: [-45, 40], look: 0.4996, marks: [{ t: "DJ", u: 0.4996, v: 0.587, big: 1 }, { t: "Bar", u: 0.753, v: 0.5 }], fly: "fly_bs_cabina.mp4" },
-  pasillo: { img: "pano_pasillo.jpg", lat: [-45, 40], look: 0.62,   marks: [{ t: "DJ", u: 0.737, v: 0.527, big: 1 }, { t: "Bar", u: 0.163, v: 0.44 }], fly: "fly_bs_pasillo.mp4" },
+  cabina:  { img: "pano_cabina.jpg",  lat: [-45, 40], look: 0.4996, marks: [{ t: "DJ", u: 0.4996, v: 0.587, big: 1 }, { t: "Bar", u: 0.753, v: 0.5 }], tags: [{ t: "3", u: 0.125, v: 0.715 }, { t: "4", u: 0.103, v: 0.585 }], fly: "fly_bs_cabina.mp4" },
+  pasillo: { img: "pano_pasillo.jpg", lat: [-45, 40], look: 0.62,   marks: [{ t: "DJ", u: 0.737, v: 0.527, big: 1 }, { t: "Bar", u: 0.163, v: 0.44 }], tags: [{ t: "1", u: 0.902, v: 0.545 }, { t: "2", u: 0.874, v: 0.655 }], fly: "fly_bs_pasillo.mp4" },
   palco:   { img: "pano_t5.jpg",      lat: [-65, 40], look: 0.5,    marks: [{ t: "Bar", u: 0.2921, v: 0.3966 }], fly: null },
 };
 
@@ -654,6 +685,7 @@ const SCREENS = [
   ["c2", "Calque · vue de haut", "Tables pour 8 allumées"],
   ["c3", "Calque · vue rapprochée", "Backstage : deux prix côte à côte"],
   ["c4", "Calque · vue assise", "Table 3, regard au doigt, carte"],
+  ["c4u", "Calque · une autre table", "Upsell / downsell depuis la place"],
   ["c5", "Calque · états", "Table prise, groupe trop grand"],
   ["c6", "Paiement · récapitulatif", "Table déjà choisie, « Changer »"],
   ["c7", "Club sans 3D (décision D3)", "Même calque, plan 2D"],
@@ -765,6 +797,7 @@ function renderClient(view) {
     if (CUR === "c1g") { await X.open(null, null, { pivot: !Q.get("reveal") }); if (Q.get("reveal")) $("#gsgo").click(); }
     if (CUR === "c2") { GROUP = 8; X.open(null, null, { pivot: true }); }
     if (CUR === "c3") { GROUP = 6; await X.open(); await X.zoom(true); }
+    if (CUR === "c4u") { GROUP = 6; await X.open(); await X.zoom(true); const dn = Q.get("t") === "3"; await X.seat(dn ? "1" : "3", true); X.compare(dn ? "3" : "1", dn ? 0.2 : 0.84); }
     if (CUR === "c4") { GROUP = 6; await X.open(); await X.zoom(true); await X.seat("3", true); if (Q.get("next")) { window.__step(1); } }
     if (CUR === "c5") { GROUP = 8; await X.open(); X.peek("2"); }
     if (CUR === "c7") X.open("2d");
@@ -820,6 +853,7 @@ function clientNote() {
     c1p: `<h3>Le pivot</h3><ul><li>1,05 s : le plan quitte la carte, se soulève (légère perspective et lueur rouge), tourne d'un quart de tour et s'agrandit jusqu'au plein écran ; le fond noircit en même temps.</li><li>Puis la barre du haut et les cartes des zones glissent en place.</li><li>Retour : le chemin inverse, le plan se recouche dans la carte.</li><li>« Réduire les animations » : simple fondu.</li><li>Image figée à mi-course pour la capture (<code>&pivot=0.5</code>).</li></ul>`,
     c2: `<h3>Calque plein écran · vue de haut</h3><ul><li>Un calque sur la page, pas le plein écran du navigateur (Instagram le refuse). Le retour du téléphone ferme l'étape.</li><li>Lumière = catégorie ; éteinte + croix = prise ; hachures = bloquée (table 6).</li><li>Appuyez sur Backstage (vol puis vue rapprochée), sur une table du Palco, ou sur une carte en bas. « Liste » = la même chose sans image (accessibilité).</li><li>Ici, groupe de 8 : le Palco (6 places) reste éteint. La pastille « 8 pers. » rouvre la question.</li><li>En bas, une carte par <b>zone</b> : Backstage (2 prix, dès 800 €) mène à la vue rapprochée, Palco (un seul prix) mène droit à la table.</li><li>Chaque zone est cernée d'un cadre fin, à peine teinté ; Backstage en dégradé or → bleu, ses deux prix ; zone complète en pointillés gris.</li></ul>`,
     c3: `<h3>Vue rapprochée</h3><ul><li>Une zone où deux prix se côtoient : Cabina (or) et Pasillo (bleu).</li><li>Le paquet 3D ne connaît aucun prix : couleurs et prix viennent de la base, en direct.</li><li>Appuyez sur la table 1, 3 ou 4.</li></ul>`,
+    c4u: `<h3>Une autre table, vue depuis sa place</h3><ul><li>Chaque table visible depuis la place porte une étiquette accrochée dans la salle : son numéro et l'écart de prix (« +200 € » or pour plus cher, « −200 € » vert pour moins cher, « Réservée » grisée).</li><li>Toucher l'étiquette : la carte compare les deux tables (minimum, places, prix par personne, acompte) et dit ce qui change.</li><li>« Voir la table 1 » : fondu vers sa vue assise, ses propres étiquettes montrent alors le downsell vers 3 et 4. « Garder la table 3 » referme.</li><li>Mesure : vue et prise de l'upsell / downsell.</li></ul>`,
     c4: `<h3>Vue assise</h3><ul><li>Glissez pour regarder, pincez (ou molette) pour zoomer. Repères DJ / Bar qui suivent le regard.</li><li>Carte : catégorie, table, places, minimum, acompte, par personne, autres tables libres de la catégorie, partage.</li><li>« Réserver la table 3 » ouvre le paiement avec table et formule déjà choisies.</li><li>Flèches à gauche et à droite (ou glisser la carte) : la table suivante du même prix, libre et assez grande. Repère « 1 sur 2 ». Fondu de 0,3 s, même direction du regard.</li><li>Maquette : la vue de la Cabina sert aux tables 1-2, celle du Pasillo aux 3-4, celle de la table 5 au Palco.</li></ul>`,
     c5: `<h3>États</h3><ul><li>Groupe réglé à 8 : le Palco (6 places) passe à demi-lumière.</li><li>Table 2 prise : pas de bouton de réservation, « Voir quand même » (D12) et les tables libres à côté.</li><li>Essayez la table 6 (bloquée) ou la Pista (complète).</li></ul>`,
     c6: `<h3>Paiement</h3><ul><li>L'étape « Votre table » devient un récapitulatif. « Changer » rouvre le calque.</li><li>Rien ne change dans le chemin d'argent : même formule, même acompte, même contrôle serveur.</li></ul>`,
@@ -940,6 +974,7 @@ function makeExperience() {
   function ring(tid) { const r = zoneTables(tid).filter((t) => tstate(t) === "free"); if (!r.includes(String(tid)) && !r.includes(+tid)) r.push(tid); return r.map(String).sort((a, b) => a - b); }
   function stepSeat(d) { if (mode !== "seat" || ov.classList.contains("flying")) return; const r = ring(curT), i = r.indexOf(String(curT)); if (r.length < 2) return; switchSeat(r[(i + d + r.length) % r.length], d); }
   function tableCard(tid, opts = {}) {
+    ov.classList.remove("cmpon");
     const c = catOf(tid), C = CATS[c], st = tstate(tid), others = C.tables.filter((t) => t !== tid);
     const k = `<div class="k"><i style="background:${C.hex}"></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</div>`;
     const nums = `<div class="nums"><div><small>Minimum en consommation</small><b>${eur(C.min)}</b></div><div class="r"><small>Jusqu'à ${C.cap} pers.</small><b>dès ${eur(Math.ceil(C.min / C.cap))}/pers.</b></div><div><small>Acompte aujourd'hui</small><b style="font-size:15px">${eur(C.dep)}</b></div></div>`;
@@ -958,6 +993,32 @@ function makeExperience() {
     const bg = $("#bigger"); if (bg) bg.onclick = () => { toast("Tables pour 8 : Cabina et Pasillo"); focus = null; mode = "top"; view = fit("top"); cardsTop(); };
     $("#shr").onclick = () => toast(`Lien copié : …/medianoche?table=${tid}`);
     if (mode === "seat") { const cd = $("#sheet .card"); let sx = null; cd.addEventListener("pointerdown", (e) => (sx = e.clientX)); cd.addEventListener("pointerup", (e) => { if (sx != null && Math.abs(e.clientX - sx) > 50) stepSeat(e.clientX < sx ? 1 : -1); sx = null; }); }
+  }
+  // ── Une autre table, vue depuis sa place : étiquette dans la salle, puis comparaison ──
+  const PERK = { cabina: "Au bord de la scène, face au DJ", pasillo: "Le long de la piste", palco: "En loge, en retrait de la piste", pista: "Sur la piste" };
+  function paintTags() {
+    const mine = CATS[catOf(curT)];
+    $("#pmarks").querySelectorAll(".tg").forEach((el) => {
+      const t = el.dataset.t, C = CATS[catOf(t)], st = tstate(t), d = C.min - mine.min;
+      const tone = st !== "free" ? "off" : d > 0 ? "up" : d < 0 ? "down" : "same";
+      const val = st === "taken" || st === "blocked" ? "Réservée" : st === "small" ? `${C.cap} pers. max` : d === 0 ? "Même prix" : (d > 0 ? "+" : "−") + eur(Math.abs(d));
+      el.className = "pm tg " + tone; el.style.setProperty("--c", C.rgb);
+      el.innerHTML = `<button aria-label="Table ${t}, ${C.name}, ${val}"><span class="n"><i></i>Table ${t}</span><span class="d">${val}</span></button><i class="st"></i><em></em>`;
+      el.querySelector("button").onclick = (e) => { e.stopPropagation(); if (tone !== "off") compareCard(t); else toast(st === "small" ? `Jusqu'à ${C.cap} personnes : vous êtes ${GROUP}` : `Table ${t} · déjà réservée`); };
+    });
+  }
+  function compareCard(t) {
+    const a = curT, A = CATS[catOf(a)], B = CATS[catOf(t)], d = B.min - A.min, up = d > 0;
+    capture(up ? "vip_3d_upsell_viewed" : "vip_3d_downsell_viewed", t);
+    $("#pmarks").querySelectorAll(".tg").forEach((el) => el.classList.toggle("sel", el.dataset.t === String(t)));
+    const col = (tid, C, lab) => `<div class="cc" style="--c:${C.rgb}"><small>${lab}</small><b>Table ${tid}</b><span class="k2"><i></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</span>
+      <dl><dt>Minimum</dt><dd>${eur(C.min)}</dd><dt>Places</dt><dd>${C.cap}</dd><dt>Par pers.</dt><dd>${eur(Math.ceil(C.min / Math.max(GROUP || C.cap, 1)))}</dd><dt>Acompte</dt><dd>${eur(C.dep)}</dd></dl></div>`;
+    ov.classList.add("cmpon");
+    $("#sheet").innerHTML = `<div class="card cmp"><div class="ch"><span class="pill ${up ? "up" : "down"}">${up ? "+" : "−"}${eur(Math.abs(d))}</span><span class="why">${up ? PERK[catOf(t)] : `${eur(Math.abs(d))} de moins, ${B.cap >= (GROUP || 0) ? "toujours assez grande pour vous" : ""}`}</span><button class="x" id="cmpx" aria-label="Fermer">×</button></div>
+      <div class="cols">${col(a, A, "Votre table")}<span class="vs">→</span>${col(t, B, up ? "Plus près du DJ" : "Moins cher")}</div>
+      <div class="cbtns"><button class="ghostbtn" id="keep">Garder la table ${a}</button><button class="whitebtn" id="go">Voir la table ${t}</button></div></div>`;
+    $("#cmpx").onclick = $("#keep").onclick = () => { $("#pmarks").querySelectorAll(".tg").forEach((el) => el.classList.remove("sel")); tableCard(a); };
+    $("#go").onclick = () => { capture(up ? "vip_3d_upsell_taken" : "vip_3d_downsell_taken", t); switchSeat(t, 1); };
   }
   function capture(ev, tid) { console.log("[mesure]", ev, { table: tid, category: catOf(tid), state: tstate(tid) }); }
 
@@ -1039,7 +1100,7 @@ function makeExperience() {
     curT = tid; focus = c; capture("vip_3d_table_viewed", tid);
     const img = await load("seat_" + c, s.img);
     const fromV = view; mode = "seat"; ov.classList.add("flying");
-    pano.set(img, s); tableCard(tid); $("#gl").style.opacity = 0;
+    pano.set(img, s); paintTags(); tableCard(tid); $("#gl").style.opacity = 0;
     try {
       if (instant || !s.fly || fromV.img !== "zoom_bs") throw 0;
       const endH = H / (Math.tan((80 * Math.PI) / 360) / Math.tan((41.5 * Math.PI) / 180));
@@ -1052,7 +1113,7 @@ function makeExperience() {
   async function switchSeat(tid, d = 1) {
     const c = catOf(tid), gl = $("#gl"); capture("vip_3d_table_switched", tid);
     gl.classList.add(d > 0 ? "sw-l" : "sw-r"); gl.style.opacity = 0; await new Promise((r) => setTimeout(r, 260));
-    curT = tid; focus = c; pano.set(await load("seat_" + c, SEATS[c].img), SEATS[c]); tableCard(tid);
+    curT = tid; focus = c; pano.set(await load("seat_" + c, SEATS[c].img), SEATS[c]); paintTags(); tableCard(tid);
     gl.classList.remove("sw-l", "sw-r"); gl.classList.add(d > 0 ? "sw-r" : "sw-l"); void gl.offsetWidth;
     gl.classList.remove("sw-l", "sw-r"); gl.style.opacity = "";
   }
@@ -1138,18 +1199,25 @@ function makeExperience() {
     function ease(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
     return {
       set(img, s) {
-        LAT0 = s.lat[0]; LAT1 = s.lat[1]; marks = s.marks;
-        $("#pmarks").innerHTML = marks.map((m) => `<div class="pm"><b>${m.t}</b><i></i><em></em></div>`).join("");
+        LAT0 = s.lat[0]; LAT1 = s.lat[1]; marks = s.marks.concat((s.tags || []).map((x) => ({ ...x, tbl: 1 })));
+        $("#pmarks").innerHTML = marks.map((m) => m.tbl ? `<div class="pm tg" data-t="${m.t}"></div>` : `<div class="pm"><b>${m.t}</b><i></i><em></em></div>`).join("");
         $("#looks").innerHTML = marks.map((m) => `<button data-u="${m.u}">${m.t === "DJ" ? "Voir le DJ" : "Le bar"}</button>`).join("") + `<button data-u="${s.look}">Recentrer</button>`;
         $("#looks").querySelectorAll("button").forEach((b) => (b.onclick = () => { turn = { a: yaw, b: yawOf(+b.dataset.u), t0: performance.now() }; tYaw = turn.b; tPitch = -4; dirty = true; }));
         $("#flat").style.backgroundImage = `url(${img.src})`; $("#flat").style.backgroundPosition = `${s.look * 100}% 55%`;
         let flat = !ok;
         if (ok) { try { if (!tex) tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch { flat = true; } }
-        $("#ov").classList.toggle("flatmode", flat); if (flat) { tex = null; return; }
+        $("#flat")._img = img; $("#ov").classList.toggle("flatmode", flat); if (flat) { tex = null; requestAnimationFrame(() => this.flatPlace()); return; }
         for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
         Y0 = yawOf(s.look); yaw = tYaw = 0; pitch = tPitch = -4; fov = tFov = 80; clampAll(); pitch = tPitch; dirty = true; this.resize();
       },
       turn() { turn = { a: yaw, b: Y0, t0: performance.now() + 150 }; tYaw = Y0; dirty = true; },
+      // Image plate (WebGL indisponible) : étiquettes posées sur l'image elle-même.
+      flatPlace() {
+        if (!$("#ov").classList.contains("flatmode")) return; const f = $("#flat"), im = f._img; if (!im) return;
+        const Wi = H * im.width / im.height, pos = (parseFloat(f.style.backgroundPositionX || f.style.backgroundPosition) || 50) / 100, ox = (W - Wi) * pos, els = $("#pmarks").children;
+        marks.forEach((m, k) => { const el = els[k]; if (!el) return; const px = ox + m.u * Wi, py = (m.v - 0.02) * H; el.style.display = px < 20 || px > W - 20 || py > H - 280 ? "none" : ""; el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`; });
+      },
+      lookAt(u, inst) { if ($("#ov").classList.contains("flatmode")) { const f = $("#flat"), im = f._img, Wi = H * im.width / im.height; f.style.backgroundPosition = `${Math.max(0, Math.min(100, ((W / 2 - u * Wi) / (W - Wi)) * 100))}% 55%`; this.flatPlace(); return; } const b = yawOf(u); if (inst) { yaw = tYaw = b; turn = null; } else { turn = { a: yaw, b, t0: performance.now() }; tYaw = b; } clampAll(); dirty = true; },
       resize() { if (!ok || !W) return; const d = Math.min(devicePixelRatio || 1, 2); c.width = W * d; c.height = H * d; clampAll(); dirty = true; },
       look(dx, dy) { turn = null; const k = fov / H; tYaw -= dx * k; tPitch += dy * k; clampAll(); dirty = true; },
       zoom(f) { tFov /= f; clampAll(); dirty = true; },
@@ -1168,11 +1236,11 @@ function makeExperience() {
   const ptr = new Map(); let p0 = 0;
   stage.addEventListener("pointerdown", (e) => { if (mode !== "seat") return; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; p0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   let fx = null;
-  stage.addEventListener("pointermove", (e) => { if (mode === "seat" && ov.classList.contains("flatmode") && ptr.has(e.pointerId)) { const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); const f = $("#flat"), cur = parseFloat(f.style.backgroundPositionX || f.style.backgroundPosition) || 50; f.style.backgroundPosition = `${Math.max(0, Math.min(100, cur - (e.clientX - pv[0]) * 0.15))}% 55%`; return; } if (mode !== "seat" || !ptr.has(e.pointerId)) return; const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) pano.look(e.clientX - pv[0], e.clientY - pv[1]); else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (p0) pano.zoom(d / p0); p0 = d; } });
+  stage.addEventListener("pointermove", (e) => { if (mode === "seat" && ov.classList.contains("flatmode") && ptr.has(e.pointerId)) { const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); const f = $("#flat"), cur = parseFloat(f.style.backgroundPositionX || f.style.backgroundPosition) || 50; f.style.backgroundPosition = `${Math.max(0, Math.min(100, cur - (e.clientX - pv[0]) * 0.15))}% 55%`; pano.flatPlace(); return; } if (mode !== "seat" || !ptr.has(e.pointerId)) return; const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) pano.look(e.clientX - pv[0], e.clientY - pv[1]); else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (p0) pano.zoom(d / p0); p0 = d; } });
   const up = (e) => { ptr.delete(e.pointerId); p0 = 0; }; stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("pointerleave", up);
   stage.addEventListener("wheel", (e) => { if (mode === "seat") { e.preventDefault(); pano.zoom(e.deltaY < 0 ? 1.06 : 1 / 1.06); } }, { passive: false });
   requestAnimationFrame(loop);
-  return { open, zoom, seat, peek, close };
+  return { open, zoom, seat, peek, close, compare: (t, u) => { pano.lookAt(u, true); compareCard(t); } };
 }
 
 /* ═════════ CONSOLE ═════════ */

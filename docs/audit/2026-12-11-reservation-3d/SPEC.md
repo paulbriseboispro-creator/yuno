@@ -107,6 +107,19 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    fondu de 0,3 s qui glisse dans le sens de la flèche, même direction du regard ; un vol entre deux tables voisines
    viendra plus tard (un rendu par paire). Pas de flèches quand la zone n'a qu'une table possible, ni pour un club
    qui ne place pas (une vue par prix). Mesure : `vip_3d_table_switched`.
+   **Une autre table, vue depuis sa place : l'upsell et le downsell** (`c4u`). Chaque table visible depuis la vue
+   assise porte une petite étiquette accrochée dans la salle, qui suit le regard comme les repères DJ / Bar : son
+   numéro et l'écart de prix avec la table où l'on est (« +200 € » à la couleur de sa catégorie si elle est plus
+   chère, « −200 € » en vert si elle l'est moins, « Même prix », ou grisée : « Réservée », « 6 pers. max »). Pas de
+   fiche en perspective dans la vue : illisible sur téléphone, elle bougerait avec le regard et cacherait la salle.
+   Toucher l'étiquette remplace la carte du bas par une **comparaison** : pastille de l'écart + ce qui change (upsell :
+   l'atout de la catégorie, « Au bord de la scène, face au DJ » ; downsell : « 200 € de moins, toujours assez grande
+   pour vous »), deux colonnes « Votre table » → l'autre (minimum, places, par personne pour le groupe, acompte), puis
+   « Garder la table 3 » et « Voir la table 1 » (blanc, jamais le rouge de la réservation). « Voir » passe à sa vue
+   assise par un fondu ; de là, ses propres étiquettes proposent le chemin inverse. Les flèches se cachent pendant la
+   comparaison. Données du paquet : `seat_views[].tags = [{ table, u, v }]` (position de chaque autre table dans le
+   panorama), l'atout d'une catégorie est un texte du club (`perk`, facultatif). Mesures : `vip_3d_upsell_viewed`,
+   `vip_3d_upsell_taken`, `vip_3d_downsell_viewed`, `vip_3d_downsell_taken`. Même mécanique pour l'option Madrid.
 4. **États d'une table** (`c5`, une seule règle : `clientTableAction` d'aujourd'hui, étendue) :
 
    | État | Sur le plan | Carte |
