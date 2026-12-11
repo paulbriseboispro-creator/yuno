@@ -123,7 +123,11 @@ function ReservationView({ r, seg: initialSeg }: { r: VipReservation; seg?: Seg 
         {(stage === 'arrived' || stage === 'placed' || stage === 'to_place') && (
           <div className={`vs-box ${stage === 'arrived' ? 'red' : ''}`}>
             <div className="a"><Clock className="h-4 w-4" />{s.t(stage === 'arrived' ? 'vip.server.table.waitingTitle' : stage === 'to_place' ? 'vip.server.table.toPlaceTitle' : 'vip.server.table.expectedTitle')}</div>
-            <div className="b">{[r.assigned_table_id ? s.tx('vip.server.table.reservedAt', { table }) : s.t('vip.server.now.noTable'), cat?.name, cat?.minimum ? s.tx('vip.server.table.minimum', { amount: a.eur(cat.minimum) }) : null].filter(Boolean).join(' · ')}</div>
+            <div className="b">{[r.assigned_table_id ? s.tx('vip.server.table.reservedAt', { table }) : s.t('vip.server.now.noTable'), cat?.name,
+              // Le minimum de CETTE réservation (modifié ou levé depuis la Console) passe avant celui de la catégorie.
+              r.minimum_override !== null && r.minimum_override !== undefined
+                ? (Number(r.minimum_override) > 0 ? s.tx('vip.server.table.minimum', { amount: a.eur(Number(r.minimum_override)) }) : s.t('vip.server.table.minimumLiftedShort'))
+                : cat?.minimum ? s.tx('vip.server.table.minimum', { amount: a.eur(cat.minimum) }) : null].filter(Boolean).join(' · ')}</div>
           </div>
         )}
 

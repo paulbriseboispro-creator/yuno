@@ -250,6 +250,7 @@ const dict: Record<string, Triple> = {
   'vip.server.table.consumedOf': ['of {credit}', 'sur {credit}', 'de {credit}'],
   'vip.server.table.below': ['{consumed} consumed, minimum {min}', '{consumed} consommés, minimum {min}', '{consumed} consumidos, mínimo {min}'],
   'vip.server.table.reached': ['Minimum reached', 'Minimum atteint', 'Mínimo alcanzado'],
+  'vip.server.table.minimumLiftedShort': ['minimum lifted', 'minimum levé', 'mínimo quitado'],
   'vip.server.table.minimumLifted': ['Minimum lifted: only what is consumed is paid.', 'Minimum levé : seul le consommé se règle.', 'Mínimo quitado: solo se paga lo consumido.'],
   'vip.server.table.reachedShort': ['Min. ✓', 'Min. ✓', 'Mín. ✓'],
   'vip.server.table.leftIncluded': ['{left} still included', 'Il reste {left} inclus', 'Quedan {left} incluidos'],
