@@ -375,3 +375,44 @@ Aucune soirée à venir sans tables dans la démo : parcours billets joué sur u
 « sur place » à venir : Floor passée en « sur place » le temps du test, puis remise en ligne. Recadrage de la photo joué
 le 10/12 sur le même code (l'injection de fichier échoue sous `vite preview`). Observations hors branche : onglet
 « Diamond » (formule inactive) sur la sélection des billets ; titre tronqué de l'en-tête commun de la Console sur téléphone.
+
+## 12. Publication suspendue : corrections avant le drapeau (12/12)
+
+Le commit du drapeau du §11 est retiré ; les corrections ci-dessous passent avant, une par commit, et le drapeau
+revient en dernier, seul. Rien poussé, rien déployé, migration non appliquée.
+
+| # | Point | Verdict | Correction | Preuve |
+|---|---|---|---|---|
+| 1 | Refus de la base retentés 5 fois, file bloquée | Confirmé | `de524893` : seule une vraie panne (pas de réponse, délai, 408/425/429, 5xx) se réessaie ; toute réponse métier est un refus définitif, traduit ×3, la file continue. Messages en clair de la base relevés en prod et rangés sous un code (table prise, catégorie complète, table bloquée, convives, formule, supplément, article retiré…) ; « table prise » et « placement / convives changés » ouvrent « un collègue est passé avant ». Même lecture côté Console (`reservations/actions.ts`). | Tests sur la liste complète des messages (33 cas × avec / sans statut HTTP) + test « un refus ne bloque pas la file » |
+| 2 | Second moment de la soirée jamais écrit | Confirmé | `cb4492a0` : identifiant neuf à chaque ouverture de la feuille, stable tant qu'elle est ouverte | Code |
+| 3 | Table demandée par un client montrée libre | Confirmé | `da60fe6a` : `holdsByRequest` (miroir de `_vip_table_holder`) ; la table est « réservée » (état et légende existants) à la Console et dans l'app, plus proposée comme libre | Test unitaire (attente, acceptée, refusée, placée ailleurs, annulée) |
+| 4 | « À régler » / « reste inclus » recalculés à la Console | Confirmé | `79294a84` : lus dans `balance` (`_vip_table_balance`) : fiche de table de Ce soir, « Terminer », placement depuis Réservations. Recherche faite : plus aucun recalcul (total − acompte) dans un écran VIP ; `onSiteDue` ne reste qu'en repli quand la base ne rend pas `balance` | Code |
+| 5 | « Commande acceptée » sur conflit ou envoi gardé | Confirmé | `8095ced3` : `res.status === 'done'`. Revue de tous les `s.done(...)` : les autres testaient déjà le retour ou suivent un appel qui lève | Code |
+| 6 | Double validation manquante | Confirmé | `9de97cc7` : « Nouveau code » (table, client, code actuel, l'ancien code ne marche plus, chaque téléphone doit retaper le code ; le nombre de téléphones connectés n'est pas rendu par la base, donc pas affiché) ; « Enregistrer » une commande prise (table, articles, total, effet sur le reste inclus) | Capture 54 (non confirmée : le code démo 123 reste) |
+| 7 | Ouverture sans réservation hors droits d'argent ; table voisine bloquée | Confirmé | `b8909ab6` + migration `20270109100000` : sans accès à l'argent, minimum de la catégorie ou d'une formule active seulement (écran ET base, `vip_minimum_not_allowed`) ; table voisine bloquée refusée (`vip_table_blocked`). Ouvrir une table bloquée reste possible (choix de l'écran, signalé). | Smoke annulé répété en prod : `SMOKE_OK` (manager 0 € et 250 € refusés, 600 € accepté ; owner 250 € accepté ; voisine bloquée refusée ; `vip_qr_open` rend l'id) ; fonction en prod inchangée vérifiée après |
+| 8a | Jeton redessiné à chaque « Continuer » ; e-mail perdu sur rejeu | Confirmé | `5b41308a` : un jeton par ouverture ; sur rejeu l'e-mail part une fois | Code |
+| 8b | Geste mis derrière la file sans relecture | Confirmé | `3cb6e41b` : `GestureOutbox.onFlush`, tout vidage prévient l'écran | Test unitaire |
+| 8c | Scan : panne lue « QR inconnu », table trouvée par numéro | Confirmé | `3f9286c0` : erreur lue (« impossible de lire, vérifie la connexion ») ; table par id (rendu par `vip_qr_open` depuis 20270109100000), repli numéro + catégorie seulement si une seule table correspond | Code + smoke |
+| 9 | « Nouveau code » après un déplacement | **Infirmé** | Aucune : `_vip_open_session` ferme la session de l'ancienne table (raison `moved`) et tire un nouveau code ; le texte est juste | Définition de la fonction en prod |
+| 10 | Bloc argent visible d'un responsable sans droits | Confirmé | `e1965867` : bloc seulement pour qui voit l'argent | Capture 57 : `manager@womber.fr`, ajout manuel « Paul », aucun montant |
+| 11 | Rond de l'interrupteur sombre en thème clair | Confirmé | `c9564683` : `#fff` | Capture 55 : rond `rgb(255,255,255)` en thème clair |
+| 12 | Deux 403 à chaque chargement complet | Confirmé, **hors branche** | Aucune : `venues?select=product,extra_products` et `venues?select=product` (lecture du produit du compte, `src/lib/crmProduct.ts`). Identiques sur yunoapp.eu (main) | Relevé réseau sur 4180 (branche) et sur yunoapp.eu |
+| 13 | « 4 personnes entrées » contre « 0/0 VIP entrés » | Confirmé | `a423377a` : l'app lit `figures.entered` / `figures.expected` (`_vip_event_figures`, définition de la Console) | Capture 53 : « 4/4 VIP entrés » |
+| 14 | Aperçu « Page visuelle » : une ligne sur fond vide | Confirmé | `71fa64e1` : carte ouverte dépliée dans le téléphone (`initialOpen`, montée une fois l'écran connu) | Capture 56 |
+
+### À noter, sans corriger maintenant
+
+- **Masquage de l'argent limité à `vip_tonight`.** Un serveur (rôle `vip_host`) lit encore par l'API
+  `table_reservations` (prix, acompte, remboursement), `vip_consumptions`, `vip_table_orders` (totaux) et
+  `vip_activity.detail` : c'est déjà le cas sur main. Correction propre : retirer à `authenticated` le SELECT de
+  table sur ces quatre tables et le rendre par colonnes (modèle de `organizer_profiles`, 20260927120000), les colonnes
+  d'argent n'étant lisibles que par `_vip_sees_money` via des RPC ; `vip_activity.detail` passe par un filtre
+  (`_vip_activity_public`) qui retire les montants. Coût : une migration de droits + relecture de chaque `select`
+  direct de ces tables dans le front (Console, app Pro, checkout, porte ; `check-selects.py` les liste), environ une
+  demi-journée, et le piège connu : toute colonne ajoutée ensuite doit être accordée explicitement.
+- **Code de table : 12 essais ratés ferment le code pour toute la table.** Quiconque a le QR peut le verrouiller
+  (déni de service sur la commande par QR, pas de fuite). Pistes : compter les essais par appareil (déjà en
+  `device_hash`) et ne verrouiller que l'appareil, la table ne se fermant qu'au-delà d'un seuil d'appareils distincts.
+- **`vip_record_sale` n'a pas d'écran** (vente au comptoir VIP sans table) : la vente sans table passe aujourd'hui
+  par la caisse du bar.
+- Je ne suis en désaccord avec aucun point, sauf le 9 (infirmé ci-dessus).
