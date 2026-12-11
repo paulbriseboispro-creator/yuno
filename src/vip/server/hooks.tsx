@@ -232,14 +232,16 @@ export function useTodoActions() {
       ],
       confirmLabel: edited ? tx('vip.server.act.acceptEdited', { total: eur(total) }) : t('vip.server.act.accept'),
       onConfirm: async () => {
-        await s.act({
+        const res = await s.act({
           fn: 'vip_accept_order', requestId,
           args: { p_order_id: o.id, p_items: edited ? edited.map((l) => ({ menu_item_id: l.menu_item_id, quantity: l.quantity })) : null },
           label: tx('vip.server.done.accepted', { table }),
           optimistic: [{ kind: 'order', orderId: o.id, status: 'confirmed' }],
         });
         s.setSheet(null);
-        s.done(tx('vip.server.done.accepted', { table }));
+        // « Acceptée » seulement si la base l'a fait : un collègue passé avant (conflict) ou un envoi gardé (queued) a
+        // déjà son propre message.
+        if (res.status === 'done') s.done(tx('vip.server.done.accepted', { table }));
       },
     });
   }, [s, t, tx, eur, orderSummary]);
