@@ -207,6 +207,19 @@ describe('soirée par défaut', () => {
   });
 });
 
+describe('table demandée par un client', () => {
+  it('une demande en attente ou acceptée tient la table (comme la base) ; refusée ou placée ailleurs, elle la rend', () => {
+    const asked = resa({ id: 'q', assigned_table_id: null, requested_table_id: T1, placement_status: 'requested' });
+    const ctx = (r: typeof asked) => ({ reservations: [r], blockedIds: new Set<string>() });
+    expect(tableState({ id: T1 }, ctx(asked))).toBe('reserved');
+    expect(reservationAtTable(T1, [asked])?.id).toBe('q');
+    expect(tableState({ id: T1 }, ctx({ ...asked, placement_status: 'approved' }))).toBe('reserved');
+    expect(tableState({ id: T1 }, ctx({ ...asked, placement_status: 'rejected' }))).toBe('free');
+    expect(tableState({ id: T1 }, ctx({ ...asked, assigned_table_id: T2, placement_status: 'approved' }))).toBe('free');
+    expect(tableState({ id: T1 }, ctx({ ...asked, status: 'cancelled' }))).toBe('free');
+  });
+});
+
 describe('tables voisines', () => {
   const T4 = '44444444-4444-4444-8444-444444444444';
   const T5 = '55555555-5555-4555-8555-555555555555';

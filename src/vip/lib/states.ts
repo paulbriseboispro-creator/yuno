@@ -55,7 +55,8 @@ export function orderStage(status: VipOrderStatus): OrderStage {
 
 export interface TableStateContext {
   /** Réservations de la soirée (toutes : la règle ne garde que les vivantes). */
-  reservations: Pick<VipReservation, 'id' | 'status' | 'vip_status' | 'assigned_table_id' | 'extra_table_ids' | 'checked_in_at' | 'entry_scanned'>[];
+  reservations: (Pick<VipReservation, 'id' | 'status' | 'vip_status' | 'assigned_table_id' | 'extra_table_ids' | 'checked_in_at' | 'entry_scanned'>
+    & Partial<Pick<VipReservation, 'requested_table_id' | 'placement_status'>>)[];
   /** Tables bloquées pour la soirée (vip_table_blocks) ; une table `blocked` du plan l'est aussi. */
   blockedIds: ReadonlySet<string>;
 }
@@ -66,15 +67,23 @@ export function isExtraTableOf(tableId: string, r: Pick<VipReservation, 'assigne
 }
 
 /**
+ * Une table DEMANDÉE par un client (demande en attente ou acceptée, pas encore placée) : la base la tient
+ * (_vip_table_holder, create_manual_table_reservation), donc l'écran aussi. Pur, testé.
+ */
+export function holdsByRequest(tableId: string, r: Partial<Pick<VipReservation, 'requested_table_id' | 'placement_status' | 'assigned_table_id'>>): boolean {
+  return !r.assigned_table_id && r.requested_table_id === tableId && (r.placement_status === 'requested' || r.placement_status === 'approved');
+}
+
+/**
  * La réservation vivante assise / promise à une table, principale OU voisine (une seule par la garde de la base :
- * trg_vip_extra_tables). Une voisine prend l'état de sa réservation.
+ * trg_vip_extra_tables), ou qui la tient par une demande. Une voisine prend l'état de sa réservation.
  */
 export function reservationAtTable<R extends TableStateContext['reservations'][number]>(tableId: string, reservations: R[]): R | undefined {
   let best: R | undefined;
   let bestRank = -1;
   const rank: Record<ReservationStage, number> = { seated: 4, arrived: 3, placed: 2, to_place: 1, done: 0, cancelled: 0, no_show: 0 };
   for (const r of reservations) {
-    if ((r.assigned_table_id !== tableId && !(r.extra_table_ids ?? []).includes(tableId)) || !isLiveReservation(r)) continue;
+    if ((r.assigned_table_id !== tableId && !(r.extra_table_ids ?? []).includes(tableId) && !holdsByRequest(tableId, r)) || !isLiveReservation(r)) continue;
     const k = rank[reservationStage(r)];
     if (k > bestRank) { best = r; bestRank = k; }
   }
