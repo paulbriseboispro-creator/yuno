@@ -11,7 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { isDemoEmail } from '@/lib/demoPlan';
 
-export const VIP_REFONTE_LIVE = false;
+export const VIP_REFONTE_LIVE = true;
 
 let superAdminCache: boolean | null = null;
 

@@ -14,7 +14,7 @@ const DRINKS_PILLAR_LIVE = false;
 // Refonte VIP (09/12) : les six pages VIP de la Console (src/vip/). Miroir manuel de VIP_REFONTE_LIVE
 // (src/vip/lib/flags.ts) ; les articles ci-dessous n'existent qu'une fois la bascule faite (allumer les deux ensemble et
 // redéployer owner-assistant). Les anciens articles « vip-tables » / « vip-service » restent : leurs adresses redirigent.
-const VIP_REFONTE_LIVE = false;
+const VIP_REFONTE_LIVE = true;
 
 export interface ConsoleHelpArticle {
   title: string;

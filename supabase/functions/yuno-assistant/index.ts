@@ -28,7 +28,7 @@ const OPENAI_MODEL = "gpt-4.1-mini";
 const DRINKS_PILLAR_LIVE = false; // pilier boissons en pause (2026-10-01), miroir de src/lib/drinksPillar.ts
 // Refonte VIP (09/12) : QR de table et code à 3 chiffres. Miroir de VIP_REFONTE_LIVE (src/vip/lib/flags.ts) : les deux
 // s'allument ENSEMBLE (redéployer cette fonction). La commande au QR d'une table VIP n'est PAS le pilier boissons.
-const VIP_REFONTE_LIVE = false;
+const VIP_REFONTE_LIVE = true;
 
 /**
  * Bloc de formatage — il DÉPEND de ce que le client sait afficher.
