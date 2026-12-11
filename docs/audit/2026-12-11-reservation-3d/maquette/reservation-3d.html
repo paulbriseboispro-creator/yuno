@@ -124,6 +124,19 @@ body.bare{background:#0A0A0A}
 .pimg .lbl{padding:3px 6px}.pimg .lbl b{font-size:10px}.pimg .lbl small{font-size:8.5px}.pimg .mk{font-size:8px;padding:3px 6px}
 .freeb{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.025em;color:#4ade80;background:rgba(74,222,128,.1);padding:2px 7px;border-radius:2px}
 .hid{visibility:hidden}
+.zl{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:5px;padding:4px 8px 4px 7px;border-radius:2px;background:rgba(8,8,10,.82);border:1px solid rgba(var(--c),.5);font:700 9.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#fff}
+.zl i{width:6px;height:6px;border-radius:50%;background:rgb(var(--c))}
+.zl.full{color:#9A9A9A}.zl.full i{background:#5A5A5E}
+.zlist{border-top:1px solid rgba(255,255,255,.07);padding:4px 16px 6px}
+.zr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.05);font-size:13px}
+.zr:first-child{border-top:0}
+.zr i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.zr .n{flex:1;font-weight:600}
+.zr .n small{font-weight:400;color:rgba(255,255,255,.45);margin-left:6px;font-size:12px}
+.zr .m{font:600 12.5px 'JetBrains Mono',monospace;color:#E5E5E5;font-variant-numeric:tabular-nums}
+.zr .f{width:62px;text-align:right;font-size:11px;font-weight:600;color:#4ade80}
+.zr.full .n,.zr.full .m{color:rgba(255,255,255,.35)}.zr.full .f{color:rgba(255,255,255,.35)}
+.vipbtn.neutral{background:#141414;border:1px solid rgba(255,255,255,.14);color:#fff}
 .vipbtn{display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;padding:0 18px;border-radius:4px;background:#E8192C;color:#fff;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
 .vipbtn .pz{font-weight:500;opacity:.85;letter-spacing:.04em}
 .vipbtn:active{transform:scale(.98)}
@@ -550,8 +563,14 @@ function labelsHTML(key) {
   for (const tid of Object.keys(SCENE[key].tables)) if (key === "top" || CATS[catOf(tid)].sector === "backstage") h += `<div class="tn" data-tn="${tid}">${tid}</div>`;
   return h;
 }
-function placeLabels(root, key, v) {
-  root.querySelectorAll("[data-pt]").forEach((el) => { const n = ANCH[key][el.dataset.pt]; if (!n) { el.style.display = "none"; return; } const [x, y] = toScreen(v, key, n); el.style.display = ""; el.style.left = x + "px"; el.style.top = y + "px"; });
+// Ancrages du plan HORIZONTAL de la page (image de la vue de haut, en fraction) : choisis dans le vide, hors tables.
+ANCH.land = { backstage: [0.737, 0.152], alcova: [0.728, 0.655], pista: [0.48, 0.628], mk_dj: [0.52, 0.33], mk_bar: [0.5, 0.86] };
+function landLabelsHTML() {
+  const z = (pt, name, rgb, fullz) => `<div class="zl ${fullz ? "full" : ""}" data-pt="${pt}" style="--c:${rgb}"><i></i>${name}</div>`;
+  return z("backstage", "Backstage", CATS.cabina.rgb) + z("alcova", "Palco", CATS.palco.rgb) + z("pista", "Pista", CATS.pista.rgb, full("pista")) + `<div class="mk" data-pt="mk_dj">DJ</div><div class="mk" data-pt="mk_bar">Bar</div>`;
+}
+function placeLabels(root, key, v, anch = ANCH[key]) {
+  root.querySelectorAll("[data-pt]").forEach((el) => { const n = anch[el.dataset.pt]; if (!n) { el.style.display = "none"; return; } const [x, y] = toScreen(v, key, n); el.style.display = ""; el.style.left = x + "px"; el.style.top = y + "px"; });
   root.querySelectorAll("[data-tn]").forEach((el) => { const t = SCENE[key].tables[el.dataset.tn], [x, y] = toScreen(v, key, t.c); el.style.left = x + "px"; el.style.top = y + "px"; el.style.fontSize = Math.max(8, Math.min(14, t.r * v.s * 0.8)) + "px"; });
 }
 // vue fixe dans un cadre (aperçu) : largeur pleine, centrée sur la salle
@@ -639,13 +658,15 @@ function billetsHTML() {
     <div style="padding:12px 16px 0"><div class="csteps"><div class="cst"><div class="dot cur">1</div><span class="lb cur">Sélection</span></div><div class="ln"></div><div class="cst"><div class="dot">2</div><span class="lb">Résumé</span></div><div class="ln"></div><div class="cst"><div class="dot">3</div><span class="lb">Paiement</span></div></div></div>
     <div class="stabs"><div><button id="tabT"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h12v2a1.5 1.5 0 000 3v2H2v-2a1.5 1.5 0 000-3z"/></svg>Billets</button><button class="on" id="tabV">${USERS}Tables VIP</button></div></div>
     <div class="stack">
-      <div class="ocard"><div class="in"><h3>Early</h3><p class="tx">Entrée + 1 conso avant 1h</p><div class="ft"><span class="pr">15.00 €</span><div class="qs"><button>−</button><b>0</b><button class="p">+</button></div></div></div></div>
-      <div class="ocard"><div class="in"><h3>Regular</h3><p class="tx">Entrée + 1 conso</p><div class="ft"><span class="pr">20.00 €</span><div class="qs"><button>−</button><b>0</b><button class="p">+</button></div></div></div></div>
+      <div class="ocard"><div class="in"><h3>Early</h3><p class="tx">Entrée + 1 conso avant 1h</p><div class="ft"><span class="pr">15.00 €</span><div class="qs" data-tk="early" data-p="15"><button>−</button><b>0</b><button class="p">+</button></div></div></div></div>
+      <div class="ocard"><div class="in"><h3>Regular</h3><p class="tx">Entrée + 1 conso</p><div class="ft"><span class="pr">20.00 €</span><div class="qs" data-tk="regular" data-p="20"><button>−</button><b>0</b><button class="p">+</button></div></div></div></div>
       <div class="divd"><i></i><span>${USERS}Guest list</span><i></i></div>
       <div class="glc"><div><div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px">Guest list</b><span class="tg">Gratuit</span></div><p>Entrée gratuite avant 01:00</p></div><span class="z">0 €</span></div>
       <div id="tables" class="divd"><i></i><span>${USERS}Tables VIP</span><i></i></div>
       <div class="ocard" id="plancard">
         <div class="pimg" id="pv" role="button" tabindex="0" aria-label="Réserver une table : ouvrir la salle"><canvas id="pvc"></canvas><div id="pvl"></div><span class="tag">Vue 3D</span></div>
+        <div class="zlist">${["cabina", "pasillo", "palco", "pista"].map((c) => { const C = CATS[c], f = freeOf(c).length, fz = full(c);
+          return `<div class="zr ${fz ? "full" : ""}"><i style="background:${fz ? "#3A3A3E" : C.hex}"></i><span class="n">${C.name}${C.sector === "backstage" ? "<small>Backstage</small>" : ""}</span><span class="m">${fz ? "—" : "min. " + eur(C.min)}</span><span class="f">${fz ? "Complet" : f + (f > 1 ? " libres" : " libre")}</span></div>`; }).join("")}</div>
       </div>
       <button class="vipbtn" id="choose"><span>Réserver une table</span><span class="pz">dès 300 €</span></button>
       <div style="height:150px"></div>
@@ -702,10 +723,29 @@ function renderClient(view) {
 
   function showBillets() {
     $("#page").innerHTML = billetsHTML();
-    const paint = () => { const cv = $("#pvc"); if (!cv) return; const v = paintLand(cv, ZSEL); const L = $("#pvl"); L.innerHTML = labelsHTML("top"); L.querySelectorAll(".tn").forEach((e) => e.remove()); placeLabels(L, "top", v); };
+    const paint = () => { const cv = $("#pvc"); if (!cv) return; const v = paintLand(cv, null); const L = $("#pvl"); L.innerHTML = landLabelsHTML(); placeLabels(L, "top", v, ANCH.land); };
     baseP.then(() => { paint(); if (["c1p", "c1g", "c2"].includes(CUR) || Q.get("scroll") === "tables") $("#ps").scrollTop = $("#tables").offsetTop - 96; });
     const enter = () => X.open(null, null, { pivot: true });
     $("#pv").onclick = enter; $("#choose").onclick = enter;
+    // Un billet choisi : la barre de paiement des billets est LE bouton rouge ; celui des tables redevient neutre.
+    let tk = null, q = 0;
+    const syncTickets = () => {
+      $("#page").querySelectorAll(".qs[data-tk]").forEach((el) => { const mine = el.dataset.tk === tk; el.querySelector("b").textContent = mine ? q : 0; el.querySelector("b").style.color = mine && q ? "#fff" : ""; el.closest(".ocard").classList.toggle("sel", mine && q > 0); });
+      $("#choose").classList.toggle("neutral", q > 0);
+      let bar = $("#tkbar");
+      if (q > 0) {
+        const total = q * +$(`.qs[data-tk="${tk}"]`).dataset.p, fee = Math.round(total * 0.07 * 100) / 100, m2 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2 }) + " €";
+        if (!bar) { $("#page").insertAdjacentHTML("beforeend", `<div class="sbar" id="tkbar"></div>`); bar = $("#tkbar"); }
+        bar.innerHTML = `<div class="stot"><span>Total</span><b>${m2(total + fee)}</b></div><div class="stot" style="margin:-8px 0 12px"><span style="letter-spacing:.06em">Frais de service</span><span>${m2(fee)}</span></div><button>Continuer</button>`;
+        bar.querySelector("button").onclick = () => toast("Paiement des billets (inchangé)");
+      } else if (bar) bar.remove();
+    };
+    $("#page").querySelectorAll(".qs[data-tk]").forEach((el) => {
+      const [m, p2] = el.querySelectorAll("button");
+      p2.onclick = () => { if (tk !== el.dataset.tk) { tk = el.dataset.tk; q = 0; } q = Math.min(10, q + 1); syncTickets(); };
+      m.onclick = () => { if (tk === el.dataset.tk && q > 0) { q--; syncTickets(); } };
+    });
+    if (Q.get("ticket") === "1") { tk = "early"; q = 2; syncTickets(); }
     $("#tabV").onclick = () => $("#ps").scrollTo({ top: $("#tables").offsetTop - 96, behavior: "smooth" });
     $("#tabT").onclick = () => $("#ps").scrollTo({ top: 0, behavior: "smooth" });
     if (0) $("#page").querySelectorAll(".zch button").forEach((b) => (b.onclick = () => { if (full(b.dataset.z)) return; ZSEL = b.dataset.z; const y = $("#ps").scrollTop; showBillets(); $("#ps").scrollTop = y; }));

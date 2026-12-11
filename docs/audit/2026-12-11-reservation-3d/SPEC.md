@@ -40,8 +40,16 @@ section **Tables VIP** change, et elle devient très courte :
 - Le **plan à l'horizontale** (vue de haut tournée d'un quart de tour, cadre 3:2, toute la salle dans le cadre),
   lumières des tables à la couleur de leur catégorie, tables prises éteintes, étiquettes de zone avec prix, pastille
   « Vue 3D ».
-- Dessous, **un seul bouton** rouge plein largeur « Réserver une table · dès 300 € ». Plus de puces de zone, plus de
-  cartes de formule, plus de texte : tout se passe en plein écran.
+- Sur le plan, des étiquettes courtes (nom de zone et pastille de couleur, DJ, Bar), posées dans le vide : jamais sur
+  une table. Les ancrages sont propres à la vue horizontale (`label_at.land` dans le paquet, à côté de ceux du plein
+  écran).
+- Sous le plan, dans la même carte, **la liste des zones** : une ligne par catégorie (pastille, nom, secteur en gris,
+  « min. 1 000 € », « 2 libres » en vert ou « Complet » en gris). C'est le contexte qui justifie le clic.
+- Dessous, **un seul bouton** plein largeur « Réserver une table · dès 300 € ». Plus de puces de zone ni de cartes de
+  formule : tout se passe en plein écran.
+- **Un seul rouge à la fois** : dès qu'un billet est choisi, la barre de paiement des billets apparaît (rouge,
+  « Continuer ») et le bouton des tables passe en couleur neutre (fond de carte, contour gris). Il redevient rouge
+  quand plus aucun billet n'est choisi.
 - Le plan et le bouton font la même chose : ils ouvrent le plein écran sur l'étape « Vous serez combien ? ».
 - Seules la vue de haut et son masque se chargent avec la page (≈ 110 Ko), en paresseux.
 - **Le pivot** (1,05 s) : le plan quitte la carte, se soulève (légère perspective, lueur rouge dessous), tourne d'un
@@ -285,7 +293,7 @@ Différences avec la démo Madrid, à normaliser dans l'export de Blender (`blen
   "sectors": [
     { "id": "backstage", "zoom": "zoom:backstage",
       "poly": { "top": [[0.81, 0.26], [0.81, 0.57], [0.64, 0.57], [0.64, 0.26]] },
-      "label_at": { "top": [0.726, 0.213] } }
+      "label_at": { "top": [0.726, 0.213], "land": [0.737, 0.152] } }
   ],
   "tables": {
     "3": {
