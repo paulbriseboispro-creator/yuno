@@ -213,6 +213,8 @@ body.bare{background:#0A0A0A}
 .ov.entering .obar{opacity:0;transform:translateY(-12px)}
 .ov.entering .sheet{opacity:0;transform:translateY(24px)}
 .ov.entering #labels{opacity:0}
+.ov.swap .sheet{opacity:0;transform:translateY(40px);transition:none}
+.ov .sheet{transition:opacity .4s .1s,transform .5s cubic-bezier(.16,1,.3,1) .1s}
 #plan{transform-origin:50% 50%}
 .ov.on{opacity:1;pointer-events:auto}
 .stage{position:absolute;inset:0;overflow:hidden;touch-action:none}
@@ -726,7 +728,7 @@ function renderClient(view) {
   baseP.then(async () => {
     await new Promise((r) => setTimeout(r, 60));
     if (CUR === "c1p") X.open(null, null, { pivot: true, freeze: +(Q.get("pivot") || 0.5) });
-    if (CUR === "c1g") X.open(null, null, { pivot: true });
+    if (CUR === "c1g") { await X.open(null, null, { pivot: !Q.get("reveal") }); if (Q.get("reveal")) $("#gsgo").click(); }
     if (CUR === "c2") { GROUP = 8; X.open(null, null, { pivot: true }); }
     if (CUR === "c3") { GROUP = 6; await X.open(); await X.zoom(true); }
     if (CUR === "c4") { GROUP = 6; await X.open(); await X.zoom(true); await X.seat("3", true); }
@@ -780,7 +782,7 @@ function toast(t) { const e = $("#toast"); if (!e) return; e.textContent = t; e.
 function clientNote() {
   const N = {
     c1: `<h3>Page Billets (la vraie)</h3><ul><li>Reprise de <b>TicketSelection</b> : en-tête flou, étapes, onglets Billets / Tables VIP, cartes de billets, guest list.</li><li>Section <b>Tables VIP</b> : le plan à l'horizontale et <b>un seul bouton</b> « Réserver une table ». Plus de puces de zone ni de cartes de formule sur la page : tout se passe en plein écran.</li><li>Le plan et le bouton font la même chose : le plan pivote et passe en plein écran, sur la question « Vous serez combien ? ».</li></ul>`,
-    c1g: `<h3>Vous serez combien ?</h3><ul><li>1re étape, toujours. Le plan réagit en direct : quand le nombre change, seules les tables assez grandes et libres restent allumées.</li><li>Une barre compacte : − / + et « Voir les tables » sur une ligne ; le plan garde tout l’écran.</li><li>« Voir les tables » : les tables qui conviennent s'illuminent d'un éclat, puis on suit le modèle de Madrid (zone → table → vue assise).</li><li>Le nombre reste modifiable dans la barre du haut et part au paiement.</li></ul>`,
+    c1g: `<h3>Vous serez combien ?</h3><ul><li>1re étape, toujours. Le plan réagit en direct : quand le nombre change, seules les tables assez grandes et libres restent allumées.</li><li>Seulement − et + (plus de chiffres rapides).</li><li>« Voir les 5 tables pour 6 » : la feuille s’efface, le plan s’agrandit en douceur jusqu’au plein écran et les tables qui conviennent s'illuminent d'un éclat, puis on suit le modèle de Madrid (zone → table → vue assise).</li><li>Le nombre reste modifiable dans la barre du haut et part au paiement.</li></ul>`,
     c1p: `<h3>Le pivot</h3><ul><li>1,05 s : le plan quitte la carte, se soulève (légère perspective et lueur rouge), tourne d'un quart de tour et s'agrandit jusqu'au plein écran ; le fond noircit en même temps.</li><li>Puis la barre du haut et les cartes des zones glissent en place.</li><li>Retour : le chemin inverse, le plan se recouche dans la carte.</li><li>« Réduire les animations » : simple fondu.</li><li>Image figée à mi-course pour la capture (<code>&pivot=0.5</code>).</li></ul>`,
     c2: `<h3>Calque plein écran · vue de haut</h3><ul><li>Un calque sur la page, pas le plein écran du navigateur (Instagram le refuse). Le retour du téléphone ferme l'étape.</li><li>Lumière = catégorie ; éteinte + croix = prise ; hachures = bloquée (table 6).</li><li>Appuyez sur Backstage (vol puis vue rapprochée), sur une table du Palco, ou sur une carte en bas. « Liste » = la même chose sans image (accessibilité).</li><li>Ici, groupe de 8 : le Palco (6 places) reste éteint. La pastille « 8 pers. » rouvre la question.</li></ul>`,
     c3: `<h3>Vue rapprochée</h3><ul><li>Une zone où deux prix se côtoient : Cabina (or) et Pasillo (bleu).</li><li>Le paquet 3D ne connaît aucun prix : couleurs et prix viennent de la base, en direct.</li><li>Appuyez sur la table 1, 3 ou 4.</li></ul>`,
@@ -804,7 +806,8 @@ function makeExperience() {
     if (ov.classList.contains("on") && view && (mode === "top" || mode === "zoom" || mode === "peek" || mode === "group")) {
       if (anim) {
         let k = Math.min(1, (performance.now() - anim.t0) / anim.ms); if (anim.freeze != null) k = anim.freeze;
-        const e = anim.pivot ? easePivot(k) : 1 - Math.pow(1 - k, 3);
+        const e = anim.pivot || anim.smooth ? easePivot(k) : 1 - Math.pow(1 - k, 3);
+        if (anim.smooth) { const g = Math.sin(Math.PI * e); plan.style.filter = `drop-shadow(0 0 ${40 * g}px rgba(232,25,44,${0.45 * g})) brightness(${1 + 0.12 * g})`; }
         view = lerpView(anim.a, anim.b, e);
         if (anim.pivot) {  // le plan se soulève pendant qu'il pivote, puis se repose à plat
           const lift = Math.sin(Math.PI * e);
@@ -844,15 +847,25 @@ function makeExperience() {
     const fits = () => Object.keys(CATS).reduce((n, c) => n + freeOf(c).length, 0);
     const draw = () => {
       const n = fits();
-      $("#sheet").innerHTML = `<div class="gbar"><div class="gtop"><span>Vous serez combien ?</span><em class="${n ? "" : "none"}">${n ? `${n} table${n > 1 ? "s" : ""} libre${n > 1 ? "s" : ""} pour ${GROUP}` : "Aucune table libre pour " + GROUP}</em></div>
-        <div class="grow2"><div class="gstep2"><button id="gsm" aria-label="Une personne de moins" ${GROUP <= 1 ? "disabled" : ""}>−</button><b aria-live="polite">${GROUP}<small>pers.</small></b><button id="gsp" aria-label="Une personne de plus">+</button></div>
-        <button class="ggo" id="gsgo" ${n ? "" : "disabled"}>Voir les tables</button></div></div>`;
+      $("#sheet").innerHTML = `<div class="gstep"><div class="k">Réserver une table</div><h3>Vous serez combien ?</h3>
+        <div class="grow"><button id="gsm" aria-label="Une personne de moins" ${GROUP <= 1 ? 'style="opacity:.3"' : ""}>−</button><div class="gnum"><b aria-live="polite">${GROUP}</b><small>personne${GROUP > 1 ? "s" : ""}</small></div><button class="p" id="gsp" aria-label="Une personne de plus">+</button></div>
+        <button class="btn-red" id="gsgo" ${n ? "" : "disabled"}>${n ? `Voir les ${n} table${n > 1 ? "s" : ""} pour ${GROUP}` : "Aucune table libre pour " + GROUP}</button></div>`;
       $("#gsm").onclick = () => { GROUP = Math.max(1, GROUP - 1); draw(); };
       $("#gsp").onclick = () => { GROUP = Math.min(20, GROUP + 1); draw(); };
-      $("#gsgo").onclick = () => { if (!fits()) return; mode = "top"; syncGroup(); cardsTop(); flashT = performance.now(); };
+      $("#gsgo").onclick = () => { if (fits()) reveal(); };
       $("#grpl").textContent = GROUP + " pers.";
     };
     draw();
+    if (!anim && view) view = { ...fit("top"), a: 0 };
+  }
+  // Nombre validé : la feuille s'efface, le plan s'agrandit en douceur jusqu'au plein écran et les tables qui
+  // conviennent s'illuminent pendant le mouvement ; puis les cartes des zones remontent.
+  async function reveal() {
+    const from = view; mode = "top"; syncGroup(); cardsTop();
+    const to = { ...fit("top"), a: 0 };
+    ov.classList.add("swap"); flashT = performance.now() + 250;
+    if (NOFLY) { view = to; } else await new Promise((r) => { anim = { a: from, b: to, t0: performance.now(), ms: 900, smooth: true, done: r, freeze: Q.get("reveal") ? +Q.get("reveal") : undefined }; });
+    ov.classList.remove("swap");
   }
   function cardsTop() {
     $("#sheet").innerHTML = `<div class="sk"><span>${mode === "zoom" ? "Backstage · 2 prix" : "Tables pour vous"}</span><span>${GROUP ? GROUP + " pers." : ""}</span></div><div class="cards">${

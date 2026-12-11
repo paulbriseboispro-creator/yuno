@@ -61,14 +61,15 @@ section **Tables VIP** change, et elle devient très courte :
 
 ### 2.1 bis Étape 1 du plein écran : « Vous serez combien ? » (écran `c1g`)
 
-- Toujours la première étape, et **le plan garde tout l'écran** : une seule barre compacte en bas (≈ 110 px). En
-  haut de la barre, « Vous serez combien ? » en petit à gauche et, à droite, « 5 tables libres pour 6 » (vert, ou
-  rouge « Aucune table libre pour 12 »). Dessous, sur une ligne : le compteur en pilule « − 6 pers. + » et le bouton
-  rouge « Voir les tables ». Pas de raccourcis de nombres.
+- Toujours la première étape. Feuille en bas : « Réserver une table / Vous serez combien ? », gros compteur − 6 +
+  (style `VipGuestCounter`), bouton rouge « Voir les 5 tables pour 6 ». Pas de raccourcis de nombres : − et +
+  seulement. Pendant cette étape, le plan est un peu plus petit (au-dessus de la feuille).
 - **Le plan réagit en direct** : à chaque changement du nombre, seules les tables libres assez grandes restent
   allumées, les autres s'éteignent presque (10 %). Aucune table assez grande : « Voir les tables » est grisé.
-- Valider : les tables qui conviennent s'illuminent d'un éclat (1,3 s), la feuille devient « Tables pour vous » (une
-  carte par catégorie : prix, « 2 tables pour 8 », estompée s'il n'y en a aucune), et on suit le modèle de Madrid.
+- Valider : la feuille s'efface et **le plan s'agrandit en douceur jusqu'au plein écran** (0,9 s, courbe des vols,
+  halo rouge qui monte puis retombe) ; pendant le mouvement, les tables qui conviennent s'illuminent d'un éclat. Puis
+  les cartes « Tables pour vous » remontent (une par catégorie : prix, « 2 tables pour 8 », estompée s'il n'y en a
+  aucune), et on suit le modèle de Madrid. « Réduire les animations » : sans mouvement.
 - La pastille « 8 pers. » de la barre du haut rouvre la question ; le nombre part au paiement (`guests=`).
 - Règle de capacité : celle d'aujourd'hui (`clientTableAction`, places + personnes en supplément).
 
