@@ -29,10 +29,15 @@ function PlanWorkspace({ scope, events, eventId }: { scope: VipScope; events: Vi
   const targets = useMemo(() => {
     const list: { target: PlanTarget; label: string }[] = [];
     if (scope.venueId) list.push({ target: { kind: 'venue', venueId: scope.venueId }, label: t('vip.plan.target.club') });
-    const upcoming = [...events].sort((a, b) => a.startAt.localeCompare(b.startAt));
+    // Appliquer un plan n'a de sens que pour une soirée à venir ou en cours (fin estimée 12 h après le début) ; la soirée
+    // ouverte dans l'éditeur reste dans la liste même passée.
+    const now = Date.now();
+    const upcoming = events
+      .filter((e) => e.id === eventId || Date.parse(e.startAt) + 12 * 3600e3 >= now)
+      .sort((a, b) => a.startAt.localeCompare(b.startAt));
     for (const e of upcoming) list.push({ target: { kind: 'event', eventId: e.id }, label: eventLabel(e, language, t) });
     return list;
-  }, [scope.venueId, events, language, t]);
+  }, [scope.venueId, events, eventId, language, t]);
 
   const plan = useTargetPlan(target);
   const catEvent = scope.venueId ? null : eventId;
