@@ -334,3 +334,44 @@ recommandée » (vignette 3:4 en WebP 600 × 800 px, source ≥ 1200 × 1600 px,
 transparent, bouteille seule et droite), refus d'un fichier de plus de 10 Mo. Captures 41 et 42.
 
 **Vérifications.** tsc 0 erreur ; vitest `src/vip` 166/166 ; eslint des fichiers touchés : aucun problème.
+
+## 11. Contrôle complet avant publication (11/12)
+
+Build servi en local (port 4180, `vite preview`), base de prod, périmètre démo ; drapeau à faux puis à vrai.
+
+**Vérifications.** tsc 0 erreur · vitest 229 fichiers, 2665/2665 · lint 0 erreur (341 avertissements) · build OK ·
+`check-selects.py` 1187 sélections, 0 en erreur · `deno-check-edge.py` OK pour les 8 fonctions vérifiées.
+
+**Fonctions edge à redéployer** (diff contre `main`) : `accept-staff-invitation`, `demo-login`, `invite-staff`,
+`send-push-notification`, `yuno-assistant`, `owner-assistant` (via `_shared/console-help-articles.ts`). `_shared/auto-push.ts`
+n'ajoute que les quatre clés `vip_host_*`, lues par `send-push-notification` seule : les 19 autres fonctions qui l'importent
+(cancel-ticket, cart-abandonment-check, door-manifest-preload, guest-list-manage, inactivity-reminder,
+notify-dj-booking-request, notify-event-waitlist, notify-split-proposal, owner-refund, process-scheduled-campaigns,
+promoter-add-guest, promoter-payout-notify, send-missed-you, send-next-event-recommendation, staff-cancel, stripe-webhook,
+verify-table-payment, verify-ticket-payment, weekly-digest) ne changent pas de comportement. Au commit de bascule,
+`yuno-assistant` et `owner-assistant` sont à redéployer une seconde fois (miroirs du drapeau).
+
+**Corrigé pendant le contrôle (un commit chacun).**
+- Réservation de table : sans `?zone=` dans l'adresse (ouverture depuis `LiveTablesUpsell`), une table d'une autre catégorie
+  se choisissait au prix de la formule ; le plan reçoit désormais la catégorie de la formule (`activeZoneId`). Défaut présent
+  sur `main`. Captures 43 / 44.
+- Plan : « Appliqué à » ne propose plus les soirées passées.
+- Serveur VIP : la fiche d'une réservation pas encore installée suit le minimum de la réservation (modifié, « minimum levé »).
+- Serveur VIP : filtres de la prise de commande en codes bruts (« champagne », « rum », « mixer ») → noms de famille ;
+  « 0 article(s) » et dix autres textes « (s) » accordés au nombre. Capture 52.
+
+**Vu.** Page publique de réservation (choisir une table, table prise non cliquable, changer de catégorie, table trop petite,
+formule réglée sur place jusqu'à « Confirmer la réservation », non confirmée) · parcours billets jusqu'à « Vos infos » ·
+`/q/` code 123, prénom Paul, FR / EN / ES · `/vip-host` : pré-place avant l'ouverture et installation après, double
+validation, commande, livraison, addition, libération (code fermé) · anciennes pages ouvertes (drapeau faux) · drapeau vrai :
+menu VIP club, organisateur, manager ; six pages club ; Réservations, Ce soir, Tables et tarifs de « Rooftop Session » ;
+six anciennes adresses redirigées avec leurs paramètres, dont `/owner/vip-service?tab=reservations` ; Mes plans enregistrés
+(grille réelle, enregistrer, appliquer, supprimer) ; minimum modifié puis levé ; aperçu téléphone de la carte ; point ⓘ de
+la photo · thème clair (Ce soir, Tables et tarifs) · largeur téléphone (Réservations, Ce soir) · régressions : accueils
+club et organisateur, Soirées, Commandes › Tables VIP, page publique d'une soirée, écran du videur, `/auth`.
+
+**Pas vu / limites.** Vente au comptoir sans table : non proposée dans l'app (« elle passe par la caisse du bar »).
+Aucune soirée à venir sans tables dans la démo : parcours billets joué sur une soirée avec tables. Aucune formule
+« sur place » à venir : Floor passée en « sur place » le temps du test, puis remise en ligne. Recadrage de la photo joué
+le 10/12 sur le même code (l'injection de fichier échoue sous `vite preview`). Observations hors branche : onglet
+« Diamond » (formule inactive) sur la sélection des billets ; titre tronqué de l'en-tête commun de la Console sur téléphone.
