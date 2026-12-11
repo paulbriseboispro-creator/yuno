@@ -111,7 +111,10 @@ export function WalkinFlow({ initialTable }: { initialTable?: string }) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const nameOk = parts.length >= 2;
   const emailOk = !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const minimum = minMode === 'category' ? cat?.minimum ?? 0 : minMode === 'none' ? 0 : Math.max(0, Number(other.replace(',', '.')) || 0);
+  // Sans l'accès à l'argent : le minimum de la catégorie seulement (la base refuse le reste, 20270109100000).
+  const seesMoney = s.tonight?.money_visible !== false;
+  const mode = seesMoney ? minMode : 'category';
+  const minimum = mode === 'category' ? cat?.minimum ?? 0 : mode === 'none' ? 0 : Math.max(0, Number(other.replace(',', '.')) || 0);
 
   const submit = () => {
     if (!table || !nameOk) return;
@@ -187,11 +190,12 @@ export function WalkinFlow({ initialTable }: { initialTable?: string }) {
       <input className="vs-input" type="email" inputMode="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={s.t('vip.server.walkin.emailPh')} aria-invalid={!emailOk} />
       <div className="vs-fl">{s.t('vip.server.walkin.minimum')}</div>
       <div className="vs-opts">
-        <button type="button" className={`vs-opt ${minMode === 'category' ? 'on' : ''}`} disabled={!cat?.minimum} onClick={() => setMinMode('category')}>{cat?.minimum ? s.tx('vip.server.walkin.minCategory', { amount: a.eur(cat.minimum) }) : s.t('vip.server.walkin.minCategoryNone')}</button>
-        <button type="button" className={`vs-opt ${minMode === 'none' ? 'on' : ''}`} onClick={() => setMinMode('none')}>{s.t('vip.server.walkin.noMinimum')}</button>
-        <button type="button" className={`vs-opt ${minMode === 'other' ? 'on' : ''}`} onClick={() => setMinMode('other')}>{s.t('vip.server.walkin.other')}</button>
+        <button type="button" className={`vs-opt ${mode === 'category' ? 'on' : ''}`} disabled={!cat?.minimum} onClick={() => setMinMode('category')}>{cat?.minimum ? s.tx('vip.server.walkin.minCategory', { amount: a.eur(cat.minimum) }) : s.t('vip.server.walkin.minCategoryNone')}</button>
+        {seesMoney && <button type="button" className={`vs-opt ${minMode === 'none' ? 'on' : ''}`} onClick={() => setMinMode('none')}>{s.t('vip.server.walkin.noMinimum')}</button>}
+        {seesMoney && <button type="button" className={`vs-opt ${minMode === 'other' ? 'on' : ''}`} onClick={() => setMinMode('other')}>{s.t('vip.server.walkin.other')}</button>}
       </div>
-      {minMode === 'other' && <input className="vs-input mt-2" inputMode="decimal" value={other} onChange={(e) => setOther(e.target.value)} placeholder="500" aria-label={s.t('vip.server.walkin.other')} />}
+      {!seesMoney && <p className="mt-2 text-[12px]" style={{ color: 'var(--vs-t3)' }}>{s.t('vip.server.walkin.minOnlyCategory')}</p>}
+      {seesMoney && minMode === 'other' && <input className="vs-input mt-2" inputMode="decimal" value={other} onChange={(e) => setOther(e.target.value)} placeholder="500" aria-label={s.t('vip.server.walkin.other')} />}
       <div className="vs-fl">{s.t('vip.server.walkin.recap')}</div>
       <div className="vs-card">
         <div className="vs-row" style={{ minHeight: 48 }}><div className="mid b">{s.t('vip.server.sum.table')}</div><b>{[s.tableLabel(tableId), cat?.name].filter(Boolean).join(' · ')}</b></div>

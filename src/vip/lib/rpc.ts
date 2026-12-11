@@ -50,7 +50,7 @@ const KNOWN = new Set([
   'vip_saved_plan_not_found', 'vip_saved_plan_scope', 'vip_scope_required', 'vip_sections_invalid', 'vip_walkin_invalid',
   'vip_order_invalid', 'invalid_status', 'invalid_action', 'vip_minimum_invalid',
   'guest_count_out_of_range', 'guest_count_below_entered', 'guest_count_changed', 'already_seated', 'placement_changed',
-  'vip_menu_item_unavailable', 'vip_table_blocked', 'vip_zone_full', 'vip_pack_invalid', 'vip_invalid_adjustment', 'vip_zone_invalid',
+  'vip_menu_item_unavailable', 'vip_table_blocked', 'vip_minimum_not_allowed', 'vip_zone_full', 'vip_pack_invalid', 'vip_invalid_adjustment', 'vip_zone_invalid',
 ]);
 
 /**

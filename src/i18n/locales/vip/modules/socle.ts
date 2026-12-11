@@ -153,6 +153,7 @@ const dict: Record<string, Triple> = {
   'vip.err.request_id_reused': ['This action was already sent.', 'Ce geste a déjà été envoyé.', 'Esta acción ya se envió.'],
   'vip.err.refused': ['This was not accepted. Nothing was done.', 'Ce geste n’a pas été accepté. Rien n’a été fait.', 'Esta acción no se aceptó. No se hizo nada.'],
   'vip.err.vip_table_blocked': ['This table is not available tonight. Choose another one.', 'Cette table n’est pas disponible ce soir. Choisis-en une autre.', 'Esta mesa no está disponible esta noche. Elige otra.'],
+  'vip.err.vip_minimum_not_allowed': ['Only someone with access to money can open a table without minimum or at another amount.', 'Seul quelqu’un qui a accès à l’argent peut ouvrir une table sans minimum ou à un autre montant.', 'Solo alguien con acceso al dinero puede abrir una mesa sin mínimo o con otro importe.'],
   'vip.err.vip_zone_full': ['This category is full: no table left to sell.', 'Cette catégorie est complète : plus aucune table à vendre.', 'Esta categoría está completa: no queda ninguna mesa por vender.'],
   'vip.err.guest_count_out_of_range': ['This number of guests does not fit this table or package.', 'Ce nombre de personnes ne rentre pas dans cette table ou cette formule.', 'Este número de personas no cabe en esta mesa o fórmula.'],
   'vip.err.guest_count_below_entered': ['Some guests are already in: the number cannot go lower.', 'Des personnes sont déjà entrées : le nombre ne peut pas être plus bas.', 'Algunas personas ya han entrado: el número no puede bajar.'],

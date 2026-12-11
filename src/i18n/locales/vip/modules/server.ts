@@ -366,6 +366,7 @@ const dict: Record<string, Triple> = {
   'vip.server.sum.openOrdersNOne': ['{n} not delivered', '{n} pas livrée', '{n} sin entregar'],
   'vip.server.change.placed': ['The table is promised: the guests are not counted as arrived.', 'La table est promise : les clients ne sont pas comptés arrivés.', 'La mesa queda prometida: los clientes no cuentan como llegados.'],
   'vip.server.change.codeCreated': ['A table code is created for ordering from the QR.', 'Un code de table est créé pour commander depuis le QR.', 'Se crea un código de mesa para pedir desde el QR.'],
+  'vip.server.walkin.minOnlyCategory': ['Without access to money, a table opens at its category minimum. A manager can change it afterwards.', 'Sans accès à l’argent, une table s’ouvre au minimum de sa catégorie. Un responsable peut le changer ensuite.', 'Sin acceso al dinero, una mesa se abre con el mínimo de su categoría. Un responsable puede cambiarlo después.'],
   'vip.server.confirm.take.title': ['Save this order for {table}?', 'Enregistrer cette commande pour la {table} ?', '¿Guardar este pedido para la {table}?'],
   'vip.server.confirm.newCode.title': ['New code for {table}?', 'Nouveau code pour la {table} ?', '¿Nuevo código para la {table}?'],
   'vip.server.sum.currentCode': ['Current code', 'Code actuel', 'Código actual'],
