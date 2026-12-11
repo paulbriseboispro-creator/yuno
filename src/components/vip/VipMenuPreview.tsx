@@ -29,6 +29,8 @@ interface Props {
    * porte un `transform` pour contenir les positions fixes), sans bloquer le reste de la page.
    */
   sheetContainer?: HTMLElement | null;
+  /** Aperçu de la Console : la carte s'affiche déjà dépliée (la feuille du mode visuel ouverte, l'accordéon ouvert). */
+  initialOpen?: boolean;
 }
 
 const CAT_ORDER = ['champagne', 'cognac', 'whisky', 'vodka', 'gin', 'rum', 'tequila', 'wine', 'soft', 'mixer', 'extra', 'other'];
@@ -40,12 +42,12 @@ const CAT_LABEL: Record<string, [string, string, string]> = {
   other: ['Autre', 'Other', 'Otro'],
 };
 
-export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text', minimumSpend, sheetContainer }: Props) {
+export function VipMenuPreview({ eventId, onPreorderChange, displayMode = 'text', minimumSpend, sheetContainer, initialOpen = false }: Props) {
   const { language, t } = useLanguage();
   const tt = (fr: string, en: string, es?: string) => translate(language, fr, en, es);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   // Résumé de commande repliable (la « petite flèche ») dans le pied du Sheet visuel.
   const [cartOpen, setCartOpen] = useState(false);
   const [qty, setQty] = useState<Record<string, number>>({});

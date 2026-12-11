@@ -30,9 +30,11 @@ function PhoneFrame({ eventId, version, shown, displayMode }: Omit<Props, 'right
             <p className="py-16 text-center text-[13px]" style={{ color: 'rgb(255 255 255/0.55)' }}>{t('vip.menu.preview.hidden')}</p>
           ) : !eventId ? (
             <p className="py-16 text-center text-[13px]" style={{ color: 'rgb(255 255 255/0.55)' }}>{t('vip.menu.preview.noEvent')}</p>
-          ) : (
-            <VipMenuPreview key={`${eventId}:${version}:${displayMode}`} eventId={eventId} displayMode={displayMode} sheetContainer={screen} />
-          )}
+          ) : screen ? (
+            // Monté une fois l'écran du téléphone connu : la carte s'ouvre DÉPLIÉE, dans le téléphone (jamais sur la
+            // Console), y compris la feuille « Voir la carte » du mode visuel.
+            <VipMenuPreview key={`${eventId}:${version}:${displayMode}`} eventId={eventId} displayMode={displayMode} sheetContainer={screen} initialOpen />
+          ) : null}
         </div>
       </div>
     </div>
