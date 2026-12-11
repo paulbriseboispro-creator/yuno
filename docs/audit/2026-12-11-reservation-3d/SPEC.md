@@ -79,9 +79,14 @@ Un **calque** posé sur la page `/billets` (pas l'API plein écran : le trafic v
 Il pousse une entrée d'historique : le retour du téléphone, le geste de retour d'iOS ou le « < » ferment l'étape en
 cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soirée, date · club), DA publique.
 
-1. **Vue de haut** (`c2`). Toute la salle. Chaque table brille à la couleur de sa catégorie ; une table libre de la
-   catégorie survolée « respire ». Étiquettes de zone avec prix. Repères DJ, bar, entrée. En bas, des cartes de
-   catégorie qu'on fait défiler (nom, « dès … », « 2 tables libres »), liées au plan dans les deux sens. Pincer =
+1. **Vue de haut** (`c2`). Toute la salle. Chaque table brille à la couleur de sa catégorie. Étiquettes de zone avec
+   prix. Repères DJ, bar, entrée. **Chaque zone est cernée d'un cadre fin** (trait 1 px, fond à peine teinté) : couleur
+   de sa catégorie, dégradé de ses couleurs quand elle a plusieurs prix (Backstage : or → bleu), pointillés gris quand
+   elle est complète ; le cadre s'affirme quand la zone est choisie. Pas de cadre dans l'aperçu de la page.
+   En bas, **une carte par ZONE** (pas par catégorie) : zone à un seul prix → « Palco · 300 € · 2 tables pour 6 », un
+   appui mène **droit à la vue assise** ; zone à plusieurs prix → « Backstage · dès 800 € · 2 prix · 3 tables », un
+   appui mène à la **vue rapprochée**, qui montre alors une carte par prix (Cabina, Pasillo). Les cartes et le plan
+   sont liés dans les deux sens (toucher une zone sur le plan = toucher sa carte). Pincer =
    zoomer, glisser = déplacer, double appui = s'approcher. Un bouton « Liste » ouvre la même chose en liste (accessibilité).
 2. **Appui sur une zone** : si la zone a une vue rapprochée, vol de caméra puis vue rapprochée (`c3`) ; sinon on va
    directement à la table du milieu de la zone. Un appui sur une table va directement à la table.
@@ -293,7 +298,7 @@ Différences avec la démo Madrid, à normaliser dans l'export de Blender (`blen
     "zoom:backstage": { "image": "zoom_backstage.webp", "light": "zoom_backstage_light.webp", "size": [1755, 2700] }
   },
   "sectors": [
-    { "id": "backstage", "zoom": "zoom:backstage",
+    { "id": "backstage", "name": "Backstage", "zoom": "zoom:backstage",
       "poly": { "top": [[0.81, 0.26], [0.81, 0.57], [0.64, 0.57], [0.64, 0.26]] },
       "label_at": { "top": [0.726, 0.213], "land": [0.737, 0.152] } }
   ],
