@@ -886,6 +886,7 @@ function checkoutHTML(tid) {
 function renderClient(view) {
   view.innerHTML = `<div class="phone" id="phone"><div id="page" style="position:absolute;inset:0"></div>${overlayHTML()}<div class="toast" id="toast"></div></div>` + note(clientNote());
   const X = makeExperience();
+  window.__toCheckout = showCheckout;  // avant tout « return » : depuis la page Billets aussi, « Réserver la table » doit marcher
   if (CUR === "c6") { showCheckout("3"); return; }
   showBillets();
   if (CUR === "c1") return;
@@ -942,7 +943,6 @@ function renderClient(view) {
     $("#cont").onclick = () => toast("Paiement Stripe : carte, Apple Pay, Google Pay");
     if (Q.get("fill")) $("#login").click();
   }
-  window.__toCheckout = showCheckout;
 }
 function toast(t) { const e = $("#toast"); if (!e) return; e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2000); }
 function clientNote() {
