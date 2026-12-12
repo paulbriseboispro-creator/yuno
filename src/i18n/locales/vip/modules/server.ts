@@ -502,6 +502,8 @@ const dict: Record<string, Triple> = {
   'vip.server.order.kicker': ['Take an order', 'Prendre une commande', 'Tomar un pedido'],
   'vip.server.order.forTable': ['For which table?', 'Pour quelle table ?', '¿Para qué mesa?'],
   'vip.server.order.what': ['What do they want?', 'Qu\'est-ce qu\'ils prennent ?', '¿Qué quieren?'],
+  'vip.server.order.searchPh': ['Search a drink', 'Chercher une boisson', 'Buscar una bebida'],
+  'vip.server.order.searchNone': ['Nothing on the menu by that name.', 'Rien à ce nom sur la carte.', 'Nada con ese nombre en la carta.'],
   'vip.server.order.again': ['Same again', 'Encore la même chose', 'Lo mismo otra vez'],
   'vip.server.order.add': ['Add {name}', 'Ajouter {name}', 'Añadir {name}'],
   'vip.server.order.noMenu': ['No menu for this night yet. Ask the manager to fill it in the Console.', 'Pas encore de carte pour cette soirée. Demande au responsable de la remplir dans la Console.', 'Aún no hay carta para esta noche. Pide al responsable que la complete en la Consola.'],

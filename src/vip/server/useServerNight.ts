@@ -33,6 +33,8 @@ export interface ServerEvent {
 export interface ServerMenuItem {
   id: string;
   name: string;
+  /** Marque (facultative), cherchée avec le nom. */
+  brand: string | null;
   category: string;
   price: number;
   hiddenFromClients: boolean;
@@ -117,13 +119,13 @@ export function useServerNight() {
     enabled: !!eventId,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<ServerMenuItem[]> => {
-      let q = untyped.from('vip_menu_items').select('id, name, category, price, position, hidden_from_clients').eq('is_active', true);
+      let q = untyped.from('vip_menu_items').select('id, name, brand, category, price, position, hidden_from_clients').eq('is_active', true);
       q = event?.venueId ? q.eq('venue_id', event.venueId) : q.eq('event_id', eventId);
       const { data, error } = await q.order('position', { ascending: true });
       if (error) throw error;
-      type Row = { id: string; name: string; category: string | null; price: number | null; position: number | null; hidden_from_clients: boolean | null };
+      type Row = { id: string; name: string; brand: string | null; category: string | null; price: number | null; position: number | null; hidden_from_clients: boolean | null };
       return ((data ?? []) as Row[]).map((m) => ({
-        id: m.id, name: m.name, category: m.category || 'other', price: Number(m.price) || 0,
+        id: m.id, name: m.name, brand: m.brand ?? null, category: m.category || 'other', price: Number(m.price) || 0,
         hiddenFromClients: !!m.hidden_from_clients, position: m.position ?? 0,
       }));
     },

@@ -376,3 +376,21 @@ describe('collègue passé avant', () => {
     expect(isColleagueConflict(null)).toBe(false);
   });
 });
+
+describe('recherche dans la carte', () => {
+  it('cherche nom et marque, accents et casse ignorés, tous les mots, ordre de la carte gardé', async () => {
+    const { searchMenu } = await import('../menuSearch');
+    const menu = [
+      { id: '1', name: 'Moët & Chandon Brut Rosé', brand: 'Moët & Chandon' },
+      { id: '2', name: 'Cristal', brand: 'Louis Roederer' },
+      { id: '3', name: 'Grey Goose', brand: null },
+      { id: '4', name: 'Moët & Chandon Brut Impérial', brand: 'Moët & Chandon' },
+    ];
+    expect(searchMenu(menu, 'moet').map((m) => m.id)).toEqual(['1', '4']);
+    expect(searchMenu(menu, 'MOËT rose').map((m) => m.id)).toEqual(['1']);
+    expect(searchMenu(menu, 'roederer').map((m) => m.id)).toEqual(['2']);
+    expect(searchMenu(menu, 'imperial').map((m) => m.id)).toEqual(['4']);
+    expect(searchMenu(menu, '  ').length).toBe(4);
+    expect(searchMenu(menu, 'whisky')).toEqual([]);
+  });
+});
