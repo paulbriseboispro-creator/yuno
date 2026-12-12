@@ -74,7 +74,7 @@ body.bare{background:#0A0A0A}
 .bil{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#0A0A0A;font-family:Inter,-apple-system,sans-serif}
 .bil::-webkit-scrollbar{display:none}
 .bh{position:relative;height:176px;overflow:hidden}
-.bh .bl{position:absolute;inset:-30px;background:radial-gradient(60% 70% at 35% 40%,#c21426,#3a0610 55%,#0A0A0A);filter:blur(28px);opacity:.5;transform:scale(1.1)}
+.bh .bl{position:absolute;inset:-30px;background:url(casanova/flyer.webp) center/cover;filter:blur(28px);opacity:.5;transform:scale(1.1)}
 .bh .gr{position:absolute;inset:0;background:linear-gradient(rgba(10,10,10,.4),rgba(10,10,10,.5) 50%,#0A0A0A)}
 .bh .bk{position:absolute;left:16px;top:60px;z-index:2;width:36px;height:36px;border-radius:2px;background:rgba(0,0,0,.4);backdrop-filter:blur(12px);display:grid;place-items:center}
 .bh .tt{position:absolute;left:16px;right:16px;bottom:20px;z-index:2}
@@ -856,7 +856,7 @@ function billetsHTML() {
     return `<div class="ocard"><div class="in"><h3>${C.name}</h3><div style="margin-top:8px;display:flex;flex-direction:column;gap:4px"><p class="tx" style="margin:0">jusqu'à ${C.cap} pers.</p><p class="amb">Min. ${plain(C.min)} €</p><p class="tx" style="margin:0"><span style="color:rgba(255,255,255,.75);font-weight:500">Acompte ${plain(C.dep)} €</span> · ${plain(C.min - C.dep)} € au club</p></div>
       <div class="ft"><span class="pr">${plain(C.min)} €</span><button class="bsm" data-pack="${c}">Réserver</button></div></div></div>`; }).join("");
   return `<div class="bil" id="ps">
-    <div class="bh"><div class="bl"></div><div class="gr"></div><div class="statusbar" style="position:relative;z-index:2"><span>23:41</span><span>●●● 5G</span></div><button class="bk" aria-label="Retour">${ARROW}</button><div class="tt"><h1>BILLETS</h1><p>Medianoche · Casanova</p></div></div>
+    <div class="bh"><div class="bl"></div><div class="gr"></div><div class="statusbar" style="position:relative;z-index:2"><span>23:41</span><span>●●● 5G</span></div><button class="bk" aria-label="Retour">${ARROW}</button><div class="tt"><h1>BILLETS</h1><p>Amoris · Tía Felisa</p></div></div>
     <div style="padding:12px 16px 0"><div class="csteps"><div class="cst"><div class="dot cur">1</div><span class="lb cur">Sélection</span></div><div class="ln"></div><div class="cst"><div class="dot">2</div><span class="lb">Résumé</span></div><div class="ln"></div><div class="cst"><div class="dot">3</div><span class="lb">Paiement</span></div></div></div>
     <div class="stabs"><div><button id="tabT"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h12v2a1.5 1.5 0 000 3v2H2v-2a1.5 1.5 0 000-3z"/></svg>Billets</button><button class="on" id="tabV">${USERS}Tables VIP</button></div></div>
     <div class="stack">
@@ -879,7 +879,7 @@ function overlayHTML() {
   return `<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Choisir ma table">
     <div class="stage" id="stage"><canvas id="plan"></canvas><canvas id="gl"></canvas><div id="flat"></div><div id="pmarks"></div><div id="labels"></div><video id="fly" muted playsinline preload="auto"></video><div class="plan2d" id="p2d" style="display:none"></div></div>
     <div class="obar"><button class="ib" id="back" aria-label="Retour"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="ottl"><b>Medianoche</b><small>Sam 19 déc · Casanova</small></div>
+      <div class="ottl"><b>Amoris</b><small>Mer 18 nov · Tía Felisa</small></div>
       <button class="chip" id="grpb"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c.5-3 2.3-4.5 4.5-4.5s4 1.5 4.5 4.5"/><circle cx="11.5" cy="6" r="2"/><path d="M11 9.6c1.9.1 3.2 1.4 3.6 3.9"/></svg><span id="grpl">Groupe</span></button>
       <button class="chip" id="listb">Liste</button></div>
     <div class="grp" id="grp"><span>Vous serez combien ?</span><button class="r" data-d="-1">−</button><b id="grpn">8</b><button class="r" data-d="1">+</button><button class="chip" id="grpx" style="height:30px">Effacer</button></div>
@@ -911,10 +911,10 @@ function checkoutHTML(tid) {
   const wide = false;  // 1:1 retenu par Paul (12/12)
   const c = catOf(tid), C = CATS[c], seat = seatOf(tid), g = GROUP || Math.min(6, C.cap);
   const fee = Math.round(C.dep * 0.04 * 100) / 100, total = C.min + fee, online = C.dep + fee, club = C.min - C.dep, e0 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";  // frais Yuno : 4 % de ce qui est payé en ligne (Paul, 12/12)
-  return `<div class="rq"><header class="rqh"><button class="bb" id="ckback" aria-label="Retour">${ARROW}</button><div><b>Medianoche</b><small>Sam 19 déc · Casanova</small></div></header>
+  return `<div class="rq"><header class="rqh"><button class="bb" id="ckback" aria-label="Retour">${ARROW}</button><div><b>Amoris</b><small>Mer 18 nov · Tía Felisa</small></div></header>
     <div class="rqs" id="rqs">
       <div class="tix ${wide ? "wide" : ""}"><div class="ta">${wide ? flyerHTML("w") : ""}<div class="top">${wide ? "" : flyerHTML("sq")}
-        <div class="tx"><small>Sam 19 déc · 23:30 · Casanova</small><h2>Table ${tid}</h2><p><i style="background:${C.hex}"></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</p></div></div>
+        <div class="tx"><small>Mer 18 nov · 23:30 · Tía Felisa</small><h2>Table ${tid}</h2><p><i style="background:${C.hex}"></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</p></div></div>
         <div class="acts"><button class="gpill" id="gpill"><b id="gv">${g}</b> personne${g > 1 ? "s" : ""}<span>Changer</span></button><button class="chg" id="change">Changer de table</button></div></div>
         <div class="rc"><div class="l"><span>Minimum en consommation</span><span>${e0(C.min)}</span></div><div class="l"><span>Frais de service</span><span>${e0(fee)}</span></div>
           <div class="tt"><b>Total</b><b>${e0(total)}</b></div><div class="pp" id="pp">Vous êtes ${g} · ${e0(Math.ceil(total / g))} par personne</div>
@@ -924,7 +924,7 @@ function checkoutHTML(tid) {
           <label><small>E-mail</small><input type="email" placeholder="lucie@email.com"></label>
           <label><small>Téléphone · pour vous joindre le soir même</small><span class="tel"><button type="button" class="ccbtn" id="ccb"><span id="ccf">🇫🇷 +33</span><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5 5 6.5 8 3.5"/></svg></button><input id="tel" inputmode="tel" placeholder="6 12 34 56 78"></span><div class="ccl" id="ccl"><input id="ccq" placeholder="Rechercher un pays"><div id="ccr"></div></div></label>
           <label><small>Date de naissance · 18 ans ou plus</small><span class="dob"><input placeholder="JJ" maxlength="2"><input placeholder="MM" maxlength="2"><input placeholder="AAAA" maxlength="4"></span></label></div>
-        <label class="opt"><input type="checkbox"><span>Recevoir les prochaines soirées de Casanova par e-mail (facultatif)</span></label></div>
+        <label class="opt"><input type="checkbox"><span>Recevoir les prochaines soirées d'Amoris par e-mail (facultatif)</span></label></div>
       <div style="height:150px"></div></div>
     <div class="rqb"><button id="cont">Continuer vers le paiement</button><p class="cg">En continuant, vous certifiez avoir 18 ans ou plus et acceptez les <u>conditions de vente</u> et la <u>politique de confidentialité</u>.</p></div></div>`;
 }
@@ -991,8 +991,9 @@ function renderClient(view) {
   }
   function showCheckout(tid) {
     $("#page").innerHTML = checkoutHTML(tid); X.close(true);
-    $("#change").onclick = () => { baseP.then(() => X.open()); };
-    $("#gpill").onclick = () => { baseP.then(() => X.open()); toast("Changer le nombre : la salle se rallume pour ce nombre"); };
+    const reopen = (askGroup) => { showBillets(); if (askGroup) GROUP_DONE = 0; baseP.then(() => X.open()); };
+    $("#change").onclick = () => reopen(false);
+    $("#gpill").onclick = () => reopen(true);
     $("#ckback").onclick = () => showBillets();
     $("#login").onclick = () => { const v = ["Lucie", "Fernandez", "lucie.fdez@gmail.com", "6 12 34 56 78", "14", "03", "1999"]; $("#page").querySelectorAll(".flds input:not(#ccq)").forEach((e, i) => (e.value = v[i])); $("#login").innerHTML = "Connectée · <b>Lucie</b>"; };
     $("#cont").onclick = () => toast("Paiement Stripe : carte, Apple Pay, Google Pay");
@@ -1154,7 +1155,7 @@ function makeExperience() {
     const bk = $("#book"); if (bk) bk.onclick = () => { capture("vip_3d_table_chosen", tid); window.__toCheckout(tid); };
     const an = $("#anyway"); if (an) an.onclick = () => seat(tid, false, true);
     const bg = $("#bigger"); if (bg) bg.onclick = () => { toast("Tables pour 8 : Cabina et Pasillo"); focus = null; mode = "top"; view = fit("top"); cardsTop(); };
-    $("#shr").onclick = () => toast(`Lien copié : …/medianoche?table=${tid}`);
+    $("#shr").onclick = () => toast(`Lien copié : …/amoris?table=${tid}`);
     if (mode === "seat") { const cd = $("#sheet .card"); let sx = null; cd.addEventListener("pointerdown", (e) => (sx = e.clientX)); cd.addEventListener("pointerup", (e) => { if (sx != null && Math.abs(e.clientX - sx) > 50) stepSeat(e.clientX < sx ? 1 : -1); sx = null; }); }
   }
   // ── Une autre table, vue depuis sa place : étiquette dans la salle, puis comparaison ──

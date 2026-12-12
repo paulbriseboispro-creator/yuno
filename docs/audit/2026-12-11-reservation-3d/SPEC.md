@@ -185,6 +185,8 @@ français et aux règles de Yuno Tickets :
   Casanova par e-mail.
 - **Bas fixe** : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), puis la phrase « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente
   et la politique de confidentialité ». Pas de case CGV.
+- **Retour après « Changer »** : « Changer de table » et « Changer » (le nombre) remettent la page Billets dessous
+  avant de rouvrir la salle ; Retour à fond ramène donc aux billets, jamais au récapitulatif quitté.
 - **Différence avec Madrid** : pas d'écran « on attend le club ». Sur Yuno Tickets la table est à vous au paiement ;
   le retour de Stripe mène à la confirmation existante.
 
