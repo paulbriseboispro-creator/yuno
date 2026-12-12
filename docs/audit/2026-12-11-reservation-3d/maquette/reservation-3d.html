@@ -528,12 +528,14 @@ function tstate(t) {
 }
 const freeOf = (c) => CATS[c].tables.filter((t) => tstate(t) === "free");
 const full = (c) => CATS[c].tables.every((t) => ["taken", "blocked"].includes(tstate(t)));
-// vues assises disponibles dans la maquette (les vues par table arrivent avec la 3D finie)
-const SEATS = {
-  cabina:  { img: "pano_cabina.jpg",  lat: [-45, 40], look: 0.4996, marks: [{ t: "DJ", u: 0.4996, v: 0.587, big: 1 }, { t: "Bar", u: 0.753, v: 0.5 }], tags: [{ t: "3", u: 0.125, v: 0.715 }, { t: "4", u: 0.103, v: 0.585 }], fly: "fly_bs_cabina.mp4" },
-  pasillo: { img: "pano_pasillo.jpg", lat: [-45, 40], look: 0.62,   marks: [{ t: "DJ", u: 0.737, v: 0.527, big: 1 }, { t: "Bar", u: 0.163, v: 0.44 }], tags: [{ t: "1", u: 0.902, v: 0.545 }, { t: "2", u: 0.874, v: 0.655 }], fly: "fly_bs_pasillo.mp4" },
-  palco:   { img: "pano_t5.jpg",      lat: [-65, 40], look: 0.5,    marks: [{ t: "Bar", u: 0.2921, v: 0.3966 }], fly: null },
-};
+// Une vue assise et un vol par table, rendus dans Blender (démo Madrid, 12/12) : pano_tN.jpg, fly_bs_tN (Backstage,
+// depuis le zoom), fly_room_tN (Palco, depuis la salle). Repères DJ / Bar calculés dans Blender ; « tags » = où l'on
+// voit les autres tables depuis cette place (relevé à l'œil sur les images).
+const SEAT_DATA = {"1":{"marks":[{"t":"DJ","u":0.4245,"v":0.5243,"big":1},{"t":"Bar","u":0.7306,"v":0.468}],"tags":[{"t":"2","u":0.163,"v":0.6},{"t":"3","u":0.108,"v":0.545},{"t":"4","u":0.088,"v":0.5}]},"2":{"marks":[{"t":"DJ","u":0.5775,"v":0.5241,"big":1},{"t":"Bar","u":0.7734,"v":0.4537}],"tags":[{"t":"3","u":0.162,"v":0.6},{"t":"4","u":0.108,"v":0.545},{"t":"1","u":0.835,"v":0.6}]},"3":{"marks":[{"t":"DJ","u":0.6962,"v":0.4969,"big":1},{"t":"Bar","u":0.1684,"v":0.3933}],"tags":[{"t":"4","u":0.162,"v":0.6},{"t":"2","u":0.835,"v":0.6},{"t":"1","u":0.893,"v":0.55}]},"4":{"marks":[{"t":"DJ","u":0.7688,"v":0.47,"big":1},{"t":"Bar","u":0.1958,"v":0.3959}],"tags":[{"t":"3","u":0.835,"v":0.6},{"t":"2","u":0.893,"v":0.55},{"t":"1","u":0.913,"v":0.51}]},"5":{"marks":[{"t":"Bar","u":0.2921,"v":0.3966}],"tags":[]},"6":{"marks":[{"t":"DJ","u":0.7888,"v":0.434,"big":1},{"t":"Bar","u":0.349,"v":0.3991}],"tags":[]},"7":{"marks":[{"t":"DJ","u":0.8122,"v":0.427,"big":1},{"t":"Bar","u":0.4227,"v":0.4011}],"tags":[]}};
+function seatOf(tid) {
+  const d = SEAT_DATA[tid]; if (!d) return null; const dj = d.marks.find((m) => m.t === "DJ"), bs = +tid <= 4;
+  return { img: `pano_t${tid}.jpg`, lat: [-65, 40], look: catOf(tid) === "cabina" && dj ? dj.u : 0.5, marks: d.marks, tags: d.tags, fly: bs ? `fly_bs_t${tid}.mp4` : `fly_room_t${tid}.mp4`, from: bs ? "zoom_bs" : "top" };
+}
 
 /* ═════════ Images ═════════ */
 const IMG = {}, LOADING = {};
@@ -543,7 +545,7 @@ function load(k, src) {
   return LOADING[k];
 }
 let SCENE = null;
-SCENE = {"top":{"res":[1755,2700],"tables":{"1":{"c":[0.73699,0.30784],"r":55.2},"2":{"c":[0.73699,0.38137],"r":55.2},"3":{"c":[0.73699,0.45392],"r":55.2},"4":{"c":[0.73699,0.52745],"r":55.2},"5":{"c":[0.84297,0.60147],"r":55.2},"6":{"c":[0.84297,0.66912],"r":55.1},"7":{"c":[0.84297,0.73676],"r":55.2},"8":{"c":[0.5674,0.52107],"r":53.6},"9":{"c":[0.39304,0.52107],"r":53.6}},"areas":{"backstage":[[0.80769,0.25882],[0.80769,0.56765],[0.63876,0.56765],[0.63876,0.25882]],"cabina":[[0.80769,0.25882],[0.80769,0.41765],[0.63876,0.41765],[0.63876,0.25882]],"pasillo":[[0.80769,0.41765],[0.80769,0.56765],[0.63876,0.56765],[0.63876,0.41765]],"alcova":[[0.91629,0.56765],[0.91629,0.77059],[0.72474,0.77059],[0.72474,0.56765]],"pista":[[0.62601,0.49429],[0.62601,0.56571],[0.33004,0.56571],[0.33004,0.49429]]},"points":{"lbl_backstage":[0.61161,0.41765],"lbl_alcova":[0.69005,0.66863],"lbl_pista":[0.47656,0.46095],"lbl_cabina":[0.65385,0.33725],"lbl_pasillo":[0.65385,0.4902],"mk_dj":[0.51319,0.34857],"mk_barra":[0.46078,0.82745],"mk_entrada":[0.13956,0.13714]}},"zoom_bs":{"res":[1755,2700],"tables":{"1":{"c":[0.57196,0.22387],"r":145.2},"2":{"c":[0.57196,0.41742],"r":145.2},"3":{"c":[0.57196,0.60839],"r":145.2},"4":{"c":[0.57196,0.80194],"r":145.2},"5":{"c":[0.85092,0.99677],"r":145.2},"6":{"c":[0.85092,1.17484],"r":145.2},"7":{"c":[0.85092,1.3529],"r":145.2},"8":{"c":[0.1573,0.76617],"r":134.7},"9":{"c":[-0.28121,0.76617],"r":134.7}},"areas":{"backstage":[[0.75806,0.09484],[0.75806,0.90774],[0.3134,0.90774],[0.3134,0.09484]],"cabina":[[0.75806,0.09484],[0.75806,0.5129],[0.3134,0.5129],[0.3134,0.09484]],"pasillo":[[0.75806,0.5129],[0.75806,0.90774],[0.3134,0.90774],[0.3134,0.5129]],"alcova":[[1.04392,0.90774],[1.04392,1.44194],[0.5397,1.44194],[0.5397,0.90774]],"pista":[[0.3047,0.6988],[0.3047,0.87844],[-0.43966,0.87844],[-0.43966,0.6988]]},"points":{"lbl_backstage":[0.24194,0.5129],"lbl_alcova":[0.44839,1.17355],"lbl_pista":[-0.07117,0.61497],"lbl_cabina":[0.3531,0.30129],"lbl_pasillo":[0.3531,0.70387],"mk_dj":[0.02096,0.33234],"mk_barra":[-0.15509,1.59161],"mk_entrada":[-0.9187,-0.1994]}}}; // copie de casanova/scene.json (lisible sans serveur)
+SCENE = {"top":{"res":[1755,2700],"tables":{"1":{"c":[0.73699,0.30784],"r":55.2},"2":{"c":[0.73699,0.38137],"r":55.2},"3":{"c":[0.73699,0.45392],"r":55.2},"4":{"c":[0.73699,0.52745],"r":55.2},"5":{"c":[0.84297,0.60147],"r":55.2},"6":{"c":[0.84297,0.66912],"r":55.1},"7":{"c":[0.84297,0.73676],"r":55.2},"8":{"c":[0.5674,0.52107],"r":53.6},"9":{"c":[0.39304,0.52107],"r":53.6}},"areas":{"backstage":[[0.80769,0.25882],[0.80769,0.56765],[0.63876,0.56765],[0.63876,0.25882]],"cabina":[[0.80769,0.25882],[0.80769,0.41765],[0.63876,0.41765],[0.63876,0.25882]],"pasillo":[[0.80769,0.41765],[0.80769,0.56765],[0.63876,0.56765],[0.63876,0.41765]],"alcova":[[0.91629,0.56765],[0.91629,0.77059],[0.72474,0.77059],[0.72474,0.56765]],"pista":[[0.62601,0.49429],[0.62601,0.56571],[0.33004,0.56571],[0.33004,0.49429]]},"points":{"lbl_backstage":[0.61161,0.41765],"lbl_alcova":[0.69005,0.66863],"lbl_pista":[0.47656,0.46095],"lbl_cabina":[0.65385,0.33725],"lbl_pasillo":[0.65385,0.4902],"mk_dj":[0.51319,0.34857],"mk_barra":[0.46078,0.82745],"mk_entrada":[0.13956,0.13714]}},"zoom_bs":{"res":[1755,2700],"tables":{"1":{"c":[0.57196,0.22387],"r":145.2},"2":{"c":[0.57196,0.41742],"r":145.2},"3":{"c":[0.57196,0.60839],"r":145.2},"4":{"c":[0.57196,0.80194],"r":145.2},"5":{"c":[0.85092,0.99677],"r":145.2},"6":{"c":[0.85092,1.17484],"r":145.2},"7":{"c":[0.85092,1.3529],"r":145.2},"8":{"c":[0.12555,0.78514],"r":141.0},"9":{"c":[-0.33341,0.78514],"r":141.0}},"areas":{"backstage":[[0.75806,0.09484],[0.75806,0.90774],[0.3134,0.90774],[0.3134,0.09484]],"cabina":[[0.75806,0.09484],[0.75806,0.5129],[0.3134,0.5129],[0.3134,0.09484]],"pasillo":[[0.75806,0.5129],[0.75806,0.90774],[0.3134,0.90774],[0.3134,0.5129]],"alcova":[[1.04392,0.90774],[1.04392,1.44194],[0.5397,1.44194],[0.5397,0.90774]],"pista":[[0.27982,0.71464],[0.27982,0.90265],[-0.49925,0.90265],[-0.49925,0.71464]]},"points":{"lbl_backstage":[0.24194,0.5129],"lbl_alcova":[0.44839,1.17355],"lbl_pista":[-0.11357,0.62689],"lbl_cabina":[0.3531,0.30129],"lbl_pasillo":[0.3531,0.70387],"mk_dj":[-0.01715,0.33108],"mk_barra":[-0.15509,1.59161],"mk_entrada":[-1.00063,-0.22546]}}};
 const sceneP = Promise.resolve(SCENE);
 const baseP = Promise.all([sceneP, load("top", "top.webp"), load("top_light", "top_light.webp")]);
 const zoomP = () => Promise.all([load("zoom_bs", "zoom_bs.webp"), load("zoom_bs_light", "zoom_bs_light.webp")]);
@@ -768,7 +770,7 @@ function overlayHTML() {
   </div>`;
 }
 function checkoutHTML(tid) {
-  const c = catOf(tid), C = CATS[c], seat = SEATS[c], g = GROUP || Math.min(6, C.cap), fee = Math.round(C.dep * 0.03 * 100) / 100, m2 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  const c = catOf(tid), C = CATS[c], seat = seatOf(tid), g = GROUP || Math.min(6, C.cap), fee = Math.round(C.dep * 0.03 * 100) / 100, m2 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   return `<div class="bil">
     <header class="ckh"><div class="r"><button class="bb" id="ckback" aria-label="Retour">${ARROW}</button><div class="c"><b>Votre table</b><small>Étape 1 sur 3</small></div><span style="width:40px"></span></div><div class="pg"></div></header>
     <div style="padding:20px 16px 0">
@@ -854,7 +856,7 @@ function clientNote() {
     c2: `<h3>Calque plein écran · vue de haut</h3><ul><li>Un calque sur la page, pas le plein écran du navigateur (Instagram le refuse). Le retour du téléphone ferme l'étape.</li><li>Lumière = catégorie ; éteinte + croix = prise ; hachures = bloquée (table 6).</li><li>Appuyez sur Backstage (vol puis vue rapprochée), sur une table du Palco, ou sur une carte en bas. « Liste » = la même chose sans image (accessibilité).</li><li>Ici, groupe de 8 : le Palco (6 places) reste éteint. La pastille « 8 pers. » rouvre la question.</li><li>En bas, une carte par <b>zone</b> : Backstage (2 prix, dès 800 €) mène à la vue rapprochée, Palco (un seul prix) mène droit à la table.</li><li>Chaque zone est cernée d'un cadre fin, à peine teinté ; Backstage en dégradé or → bleu, ses deux prix ; zone complète en pointillés gris.</li></ul>`,
     c3: `<h3>Vue rapprochée</h3><ul><li>Une zone où deux prix se côtoient : Cabina (or) et Pasillo (bleu).</li><li>Le paquet 3D ne connaît aucun prix : couleurs et prix viennent de la base, en direct.</li><li>Appuyez sur la table 1, 3 ou 4.</li></ul>`,
     c4u: `<h3>Une autre table, vue depuis sa place</h3><ul><li>Chaque table visible depuis la place porte une étiquette accrochée dans la salle : son numéro et l'écart de prix (« +200 € » or pour plus cher, « −200 € » vert pour moins cher, « Réservée » grisée).</li><li>Toucher l'étiquette : la carte compare les deux tables (minimum, places, prix par personne, acompte) et dit ce qui change.</li><li>« Voir la table 1 » : fondu vers sa vue assise, ses propres étiquettes montrent alors le downsell vers 3 et 4. « Garder la table 3 » referme.</li><li>Mesure : vue et prise de l'upsell / downsell.</li></ul>`,
-    c4: `<h3>Vue assise</h3><ul><li>Glissez pour regarder, pincez (ou molette) pour zoomer. Repères DJ / Bar qui suivent le regard.</li><li>Carte : catégorie, table, places, minimum, acompte, par personne, autres tables libres de la catégorie, partage.</li><li>« Réserver la table 3 » ouvre le paiement avec table et formule déjà choisies.</li><li>Flèches à gauche et à droite (ou glisser la carte) : la table suivante du même prix, libre et assez grande. Repère « 1 sur 2 ». Fondu de 0,3 s, même direction du regard.</li><li>Maquette : la vue de la Cabina sert aux tables 1-2, celle du Pasillo aux 3-4, celle de la table 5 au Palco.</li></ul>`,
+    c4: `<h3>Vue assise</h3><ul><li>Glissez pour regarder, pincez (ou molette) pour zoomer. Repères DJ / Bar qui suivent le regard.</li><li>Carte : catégorie, table, places, minimum, acompte, par personne, autres tables libres de la catégorie, partage.</li><li>« Réserver la table 3 » ouvre le paiement avec table et formule déjà choisies.</li><li>Flèches à gauche et à droite (ou glisser la carte) : la table suivante du même prix, libre et assez grande. Repère « 1 sur 2 ». Fondu de 0,3 s, même direction du regard.</li><li>Vues, vols et zoom : ceux de la démo Madrid (12/12), une vue assise et un vol par table ; le zoom vers le Backstage est un pur agrandissement de la même caméra.</li></ul>`,
     c5: `<h3>États</h3><ul><li>Groupe réglé à 8 : le Palco (6 places) passe à demi-lumière.</li><li>Table 2 prise : pas de bouton de réservation, « Voir quand même » (D12) et les tables libres à côté.</li><li>Essayez la table 6 (bloquée) ou la Pista (complète).</li></ul>`,
     c6: `<h3>Paiement</h3><ul><li>L'étape « Votre table » devient un récapitulatif. « Changer » rouvre le calque.</li><li>Rien ne change dans le chemin d'argent : même formule, même acompte, même contrôle serveur.</li></ul>`,
     c7: `<h3>Club sans 3D (D3)</h3><ul><li>Même calque, même carte, même paiement : seul le décor change (le plan 2D).</li><li>À construire après la 3D (lot 7), si tu le valides.</li></ul>`,
@@ -875,7 +877,7 @@ function makeExperience() {
       if (anim) {
         let k = Math.min(1, (performance.now() - anim.t0) / anim.ms); if (anim.freeze != null) k = anim.freeze;
         const e = anim.pivot || anim.smooth ? easePivot(k) : 1 - Math.pow(1 - k, 3);
-        if (anim.smooth) { const g = Math.sin(Math.PI * e); plan.style.filter = `drop-shadow(0 0 ${40 * g}px rgba(232,25,44,${0.45 * g})) brightness(${1 + 0.12 * g})`; }
+        if (anim.smooth && mode === "top" && !stage.classList.contains("flying")) { const g = Math.sin(Math.PI * e); plan.style.filter = `drop-shadow(0 0 ${40 * g}px rgba(232,25,44,${0.45 * g})) brightness(${1 + 0.12 * g})`; }
         view = lerpView(anim.a, anim.b, e);
         if (anim.pivot) {  // le plan se soulève pendant qu'il pivote, puis se repose à plat
           const lift = Math.sin(Math.PI * e);
@@ -1086,23 +1088,35 @@ function makeExperience() {
       ov.style.background = ""; ov.classList.remove("entering", "flying");
     } else view = to;
   }
+  // Vue haute calée exactement sur le zoom du Backstage : même caméra, objectif plus long (démo Madrid, 12/12).
+  // Calée sur les tables 1-4 (moindres carrés) : la salle s'agrandit, puis l'image nette du zoom prend le relais sans saut.
+  function topMatch() {
+    const z = fit("zoom_bs"), ids = ["1", "2", "3", "4"], P = (k, n) => [n[0] * SCENE[k].res[0], n[1] * SCENE[k].res[1]];
+    const A = ids.map((id) => P("zoom_bs", SCENE.zoom_bs.tables[id].c).map((v, i) => v * z.s + (i ? z.ty : z.tx))), B = ids.map((id) => P("top", SCENE.top.tables[id].c));
+    const ca = [0, 1].map((i) => A.reduce((t, p) => t + p[i], 0) / 4), cb = [0, 1].map((i) => B.reduce((t, p) => t + p[i], 0) / 4);
+    let num = 0, den = 0; A.forEach((p, k) => { const q = B[k]; num += (p[0] - ca[0]) * (q[0] - cb[0]) + (p[1] - ca[1]) * (q[1] - cb[1]); den += (q[0] - cb[0]) ** 2 + (q[1] - cb[1]) ** 2; });
+    const sc = num / den; return { s: sc, tx: ca[0] - cb[0] * sc, ty: ca[1] - cb[1] * sc, a: 0, img: "top" };
+  }
   async function zoom(instant) {
-    await zoomP(); const z = fit("zoom_bs");
-    mode = "zoom"; stage.classList.add("flying"); ov.classList.add("flying"); cardsTop();
-    try { if (instant) throw 0; view = fit("top"); await playFly("fly_room_bs.mp4", rectOf(view)); }
-    catch { const from = fit("top"), bb = { s: from.s * 2.1, tx: from.tx - W * 0.95, ty: from.ty - H * 0.45, img: "top" }; anim = { a: from, b: bb, t0: performance.now(), ms: instant ? 1 : 500 }; await new Promise((r) => setTimeout(r, instant ? 0 : 500)); anim = null; }
-    view = z; $("#labels").innerHTML = labelsHTML("zoom_bs"); stage.classList.remove("flying"); ov.classList.remove("flying"); hideFly(); cardsTop();
+    await zoomP(); mode = "zoom"; cardsTop(); const z = fit("zoom_bs");
+    if (!instant && !NOFLY) { stage.classList.add("flying"); ov.classList.add("flying"); await new Promise((r) => { anim = { a: view || fit("top"), b: topMatch(), t0: performance.now(), ms: 1350, smooth: true, done: r }; }); }
+    view = z; $("#labels").innerHTML = labelsHTML("zoom_bs"); stage.classList.remove("flying"); ov.classList.remove("flying"); cardsTop();
+  }
+  async function unzoom() {
+    const m = topMatch(); mode = "top"; focus = null; cardsTop(); view = m; $("#labels").innerHTML = labelsHTML("top");
+    if (!NOFLY) { stage.classList.add("flying"); await new Promise((r) => { anim = { a: m, b: fit("top"), t0: performance.now(), ms: 1000, smooth: true, done: r }; }); stage.classList.remove("flying"); }
+    view = fit("top");
   }
   async function seat(tid, instant, anyway) {
-    const c = catOf(tid), s = SEATS[c];
+    const c = catOf(tid), s = seatOf(tid);
     if (!s) return peek(tid);
     if (tstate(tid) !== "free" && !anyway) return peek(tid);
     curT = tid; focus = c; capture("vip_3d_table_viewed", tid);
-    const img = await load("seat_" + c, s.img);
+    const img = await load("seat_" + tid, s.img);
     const fromV = view; mode = "seat"; ov.classList.add("flying");
     pano.set(img, s); paintTags(); tableCard(tid); $("#gl").style.opacity = 0;
     try {
-      if (instant || !s.fly || fromV.img !== "zoom_bs") throw 0;
+      if (instant || !s.fly || fromV.img !== s.from) throw 0;
       const endH = H / (Math.tan((80 * Math.PI) / 360) / Math.tan((41.5 * Math.PI) / 180));
       await playFly(s.fly, rectOf(fromV), { h: endH, cx: W / 2, cy: H / 2 });
     } catch { /* vol absent : fondu */ }
@@ -1113,7 +1127,7 @@ function makeExperience() {
   async function switchSeat(tid, d = 1) {
     const c = catOf(tid), gl = $("#gl"); capture("vip_3d_table_switched", tid);
     gl.classList.add(d > 0 ? "sw-l" : "sw-r"); gl.style.opacity = 0; await new Promise((r) => setTimeout(r, 260));
-    curT = tid; focus = c; pano.set(await load("seat_" + c, SEATS[c].img), SEATS[c]); paintTags(); tableCard(tid);
+    const ss = seatOf(tid); curT = tid; focus = c; pano.set(await load("seat_" + tid, ss.img), ss); paintTags(); tableCard(tid);
     gl.classList.remove("sw-l", "sw-r"); gl.classList.add(d > 0 ? "sw-r" : "sw-l"); void gl.offsetWidth;
     gl.classList.remove("sw-l", "sw-r"); gl.style.opacity = "";
   }
@@ -1131,7 +1145,7 @@ function makeExperience() {
   }
   $("#back").onclick = () => {
     if (mode === "seat" || mode === "peek") { ov.classList.remove("seat"); const z = CATS[catOf(curT)].sector === "backstage" && IMG.zoom_bs; mode = z ? "zoom" : "top"; view = fit(z ? "zoom_bs" : "top"); $("#labels").innerHTML = labelsHTML(view.img); cardsTop(); return; }
-    if (mode === "zoom") { mode = "top"; focus = null; view = fit("top"); $("#labels").innerHTML = labelsHTML("top"); cardsTop(); return; }
+    if (mode === "zoom") { unzoom(); return; }
     if (mode === "group") { mode = "top"; }
     close();
   };

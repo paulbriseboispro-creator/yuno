@@ -73,7 +73,13 @@ section **Tables VIP** change, et elle devient très courte :
 - La pastille « 8 pers. » de la barre du haut rouvre la question ; le nombre part au paiement (`guests=`).
 - Règle de capacité : celle d'aujourd'hui (`clientTableAction`, places + personnes en supplément).
 
-### 2.2 L'expérience plein écran (écrans `c2` à `c5`)
+#> **Images branchées (12/12)** : la maquette utilise les rendus finis de la démo Madrid : une vue assise par table
+> (`pano_t1` à `pano_t7`, repères DJ / Bar calculés dans Blender), un vol par table (`fly_bs_t1-4` depuis le zoom du
+> Backstage, `fly_room_t5-7` depuis la salle vers le Palco), et un zoom salle → Backstage qui n'est plus une vidéo :
+> la même caméra avec un objectif plus long, la vue haute s'agrandit et se cale au pixel sur l'image du zoom
+> (calage sur les tables 1-4). Vidéos réencodées en 720 px pour la maquette ; la production gardera les originaux.
+
+## 2.2 L'expérience plein écran (écrans `c2` à `c5`)
 
 Un **calque** posé sur la page `/billets` (pas l'API plein écran : le trafic vient du navigateur d'Instagram, qui la refuse).
 Il pousse une entrée d'historique : le retour du téléphone, le geste de retour d'iOS ou le « < » ferment l'étape en
