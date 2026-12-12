@@ -1155,7 +1155,7 @@ function makeExperience() {
     if (vp) vp.onclick = () => mode === "seat" && toWhere(true);
     const bk = $("#book"); if (bk) bk.onclick = () => { capture("vip_3d_table_chosen", tid); window.__toCheckout(tid); };
     const an = $("#anyway"); if (an) an.onclick = () => seat(tid, false, true);
-    const bg = $("#bigger"); if (bg) bg.onclick = () => { toast("Tables pour 8 : Cabina et Pasillo"); focus = null; mode = "top"; view = fit("top"); cardsTop(); };
+    const bg = $("#bigger"); if (bg) bg.onclick = () => { toast("Tables pour 8 : Cabina et Pasillo"); focus = null; mode = "top"; cardsTop(); view = fit("top"); };
     $("#shr").onclick = () => toast(`Lien copié : …/amoris?table=${tid}`);
     if (mode === "seat") { const cd = $("#sheet .card"); let sx = null; cd.addEventListener("pointerdown", (e) => (sx = e.clientX)); cd.addEventListener("pointerup", (e) => { if (sx != null && Math.abs(e.clientX - sx) > 50) stepSeat(e.clientX < sx ? 1 : -1); sx = null; }); }
   }
@@ -1291,8 +1291,8 @@ function makeExperience() {
   function toWhere(on) {
     capture(on ? "vip_3d_where_opened" : "vip_3d_where_closed", curT);
     if (on) {
-      mode = "where"; view = { ...fit("top"), a: 0 }; $("#labels").innerHTML = labelsHTML("top") + `<div class="pin" id="pin">Table ${curT}</div>`;
-      ov.classList.add("whereon"); ov.classList.remove("seat"); tableCard(curT);
+      mode = "where"; ov.classList.add("whereon"); ov.classList.remove("seat"); tableCard(curT);
+      view = { ...fit("top"), a: 0 }; $("#labels").innerHTML = labelsHTML("top") + `<div class="pin" id="pin">Table ${curT}</div>`;
     } else {
       mode = "seat"; $("#labels").innerHTML = ""; ov.classList.remove("whereon"); ov.classList.add("seat"); tableCard(curT); pano.resize();
     }
@@ -1317,7 +1317,7 @@ function makeExperience() {
     ov.classList.remove("on", "seat", "flying"); mode = "top";
   }
   $("#back").onclick = () => {
-    if (mode === "seat" || mode === "peek" || mode === "where") { ov.classList.remove("seat", "whereon"); const z = CATS[catOf(curT)].sector === "backstage" && IMG.zoom_bs; mode = z ? "zoom" : "top"; view = fit(z ? "zoom_bs" : "top"); $("#labels").innerHTML = labelsHTML(view.img); cardsTop(); return; }
+    if (mode === "seat" || mode === "peek" || mode === "where") { ov.classList.remove("seat", "whereon"); const z = CATS[catOf(curT)].sector === "backstage" && IMG.zoom_bs; mode = z ? "zoom" : "top"; cardsTop(); view = { ...fit(z ? "zoom_bs" : "top"), a: 0 }; $("#labels").innerHTML = labelsHTML(view.img); return; }  // le cadre se calcule APRÈS la nouvelle feuille (sinon il garde la hauteur de la carte de table)
     if (mode === "zoom") { unzoom(); return; }
     if (mode === "group") {  // rien validé : on oublie le nombre en cours ; déjà validé avant : retour à la salle
       GROUP = GROUP_DONE;
