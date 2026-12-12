@@ -306,6 +306,7 @@ body.bare{background:#0A0A0A}
 .tix .top{display:flex;gap:14px;padding:12px}
 .fly{position:relative;overflow:hidden;border-radius:4px;background:radial-gradient(120% 90% at 50% 110%,#3a0710,#0b0b0d 70%);container-type:inline-size;flex:0 0 auto}
 .fly.sq{width:104px;height:104px;align-self:flex-start}
+.fly img{display:block;width:100%;height:100%;object-fit:contain}
 .fly.w{width:100%;aspect-ratio:16/9;border-radius:8px 8px 0 0}
 .fly .sun{position:absolute;left:50%;top:14%;width:56cqw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff8a7a,#E8192C 45%,#8c0a17 80%);box-shadow:0 0 18cqw rgba(232,25,44,.45);-webkit-mask:repeating-linear-gradient(#000 0 7%,#0000 7% 10%);mask:repeating-linear-gradient(#000 0 7%,#0000 7% 10%)}
 .fly.w .sun{width:30cqw;top:10%}
@@ -902,9 +903,9 @@ function fmtPhone(raw, c) { let d = raw.replace(/\D/g, ""); if (d.startsWith("0"
   for (const n of c[4]) { if (i >= d.length) break; out.push(d.slice(i, i + n)); i += n; } if (i < d.length) out.push(d.slice(i)); return out.join(" ").slice(0, 20); }
 // « Vos infos » avant le paiement : même page que la démo Madrid (billet + reçu, puis vos infos), en français et aux
 // règles de Yuno Tickets (date de naissance obligatoire, la table est réservée au paiement, sans attente du club).
-// Affiche de la soirée : Yuno n'héberge que du 1:1 et du 16:9, jamais recadrée (maquette : affiche dessinée en CSS).
+// Affiche de la soirée : Yuno n'héberge que du 1:1 et du 16:9, jamais recadrée (maquette : une vraie affiche d'Amoris, carrée).
 function flyerHTML(kind) {
-  return `<div class="fly ${kind}" role="img" aria-label="Affiche Medianoche"><div class="sun"></div><div class="tx2"><small>Sam 19 déc</small><b>Medianoche</b><small>Casanova</small></div></div>`;
+  return `<div class="fly ${kind}"><img src="${A}flyer.webp" alt="Affiche de la soirée"></div>`;
 }
 function checkoutHTML(tid) {
   const wide = false;  // 1:1 retenu par Paul (12/12)
