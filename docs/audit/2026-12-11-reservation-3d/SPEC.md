@@ -61,6 +61,11 @@ section **Tables VIP** change, et elle devient très courte :
 
 ### 2.1 bis Étape 1 du plein écran : « Vous serez combien ? » (écran `c1g`)
 
+- La feuille « Vous serez combien ? » n'apparaît qu'une fois le pivot du plan terminé (jamais pendant l'animation).
+- **Mémoire du nombre** : seul un nombre VALIDÉ (« Voir les … tables ») est gardé. Revenir aux billets puis rouvrir
+  les tables reprend ce nombre et va droit à la salle. Revenir sans avoir validé oublie le nombre en cours : la
+  question revient à la prochaine ouverture. Depuis la question rouverte par la pastille « 6 pers. », Retour garde le
+  dernier nombre validé et revient à la salle.
 - Toujours la première étape. Feuille en bas : « Réserver une table / Vous serez combien ? », gros compteur − 6 +
   (style `VipGuestCounter`), bouton rouge « Voir les 5 tables pour 6 ». Pas de raccourcis de nombres : − et +
   seulement. Pendant cette étape, le plan est un peu plus petit (au-dessus de la feuille).

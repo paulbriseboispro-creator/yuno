@@ -213,6 +213,7 @@ body.bare{background:#0A0A0A}
 .ov.entering .obar{opacity:0;transform:translateY(-12px)}
 .ov.entering .sheet{opacity:0;transform:translateY(24px)}
 .ov.entering #labels{opacity:0}
+.ov.entering .sheet{opacity:0;transform:translateY(40px);transition:none}
 .ov.swap .sheet{opacity:0;transform:translateY(40px);transition:none}
 .ov .sheet{transition:opacity .4s .1s,transform .5s cubic-bezier(.16,1,.3,1) .1s}
 #plan{transform-origin:50% 50%}
@@ -528,7 +529,8 @@ const CATS = {
 const TAKEN = new Set(["2", "8", "9"]), BLOCKED = new Set(["6"]);
 const catOf = (t) => Object.keys(CATS).find((k) => CATS[k].tables.includes(t));
 const eur = (n) => n.toLocaleString("fr-FR").replace(/ /g, " ") + " €";
-let GROUP = 0; // 0 = pas réglé
+let GROUP = 0; // 0 = pas réglé (valeur en cours de réglage)
+let GROUP_DONE = 0; // le nombre VALIDÉ : gardé quand on revient aux billets puis qu'on rouvre les tables
 function tstate(t) {
   if (BLOCKED.has(t)) return "blocked";
   if (TAKEN.has(t)) return "taken";
@@ -756,7 +758,7 @@ function note(html) { return BARE ? "" : `<aside class="note">${html}</aside>`; 
 let stopLoop = null;
 function render() {
   if (stopLoop) { stopLoop(); stopLoop = null; }
-  GROUP = 0;
+  GROUP = GROUP_DONE = 0;
   const v = $("#view");
   if (CUR[0] === "c") renderClient(v);
   else if (CUR[0] === "p") renderConsole(v);
@@ -836,13 +838,13 @@ function renderClient(view) {
     await new Promise((r) => setTimeout(r, 60));
     if (CUR === "c1p") X.open(null, null, { pivot: true, freeze: +(Q.get("pivot") || 0.5) });
     if (CUR === "c1g") { await X.open(null, null, { pivot: !Q.get("reveal") }); if (Q.get("reveal")) $("#gsgo").click(); }
-    if (CUR === "c2") { GROUP = 8; X.open(null, null, { pivot: true }); }
-    if (CUR === "c3") { GROUP = 6; await X.open(); await X.zoom(true); }
-    if (CUR === "c2z") { GROUP = 8; await X.open(); X.zoomAt(2.2, 240, 380); }
-    if (CUR === "c4w") { GROUP = 6; await X.open(); await X.zoom(true); await X.seat("3", true); X.where(); }
-    if (CUR === "c4u") { GROUP = 6; await X.open(); await X.zoom(true); const dn = Q.get("t") === "3", from = Q.get("from") || (dn ? "1" : "3"); await X.seat(from, true); X.compare(Q.get("t") || "1", +(Q.get("u") || (dn ? 0.2 : 0.84))); }
-    if (CUR === "c4") { GROUP = 6; await X.open(); await X.zoom(true); await X.seat(Q.get("seat") || "3", true); if (Q.get("u")) X.look(+Q.get("u")); if (Q.get("next")) { window.__step(1); } }
-    if (CUR === "c5") { GROUP = 8; await X.open(); X.peek("2"); }
+    if (CUR === "c2") { GROUP = GROUP_DONE = 8; X.open(null, null, { pivot: true }); }
+    if (CUR === "c3") { GROUP = GROUP_DONE = 6; await X.open(); await X.zoom(true); }
+    if (CUR === "c2z") { GROUP = GROUP_DONE = 8; await X.open(); X.zoomAt(2.2, 240, 380); }
+    if (CUR === "c4w") { GROUP = GROUP_DONE = 6; await X.open(); await X.zoom(true); await X.seat("3", true); X.where(); }
+    if (CUR === "c4u") { GROUP = GROUP_DONE = 6; await X.open(); await X.zoom(true); const dn = Q.get("t") === "3", from = Q.get("from") || (dn ? "1" : "3"); await X.seat(from, true); X.compare(Q.get("t") || "1", +(Q.get("u") || (dn ? 0.2 : 0.84))); }
+    if (CUR === "c4") { GROUP = GROUP_DONE = 6; await X.open(); await X.zoom(true); await X.seat(Q.get("seat") || "3", true); if (Q.get("u")) X.look(+Q.get("u")); if (Q.get("next")) { window.__step(1); } }
+    if (CUR === "c5") { GROUP = GROUP_DONE = 8; await X.open(); X.peek("2"); }
     if (CUR === "c7") X.open("2d");
   });
 
@@ -976,7 +978,7 @@ function makeExperience() {
   // Nombre validé : la feuille s'efface, le plan s'agrandit en douceur jusqu'au plein écran et les tables qui
   // conviennent s'illuminent pendant le mouvement ; puis les cartes des zones remontent.
   async function reveal() {
-    const from = view; mode = "top"; syncGroup(); cardsTop();
+    const from = view; GROUP_DONE = GROUP; mode = "top"; syncGroup(); cardsTop();
     const to = { ...fit("top"), a: 0 };
     ov.classList.add("swap"); flashT = performance.now() + 250;
     if (NOFLY) { view = to; } else await new Promise((r) => { anim = { a: from, b: to, t0: performance.now(), ms: 900, smooth: true, done: r, freeze: Q.get("reveal") ? +Q.get("reveal") : undefined }; });
@@ -1126,7 +1128,7 @@ function makeExperience() {
     ov.classList.add("on"); ov.classList.remove("seat"); resize();
     if (kind === "2d") return open2d();
     focus = cat || null; $("#labels").innerHTML = labelsHTML("top");
-    if (GROUP) { mode = "top"; syncGroup(); cardsTop(); flashT = performance.now() + 1050; } else groupStep();
+    if (GROUP_DONE) { GROUP = GROUP_DONE; mode = "top"; syncGroup(); cardsTop(); flashT = performance.now() + 1050; } else { GROUP = 0; groupStep(); }
     const to = { ...fit("top"), a: 0 };
     zoomP();
     if (from) {  // le plan de la page se soulève, pivote d'un quart de tour et s'agrandit jusqu'au plein écran
@@ -1205,12 +1207,16 @@ function makeExperience() {
   $("#back").onclick = () => {
     if (mode === "seat" || mode === "peek" || mode === "where") { ov.classList.remove("seat", "whereon"); const z = CATS[catOf(curT)].sector === "backstage" && IMG.zoom_bs; mode = z ? "zoom" : "top"; view = fit(z ? "zoom_bs" : "top"); $("#labels").innerHTML = labelsHTML(view.img); cardsTop(); return; }
     if (mode === "zoom") { unzoom(); return; }
-    if (mode === "group") { mode = "top"; }
+    if (mode === "group") {  // rien validé : on oublie le nombre en cours ; déjà validé avant : retour à la salle
+      GROUP = GROUP_DONE;
+      if (GROUP_DONE) { mode = "top"; syncGroup(); cardsTop(); view = { ...fit("top"), a: 0 }; return; }
+      mode = "top";
+    }
     close();
   };
   // groupe
   $("#grpb").onclick = () => { if (mode === "top" || mode === "zoom" || mode === "group") { if (mode === "zoom") { view = fit("top"); $("#labels").innerHTML = labelsHTML("top"); } groupStep(); } };
-  $("#grp").onclick = (e) => { const b = e.target.closest("[data-d]"); if (b) { GROUP = Math.max(1, Math.min(20, (GROUP || 8) + +b.dataset.d)); } else if (e.target.id === "grpx") { GROUP = 0; } else return; syncGroup(); };
+  $("#grp").onclick = (e) => { const b = e.target.closest("[data-d]"); if (b) { GROUP = Math.max(1, Math.min(20, (GROUP || 8) + +b.dataset.d)); } else if (e.target.id === "grpx") { GROUP = 0; } if (mode !== "group") GROUP_DONE = GROUP; else return; syncGroup(); };
   function syncGroup() { $("#grpn").textContent = GROUP || 8; $("#grpl").textContent = GROUP ? GROUP + " pers." : "Groupe"; $("#grpb").classList.toggle("on", !!GROUP); if (mode === "top" || mode === "zoom") cardsTop(); if (mode === "peek" || mode === "seat") tableCard(curT); }
   // liste accessible
   $("#listb").onclick = () => {
