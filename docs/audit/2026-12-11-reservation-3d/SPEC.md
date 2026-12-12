@@ -113,6 +113,11 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    fondu de 0,3 s qui glisse dans le sens de la flèche, même direction du regard ; un vol entre deux tables voisines
    viendra plus tard (un rendu par paire). Pas de flèches quand la zone n'a qu'une table possible, ni pour un club
    qui ne place pas (une vue par prix). Mesure : `vip_3d_table_switched`.
+   **Zoom libre sur la vue de haut** (`c2z`). Pincer (ou molette) zoome là où sont les doigts, glisser déplace ;
+   de 1 à 4 fois, la salle ne sort jamais du cadre. Dès qu'on a zoomé, une pastille « Toute la salle » recadre en
+   douceur. Un glissement n'est jamais pris pour un toucher de table. Même geste sur la vue rapprochée du Backstage
+   et sur « Sur le plan ». Le zoom survit à un redimensionnement (barre d'adresse iOS). À prévoir pour la
+   production : une vue de haut plus fine (aujourd'hui 1 755 px de large, floue au-delà de ×2), ou des tuiles.
    **Revoir la table sur le plan** (`c4w`). En vue assise, une bascule au-dessus de la carte : « Vue assise » /
    « Sur le plan ». Sur le plan : la salle entière vue de haut, seule la table choisie allumée (les autres presque
    éteintes, cadres de zone gardés), deux anneaux qui pulsent autour d'elle et une étiquette blanche « Table 3 ». La
