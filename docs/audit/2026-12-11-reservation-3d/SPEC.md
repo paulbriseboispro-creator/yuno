@@ -178,8 +178,7 @@ français et aux règles de Yuno Tickets :
   champs soulignés **Prénom | Nom** côte à côte, e-mail, téléphone avec le pays, **date de naissance en trois cases**
   (18 ans ou plus : règle de Yuno, reprise d'`AdultBirthGate`). Une seule case, jamais précochée : les soirées de
   Casanova par e-mail.
-- **Bas fixe** : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), « ✓ Table 3 réservée dès le
-  paiement », puis la phrase « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente
+- **Bas fixe** : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), puis la phrase « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente
   et la politique de confidentialité ». Pas de case CGV.
 - **Différence avec Madrid** : pas d'écran « on attend le club ». Sur Yuno Tickets la table est à vous au paiement ;
   le retour de Stripe mène à la confirmation existante.
