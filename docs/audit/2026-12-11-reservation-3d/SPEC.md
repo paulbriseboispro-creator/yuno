@@ -126,7 +126,9 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    **Une autre table, vue depuis sa place : l'upsell et le downsell** (`c4u`). Chaque table visible depuis la vue
    assise porte une petite étiquette accrochée dans la salle, qui suit le regard comme les repères DJ / Bar : son
    numéro et l'écart de prix avec la table où l'on est (« +200 € » à la couleur de sa catégorie si elle est plus
-   chère, « −200 € » en vert si elle l'est moins, « Même prix », ou grisée : « Réservée », « 6 pers. max »). Pas de
+   chère, « −200 € » en vert si elle l'est moins, « Même prix », ou grisée : « Réservée », « 6 pers. max »). Règle de distance : l'étiquette de la table la plus proche passe devant ;
+   plus une table est loin, plus son étiquette est petite (jusqu'à −22 %) et discrète, et si elle chevaucherait une
+   étiquette plus proche, elle monte (son trait s'allonge) au lieu d'être cachée. Pas de
    fiche en perspective dans la vue : illisible sur téléphone, elle bougerait avec le regard et cacherait la salle.
    Toucher l'étiquette remplace la carte du bas par une **comparaison** : pastille de l'écart + ce qui change (upsell :
    l'atout de la catégorie, « Au bord de la scène, face au DJ » ; downsell : « 200 € de moins, toujours assez grande
