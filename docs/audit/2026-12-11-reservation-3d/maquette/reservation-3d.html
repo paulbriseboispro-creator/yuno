@@ -537,6 +537,8 @@ function seatOf(tid) {
   return { img: `pano_t${tid}.jpg`, lat: [-65, 40], look: catOf(tid) === "cabina" && dj ? dj.u : 0.5, marks: d.marks, tags: d.tags, fly: bs ? `fly_bs_t${tid}.mp4` : `fly_room_t${tid}.mp4`, from: bs ? "zoom_bs" : "top" };
 }
 
+// position horizontale de l'image plate (0 % est une vraie valeur : « || 50 » la ramenait au centre)
+function flatPos(f) { const v = parseFloat(f.style.backgroundPositionX || f.style.backgroundPosition); return Number.isFinite(v) ? v : 50; }
 /* ═════════ Images ═════════ */
 const IMG = {}, LOADING = {};
 function load(k, src) {
@@ -1228,7 +1230,7 @@ function makeExperience() {
       // Image plate (WebGL indisponible) : étiquettes posées sur l'image elle-même.
       flatPlace() {
         if (!$("#ov").classList.contains("flatmode")) return; const f = $("#flat"), im = f._img; if (!im) return;
-        const Wi = H * im.width / im.height, pos = (parseFloat(f.style.backgroundPositionX || f.style.backgroundPosition) || 50) / 100, ox = (W - Wi) * pos, els = $("#pmarks").children;
+        const Wi = H * im.width / im.height, pos = (flatPos(f)) / 100, ox = (W - Wi) * pos, els = $("#pmarks").children;
         marks.forEach((m, k) => { const el = els[k]; if (!el) return; const px = ox + m.u * Wi, py = (m.v - 0.02) * H; el.style.display = px < 20 || px > W - 20 || py > H - 280 ? "none" : ""; el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`; });
       },
       lookAt(u, inst) { if ($("#ov").classList.contains("flatmode")) { const f = $("#flat"), im = f._img, Wi = H * im.width / im.height; f.style.backgroundPosition = `${Math.max(0, Math.min(100, ((W / 2 - u * Wi) / (W - Wi)) * 100))}% 55%`; this.flatPlace(); return; } const b = yawOf(u); if (inst) { yaw = tYaw = b; turn = null; } else { turn = { a: yaw, b, t0: performance.now() }; tYaw = b; } clampAll(); dirty = true; },
@@ -1250,7 +1252,7 @@ function makeExperience() {
   const ptr = new Map(); let p0 = 0;
   stage.addEventListener("pointerdown", (e) => { if (mode !== "seat") return; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; p0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   let fx = null;
-  stage.addEventListener("pointermove", (e) => { if (mode === "seat" && ov.classList.contains("flatmode") && ptr.has(e.pointerId)) { const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); const f = $("#flat"), cur = parseFloat(f.style.backgroundPositionX || f.style.backgroundPosition) || 50; f.style.backgroundPosition = `${Math.max(0, Math.min(100, cur - (e.clientX - pv[0]) * 0.15))}% 55%`; pano.flatPlace(); return; } if (mode !== "seat" || !ptr.has(e.pointerId)) return; const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) pano.look(e.clientX - pv[0], e.clientY - pv[1]); else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (p0) pano.zoom(d / p0); p0 = d; } });
+  stage.addEventListener("pointermove", (e) => { if (mode === "seat" && ov.classList.contains("flatmode") && ptr.has(e.pointerId)) { const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); const f = $("#flat"), cur = flatPos(f); f.style.backgroundPosition = `${Math.max(0, Math.min(100, cur - (e.clientX - pv[0]) * 0.15))}% 55%`; pano.flatPlace(); return; } if (mode !== "seat" || !ptr.has(e.pointerId)) return; const pv = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) pano.look(e.clientX - pv[0], e.clientY - pv[1]); else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (p0) pano.zoom(d / p0); p0 = d; } });
   const up = (e) => { ptr.delete(e.pointerId); p0 = 0; }; stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("pointerleave", up);
   stage.addEventListener("wheel", (e) => { if (mode === "seat") { e.preventDefault(); pano.zoom(e.deltaY < 0 ? 1.06 : 1 / 1.06); } }, { passive: false });
   requestAnimationFrame(loop);
