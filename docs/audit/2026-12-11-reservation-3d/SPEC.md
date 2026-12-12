@@ -169,10 +169,11 @@ français et aux règles de Yuno Tickets :
   « TABLE 3 », la pastille de couleur et « Backstage · Pasillo », la pastille « 6 personnes · Changer » (rouvre la
   salle sur la question du nombre) et « Changer de table » (rouvre la salle).
 - **Une perforation, puis le reçu** : « Minimum en consommation », « Frais de service », « Total » et dessous
-  « Vous êtes 6 · 140 € par personne » (total frais compris ÷ groupe, arrondi à l'euro supérieur). Sous un pointillé,
-  deux lignes d'addition à points de conduite : « **Acompte en ligne …… 200 €** » (acompte + frais) et « Au club, le
-  soir même …… 640 € ». Aucun prix en vert. Les frais à 5 % du minimum reprennent la décision Madrid du 11/12 :
-  **à confirmer pour Yuno Tickets**, qui facture aujourd'hui des frais de transaction sur l'acompte.
+  « Vous êtes 6 · 135 € par personne » (total frais compris ÷ groupe, arrondi à l'euro supérieur). Sous un pointillé,
+  deux lignes d'addition à points de conduite : « **Acompte en ligne …… 166,40 €** » (acompte + frais) et « Au club, le
+  soir même …… 640 € ». Aucun prix en vert. **Frais de service = 4 % de ce que le club demande en ligne** (Paul, 12/12) :
+  4 % de l'acompte, ou 4 % de toute la table si le club la fait payer en entier ; jamais sur ce qui se règle au club.
+  Ils partent avec le paiement en ligne. Exemple : acompte 160 € → frais 6,40 €, en ligne 166,40 €.
 - **Vos infos** : « Déjà un compte ? Se connecter » à droite du titre (remplit tout, puis « Connectée · Lucie ») ;
   champs soulignés **Prénom | Nom** côte à côte, e-mail, téléphone avec le pays, **date de naissance en trois cases**
   (18 ans ou plus : règle de Yuno, reprise d'`AdultBirthGate`). Une seule case, jamais précochée : les soirées de
