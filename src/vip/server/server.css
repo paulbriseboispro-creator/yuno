@@ -199,6 +199,16 @@
 
 /* Commandes */
 .vs-ord { border-radius: 18px; background: var(--vs-card); border: 1px solid var(--vs-bd); padding: 14px; margin-bottom: 10px; }
+.vs-ord2 .hd { display: flex; align-items: center; gap: 12px; }
+.vs-ord2 .tn { font-size: 34px; font-weight: 750; letter-spacing: -.03em; line-height: 1; min-width: 44px; }
+.vs-ord2 .who { flex: 1; min-width: 0; }
+.vs-ord2 .who b { display: block; font-size: 16px; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vs-ord2 .who span { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--vs-t2); margin-top: 2px; }
+.vs-ord2 .who span i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.vs-ord2 .ag b { font-size: 18px; }
+.vs-ord2 .meta { font-size: 12px; color: var(--vs-t3); margin-top: 8px; }
+.vs-ord2 .items { margin: 10px 0 12px; font-size: 15px; }
+.vs-ord2 .vs-btn { margin-left: 0; width: 100%; min-height: 50px; font-size: 15px; }
 .vs-ord.rv { border-color: rgba(231,193,90,.4); background: linear-gradient(180deg, rgba(231,193,90,.08), rgba(231,193,90,.02)); }
 .vs-ord .h { display: flex; gap: 10px; align-items: flex-start; }
 .vs-ord .h .mid { flex: 1; min-width: 0; }
