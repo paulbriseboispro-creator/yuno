@@ -1033,13 +1033,14 @@ function makeExperience() {
       if (anim) {
         let k = Math.min(1, (performance.now() - anim.t0) / anim.ms); if (anim.freeze != null) k = anim.freeze;
         const e = anim.pivot || anim.smooth ? easePivot(k) : 1 - Math.pow(1 - k, 3);
-        if (anim.smooth && mode === "top" && !stage.classList.contains("flying")) { const g = Math.sin(Math.PI * e); plan.style.filter = `drop-shadow(0 0 ${40 * g}px rgba(232,25,44,${0.45 * g})) brightness(${1 + 0.12 * g})`; }
         view = lerpView(anim.a, anim.b, e);
         if (anim.pivot) {  // le plan se soulève pendant qu'il pivote, puis se repose à plat
           const lift = Math.sin(Math.PI * e);
           plan.style.transform = `perspective(1100px) rotateX(${lift * 16}deg) scale(${1 - lift * 0.035})`;
-          plan.style.filter = `drop-shadow(0 ${30 * lift}px ${50 * lift}px rgba(232,25,44,${0.35 * lift}))`;
-          ov.style.background = `rgba(0,0,0,${anim.out ? 1 - e : e})`;
+          plan.style.filter = `drop-shadow(0 ${24 * lift}px ${40 * lift}px rgba(0,0,0,${0.6 * lift}))`;  // ombre neutre, pas de rouge
+          // le noir arrive vite à l'entrée (fini aux 55 % du pivot), et ne part qu'à la fin au retour : jamais la page en plein mouvement
+          const kin = Math.min(1, k / 0.55), kout = Math.max(0, (k - 0.45) / 0.55);
+          ov.style.background = `rgba(0,0,0,${anim.out ? 1 - kout * kout * (3 - 2 * kout) : 1 - Math.pow(1 - kin, 3)})`;
         }
         if (k >= 1 && anim.freeze == null) { const d = anim.done; anim = null; plan.style.transform = plan.style.filter = ""; if (d) d(); }
       }
