@@ -218,6 +218,11 @@ body.bare{background:#0A0A0A}
 .ov .sheet{transition:opacity .4s .1s,transform .5s cubic-bezier(.16,1,.3,1) .1s}
 #plan{transform-origin:50% 50%}
 .ov.on{opacity:1;pointer-events:auto}
+/* paiement ouvert depuis la salle : la salle reste telle quelle dessous (Retour la rend), fondu croisé */
+.ov.on.parked{opacity:0;pointer-events:none;transition:opacity .32s ease}
+.rq.in{animation:rqin .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rqin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rq.in{animation:none}.ov.on.parked{transition:none}}
 .stage{position:absolute;inset:0;overflow:hidden;touch-action:none}
 .stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #gl{opacity:0;transition:opacity .4s}
@@ -990,11 +995,19 @@ function renderClient(view) {
     document.addEventListener("click", (e) => { if (!e.target.closest(".tel") && !e.target.closest("#ccl")) list.classList.remove("on"); });
   }
   function showCheckout(tid) {
-    $("#page").innerHTML = checkoutHTML(tid); X.close(true);
-    const reopen = (askGroup) => { showBillets(); if (askGroup) GROUP_DONE = 0; baseP.then(() => X.open()); };
+    // Depuis la salle : la salle reste dessous, telle quelle (vue de la table), et le paiement arrive en fondu.
+    const fromRoom = document.querySelector(".ov.on") !== null;
+    $("#page").innerHTML = checkoutHTML(tid); $("#page").querySelector(".rq").classList.add("in");
+    if (fromRoom) X.park(); else X.close(true);
+    // Retour : la salle revient sur la vue de la table ; la page Billets se remet dessous, donc Retour à fond = billets.
+    const backToRoom = (then) => { X.unpark(); setTimeout(() => { showBillets(); then && then(); }, 340); };
+    const reopen = (askGroup) => {
+      if (X.parked()) { X.leaveSeat(); if (askGroup) X.regroup(); return backToRoom(); }
+      showBillets(); if (askGroup) GROUP_DONE = 0; baseP.then(() => X.open());
+    };
     $("#change").onclick = () => reopen(false);
     $("#gpill").onclick = () => reopen(true);
-    $("#ckback").onclick = () => showBillets();
+    $("#ckback").onclick = () => (X.parked() ? backToRoom() : showBillets());
     $("#login").onclick = () => { const v = ["Lucie", "Fernandez", "lucie.fdez@gmail.com", "6 12 34 56 78", "14", "03", "1999"]; $("#page").querySelectorAll(".flds input:not(#ccq)").forEach((e, i) => (e.value = v[i])); $("#login").innerHTML = "Connectée · <b>Lucie</b>"; };
     $("#cont").onclick = () => toast("Paiement Stripe : carte, Apple Pay, Google Pay");
     phoneField();
@@ -1457,7 +1470,11 @@ function makeExperience() {
   const up = (e) => { ptr.delete(e.pointerId); p0 = 0; }; stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("pointerleave", up);
   stage.addEventListener("wheel", (e) => { if (mode === "seat") { e.preventDefault(); pano.zoom(e.deltaY < 0 ? 1.06 : 1 / 1.06); } }, { passive: false });
   requestAnimationFrame(loop);
-  return { open, zoom, seat, peek, close, compare: (t, u) => { pano.lookAt(u, true); compareCard(t); }, where: () => toWhere(true), look: (u) => pano.lookAt(u, true), zoomAt: (f, x, y) => zoomAt(f, x, y) };
+  return { open, zoom, seat, peek, close,
+    park: () => ov.classList.add("parked"), parked: () => ov.classList.contains("on") && ov.classList.contains("parked"),
+    unpark: () => ov.classList.remove("parked"),
+    leaveSeat: () => { if (mode === "seat" || mode === "peek" || mode === "where") $("#back").click(); },
+    regroup: () => { GROUP_DONE = 0; if (mode === "zoom") { view = fit("top"); $("#labels").innerHTML = labelsHTML("top"); } groupStep(); }, compare: (t, u) => { pano.lookAt(u, true); compareCard(t); }, where: () => toWhere(true), look: (u) => pano.lookAt(u, true), zoomAt: (f, x, y) => zoomAt(f, x, y) };
 }
 
 /* ═════════ CONSOLE ═════════ */
