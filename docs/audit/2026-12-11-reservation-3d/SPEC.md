@@ -165,17 +165,21 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
 
 « Réserver la table 3 » ouvre la même page que l'étape « demande » de la démo Madrid (`etape-5.html?s=d`), en
 français et aux règles de Yuno Tickets :
-- **Un billet en tête** : la vue depuis la table (3:4, « Vue depuis la table »), « Sam 19 déc · 23:30 · Casanova »,
+- **Un billet en tête**, en vraie forme de billet : deux moitiés, deux demi-cercles découpés sur les bords à la
+  hauteur de la perforation, une ligne en tirets entre les deux : la vue depuis la table (3:4, « Vue depuis la table »), « Sam 19 déc · 23:30 · Casanova »,
   « TABLE 3 », la pastille de couleur et « Backstage · Pasillo », la pastille « 6 personnes · Changer » (rouvre la
   salle sur la question du nombre) et « Changer de table » (rouvre la salle).
 - **Une perforation, puis le reçu** : « Minimum en consommation », « Frais de service », « Total » et dessous
-  « Vous êtes 6 · 135 € par personne » (total frais compris ÷ groupe, arrondi à l'euro supérieur). Sous un pointillé,
+  « Vous êtes 6 · 136 € par personne » (total frais compris ÷ groupe, arrondi à l'euro supérieur). Sous un pointillé,
   deux lignes d'addition à points de conduite : « **Acompte en ligne …… 166,40 €** » (acompte + frais) et « Au club, le
   soir même …… 640 € ». Aucun prix en vert. **Frais de service = 4 % de ce que le club demande en ligne** (Paul, 12/12) :
   4 % de l'acompte, ou 4 % de toute la table si le club la fait payer en entier ; jamais sur ce qui se règle au club.
-  Ils partent avec le paiement en ligne. Exemple : acompte 160 € → frais 6,40 €, en ligne 166,40 €.
+  Ils partent avec le paiement en ligne. Exemple : acompte 400 € → frais 16 €, en ligne 416 €. **Acompte de la maquette = 50 % du minimum pour toutes
+  les tables** (Paul, 12/12) ; en production, le pourcentage reste un réglage du club.
 - **Vos infos** : « Déjà un compte ? Se connecter » à droite du titre (remplit tout, puis « Connectée · Lucie ») ;
-  champs soulignés **Prénom | Nom** côte à côte, e-mail, téléphone avec le pays, **date de naissance en trois cases**
+  champs soulignés **Prénom | Nom** côte à côte, e-mail, **téléphone : le drapeau ouvre la liste cherchable des pays,
+  le numéro se met en forme au format du pays pendant la frappe** (« 6 12 34 56 78 », « 612 34 56 78 », « 7700 900123 » ;
+  un « +44… » collé change le pays ; même règle que `PhoneInputWithCountry`), **date de naissance en trois cases**
   (18 ans ou plus : règle de Yuno, reprise d'`AdultBirthGate`). Une seule case, jamais précochée : les soirées de
   Casanova par e-mail.
 - **Bas fixe** : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), puis la phrase « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente

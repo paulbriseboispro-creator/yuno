@@ -297,7 +297,12 @@ body.bare{background:#0A0A0A}
 .rqh b{display:block;font-family:'Space Grotesk';font-weight:700;font-size:15px;text-transform:uppercase}
 .rqh small{display:block;font:500 9px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:#9A9A9A;margin-top:2px}
 .rqs{flex:1;overflow:auto;padding:4px 16px 0;scrollbar-width:none}
-.tix{border-radius:6px;background:#141414;border:1px solid rgba(255,255,255,.08)}
+.tix{filter:drop-shadow(0 0 0.5px rgba(255,255,255,.35))}
+.tix .ta,.tix .rc{background:#151515;--h:13px}
+.tix .ta{border-radius:8px 8px 0 0;-webkit-mask:radial-gradient(circle var(--h) at 0 100%,#0000 98%,#000),radial-gradient(circle var(--h) at 100% 100%,#0000 98%,#000);mask:radial-gradient(circle var(--h) at 0 100%,#0000 98%,#000),radial-gradient(circle var(--h) at 100% 100%,#0000 98%,#000)}
+.tix .rc{position:relative;border-radius:0 0 8px 8px;-webkit-mask:radial-gradient(circle var(--h) at 0 0,#0000 98%,#000),radial-gradient(circle var(--h) at 100% 0,#0000 98%,#000);mask:radial-gradient(circle var(--h) at 0 0,#0000 98%,#000),radial-gradient(circle var(--h) at 100% 0,#0000 98%,#000)}
+.tix .ta,.tix .rc{-webkit-mask-composite:source-in;mask-composite:intersect}
+.tix .rc::before{content:"";position:absolute;left:18px;right:18px;top:0;border-top:2px dashed rgba(255,255,255,.13)}
 .tix .top{display:flex;gap:14px;padding:12px}
 .tix .ph{width:104px;aspect-ratio:3/4;border-radius:4px;background-size:auto 100%;flex:0 0 auto;position:relative;overflow:hidden}
 .tix .ph span{position:absolute;left:6px;bottom:6px;font:600 8px/1.2 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:3px 5px;border-radius:2px}
@@ -312,7 +317,7 @@ body.bare{background:#0A0A0A}
 .perf{height:0;border-top:1px dashed rgba(255,255,255,.14);margin:0 12px;position:relative}
 .perf::before,.perf::after{content:"";position:absolute;top:-7px;width:14px;height:14px;border-radius:50%;background:#0A0A0A;border:1px solid rgba(255,255,255,.08)}
 .perf::before{left:-20px}.perf::after{right:-20px}
-.rc{padding:12px 14px 14px}
+.rc{padding:16px 14px 14px}
 .rc .l{display:flex;justify-content:space-between;font-size:13.5px;color:#C9C9C9;padding:3px 0}
 .rc .tt{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.08);margin-top:8px;padding-top:10px;font-size:16px}
 .rc .pp{text-align:right;font-size:11.5px;color:#9A9A9A;margin-top:2px}
@@ -330,7 +335,16 @@ body.bare{background:#0A0A0A}
 .flds input{width:100%;height:36px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.16);color:#fff;font:400 16px Inter;outline:none}
 .flds input:focus{border-color:#fff}
 .flds .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.flds .tel{display:flex;gap:10px;align-items:center}.flds .tel b{font-size:15px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.16);height:36px;display:flex;align-items:center}
+.flds label{position:relative}
+.flds .tel{display:flex;gap:10px;align-items:center}
+.flds .ccbtn{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.16);height:36px;color:#fff}
+.ccl{display:none;position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:30;border-radius:6px;background:#1A1A1C;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.6);padding:8px}
+.ccl.on{display:block}
+.ccl #ccq{height:36px;border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:0 10px;font-size:14px;margin-bottom:6px}
+#ccr{max-height:210px;overflow:auto}
+#ccr button{display:flex;width:100%;align-items:center;gap:10px;padding:9px 8px;border-radius:4px;font-size:14px;color:#E5E5E5;text-align:left}
+#ccr button:hover,#ccr button.on{background:rgba(255,255,255,.07)}
+#ccr button small{margin-left:auto;color:#9A9A9A;font-family:'JetBrains Mono';font-size:12px}
 .flds .dob{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px}
 .opt{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:13px;color:#C9C9C9}
 .opt input{width:18px;height:18px;accent-color:#E8192C;flex:0 0 auto;margin-top:1px}
@@ -570,11 +584,12 @@ if (BARE) document.body.classList.add("bare");
 const A = "casanova/";
 
 /* ═════════ Données d'exemple (Casanova, prix inventés) ═════════ */
+// acompte = 50 % du minimum pour toutes les tables (Paul, 12/12)
 const CATS = {
-  cabina:  { name: "Cabina",  hex: "#F2B23C", rgb: "242,178,60",  txt: "242,178,60",  tables: ["1", "2"], min: 1000, dep: 200, cap: 10, sector: "backstage", area: "cabina" },
-  pasillo: { name: "Pasillo", hex: "#2E6BFF", rgb: "46,107,255",  txt: "120,165,255", tables: ["3", "4"], min: 800,  dep: 160, cap: 10, sector: "backstage", area: "pasillo" },
-  palco:   { name: "Palco",   hex: "#B388FF", rgb: "179,136,255", txt: "179,136,255", tables: ["5", "6", "7"], min: 300, dep: 60, cap: 6, sector: "alcova" },
-  pista:   { name: "Pista",   hex: "#2FC4C4", rgb: "47,196,196",  txt: "47,196,196",  tables: ["8", "9"], min: 500, dep: 100, cap: 8, sector: "pista" },
+  cabina:  { name: "Cabina",  hex: "#F2B23C", rgb: "242,178,60",  txt: "242,178,60",  tables: ["1", "2"], min: 1000, dep: 500, cap: 10, sector: "backstage", area: "cabina" },
+  pasillo: { name: "Pasillo", hex: "#2E6BFF", rgb: "46,107,255",  txt: "120,165,255", tables: ["3", "4"], min: 800,  dep: 400, cap: 10, sector: "backstage", area: "pasillo" },
+  palco:   { name: "Palco",   hex: "#B388FF", rgb: "179,136,255", txt: "179,136,255", tables: ["5", "6", "7"], min: 300, dep: 150, cap: 6, sector: "alcova" },
+  pista:   { name: "Pista",   hex: "#2FC4C4", rgb: "47,196,196",  txt: "47,196,196",  tables: ["8", "9"], min: 500, dep: 250, cap: 8, sector: "pista" },
 };
 const TAKEN = new Set(["2", "8", "9"]), BLOCKED = new Set(["6"]);
 const catOf = (t) => Object.keys(CATS).find((k) => CATS[k].tables.includes(t));
@@ -860,6 +875,17 @@ function overlayHTML() {
     <div class="listsheet" id="lsheet"></div>
   </div>`;
 }
+const COUNTRIES = [
+  ["FR", "🇫🇷", "France", "33", [1, 2, 2, 2, 2], "6 12 34 56 78"], ["ES", "🇪🇸", "Espagne", "34", [3, 2, 2, 2], "612 34 56 78"],
+  ["BE", "🇧🇪", "Belgique", "32", [3, 2, 2, 2], "470 12 34 56"], ["CH", "🇨🇭", "Suisse", "41", [2, 3, 2, 2], "78 123 45 67"],
+  ["GB", "🇬🇧", "Royaume-Uni", "44", [4, 6], "7700 900123"], ["DE", "🇩🇪", "Allemagne", "49", [4, 7], "1512 3456789"],
+  ["IT", "🇮🇹", "Italie", "39", [3, 3, 4], "312 345 6789"], ["PT", "🇵🇹", "Portugal", "351", [3, 3, 3], "912 345 678"],
+  ["NL", "🇳🇱", "Pays-Bas", "31", [1, 2, 2, 2, 2], "6 12 34 56 78"], ["LU", "🇱🇺", "Luxembourg", "352", [3, 3, 3], "621 123 456"],
+  ["MC", "🇲🇨", "Monaco", "377", [1, 2, 2, 2, 2], "6 12 34 56 78"], ["IE", "🇮🇪", "Irlande", "353", [2, 3, 4], "85 123 4567"],
+  ["US", "🇺🇸", "États-Unis", "1", [3, 3, 4], "212 555 0123"], ["MA", "🇲🇦", "Maroc", "212", [1, 2, 2, 2, 2], "6 12 34 56 78"],
+];
+function fmtPhone(raw, c) { let d = raw.replace(/\D/g, ""); if (d.startsWith("0") && c[0] !== "IT") d = d.slice(1); const out = []; let i = 0;
+  for (const n of c[4]) { if (i >= d.length) break; out.push(d.slice(i, i + n)); i += n; } if (i < d.length) out.push(d.slice(i)); return out.join(" ").slice(0, 20); }
 // « Vos infos » avant le paiement : même page que la démo Madrid (billet + reçu, puis vos infos), en français et aux
 // règles de Yuno Tickets (date de naissance obligatoire, la table est réservée au paiement, sans attente du club).
 function checkoutHTML(tid) {
@@ -867,17 +893,16 @@ function checkoutHTML(tid) {
   const fee = Math.round(C.dep * 0.04 * 100) / 100, total = C.min + fee, online = C.dep + fee, club = C.min - C.dep, e0 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";  // frais Yuno : 4 % de ce qui est payé en ligne (Paul, 12/12)
   return `<div class="rq"><header class="rqh"><button class="bb" id="ckback" aria-label="Retour">${ARROW}</button><div><b>Medianoche</b><small>Sam 19 déc · Casanova</small></div></header>
     <div class="rqs" id="rqs">
-      <div class="tix"><div class="top"><div class="ph" style="background-image:url(${A + seat.img});background-position:${seat.look * 100}% 62%"><span>Vue depuis<br>la table</span></div>
+      <div class="tix"><div class="ta"><div class="top"><div class="ph" style="background-image:url(${A + seat.img});background-position:${seat.look * 100}% 62%"><span>Vue depuis<br>la table</span></div>
         <div class="tx"><small>Sam 19 déc · 23:30 · Casanova</small><h2>Table ${tid}</h2><p><i style="background:${C.hex}"></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</p>
-          <button class="gpill" id="gpill"><b id="gv">${g}</b> personne${g > 1 ? "s" : ""}<span>Changer</span></button><button class="chg" id="change">Changer de table</button></div></div>
-        <div class="perf"></div>
+          <button class="gpill" id="gpill"><b id="gv">${g}</b> personne${g > 1 ? "s" : ""}<span>Changer</span></button><button class="chg" id="change">Changer de table</button></div></div></div>
         <div class="rc"><div class="l"><span>Minimum en consommation</span><span>${e0(C.min)}</span></div><div class="l"><span>Frais de service</span><span>${e0(fee)}</span></div>
           <div class="tt"><b>Total</b><b>${e0(total)}</b></div><div class="pp" id="pp">Vous êtes ${g} · ${e0(Math.ceil(total / g))} par personne</div>
           <div class="dots"><div class="ld on"><span>Acompte en ligne</span><i></i><b>${e0(online)}</b></div><div class="ld"><span>Au club, le soir même</span><i></i><b>${e0(club)}</b></div></div></div></div>
       <div class="me"><div class="mh"><span>Vos infos</span><button id="login">Déjà un compte ? <u>Se connecter</u></button></div>
         <div class="flds"><div class="two"><label><small>Prénom</small><input placeholder="Lucie"></label><label><small>Nom</small><input placeholder="Fernandez"></label></div>
           <label><small>E-mail</small><input type="email" placeholder="lucie@email.com"></label>
-          <label><small>Téléphone · pour vous joindre le soir même</small><span class="tel"><b>🇫🇷 +33</b><input placeholder="6 12 34 56 78"></span></label>
+          <label><small>Téléphone · pour vous joindre le soir même</small><span class="tel"><button type="button" class="ccbtn" id="ccb"><span id="ccf">🇫🇷 +33</span><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5 5 6.5 8 3.5"/></svg></button><input id="tel" inputmode="tel" placeholder="6 12 34 56 78"></span><div class="ccl" id="ccl"><input id="ccq" placeholder="Rechercher un pays"><div id="ccr"></div></div></label>
           <label><small>Date de naissance · 18 ans ou plus</small><span class="dob"><input placeholder="JJ" maxlength="2"><input placeholder="MM" maxlength="2"><input placeholder="AAAA" maxlength="4"></span></label></div>
         <label class="opt"><input type="checkbox"><span>Recevoir les prochaines soirées de Casanova par e-mail (facultatif)</span></label></div>
       <div style="height:150px"></div></div>
@@ -934,13 +959,24 @@ function renderClient(view) {
     if (0) $("#page").querySelectorAll(".zch button").forEach((b) => (b.onclick = () => { if (full(b.dataset.z)) return; ZSEL = b.dataset.z; const y = $("#ps").scrollTop; showBillets(); $("#ps").scrollTop = y; }));
     $("#page").querySelectorAll("[data-pack]").forEach((b) => (b.onclick = () => toast("Parcours d'aujourd'hui : formule d'abord, table au paiement")));
   }
+  // Pays du téléphone : liste cherchable, numéro mis en forme au format du pays (miroir de PhoneInputWithCountry)
+  function phoneField() {
+    let cur = COUNTRIES[0]; const tel = $("#tel"), list = $("#ccl"), q = $("#ccq");
+    const draw = () => { const f = q.value.trim().toLowerCase(); $("#ccr").innerHTML = COUNTRIES.filter((c) => !f || c[2].toLowerCase().includes(f) || ("+" + c[3]).includes(f)).map((c) => `<button type="button" data-c="${c[0]}" class="${c === cur ? "on" : ""}"><span>${c[1]}</span>${c[2]}<small>+${c[3]}</small></button>`).join("") || `<p style="padding:8px;color:#9A9A9A;font-size:13px">Aucun pays</p>`;
+      $("#ccr").querySelectorAll("button").forEach((b) => (b.onclick = () => { cur = COUNTRIES.find((c) => c[0] === b.dataset.c); $("#ccf").textContent = `${cur[1]} +${cur[3]}`; tel.placeholder = cur[5]; tel.value = fmtPhone(tel.value, cur); list.classList.remove("on"); tel.focus(); })); };
+    $("#ccb").onclick = (e) => { e.preventDefault(); list.classList.toggle("on"); q.value = ""; draw(); if (list.classList.contains("on")) q.focus(); };
+    q.oninput = draw;
+    tel.oninput = () => { const m = tel.value.match(/^\s*(\+|00)(\d{1,3})/); if (m) { const c = COUNTRIES.find((x) => m[2].startsWith(x[3])); if (c) { cur = c; $("#ccf").textContent = `${c[1]} +${c[3]}`; tel.value = tel.value.replace(/^\s*(\+|00)/, "").replace(/\s/g, "").slice(c[3].length); } } tel.value = fmtPhone(tel.value, cur); };
+    document.addEventListener("click", (e) => { if (!e.target.closest(".tel") && !e.target.closest("#ccl")) list.classList.remove("on"); });
+  }
   function showCheckout(tid) {
     $("#page").innerHTML = checkoutHTML(tid); X.close(true);
     $("#change").onclick = () => { baseP.then(() => X.open()); };
     $("#gpill").onclick = () => { baseP.then(() => X.open()); toast("Changer le nombre : la salle se rallume pour ce nombre"); };
     $("#ckback").onclick = () => showBillets();
-    $("#login").onclick = () => { const v = ["Lucie", "Fernandez", "lucie.fdez@gmail.com", "6 12 34 56 78", "14", "03", "1999"]; $("#page").querySelectorAll(".flds input").forEach((e, i) => (e.value = v[i])); $("#login").innerHTML = "Connectée · <b>Lucie</b>"; };
+    $("#login").onclick = () => { const v = ["Lucie", "Fernandez", "lucie.fdez@gmail.com", "6 12 34 56 78", "14", "03", "1999"]; $("#page").querySelectorAll(".flds input:not(#ccq)").forEach((e, i) => (e.value = v[i])); $("#login").innerHTML = "Connectée · <b>Lucie</b>"; };
     $("#cont").onclick = () => toast("Paiement Stripe : carte, Apple Pay, Google Pay");
+    phoneField();
     if (Q.get("fill")) $("#login").click();
   }
 }
