@@ -304,6 +304,18 @@ body.bare{background:#0A0A0A}
 .tix .ta,.tix .rc{-webkit-mask-composite:source-in;mask-composite:intersect}
 .tix .rc::before{content:"";position:absolute;left:18px;right:18px;top:0;border-top:2px dashed rgba(255,255,255,.13)}
 .tix .top{display:flex;gap:14px;padding:12px}
+.fly{position:relative;overflow:hidden;border-radius:4px;background:radial-gradient(120% 90% at 50% 110%,#3a0710,#0b0b0d 70%);container-type:inline-size;flex:0 0 auto}
+.fly.sq{width:104px;height:104px;align-self:flex-start}
+.fly.w{width:100%;aspect-ratio:16/9;border-radius:8px 8px 0 0}
+.fly .sun{position:absolute;left:50%;top:14%;width:56cqw;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff8a7a,#E8192C 45%,#8c0a17 80%);box-shadow:0 0 18cqw rgba(232,25,44,.45);-webkit-mask:repeating-linear-gradient(#000 0 7%,#0000 7% 10%);mask:repeating-linear-gradient(#000 0 7%,#0000 7% 10%)}
+.fly.w .sun{width:30cqw;top:10%}
+.fly.sq .sun{width:44cqw;top:9%}
+.fly .tx2{position:absolute;left:0;right:0;bottom:9%;text-align:center}
+.fly .tx2 b{display:block;font-family:'Space Grotesk';font-weight:700;text-transform:uppercase;font-size:13cqw;letter-spacing:-.02em;line-height:1;color:#fff}
+.fly.w .tx2 b{font-size:8cqw}
+.fly .tx2 small{display:block;font:600 5.5cqw/1.5 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.fly.w .tx2 small{font-size:2.8cqw}
+.tix.wide .top{padding:12px 14px 14px}
 .tix .ph{width:104px;aspect-ratio:3/4;border-radius:4px;background-size:auto 100%;flex:0 0 auto;position:relative;overflow:hidden}
 .tix .ph span{position:absolute;left:6px;bottom:6px;font:600 8px/1.2 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:3px 5px;border-radius:2px}
 .tix .tx{flex:1;min-width:0}
@@ -794,7 +806,8 @@ const SCREENS = [
   ["c4w", "Calque · sur le plan", "La table choisie, revue de haut"],
   ["c2z", "Calque · zoom libre", "Pincer, molette, glisser sur la vue de haut"],
   ["c5", "Calque · états", "Table prise, groupe trop grand"],
-  ["c6", "Paiement · vos infos", "Billet + reçu, puis vos infos (comme Madrid)"],
+  ["c6", "Paiement · vos infos", "Affiche 1:1 à gauche (recommandée)"],
+  ["c6w", "Paiement · affiche 16:9", "Même page, affiche en bandeau"],
   ["c7", "Club sans 3D (décision D3)", "Même calque, plan 2D"],
   ["Club (Console › Plan de salle)", null],
   ["p1", "3D · jamais demandée", "Présentation + demande"],
@@ -888,12 +901,17 @@ function fmtPhone(raw, c) { let d = raw.replace(/\D/g, ""); if (d.startsWith("0"
   for (const n of c[4]) { if (i >= d.length) break; out.push(d.slice(i, i + n)); i += n; } if (i < d.length) out.push(d.slice(i)); return out.join(" ").slice(0, 20); }
 // « Vos infos » avant le paiement : même page que la démo Madrid (billet + reçu, puis vos infos), en français et aux
 // règles de Yuno Tickets (date de naissance obligatoire, la table est réservée au paiement, sans attente du club).
+// Affiche de la soirée : Yuno n'héberge que du 1:1 et du 16:9, jamais recadrée (maquette : affiche dessinée en CSS).
+function flyerHTML(kind) {
+  return `<div class="fly ${kind}" role="img" aria-label="Affiche Medianoche"><div class="sun"></div><div class="tx2"><small>Sam 19 déc</small><b>Medianoche</b><small>Casanova</small></div></div>`;
+}
 function checkoutHTML(tid) {
+  const wide = Q.get("fmt") === "169" || CUR === "c6w";
   const c = catOf(tid), C = CATS[c], seat = seatOf(tid), g = GROUP || Math.min(6, C.cap);
   const fee = Math.round(C.dep * 0.04 * 100) / 100, total = C.min + fee, online = C.dep + fee, club = C.min - C.dep, e0 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";  // frais Yuno : 4 % de ce qui est payé en ligne (Paul, 12/12)
   return `<div class="rq"><header class="rqh"><button class="bb" id="ckback" aria-label="Retour">${ARROW}</button><div><b>Medianoche</b><small>Sam 19 déc · Casanova</small></div></header>
     <div class="rqs" id="rqs">
-      <div class="tix"><div class="ta"><div class="top"><div class="ph" style="background-image:url(${A + seat.img});background-position:${seat.look * 100}% 62%"><span>Vue depuis<br>la table</span></div>
+      <div class="tix ${wide ? "wide" : ""}"><div class="ta">${wide ? flyerHTML("w") : ""}<div class="top">${wide ? "" : flyerHTML("sq")}
         <div class="tx"><small>Sam 19 déc · 23:30 · Casanova</small><h2>Table ${tid}</h2><p><i style="background:${C.hex}"></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</p>
           <button class="gpill" id="gpill"><b id="gv">${g}</b> personne${g > 1 ? "s" : ""}<span>Changer</span></button><button class="chg" id="change">Changer de table</button></div></div></div>
         <div class="rc"><div class="l"><span>Minimum en consommation</span><span>${e0(C.min)}</span></div><div class="l"><span>Frais de service</span><span>${e0(fee)}</span></div>
@@ -912,7 +930,7 @@ function renderClient(view) {
   view.innerHTML = `<div class="phone" id="phone"><div id="page" style="position:absolute;inset:0"></div>${overlayHTML()}<div class="toast" id="toast"></div></div>` + note(clientNote());
   const X = makeExperience();
   window.__toCheckout = showCheckout;  // avant tout « return » : depuis la page Billets aussi, « Réserver la table » doit marcher
-  if (CUR === "c6") { showCheckout("3"); return; }
+  if (CUR === "c6" || CUR === "c6w") { showCheckout("3"); return; }
   showBillets();
   if (CUR === "c1") return;
   baseP.then(async () => {
@@ -993,6 +1011,7 @@ function clientNote() {
     c4u: `<h3>Une autre table, vue depuis sa place</h3><ul><li>Chaque table visible depuis la place porte une étiquette accrochée dans la salle : son numéro et l'écart de prix (« +200 € » or pour plus cher, « −200 € » vert pour moins cher, « Réservée » grisée).</li><li>Toucher l'étiquette : la carte compare les deux tables (minimum, places, prix par personne, acompte) et dit ce qui change.</li><li>« Voir la table 1 » : fondu vers sa vue assise, ses propres étiquettes montrent alors le downsell vers 3 et 4. « Garder la table 3 » referme.</li><li>Mesure : vue et prise de l'upsell / downsell.</li></ul>`,
     c4: `<h3>Vue assise</h3><ul><li>Glissez pour regarder, pincez (ou molette) pour zoomer. Repères DJ / Bar qui suivent le regard.</li><li>Carte : catégorie, table, places, minimum, acompte, par personne, autres tables libres de la catégorie, partage.</li><li>« Réserver la table 3 » ouvre le paiement avec table et formule déjà choisies.</li><li>Flèches à gauche et à droite (ou glisser la carte) : la table suivante du même prix, libre et assez grande. Repère « 1 sur 2 ». Fondu de 0,3 s, même direction du regard.</li><li>Vues, vols et zoom : ceux de la démo Madrid (12/12), une vue assise et un vol par table ; le zoom vers le Backstage est un pur agrandissement de la même caméra.</li></ul>`,
     c5: `<h3>États</h3><ul><li>Groupe réglé à 8 : le Palco (6 places) passe à demi-lumière.</li><li>Table 2 prise : pas de bouton de réservation, « Voir quand même » (D12) et les tables libres à côté.</li><li>Essayez la table 6 (bloquée) ou la Pista (complète).</li></ul>`,
+    c6w: `<h3>Affiche en 16:9</h3><ul><li>L'affiche de la soirée en bandeau sur toute la largeur du billet, le texte dessous.</li><li>Plus spectaculaire, mais le reçu et vos infos descendent d'environ 90 px.</li></ul>`,
     c6: `<h3>Vos infos, puis le paiement</h3><ul><li>Même page que la démo Madrid, en français : en tête un billet (la vue depuis la table, « Table 3 », sa zone, « 6 personnes · Changer »), une perforation, puis le reçu : minimum, frais de service (4 % de ce qui est payé en ligne : l'acompte, ou toute la table si le club la demande en entier), total et prix par personne, puis en pointillés « Acompte en ligne » et « Au club, le soir même ».</li><li>Vos infos : Prénom | Nom, e-mail, téléphone avec le pays, date de naissance (18 ans ou plus, règle de Yuno), « Déjà un compte ? Se connecter » qui remplit tout. Une seule case, facultative : les soirées de Casanova par e-mail.</li><li>Bas fixe : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), puis la phrase des conditions (18 ans + CGV), sans case.</li><li>Différence avec Madrid : pas d'attente du club, la table est à vous au paiement.</li></ul>`,
     c7: `<h3>Club sans 3D (D3)</h3><ul><li>Même calque, même carte, même paiement : seul le décor change (le plan 2D).</li><li>À construire après la 3D (lot 7), si tu le valides.</li></ul>`,
   };

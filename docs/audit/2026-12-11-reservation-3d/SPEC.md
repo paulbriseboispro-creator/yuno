@@ -166,7 +166,9 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
 « Réserver la table 3 » ouvre la même page que l'étape « demande » de la démo Madrid (`etape-5.html?s=d`), en
 français et aux règles de Yuno Tickets :
 - **Un billet en tête**, en vraie forme de billet : deux moitiés, deux demi-cercles découpés sur les bords à la
-  hauteur de la perforation, une ligne en tirets entre les deux : la vue depuis la table (3:4, « Vue depuis la table »), « Sam 19 déc · 23:30 · Casanova »,
+  hauteur de la perforation, une ligne en tirets entre les deux : l'**affiche de la soirée** (Yuno n'héberge que du 1:1 et du 16:9,
+  jamais recadrée ; **1:1 à gauche recommandé**, `c6` ; variante 16:9 en bandeau, `c6w`, qui fait descendre le reçu
+  d'environ 90 px), « Sam 19 déc · 23:30 · Casanova »,
   « TABLE 3 », la pastille de couleur et « Backstage · Pasillo », la pastille « 6 personnes · Changer » (rouvre la
   salle sur la question du nombre) et « Changer de table » (rouvre la salle).
 - **Une perforation, puis le reçu** : « Minimum en consommation », « Frais de service », « Total » et dessous
