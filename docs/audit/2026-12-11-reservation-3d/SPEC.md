@@ -113,6 +113,11 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    fondu de 0,3 s qui glisse dans le sens de la flèche, même direction du regard ; un vol entre deux tables voisines
    viendra plus tard (un rendu par paire). Pas de flèches quand la zone n'a qu'une table possible, ni pour un club
    qui ne place pas (une vue par prix). Mesure : `vip_3d_table_switched`.
+   **Revoir la table sur le plan** (`c4w`). En vue assise, une bascule au-dessus de la carte : « Vue assise » /
+   « Sur le plan ». Sur le plan : la salle entière vue de haut, seule la table choisie allumée (les autres presque
+   éteintes, cadres de zone gardés), deux anneaux qui pulsent autour d'elle et une étiquette blanche « Table 3 ». La
+   carte ne change pas : on peut réserver d'ici. « Vue assise » ramène au même regard. Mesure :
+   `vip_3d_where_opened`.
    **Une autre table, vue depuis sa place : l'upsell et le downsell** (`c4u`). Chaque table visible depuis la vue
    assise porte une petite étiquette accrochée dans la salle, qui suit le regard comme les repères DJ / Bar : son
    numéro et l'écart de prix avec la table où l'on est (« +200 € » à la couleur de sa catégorie si elle est plus

@@ -288,6 +288,12 @@ body.bare{background:#0A0A0A}
 .ring .dots i.on{width:16px;border-radius:3px;background:var(--rc,#fff)}
 #gl.sw-l{transform:translateX(-18px)}#gl.sw-r{transform:translateX(18px)}
 #gl{transition:opacity .3s,transform .3s cubic-bezier(.16,1,.3,1)}
+.vtog{display:flex;gap:4px;width:max-content;margin:0 0 8px auto;padding:3px;border-radius:999px;background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.vtog button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;font:600 12px Inter;color:#9A9A9A}
+.vtog button.on{background:#fff;color:#0a0a0c}
+.ov.whereon #plan{transition:opacity .35s}
+.pin{position:absolute;left:0;top:0;padding:5px 9px;border-radius:3px;background:#fff;color:#0a0a0c;font:700 11px/1 'JetBrains Mono';letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
+.pin::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
 .looks{position:absolute;left:12px;right:12px;top:104px;z-index:22;display:none;gap:6px}
 .seat .looks{display:flex}
 .flying .looks{opacity:0}
@@ -608,11 +614,16 @@ function drawPlanRaw(ctx, v, key, opt = {}) {
     const c = catOf(tid), st = tstate(tid);
     if (key === "zoom_bs" && CATS[c].sector !== "backstage") continue;
     let a = st === "free" ? 0.85 * (1 + 0.7 * (opt.flash || 0)) : st === "small" ? 0.1 : 0.14;
-    if ((opt.focus || opt.focusArea) && st === "free") a = opt.focus === c || CATS[c].sector === opt.focusArea ? (opt.still ? 1 : 0.7 + 0.45 * breath) : 0.3;
+    if (opt.only) a = tid === String(opt.only) ? 0.95 + 0.25 * breath : 0.06;
+    else if ((opt.focus || opt.focusArea) && st === "free") a = opt.focus === c || CATS[c].sector === opt.focusArea ? (opt.still ? 1 : 0.7 + 0.45 * breath) : 0.3;
     const sp = sprite(key, tid, CATS[c].hex); ctx.globalAlpha = Math.min(1, a);
     ctx.drawImage(sp.c, (sp.cx - sp.R) * v.s + v.tx, (sp.cy - sp.R) * v.s + v.ty, sp.R * 2 * v.s, sp.R * 2 * v.s);
   }
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  if (opt.only && tabs[opt.only]) {  // « vous êtes ici » : deux anneaux qui s'élargissent autour de la table choisie
+    const t = tabs[opt.only], r0 = SCENE[key].res, x = t.c[0] * r0[0] * v.s + v.tx, y = t.c[1] * r0[1] * v.s + v.ty, r = t.r * v.s;
+    for (const ph of [0, 0.5]) { const k = ((now / 1600 + ph) % 1); ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - k)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r * (1.25 + 1.6 * k), 0, 7); ctx.stroke(); }
+  }
   for (const tid of Object.keys(tabs)) {
     const st = tstate(tid); if (st !== "taken" && st !== "blocked") continue;
     if (key === "zoom_bs" && CATS[catOf(tid)].sector !== "backstage") continue;
@@ -690,6 +701,7 @@ const SCREENS = [
   ["c3", "Calque · vue rapprochée", "Backstage : deux prix côte à côte"],
   ["c4", "Calque · vue assise", "Table 3, regard au doigt, carte"],
   ["c4u", "Calque · une autre table", "Upsell / downsell depuis la place"],
+  ["c4w", "Calque · sur le plan", "La table choisie, revue de haut"],
   ["c5", "Calque · états", "Table prise, groupe trop grand"],
   ["c6", "Paiement · récapitulatif", "Table déjà choisie, « Changer »"],
   ["c7", "Club sans 3D (décision D3)", "Même calque, plan 2D"],
@@ -801,6 +813,7 @@ function renderClient(view) {
     if (CUR === "c1g") { await X.open(null, null, { pivot: !Q.get("reveal") }); if (Q.get("reveal")) $("#gsgo").click(); }
     if (CUR === "c2") { GROUP = 8; X.open(null, null, { pivot: true }); }
     if (CUR === "c3") { GROUP = 6; await X.open(); await X.zoom(true); }
+    if (CUR === "c4w") { GROUP = 6; await X.open(); await X.zoom(true); await X.seat("3", true); X.where(); }
     if (CUR === "c4u") { GROUP = 6; await X.open(); await X.zoom(true); const dn = Q.get("t") === "3", from = Q.get("from") || (dn ? "1" : "3"); await X.seat(from, true); X.compare(Q.get("t") || "1", +(Q.get("u") || (dn ? 0.2 : 0.84))); }
     if (CUR === "c4") { GROUP = 6; await X.open(); await X.zoom(true); await X.seat("3", true); if (Q.get("next")) { window.__step(1); } }
     if (CUR === "c5") { GROUP = 8; await X.open(); X.peek("2"); }
@@ -857,6 +870,7 @@ function clientNote() {
     c1p: `<h3>Le pivot</h3><ul><li>1,05 s : le plan quitte la carte, se soulève (légère perspective et lueur rouge), tourne d'un quart de tour et s'agrandit jusqu'au plein écran ; le fond noircit en même temps.</li><li>Puis la barre du haut et les cartes des zones glissent en place.</li><li>Retour : le chemin inverse, le plan se recouche dans la carte.</li><li>« Réduire les animations » : simple fondu.</li><li>Image figée à mi-course pour la capture (<code>&pivot=0.5</code>).</li></ul>`,
     c2: `<h3>Calque plein écran · vue de haut</h3><ul><li>Un calque sur la page, pas le plein écran du navigateur (Instagram le refuse). Le retour du téléphone ferme l'étape.</li><li>Lumière = catégorie ; éteinte + croix = prise ; hachures = bloquée (table 6).</li><li>Appuyez sur Backstage (vol puis vue rapprochée), sur une table du Palco, ou sur une carte en bas. « Liste » = la même chose sans image (accessibilité).</li><li>Ici, groupe de 8 : le Palco (6 places) reste éteint. La pastille « 8 pers. » rouvre la question.</li><li>En bas, une carte par <b>zone</b> : Backstage (2 prix, dès 800 €) mène à la vue rapprochée, Palco (un seul prix) mène droit à la table.</li><li>Chaque zone est cernée d'un cadre fin, à peine teinté ; Backstage en dégradé or → bleu, ses deux prix ; zone complète en pointillés gris.</li></ul>`,
     c3: `<h3>Vue rapprochée</h3><ul><li>Une zone où deux prix se côtoient : Cabina (or) et Pasillo (bleu).</li><li>Le paquet 3D ne connaît aucun prix : couleurs et prix viennent de la base, en direct.</li><li>Appuyez sur la table 1, 3 ou 4.</li></ul>`,
+    c4w: `<h3>La table, revue sur le plan</h3><ul><li>En vue assise, une bascule au-dessus de la carte : « Vue assise » / « Sur le plan ».</li><li>Sur le plan : toute la salle, seule la table choisie allumée, deux anneaux qui pulsent et une étiquette « Table 3 ». La carte reste la même, on peut réserver d'ici.</li><li>« Vue assise » ramène au même regard.</li></ul>`,
     c4u: `<h3>Une autre table, vue depuis sa place</h3><ul><li>Chaque table visible depuis la place porte une étiquette accrochée dans la salle : son numéro et l'écart de prix (« +200 € » or pour plus cher, « −200 € » vert pour moins cher, « Réservée » grisée).</li><li>Toucher l'étiquette : la carte compare les deux tables (minimum, places, prix par personne, acompte) et dit ce qui change.</li><li>« Voir la table 1 » : fondu vers sa vue assise, ses propres étiquettes montrent alors le downsell vers 3 et 4. « Garder la table 3 » referme.</li><li>Mesure : vue et prise de l'upsell / downsell.</li></ul>`,
     c4: `<h3>Vue assise</h3><ul><li>Glissez pour regarder, pincez (ou molette) pour zoomer. Repères DJ / Bar qui suivent le regard.</li><li>Carte : catégorie, table, places, minimum, acompte, par personne, autres tables libres de la catégorie, partage.</li><li>« Réserver la table 3 » ouvre le paiement avec table et formule déjà choisies.</li><li>Flèches à gauche et à droite (ou glisser la carte) : la table suivante du même prix, libre et assez grande. Repère « 1 sur 2 ». Fondu de 0,3 s, même direction du regard.</li><li>Vues, vols et zoom : ceux de la démo Madrid (12/12), une vue assise et un vol par table ; le zoom vers le Backstage est un pur agrandissement de la même caméra.</li></ul>`,
     c5: `<h3>États</h3><ul><li>Groupe réglé à 8 : le Palco (6 places) passe à demi-lumière.</li><li>Table 2 prise : pas de bouton de réservation, « Voir quand même » (D12) et les tables libres à côté.</li><li>Essayez la table 6 (bloquée) ou la Pista (complète).</li></ul>`,
@@ -875,7 +889,7 @@ function makeExperience() {
   function fit(key) { const im = IMG[key], bot = H - SHEET() + 26, s = Math.min(W / im.width, (bot - BAR) / im.height); return { s, tx: (W - im.width * s) / 2, ty: BAR + (bot - BAR - im.height * s) / 2, img: key }; }
   function loop() {
     if (!alive) return;
-    if (ov.classList.contains("on") && view && (mode === "top" || mode === "zoom" || mode === "peek" || mode === "group")) {
+    if (ov.classList.contains("on") && view && (mode === "top" || mode === "zoom" || mode === "peek" || mode === "group" || mode === "where")) {
       if (anim) {
         let k = Math.min(1, (performance.now() - anim.t0) / anim.ms); if (anim.freeze != null) k = anim.freeze;
         const e = anim.pivot || anim.smooth ? easePivot(k) : 1 - Math.pow(1 - k, 3);
@@ -891,7 +905,8 @@ function makeExperience() {
       }
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
       const flash = Math.max(0, 1 - (performance.now() - flashT) / 1300);
-      drawPlan(ctx, view, view.img, { focus, focusArea, flash: flash * flash }); placeLabels($("#labels"), view.img, view);
+      drawPlan(ctx, view, view.img, mode === "where" ? { only: curT } : { focus, focusArea, flash: flash * flash }); placeLabels($("#labels"), view.img, view);
+      if (mode === "where") { const pin = $("#pin"), t = SCENE[view.img].tables[curT]; if (pin && t) { const [x, y] = toScreen(view, view.img, t.c); pin.style.transform = `translate(${x}px,${y - t.r * view.s - 14}px) translate(-50%,-100%)`; } }
     }
     if (mode === "seat") pano.draw();
     requestAnimationFrame(loop);
@@ -986,12 +1001,16 @@ function makeExperience() {
     let body = "";
     if (st === "taken") body = `<div class="warnline">Déjà réservée ce soir.</div>${freeOf(c).length ? `<div class="sibs">${freeOf(c).map((t) => `<button data-t="${t}" class="on">Table ${t} · libre</button>`).join("")}</div>` : ""}<button class="ghostbtn" id="anyway">Voir quand même la vue</button>`;
     else if (st === "small") body = `<div class="warnline">Jusqu'à ${C.cap} personnes : vous êtes ${GROUP}.</div><button class="ghostbtn" id="bigger">Voir les tables assez grandes</button>`;
-    else body = `${mode === "seat" ? "" : others.length ? sibs : ""}<button class="btn-red" id="book">Réserver la table ${tid}</button>`;
+    else body = `${mode === "seat" || mode === "where" ? "" : others.length ? sibs : ""}<button class="btn-red" id="book">Réserver la table ${tid}</button>`;
     const R = ring(tid), ri = R.indexOf(String(tid));
     const ringHTML = mode === "seat" && R.length > 1 ? `<div class="ring" style="--rc:${C.hex}"><span class="dots">${R.map((t) => `<i class="${t === String(tid) ? "on" : ""}"></i>`).join("")}</span>${ri + 1} sur ${R.length}</div>` : "";
     $("#snav").classList.toggle("has", mode === "seat" && R.length > 1);
-    $("#sheet").innerHTML = `<div class="card"><div class="hd"><div>${k}<h3>Table ${tid}</h3>${ringHTML}</div><button class="share" id="shr" aria-label="Partager cette table"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v10M5.5 5.5 9 2l3.5 3.5M3.5 9.5V15h11V9.5"/></svg></button></div>${st === "free" ? nums : `<div class="nums"><div><small>Minimum</small><b style="font-size:15px">${eur(C.min)}</b></div><div class="r"><small>Places</small><b>${C.cap}</b></div></div>`}${body}</div>`;
+    const vt = mode === "seat" || mode === "where" ? `<div class="vtog" role="group" aria-label="Type de vue"><button id="vtSeat" class="${mode === "seat" ? "on" : ""}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>Vue assise</button><button id="vtPlan" class="${mode === "where" ? "on" : ""}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M2 7h5V2M11 14V9h3"/></svg>Sur le plan</button></div>` : "";
+    $("#sheet").innerHTML = vt + `<div class="card"><div class="hd"><div>${k}<h3>Table ${tid}</h3>${ringHTML}</div><button class="share" id="shr" aria-label="Partager cette table"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v10M5.5 5.5 9 2l3.5 3.5M3.5 9.5V15h11V9.5"/></svg></button></div>${st === "free" ? nums : `<div class="nums"><div><small>Minimum</small><b style="font-size:15px">${eur(C.min)}</b></div><div class="r"><small>Places</small><b>${C.cap}</b></div></div>`}${body}</div>`;
     $("#sheet").querySelectorAll(".sibs button[data-t]").forEach((b) => (b.onclick = () => { if (tstate(b.dataset.t) === "free") (mode === "seat" ? switchSeat(b.dataset.t) : seat(b.dataset.t)); }));
+    const vs = $("#vtSeat"), vp = $("#vtPlan");
+    if (vs) vs.onclick = () => mode === "where" && toWhere(false);
+    if (vp) vp.onclick = () => mode === "seat" && toWhere(true);
     const bk = $("#book"); if (bk) bk.onclick = () => { capture("vip_3d_table_chosen", tid); window.__toCheckout(tid); };
     const an = $("#anyway"); if (an) an.onclick = () => seat(tid, false, true);
     const bg = $("#bigger"); if (bg) bg.onclick = () => { toast("Tables pour 8 : Cabina et Pasillo"); focus = null; mode = "top"; view = fit("top"); cardsTop(); };
@@ -1126,6 +1145,16 @@ function makeExperience() {
     if (anyway) $("#sheet").querySelector(".card").insertAdjacentHTML("afterbegin", `<div class="mono" style="font-size:9px;letter-spacing:.14em;color:#ff5a64;margin-bottom:6px">Table déjà réservée · visite seulement</div>`);
   }
   // Changer de table en vue assise : fondu court qui glisse dans le sens de la flèche, même direction du regard.
+  // Vue assise ⇄ plan de haut : la salle entière, seule la table choisie allumée, pour revoir où elle est.
+  function toWhere(on) {
+    capture(on ? "vip_3d_where_opened" : "vip_3d_where_closed", curT);
+    if (on) {
+      mode = "where"; view = { ...fit("top"), a: 0 }; $("#labels").innerHTML = labelsHTML("top") + `<div class="pin" id="pin">Table ${curT}</div>`;
+      ov.classList.add("whereon"); ov.classList.remove("seat"); tableCard(curT);
+    } else {
+      mode = "seat"; $("#labels").innerHTML = ""; ov.classList.remove("whereon"); ov.classList.add("seat"); tableCard(curT); pano.resize();
+    }
+  }
   async function switchSeat(tid, d = 1) {
     const c = catOf(tid), gl = $("#gl"); capture("vip_3d_table_switched", tid);
     gl.classList.add(d > 0 ? "sw-l" : "sw-r"); gl.style.opacity = 0; await new Promise((r) => setTimeout(r, 260));
@@ -1146,7 +1175,7 @@ function makeExperience() {
     ov.classList.remove("on", "seat", "flying"); mode = "top";
   }
   $("#back").onclick = () => {
-    if (mode === "seat" || mode === "peek") { ov.classList.remove("seat"); const z = CATS[catOf(curT)].sector === "backstage" && IMG.zoom_bs; mode = z ? "zoom" : "top"; view = fit(z ? "zoom_bs" : "top"); $("#labels").innerHTML = labelsHTML(view.img); cardsTop(); return; }
+    if (mode === "seat" || mode === "peek" || mode === "where") { ov.classList.remove("seat", "whereon"); const z = CATS[catOf(curT)].sector === "backstage" && IMG.zoom_bs; mode = z ? "zoom" : "top"; view = fit(z ? "zoom_bs" : "top"); $("#labels").innerHTML = labelsHTML(view.img); cardsTop(); return; }
     if (mode === "zoom") { unzoom(); return; }
     if (mode === "group") { mode = "top"; }
     close();
@@ -1256,7 +1285,7 @@ function makeExperience() {
   const up = (e) => { ptr.delete(e.pointerId); p0 = 0; }; stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); stage.addEventListener("pointerleave", up);
   stage.addEventListener("wheel", (e) => { if (mode === "seat") { e.preventDefault(); pano.zoom(e.deltaY < 0 ? 1.06 : 1 / 1.06); } }, { passive: false });
   requestAnimationFrame(loop);
-  return { open, zoom, seat, peek, close, compare: (t, u) => { pano.lookAt(u, true); compareCard(t); } };
+  return { open, zoom, seat, peek, close, compare: (t, u) => { pano.lookAt(u, true); compareCard(t); }, where: () => toWhere(true) };
 }
 
 /* ═════════ CONSOLE ═════════ */
