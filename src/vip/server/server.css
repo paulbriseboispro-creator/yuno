@@ -223,6 +223,8 @@
 .vs-prog { display: flex; gap: 4px; margin: 12px 18px 0; flex-shrink: 0; }
 .vs-prog i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.1); }
 .vs-prog i.on { background: var(--vs-red); }
+/* Le corps de TOUTE étape d'un parcours : un seul espacement sous la barre de progression (retour de Paul, 12/12). */
+.vs-sheet .vs-sb.vs-flow-body { padding-top: 18px; }
 .vs-opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .vs-opt { min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--vs-f1); border: 1px solid var(--vs-bd2); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
 .vs-opt.on { background: #fff; color: #000; border-color: #fff; }

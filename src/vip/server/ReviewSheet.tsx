@@ -70,7 +70,7 @@ function ReviewBody({ order }: { order: VipOrder }) {
         <div className="flex-1 text-center text-[14px] font-semibold" style={{ color: 'var(--vs-t2)' }}>{s.t(deliver ? 'vip.order.deliver' : 'vip.server.review.title')}</div>
         <div style={{ width: 44 }} />
       </div>
-      <div className="vs-sb pt-4">
+      <div className="vs-sb vs-flow-body">
         <div className="vs-gauge flex items-center gap-4">
           <TableChip big label={table} state="seated" className="!h-[72px] !w-[72px] !rounded-[18px] !text-[26px]" />
           <div className="min-w-0">

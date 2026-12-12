@@ -38,7 +38,7 @@ function FlowShell({ kicker, step, steps, title, onBack, onClose, children, foot
         </div>
       </div>
       <div className="vs-prog" aria-hidden>{Array.from({ length: steps }).map((_, i) => <i key={i} className={i < step ? 'on' : ''} />)}</div>
-      <div className="vs-sb pt-4">{children}</div>
+      <div className="vs-sb vs-flow-body">{children}</div>
     </Sheet>
   );
 }
