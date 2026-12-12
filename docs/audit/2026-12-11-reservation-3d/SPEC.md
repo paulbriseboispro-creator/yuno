@@ -185,6 +185,9 @@ français et aux règles de Yuno Tickets :
   Casanova par e-mail.
 - **Bas fixe** : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), puis la phrase « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente
   et la politique de confidentialité ». Pas de case CGV.
+- **Après le paiement (Paul, 12/12)** : acheteur sans compte → étape « Créer un compte » comme pour les billets (elle
+  n'existe pas pour les tables aujourd'hui), puis la confirmation avec le QR. Cette confirmation est à refaire de zéro
+  (trop longue, pas au style de l'app, textes enfantins, pas premium) : confiée au CTO de la refonte, hors de cette maquette.
 - **Passage au paiement depuis la salle** : la salle reste dessous telle quelle et la page « Vos infos » arrive en
   fondu (0,32 s, aucun saut). La flèche Retour rend la vue de la table ; Retour encore = la zone, puis la page Billets.
 - **Retour après « Changer »** : « Changer de table » et « Changer » (le nombre) remettent la page Billets dessous
