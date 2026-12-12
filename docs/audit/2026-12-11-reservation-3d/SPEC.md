@@ -167,9 +167,8 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
 français et aux règles de Yuno Tickets :
 - **Un billet en tête**, en vraie forme de billet : deux moitiés, deux demi-cercles découpés sur les bords à la
   hauteur de la perforation, une ligne en tirets entre les deux : l'**affiche de la soirée** (Yuno n'héberge que du 1:1 et du 16:9,
-  jamais recadrée ; **1:1 à gauche recommandé**, `c6` ; variante 16:9 en bandeau, `c6w`, qui fait descendre le reçu
-  d'environ 90 px), « Sam 19 déc · 23:30 · Casanova »,
-  « TABLE 3 », la pastille de couleur et « Backstage · Pasillo », la pastille « 6 personnes · Changer » (rouvre la
+  jamais recadrée ; **1:1 à gauche, retenu par Paul le 12/12** ; la variante 16:9 en bandeau est écartée), « Sam 19 déc · 23:30 · Casanova »,
+  « TABLE 3 », la pastille de couleur et « Backstage · Pasillo », puis, sous l'affiche et le titre, une rangée pleine largeur : la pastille « 6 personnes · Changer » (rouvre la
   salle sur la question du nombre) et « Changer de table » (rouvre la salle).
 - **Une perforation, puis le reçu** : « Minimum en consommation », « Frais de service », « Total » et dessous
   « Vous êtes 6 · 136 € par personne » (total frais compris ÷ groupe, arrondi à l'euro supérieur). Sous un pointillé,
