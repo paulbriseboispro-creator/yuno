@@ -180,3 +180,41 @@ liste d'écrans de la maquette.
   maquette montrait des heures de nuit ; c'est le même écran.
 - **Le reste suit la maquette** : Accueil (« Maintenant » en tête avec son type, « Aussi à faire », la soirée en
   chiffres, à venir), relecture plein écran, addition, « + », flux pas à pas, fiche d'une table et ses quatre onglets.
+
+## 11. Retours de design de Paul (12/12, app essayée sur son iPhone)
+
+Branche mise à jour par avance rapide sur `main` = `d1570482` (version publiée) avant ces retouches. Captures avant / après,
+vue iPhone, démo « Yuno Reggaeton Party » : `captures-app-serveur/retours-2026-12-12/`.
+
+1. **De l'air sous la barre de progression des parcours.** Avant, le corps des étapes touchait la barre (`pt-4` écrasé
+   par `.vs-sb`). Une seule règle dans le gabarit commun (`FlowShell` → `.vs-sheet .vs-sb.vs-flow-body`,
+   18 px) : elle vaut pour toutes les étapes de tous les parcours (commande, encaisser, déplacer, installer, sans
+   réservation), et aussi pour la relecture plein écran. L'encoche reste couverte par `padding-top: var(--vs-top)` de la
+   feuille, la barre du bas par `.vs-foot`.
+2. **Recherche dans la carte (« Qu'est-ce qu'ils prennent ? »).**
+   - Placée en haut, au-dessus des familles, toujours visible, sans ouverture automatique du clavier.
+   - Elle cherche dans TOUTE la carte, sur le nom et la marque (`brand` lu avec la carte), accents et casse ignorés,
+     chaque mot tapé devant se retrouver. Règle pure : `menuSearch.ts`, testée.
+   - Pendant qu'on tape, les familles s'effacent au profit des résultats ; la croix vide la recherche.
+   - « Encore la même chose » tient sur une ligne (icône, texte, « + ») et un appui AJOUTE la dernière commande au
+     panier (avant, il le remplaçait).
+3. **Carte d'une commande (À livrer, À relire, précommandes).**
+   - En tête, sur une ligne : le numéro de table en grand (34 px) et en premier, le nom, la catégorie (pastille de
+     couleur), l'attente à droite.
+   - Dessous : qui l'a prise et quand, les articles pleine largeur, le bouton pleine largeur (50 px).
+   - Plus de pastille étroite qui pousse le texte.
+   - Une seule variante appliquée : la plus lisible des deux esquissées (l'autre, la table en pastille colorée à
+     gauche, gardait le décalage du texte).
+4. **Attente lisible.**
+   - Règle pure `wait.ts`, testée : moins d'une heure, « 7 min » ; au-delà, « 2 h 10 » ; au-delà de 12 h, plus de
+     compteur.
+   - Dans ce dernier cas, la carte de commande montre la date (« 09/12 ») et les phrases disent « plus de 12 h ».
+   - Appliquée partout : carte de commande, « à la porte depuis », « à livrer depuis », « il y a ».
+   - **Pourquoi « à livrer depuis 3942 min »** : ce n'est PAS une commande d'une soirée passée qui remonte. La commande
+     (`9ed9ec25-…`, acceptée le 09/12 à 14:11 UTC, 15:11 à Paris) appartient à une réservation de la soirée du jour,
+     « Yuno Reggaeton Party » du 12/12 (Fin Vasseur, table 5). Cette réservation a été installée et sa commande prise
+     trois jours avant la soirée. C'est une donnée de démo périmée, pas un défaut. Je n'ai rien touché dans la démo :
+     la livrer ou la retirer avant une présentation.
+
+Vérifié : `tsc` sans erreur sur ces fichiers, `vitest src/vip` vert (173 tests, dont recherche et attente), toutes les
+clés `vip.server.*` utilisées ont leur texte dans les trois langues. Rien poussé ni déployé.

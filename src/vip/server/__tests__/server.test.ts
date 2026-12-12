@@ -376,3 +376,35 @@ describe('collègue passé avant', () => {
     expect(isColleagueConflict(null)).toBe(false);
   });
 });
+
+describe('recherche dans la carte', () => {
+  it('cherche nom et marque, accents et casse ignorés, tous les mots, ordre de la carte gardé', async () => {
+    const { searchMenu } = await import('../menuSearch');
+    const menu = [
+      { id: '1', name: 'Moët & Chandon Brut Rosé', brand: 'Moët & Chandon' },
+      { id: '2', name: 'Cristal', brand: 'Louis Roederer' },
+      { id: '3', name: 'Grey Goose', brand: null },
+      { id: '4', name: 'Moët & Chandon Brut Impérial', brand: 'Moët & Chandon' },
+    ];
+    expect(searchMenu(menu, 'moet').map((m) => m.id)).toEqual(['1', '4']);
+    expect(searchMenu(menu, 'MOËT rose').map((m) => m.id)).toEqual(['1']);
+    expect(searchMenu(menu, 'roederer').map((m) => m.id)).toEqual(['2']);
+    expect(searchMenu(menu, 'imperial').map((m) => m.id)).toEqual(['4']);
+    expect(searchMenu(menu, '  ').length).toBe(4);
+    expect(searchMenu(menu, 'whisky')).toEqual([]);
+  });
+});
+
+describe('attente lisible', () => {
+  it('minutes, puis heures, puis plus de compteur au-delà d\'une nuit', async () => {
+    const { waitParts } = await import('../wait');
+    expect(waitParts(0)).toEqual({ kind: 'min', n: 0 });
+    expect(waitParts(59)).toEqual({ kind: 'min', n: 59 });
+    expect(waitParts(60)).toEqual({ kind: 'h', h: 1, m: 0 });
+    expect(waitParts(130)).toEqual({ kind: 'h', h: 2, m: 10 });
+    expect(waitParts(719)).toEqual({ kind: 'h', h: 11, m: 59 });
+    expect(waitParts(720)).toEqual({ kind: 'long' });
+    expect(waitParts(3942)).toEqual({ kind: 'long' });
+    expect(waitParts(-5)).toEqual({ kind: 'min', n: 0 });
+  });
+});

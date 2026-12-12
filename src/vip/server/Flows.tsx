@@ -9,8 +9,9 @@
  *   - Encaisser : une bouteille servie et réglée à une table (entre au compte), double validation.
  */
 import { guestKey } from './plural';
+import { searchMenu } from './menuSearch';
 import { useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Info, Minus, Pencil, Plus, RotateCcw, X } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Info, Minus, Pencil, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { VipFloorPlan } from '../shared/VipFloorPlan';
 import { newRequestId, VipRpcError } from '../lib/rpc';
 import { reservationStage } from '../lib/states';
@@ -38,7 +39,7 @@ function FlowShell({ kicker, step, steps, title, onBack, onClose, children, foot
         </div>
       </div>
       <div className="vs-prog" aria-hidden>{Array.from({ length: steps }).map((_, i) => <i key={i} className={i < step ? 'on' : ''} />)}</div>
-      <div className="vs-sb pt-4">{children}</div>
+      <div className="vs-sb vs-flow-body">{children}</div>
     </Sheet>
   );
 }
@@ -215,6 +216,7 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
   const [step, setStep] = useState(initialReservation ? 2 : 1);
   const [cart, setCart] = useState<Line[]>([]);
   const [catKey, setCatKey] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const [requestId] = useState(() => newRequestId());
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -223,6 +225,9 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
   const kicker = s.t(mode === 'cash' ? 'vip.server.cash.kicker' : 'vip.server.order.kicker');
   const categories = useMemo(() => [...new Set(s.menu.map((m) => m.category))], [s.menu]);
   const activeCat = catKey ?? categories[0] ?? null;
+  // Pendant qu'on tape, toute la carte (toutes familles) : les familles s'effacent au profit des résultats.
+  const searching = query.trim().length > 0;
+  const shownMenu = useMemo(() => (searching ? searchMenu(s.menu, query) : s.menu.filter((m) => !activeCat || m.category === activeCat)), [searching, query, s.menu, activeCat]);
   const total = linesTotal(cart.map((l) => ({ quantity: l.qty, unit_price: l.price })));
   const count = cart.reduce((n, l) => n + l.qty, 0);
   const last = r ? s.ordersOf(r.id).filter((o) => o.status !== 'refused' && o.status !== 'cancelled').sort((x, y) => y.created_at.localeCompare(x.created_at))[0] : undefined;
@@ -231,6 +236,20 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
     if (!cur) return d > 0 ? [...c, { id: m.id, name: m.name, price: m.price, qty: 1 }] : c;
     return c.map((l) => (l.id === m.id ? { ...l, qty: Math.max(0, Math.min(20, l.qty + d)) } : l)).filter((l) => l.qty > 0);
   });
+  /** « Encore la même chose » : un appui AJOUTE la dernière commande de la table au panier (jamais ne le remplace). */
+  const addAgain = () => {
+    if (!last) return;
+    setCart((c) => {
+      let next = [...c];
+      for (const it of last.items) {
+        const m = s.menu.find((x) => x.id === it.menu_item_id);
+        if (!m) continue;
+        const cur = next.find((l) => l.id === m.id);
+        next = cur ? next.map((l) => (l.id === m.id ? { ...l, qty: Math.min(20, l.qty + it.quantity) } : l)) : [...next, { id: m.id, name: m.name, price: m.price, qty: it.quantity }];
+      }
+      return next;
+    });
+  };
   const items = cart.map((l) => ({ menu_item_id: l.id, quantity: l.qty }));
   const table = s.tableLabel(r?.assigned_table_id);
 
@@ -295,17 +314,25 @@ export function OrderFlow({ initialReservation, mode }: { initialReservation?: s
         <b className="text-[15px]">{s.name(r)}</b><span className="vs-n text-[13px]" style={{ color: 'var(--vs-t3)' }}>{a.accountShort(r)}</span>
         {!initialReservation && <button type="button" className="ml-auto min-h-[44px] text-[13px]" style={{ color: 'var(--vs-t2)' }} onClick={() => setStep(1)}>{s.t('vip.server.change')}</button>}
       </div>
-      {mode === 'order' && last && last.items.length > 0 && (
-        <button type="button" className="vs-again" onClick={() => setCart(last.items.filter((i) => s.menu.some((m) => m.id === i.menu_item_id)).map((i) => ({ id: i.menu_item_id, name: i.name ?? '—', price: s.menu.find((m) => m.id === i.menu_item_id)!.price, qty: i.quantity })))}>
+      <div className="vs-menu-search">
+        <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--vs-t3)' }} />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={s.t('vip.server.order.searchPh')} aria-label={s.t('vip.server.order.searchPh')}
+          autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
+        {query && <button type="button" onClick={() => setQuery('')} aria-label={s.t('vip.server.search.clear')}><X className="h-4 w-4" /></button>}
+      </div>
+      {mode === 'order' && last && last.items.length > 0 && !searching && (
+        <button type="button" className="vs-again1" onClick={addAgain}>
           <RotateCcw className="h-4 w-4 shrink-0" style={{ color: 'var(--vs-gold)' }} />
-          <span><b className="block text-[14px]" style={{ color: 'var(--vs-gold)' }}>{s.t('vip.server.order.again')}</b><span className="text-[12px]" style={{ color: 'var(--vs-t2)' }}>{a.itemsLine(last)} · {a.orderEur(last)}</span></span>
+          <span className="truncate"><b style={{ color: 'var(--vs-gold)' }}>{s.t('vip.server.order.again')}</b><span style={{ color: 'var(--vs-t2)' }}> · {a.itemsLine(last)}</span></span>
+          <Plus className="ml-auto h-4 w-4 shrink-0" style={{ color: 'var(--vs-gold)' }} />
         </button>
       )}
-      {categories.length > 1 && (
+      {categories.length > 1 && !searching && (
         <div className="vs-cats" role="tablist">{categories.map((c) => <button key={c} type="button" role="tab" aria-selected={c === activeCat} className={c === activeCat ? 'on' : ''} onClick={() => setCatKey(c)}>{s.t(`vip.server.menu.cat.${c}`) === `vip.server.menu.cat.${c}` ? c : s.t(`vip.server.menu.cat.${c}`)}</button>)}</div>
       )}
       {s.menu.length === 0 && <p className="mt-4 text-[14px]" style={{ color: 'var(--vs-t2)' }}>{s.t('vip.server.order.noMenu')}</p>}
-      {s.menu.filter((m) => !activeCat || m.category === activeCat).map((m) => {
+      {searching && shownMenu.length === 0 && <p className="mt-4 text-[14px]" style={{ color: 'var(--vs-t2)' }}>{s.t('vip.server.order.searchNone')}</p>}
+      {shownMenu.map((m) => {
         const q = cart.find((l) => l.id === m.id)?.qty ?? 0;
         return (
           <div key={m.id} className="vs-li">

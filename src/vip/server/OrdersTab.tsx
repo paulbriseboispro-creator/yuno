@@ -9,6 +9,7 @@ import { NetBanners } from './NetBanners';
 import { SearchButton } from './HomeTab';
 import { useServer } from './ServerContext';
 import { minutesSince, openOrders } from './todo';
+import { waitParts } from './wait';
 import { useNow, useTodoActions } from './hooks';
 import { TableChip } from './ui';
 
@@ -70,16 +71,22 @@ function OrderCard({ order, now, mode }: { order: VipOrder; now: number; mode: '
   const source = s.t(`vip.source.${order.source}`);
   const meta = mode === 'deliver' && order.confirmed_at ? `${source} · ${s.tx('vip.server.orders.acceptedAt', { time: a.clock(order.confirmed_at) })}` : source;
   const table = s.tableLabel(r?.assigned_table_id);
+  const mins = minutesSince(since, now);
+  // Au-delà d'une nuit, plus de compteur : la date (une commande oubliée, pas une attente).
+  const wait = waitParts(mins).kind === 'long'
+    ? new Date(since).toLocaleDateString(a.locale, { day: '2-digit', month: '2-digit' })
+    : s.dur(mins);
   return (
-    <div className={`vs-ord ${mode === 'review' ? 'rv' : ''}`}>
-      <div className="h">
-        <TableChip label={table} state={r ? (r.vip_status === 'active' ? 'seated' : r.assigned_table_id ? 'reserved' : 'none') : 'none'} />
-        <div className="mid">
-          <div className="a">{s.name(r)}{cat ? ` · ${cat.name}` : ''}</div>
-          <div className="b">{meta}</div>
+    <div className={`vs-ord vs-ord2 ${mode === 'review' ? 'rv' : ''}`}>
+      <div className="hd">
+        <span className="tn vs-n">{table}</span>
+        <div className="who">
+          <b>{s.name(r)}</b>
+          {cat && <span><i style={{ background: cat.color }} />{cat.name}</span>}
         </div>
-        <div className="ag"><b className="vs-n">{s.tx('vip.server.min', { n: minutesSince(since, now) })}</b><span className="vs-n">{a.clock(new Date(since).toISOString())}</span></div>
+        <div className="ag"><b className="vs-n">{wait}</b><span className="vs-n">{a.clock(new Date(since).toISOString())}</span></div>
       </div>
+      <div className="meta">{meta}</div>
       <div className="items">
         {order.items.filter((i) => !i.parent_order_item_id).map((i, k) => <div key={k}><b className="vs-n">{i.quantity}×</b> {i.name}</div>)}
         {order.notes && <div style={{ color: 'var(--vs-t2)', fontSize: 13 }}>« {order.notes} »</div>}
