@@ -161,18 +161,27 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
 7. **« Réserver la table 3 »** ferme le calque et ouvre le paiement :
    `…/table/<formule>?zone=<catégorie>&guests=<groupe>&table=<id de la table>&from=3d`.
 
-### 2.3 Paiement — étape « Votre table » (écran `c6`)
+### 2.3 Vos infos, puis le paiement (écran `c6`, 12/12 : la page de la démo Madrid)
 
-- Avec `table=` valide (table libre, de la bonne formule, assez grande) : l'étape 1 de `TableCheckout` garde son
-  design (en-tête « Votre table · Étape 1 sur 3 », nom de la zone, compteur de personnes `VipGuestCounter`, date,
-  bloc des prix, barre du bas) ; en tête s'ajoutent la vignette de la vue assise et la pastille « Table sélectionnée »
-  d'aujourd'hui (`ClientVipPlanPicker`) avec « Changer », qui rouvre le calque. Le plan 2D plus bas disparaît.
-- Si la table n'est plus libre à l'arrivée : bandeau « La table 3 vient d'être prise » et l'expérience s'ouvre sur la
-  vue de haut. Le prix et le serveur restent juges : `create-table-checkout` revérifie tout comme aujourd'hui.
-- **Plusieurs formules dans une catégorie** (mode avancé de « Tables et tarifs ») : la carte de la table les propose
-  en pastilles avant « Réserver » ; une seule formule = rien à choisir.
-- **Aucun changement du chemin d'argent** : même formule, même acompte, même `requestedTableId`, même code promo, même
-  carte de bouteilles. Seul le choix de la table arrive pré-rempli.
+« Réserver la table 3 » ouvre la même page que l'étape « demande » de la démo Madrid (`etape-5.html?s=d`), en
+français et aux règles de Yuno Tickets :
+- **Un billet en tête** : la vue depuis la table (3:4, « Vue depuis la table »), « Sam 19 déc · 23:30 · Casanova »,
+  « TABLE 3 », la pastille de couleur et « Backstage · Pasillo », la pastille « 6 personnes · Changer » (rouvre la
+  salle sur la question du nombre) et « Changer de table » (rouvre la salle).
+- **Une perforation, puis le reçu** : « Minimum en consommation », « Frais de service », « Total » et dessous
+  « Vous êtes 6 · 140 € par personne » (total frais compris ÷ groupe, arrondi à l'euro supérieur). Sous un pointillé,
+  deux lignes d'addition à points de conduite : « **Acompte en ligne …… 200 €** » (acompte + frais) et « Au club, le
+  soir même …… 640 € ». Aucun prix en vert. Les frais à 5 % du minimum reprennent la décision Madrid du 11/12 :
+  **à confirmer pour Yuno Tickets**, qui facture aujourd'hui des frais de transaction sur l'acompte.
+- **Vos infos** : « Déjà un compte ? Se connecter » à droite du titre (remplit tout, puis « Connectée · Lucie ») ;
+  champs soulignés **Prénom | Nom** côte à côte, e-mail, téléphone avec le pays, **date de naissance en trois cases**
+  (18 ans ou plus : règle de Yuno, reprise d'`AdultBirthGate`). Une seule case, jamais précochée : les soirées de
+  Casanova par e-mail.
+- **Bas fixe** : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), « ✓ Table 3 réservée dès le
+  paiement », puis la phrase « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente
+  et la politique de confidentialité ». Pas de case CGV.
+- **Différence avec Madrid** : pas d'écran « on attend le club ». Sur Yuno Tickets la table est à vous au paiement ;
+  le retour de Stripe mène à la confirmation existante.
 
 ### 2.4 Un club sans 3D (D3, décision)
 
