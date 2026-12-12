@@ -78,11 +78,7 @@ section **Tables VIP** change, et elle devient très courte :
 - La pastille « 8 pers. » de la barre du haut rouvre la question ; le nombre part au paiement (`guests=`).
 - Règle de capacité : celle d'aujourd'hui (`clientTableAction`, places + personnes en supplément).
 
-#> **Règle (Paul, 12/12) : un vol garde les lumières des tables à la couleur de leur prix du début à la fin.** Jamais
-> de rattrapage dans la page (fondu, calque par-dessus la vidéo) : une vidéo qui éteint les tables se re-rend. Les vols
-> de la démo sont re-rendus par la session Démo Madrid dans la nuit du 12 au 13/12 (à partir de 23h30).
-
-> **Images branchées (12/12)** : la maquette utilise les rendus finis de la démo Madrid : une vue assise par table
+#> **Images branchées (12/12)** : la maquette utilise les rendus finis de la démo Madrid : une vue assise par table
 > (`pano_t1` à `pano_t7`, repères DJ / Bar calculés dans Blender), un vol par table (`fly_bs_t1-4` depuis le zoom du
 > Backstage, `fly_room_t5-7` depuis la salle vers le Palco), et un zoom salle → Backstage qui n'est plus une vidéo :
 > la même caméra avec un objectif plus long, la vue haute s'agrandit et se cale au pixel sur l'image du zoom
