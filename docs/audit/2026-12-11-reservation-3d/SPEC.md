@@ -125,7 +125,7 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    assise par un fondu ; de là, ses propres étiquettes proposent le chemin inverse. Les flèches se cachent pendant la
    comparaison. Données du paquet : `seat_views[].tags = [{ table, u, v }]` (position de chaque autre table dans le
    panorama), l'atout d'une catégorie est un texte du club (`perk`, facultatif). Mesures : `vip_3d_upsell_viewed`,
-   `vip_3d_upsell_taken`, `vip_3d_downsell_viewed`, `vip_3d_downsell_taken`. Même mécanique pour l'option Madrid.
+   `vip_3d_upsell_taken`, `vip_3d_downsell_viewed`, `vip_3d_downsell_taken`. Même mécanique pour l'option Madrid. Une table du même prix garde son étiquette « Même prix » : la toucher y passe directement (comme les flèches). Les sept vues ont leurs étiquettes, Palco compris (depuis la table 7 : « Table 4 · +500 € »).
 4. **États d'une table** (`c5`, une seule règle : `clientTableAction` d'aujourd'hui, étendue) :
 
    | État | Sur le plan | Carte |
