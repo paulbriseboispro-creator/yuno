@@ -608,8 +608,8 @@ const A = "casanova/";
 const CATS = {
   cabina:  { name: "Cabina",  hex: "#F2B23C", rgb: "242,178,60",  txt: "242,178,60",  tables: ["1", "2"], min: 1000, dep: 500, cap: 10, sector: "backstage", area: "cabina" },
   pasillo: { name: "Pasillo", hex: "#2E6BFF", rgb: "46,107,255",  txt: "120,165,255", tables: ["3", "4"], min: 800,  dep: 400, cap: 10, sector: "backstage", area: "pasillo" },
-  palco:   { name: "Palco",   hex: "#B388FF", rgb: "179,136,255", txt: "179,136,255", tables: ["5", "6", "7"], min: 300, dep: 150, cap: 6, sector: "alcova" },
-  pista:   { name: "Pista",   hex: "#2FC4C4", rgb: "47,196,196",  txt: "47,196,196",  tables: ["8", "9"], min: 500, dep: 250, cap: 8, sector: "pista" },
+  palco:   { name: "Palco",   hex: "#B388FF", rgb: "179,136,255", txt: "179,136,255", tables: ["5", "6", "7"], min: 500, dep: 250, cap: 6, sector: "alcova" },
+  pista:   { name: "Pista",   hex: "#2FC4C4", rgb: "47,196,196",  txt: "47,196,196",  tables: ["8", "9"], min: 300, dep: 150, cap: 8, sector: "pista" },
 };
 const TAKEN = new Set(["2", "8", "9"]), BLOCKED = new Set(["6"]);
 const catOf = (t) => Object.keys(CATS).find((k) => CATS[k].tables.includes(t));
@@ -757,7 +757,7 @@ function labelsHTML(key) {
   let h = "";
   if (key === "top") {
     h += `<div class="lbl" data-pt="backstage" style="--c:242,178,60"><b>Backstage</b><small><span style="color:rgb(${CATS.cabina.txt})">Cabina ${eur(1000)}</span><br><span style="color:rgb(${CATS.pasillo.txt})">Pasillo ${eur(800)}</span></small></div>`;
-    h += `<div class="lbl" data-pt="alcova" style="--c:${CATS.palco.rgb}"><b>Palco</b><small>dès ${eur(300)}</small></div>`;
+    h += `<div class="lbl" data-pt="alcova" style="--c:${CATS.palco.rgb}"><b>Palco</b><small>dès ${eur(CATS.palco.min)}</small></div>`;
     h += `<div class="lbl full" data-pt="pista" style="--c:${CATS.pista.rgb}"><b>Pista</b><small>Complet</small></div>`;
     h += `<div class="mk" data-pt="mk_dj">DJ</div><div class="mk" data-pt="mk_bar">Bar</div><div class="mk" data-pt="mk_in">← Entrée</div>`;
   } else {
@@ -875,7 +875,7 @@ function billetsHTML() {
         <div class="zlist">${["cabina", "pasillo", "palco", "pista"].map((c) => { const C = CATS[c], f = freeOf(c).length, fz = full(c);
           return `<div class="zr ${fz ? "full" : ""}"><i style="background:${fz ? "#3A3A3E" : C.hex}"></i><span class="n">${C.name}${C.sector === "backstage" ? "<small>Backstage</small>" : ""}</span><span class="m">${fz ? "—" : "min. " + eur(C.min)}</span><span class="f">${fz ? "Complet" : f + (f > 1 ? " libres" : " libre")}</span></div>`; }).join("")}</div>
       </div>
-      <button class="vipbtn" id="choose"><span>Réserver une table</span><span class="pz">dès 300 €</span></button>
+      <button class="vipbtn" id="choose"><span>Réserver une table</span><span class="pz">dès 500 €</span></button>
       <div style="height:150px"></div>
     </div>
   </div>`;

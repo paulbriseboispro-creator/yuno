@@ -11,15 +11,18 @@ Détails pour poser le plan 2D (12/12). Source : `maquette/reservation-3d.html` 
 | 2 | Backstage | Cabina | `#F2B23C` | 10 | 10 pax | 1 000 € | 500 € | prise |
 | 3 | Backstage | Pasillo | `#2E6BFF` (bleu ; texte `#78A5FF`) | 10 | 10 pax | 800 € | 400 € | libre |
 | 4 | Backstage | Pasillo | `#2E6BFF` | 10 | 10 pax | 800 € | 400 € | libre |
-| 5 | Palco (= side-backstage du club) | Palco | `#B388FF` (violet) | 6 | 6+2 pax | 300 € | 150 € | libre |
-| 6 | Palco | Palco | `#B388FF` | 6 | 6+2 pax | 300 € | 150 € | bloquée (hachures) |
-| 7 | Palco | Palco | `#B388FF` | 6 | 6+2 pax | 300 € | 150 € | libre |
-| 8 | Pista (= dancefloor) | Pista | `#2FC4C4` (turquoise) | 8 | 6+2 pax | 500 € | 250 € | prise |
-| 9 | Pista | Pista | `#2FC4C4` | 8 | 10+2 pax | 500 € | 250 € | prise |
+| 5 | Palco (= side-backstage du club) | Palco | `#B388FF` (violet) | 6 | 6+2 pax | 500 € | 250 € | libre |
+| 6 | Palco | Palco | `#B388FF` | 6 | 6+2 pax | 500 € | 250 € | bloquée (hachures) |
+| 7 | Palco | Palco | `#B388FF` | 6 | 6+2 pax | 500 € | 250 € | libre |
+| 8 | Pista (= dancefloor) | Pista | `#2FC4C4` (turquoise) | 8 | 6+2 pax | 300 € | 150 € | prise |
+| 9 | Pista | Pista | `#2FC4C4` | 8 | 10+2 pax | 300 € | 150 € | prise |
 
 Frais Yuno affichés au paiement : 4 % de ce qui est payé en ligne (l'acompte).
 
 ## 2. Quels montants font foi
+
+**Tranché par Paul (12/12)** : Cabina 1 000 €, Pasillo 800 €, Palco 500 €, Pista 300 €, acompte 50 %. La séparation
+Cabina / Pasillo est gardée. Le tableau ci-dessus et la maquette suivent cette grille. Ce qui suit est l'analyse d'avant.
 
 Ceux du plan du club, pour la démo publique : c'est un vrai club et une vraie grille (1-4 : 400 €, 5-7 : 300 €,
 8 : 350 €, 9 : 350 € ; 10 / 6+2 / 6+2 / 10+2 pax). La maquette a inventé les siens pour montrer deux choses du parcours :

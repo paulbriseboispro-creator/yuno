@@ -45,7 +45,7 @@ section **Tables VIP** change, et elle devient très courte :
   écran).
 - Sous le plan, dans la même carte, **la liste des zones** : une ligne par catégorie (pastille, nom, secteur en gris,
   « min. 1 000 € », « 2 libres » en vert ou « Complet » en gris). C'est le contexte qui justifie le clic.
-- Dessous, **un seul bouton** plein largeur « Réserver une table · dès 300 € ». Plus de puces de zone ni de cartes de
+- Dessous, **un seul bouton** plein largeur « Réserver une table · dès 500 € » (Pista à 300 € est complète). Plus de puces de zone ni de cartes de
   formule : tout se passe en plein écran.
 - **Un seul rouge à la fois** : dès qu'un billet est choisi, la barre de paiement des billets apparaît (rouge,
   « Continuer ») et le bouton des tables passe en couleur neutre (fond de carte, contour gris). Il redevient rouge
@@ -94,7 +94,7 @@ cours, puis le calque. Fond noir, barre fine en haut (retour, titre de la soiré
    prix. Repères DJ, bar, entrée. **Chaque zone est cernée d'un cadre fin** (trait 1 px, fond à peine teinté) qui serre les tables et leurs banquettes sans déborder (rectangle propre à chaque zone dans le paquet, `frame`) : couleur
    de sa catégorie, dégradé de ses couleurs quand elle a plusieurs prix (Backstage : or → bleu), pointillés gris quand
    elle est complète ; le cadre s'affirme quand la zone est choisie. Pas de cadre dans l'aperçu de la page.
-   En bas, **une carte par ZONE** (pas par catégorie) : zone à un seul prix → « Palco · 300 € · 2 tables pour 6 », un
+   En bas, **une carte par ZONE** (pas par catégorie) : zone à un seul prix → « Palco · 500 € · 2 tables pour 6 », un
    appui mène **droit à la vue assise** ; zone à plusieurs prix → « Backstage · dès 800 € · 2 prix · 3 tables », un
    appui mène à la **vue rapprochée**, qui montre alors une carte par prix (Cabina, Pasillo). Les cartes et le plan
    sont liés dans les deux sens (toucher une zone sur le plan = toucher sa carte). Pincer =
