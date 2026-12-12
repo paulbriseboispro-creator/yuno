@@ -302,7 +302,10 @@ body.bare{background:#0A0A0A}
 .flying .looks{opacity:0}
 .looks button{font:600 12px/1 Inter;padding:9px 12px;border-radius:999px;background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
 .looks button.on{background:#fff;color:#0a0a0c}
-#pmarks{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+#pmarks{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}
+/* une feuille ouverte par-dessus la vue (liste des tables) : étiquettes, flèches et bascule s'effacent */
+.ov:has(#lsheet.on) #pmarks,.ov:has(#lsheet.on) .snav,.ov:has(#lsheet.on) .looks,.ov:has(#lsheet.on) .refit{opacity:0!important;pointer-events:none!important}
+.ov:has(#lsheet.on) .pm.tg{pointer-events:none!important}
 .seat #pmarks{opacity:1}
 .flying #pmarks{opacity:0}
 .pm{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center}
