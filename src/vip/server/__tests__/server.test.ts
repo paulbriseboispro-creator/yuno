@@ -394,3 +394,17 @@ describe('recherche dans la carte', () => {
     expect(searchMenu(menu, 'whisky')).toEqual([]);
   });
 });
+
+describe('attente lisible', () => {
+  it('minutes, puis heures, puis plus de compteur au-delà d\'une nuit', async () => {
+    const { waitParts } = await import('../wait');
+    expect(waitParts(0)).toEqual({ kind: 'min', n: 0 });
+    expect(waitParts(59)).toEqual({ kind: 'min', n: 59 });
+    expect(waitParts(60)).toEqual({ kind: 'h', h: 1, m: 0 });
+    expect(waitParts(130)).toEqual({ kind: 'h', h: 2, m: 10 });
+    expect(waitParts(719)).toEqual({ kind: 'h', h: 11, m: 59 });
+    expect(waitParts(720)).toEqual({ kind: 'long' });
+    expect(waitParts(3942)).toEqual({ kind: 'long' });
+    expect(waitParts(-5)).toEqual({ kind: 'min', n: 0 });
+  });
+});

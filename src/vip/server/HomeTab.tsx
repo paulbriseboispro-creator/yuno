@@ -91,7 +91,7 @@ function NowCard({ item, now }: { item: TodoItem; now: number }) {
   switch (item.type) {
     case 'arrival':
       title = s.tx('vip.server.now.arrival', { name: s.name(r) });
-      sub = [r.assigned_table_id ? s.tx('vip.server.now.yourTable', { table }) : s.t('vip.server.now.noTable'), cat?.name, s.tx('vip.server.pers', { n: r.guest_count ?? 1 }), s.tx('vip.server.atDoorSince', { n: mins })].filter(Boolean).join(' · ');
+      sub = [r.assigned_table_id ? s.tx('vip.server.now.yourTable', { table }) : s.t('vip.server.now.noTable'), cat?.name, s.tx('vip.server.pers', { n: r.guest_count ?? 1 }), s.tx('vip.server.atDoorSince', { d: s.dur(mins) })].filter(Boolean).join(' · ');
       actions = r.assigned_table_id
         ? <><button type="button" className="vs-btn red" style={{ flex: 1.6 }} onClick={() => a.install(r)}>{s.tx(guestKey('vip.server.act.installAt', r.guest_count), { table })}</button>
           <button type="button" className="vs-btn gh" style={{ flex: 1 }} onClick={() => a.otherTable(r)}>{s.t('vip.server.act.otherTable')}</button></>

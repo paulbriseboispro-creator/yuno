@@ -96,7 +96,7 @@ function ReservationView({ r, seg: initialSeg }: { r: VipReservation; seg?: Seg 
 
   let sub = '';
   if (stage === 'seated') sub = [s.entered(r, true), since ? s.tx('vip.server.since', { time: since }) : null, cat?.name].filter(Boolean).join(' · ');
-  else if (stage === 'arrived') sub = [s.tx('vip.server.atDoorSince', { n: minutesSince(new Date(r.checked_in_at ?? r.entry_scanned_at ?? now).getTime(), now) }), s.tx('vip.server.pers', { n: r.guest_count ?? 1 })].join(' · ');
+  else if (stage === 'arrived') sub = [s.tx('vip.server.atDoorSince', { d: s.dur(minutesSince(new Date(r.checked_in_at ?? r.entry_scanned_at ?? now).getTime(), now)) }), s.tx('vip.server.pers', { n: r.guest_count ?? 1 })].join(' · ');
   else if (stage === 'placed' || stage === 'to_place') sub = [r.arrival_deadline ? s.tx('vip.server.expectedAt', { time: r.arrival_deadline }) : s.t('vip.server.expected'), s.tx('vip.server.pers', { n: r.guest_count ?? 1 }), cat?.name].filter(Boolean).join(' · ');
   else sub = s.t(`vip.stage.${stage}`);
 
@@ -160,7 +160,7 @@ function ReservationView({ r, seg: initialSeg }: { r: VipReservation; seg?: Seg 
           <div key={o.id} className="vs-box">
             <div className="h">
               <div className="flex-1 min-w-0">
-                <div className="a"><Wine className="h-4 w-4" />{s.tx('vip.server.table.toDeliverSince', { n: minutesSince(new Date(o.confirmed_at ?? o.created_at).getTime(), now) })}</div>
+                <div className="a"><Wine className="h-4 w-4" />{s.tx('vip.server.table.toDeliverSince', { d: s.dur(minutesSince(new Date(o.confirmed_at ?? o.created_at).getTime(), now)) })}</div>
                 <div className="b truncate">{a.itemsLine(o)}</div>
               </div>
               <button type="button" className="vs-pill w" onClick={() => a.deliver(o)}>{s.t('vip.server.act.delivered')}</button>

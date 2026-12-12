@@ -16,6 +16,7 @@ import type { PlanTable, PlanV2, VipActivity, VipOrder, VipRequest, VipReservati
 import { applyOptimistic, applyPending } from './overlay';
 import { serverTableLabels } from './labels';
 import { isColleagueConflict } from './conflict';
+import { waitParts } from './wait';
 import { GestureRejected, type FlushReport, type Optimistic, type QueueState } from './queue';
 import { useOutbox } from './useOutbox';
 import { useServerNight, type ServerEvent, type ServerMenuItem } from './useServerNight';
@@ -166,7 +167,14 @@ function useServerState() {
     ? tx(short ? 'vip.server.guestsInShort' : 'vip.server.guestsIn', { in: r.guests_in, total: r.guests_total, n: `${r.guests_in}/${r.guests_total}` })
     : tx('vip.server.pers', { n: r.guest_count ?? 1 })), [tx]);
   /** « il y a 3 min », « à l'instant » sous une minute. */
-  const ago = useCallback((mins: number) => (mins < 1 ? t('vip.server.justNow') : tx('vip.server.minAgo', { n: mins })), [t, tx]);
+  /** Une durée lisible : « 7 min », « 2 h 10 », « plus de 12 h » (règle `wait.ts`). */
+  const dur = useCallback((mins: number) => {
+    const w = waitParts(mins);
+    if (w.kind === 'long') return t('vip.server.dur.long');
+    if (w.kind === 'h') return w.m ? tx('vip.server.dur.hm', { h: w.h, m: String(w.m).padStart(2, '0') }) : tx('vip.server.dur.h', { h: w.h });
+    return tx('vip.server.dur.min', { n: w.n });
+  }, [t, tx]);
+  const ago = useCallback((mins: number) => (mins < 1 ? t('vip.server.justNow') : tx('vip.server.minAgo', { d: dur(mins) })), [t, tx, dur]);
   /** « Mes tables » : catégories réglées pour ce serveur ce soir (null = toute la salle). */
   const mySections = useMemo(() => (tonight?.my_sections && tonight.my_sections.length ? new Set(tonight.my_sections) : null), [tonight?.my_sections]);
 
@@ -233,7 +241,7 @@ function useServerState() {
     t, tx, language, night, tonight, events: night.events as ServerEvent[], event: night.event, menu: night.menu as ServerMenuItem[], moments: night.moments,
     online, queue: queue as QueueState, box, netBack, dismissRejected: (id: string) => box?.dismiss(id),
     plan, tableById, blockedIds, categories, categoryById, tableLabel, tableStateOf, reservationAt, resById, ordersOf, requestsOf,
-    codeOf, momentsOf, catOfRes, name, mySections, entered, ago,
+    codeOf, momentsOf, catOfRes, name, mySections, entered, ago, dur,
     tab, setTab, sheet, setSheet, flow, setFlow, overlay, setOverlay, toast, setToast: setToastState, showToast, done, info, modal, setModal,
     act, openTable, buzz, confirm, ask: setConfirm, sound, setSound, vibrate, setVibrate,
   };
