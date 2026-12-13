@@ -1,13 +1,15 @@
 /**
  * Appels typés des RPC de la réservation en 3D (migration 20270110100000). Un seul point d'entrée : aucun écran
- * n'appelle `supabase.rpc('vip_3d_…')` à la main. Les erreurs sont des `VipRpcError` ; `vip3dErrorCode` en tire le
+ * n'appelle `supabase.rpc('vip_3d_…')` à la main. Les erreurs sont des `VipRpcError` ; `vip3dErrorCode` (`errors.ts`) en tire le
  * code stable de la base (`vip_3d_request_open`, `vip_3d_plan_differs`…).
  */
 import { useQuery } from '@tanstack/react-query';
-import { VipRpcError, vipRpc } from '@/vip/lib/rpc';
+import { vipRpc } from '@/vip/lib/rpc';
 import type {
   AdminVip3dList, AdminVip3dRegisterResult, AdminVip3dRequestDetail, EventVip3d, Manifest3d, Vip3dPlanImpact, Vip3dRequest, Vip3dState,
 } from './types';
+
+export { VIP_3D_ERRORS, vip3dErrorCode, type Vip3dErrorCode } from './errors';
 
 /** Portée d'un pro : un club OU un organisateur. */
 export interface Vip3dScope {
@@ -16,23 +18,6 @@ export interface Vip3dScope {
 }
 
 const scopeArgs = (s: Vip3dScope) => ({ p_venue_id: s.venueId ?? null, p_organizer_user_id: s.venueId ? null : s.organizerUserId ?? null });
-
-/** Codes d'erreur des RPC 3D (le début du message de la base). */
-export const VIP_3D_ERRORS = [
-  'not_allowed', 'support_session_forbidden', 'reason_required', 'vip_scope_required',
-  'vip_3d_contact_required', 'vip_3d_target_required', 'vip_3d_plan_required', 'vip_3d_request_open', 'vip_3d_request_not_found',
-  'vip_3d_request_closed', 'vip_3d_package_not_found', 'vip_3d_package_state', 'vip_3d_package_exists', 'vip_3d_plan_differs',
-  'vip_3d_superseded', 'vip_3d_visible_required', 'vip_3d_action_unknown', 'vip_3d_manifest_required', 'vip_3d_manifest_too_big',
-] as const;
-export type Vip3dErrorCode = (typeof VIP_3D_ERRORS)[number] | 'network' | 'generic';
-
-/** Code stable d'une erreur d'une RPC 3D. Pur, testé. */
-export function vip3dErrorCode(e: unknown): Vip3dErrorCode {
-  const message = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
-  if (e instanceof VipRpcError && e.code === 'network') return 'network';
-  const head = message.trim().split(':')[0].trim();
-  return (VIP_3D_ERRORS as readonly string[]).includes(head) ? (head as Vip3dErrorCode) : 'generic';
-}
 
 // ── Client ────────────────────────────────────────────────────────────────────────────────────────
 /** Paquet 3D d'une soirée, ou null (parcours 2D). Lève en cas de panne : `useEventVip3d` l'avale. */
