@@ -1,4 +1,34 @@
-# Réservation de table en 3D — décisions à trancher par Paul
+# Réservation de table en 3D — décisions
+
+## Décisions de Paul du 13/12/2026 (elles font foi)
+
+Elles l'emportent sur les recommandations du tableau d'origine, gardé plus bas pour mémoire. Règle générale de Paul :
+« notre simulation d'aujourd'hui est top, on se base sur ça » : la maquette validée fait foi pour tout le reste.
+Là où `SPEC.md` dit autre chose (2.4, 3.1, 4.1, tableau des états « Voir quand même », lot 7), c'est ce tableau qui gagne.
+
+| # | Décision de Paul |
+|---|---|
+| D1 | Les mots de la maquette validée (boutons, pastille, question du nombre de personnes). Rien à renommer. |
+| D2 | Déjà tranchée (11/12) : aperçu sur la page Billets, plan à l'horizontale, pivot en plein écran. |
+| D3 | **Non.** Un club sans plan 3D garde le parcours 2D d'aujourd'hui, tel quel. Pas de lot « même parcours en 2D » (lot 7 et écran `c7` abandonnés). |
+| D4 | Seul ce qui déplace quelque chose dans la salle coupe la 3D (table, mur, élément). Prix, catégorie, couleur, capacité, numéro, nom, blocage, étiquettes, photo de fond ne la coupent pas. Les numéros de table ne sont jamais cuits dans les images. |
+| D5 | Si le club remet son plan exactement comme avant, l'écran propose « Réactiver la 3D » (un clic, la base vérifie que c'est identique). |
+| D6 | **Paul est prévenu.** Quand un club touche à son plan et que cela coupe la 3D, une notification arrive dans son admin (`emit_admin_notification`, avec `dedup_key`, type au catalogue et dans `adminNotifLink`). |
+| D7 | **Les organisateurs peuvent demander une 3D.** La demande arrive à Paul, qui accepte ou refuse au cas par cas. |
+| D8 | **Toujours gratuit.** Aucun prix, aucune mention d'« offre de lancement » ou d'offre limitée, nulle part. |
+| D9 | Sans objet : c'est Paul qui modélise. Pas d'écran de refus à construire ; une vérification simple à la livraison suffit. |
+| D10 | Club qui place lui-même ses clients : on choisit une zone, la carte dit que le club place dans cette zone. |
+| D11 | Déjà tranchée (11/12) : le nombre de personnes est demandé en premier, le plan n'allume que les tables assez grandes. |
+| D12 | **Une table prise est éteinte.** Pas de « Voir quand même », pas de visite. |
+| D13 | Par défaut : avec « Réduire les animations » du téléphone, la 3D reste, sans vols ni respiration (fondus courts). À confirmer par Paul, ne bloque rien. |
+
+Hors périmètre de cette zone : la page de confirmation après paiement et l'étape « Créer un compte » des tables (zone
+« Après paiement », qui possède `OrderConfirmation.tsx`, `VerifyTicketPayment.tsx`, `VerifyTablePayment.tsx`). Les vols
+vidéo gardent leurs anneaux blancs. Aucun rendu Blender sans le oui de Paul.
+
+---
+
+## Tableau d'origine (11-12/12, recommandations de la session maquette, pour mémoire)
 
 Chaque décision a ma recommandation en premier. Rien n'est codé avant tes réponses.
 Déjà décidé par toi (rappel, pas rouvert) : la 3D est une option pour le CLIENT ; le club gère en 2D ; aperçu sur la
