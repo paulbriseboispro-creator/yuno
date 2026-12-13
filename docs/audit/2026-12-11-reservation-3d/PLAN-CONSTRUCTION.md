@@ -72,10 +72,12 @@ Déclencheur `AFTER UPDATE OF layout` sur `venue_floor_plans`, qui ne lève jama
   (`plan_changed`, `plan_diff`), notification au club (`vip_3d_outdated`) ET à Paul
   (`emit_admin_notification('admin_vip_3d_cut', …, dedup_key = 'vip3d_cut:<paquet>:<nouvelle empreinte>')`).
 - **Plan d'une soirée d'organisateur** : l'ancienne empreinte correspondait à un paquet actif de l'organisateur et la
-  nouvelle non → mêmes deux notifications (le paquet reste actif pour ses autres soirées).
-- **Réactivation** : `vip_3d_reactivate(portée)` remet `active` un paquet `outdated` pour `plan_changed` si l'empreinte
-  du plan vivant est redevenue celle du paquet (vérifié en base). Jamais automatique pour un club. Pour une soirée
-  d'organisateur, la règle 2.1 suffit : plan redevenu identique = la 3D revient (point Q3 pour Paul).
+  nouvelle non → une ligne `vip_3d_event_cuts (event_id, package_id, cut_at, plan_diff)` coupe la 3D pour CETTE soirée
+  (le paquet reste actif pour ses autres soirées), et les mêmes deux notifications partent.
+- **Réactivation, même règle pour tous (D5, arbitrage du CTO du 13/12 sur Q3)** : la 3D ne revient JAMAIS seule.
+  `vip_3d_reactivate(venue, orga, event)` : club → remet `active` un paquet `outdated` pour `plan_changed` ;
+  organisateur → efface la coupure de la soirée. Dans les deux cas seulement si l'empreinte du plan vivant est
+  redevenue celle du paquet (vérifié en base). `get_event_vip_3d` ne rend rien pour une soirée qui a une coupure.
 - Un paquet coupé par Yuno (`yuno`) ne se réactive que par Yuno.
 
 ### 2.5 RPC (SECURITY DEFINER, REVOKE / GRANT explicites)
@@ -161,10 +163,11 @@ Ordre : S seul. Puis A, B, C, D en parallèle (aucun fichier commun). E dès que
 
 - **Q1** Catégorie à plusieurs formules : par défaut la 3D annonce la moins chère et le paiement laisse changer.
 - **Q2** Code promo, remarque pour le club, bouteilles à l'avance : par défaut gardés, repliés.
-- **Q3** Organisateur qui retouche le plan d'une soirée puis le remet à l'identique : par défaut la 3D revient seule
-  (pour un club, bouton « Réactiver la 3D » comme décidé).
+- **Q3** TRANCHÉE par le CTO (13/12) : organisateur comme club, bouton « Réactiver la 3D », jamais de retour
+  automatique (2.4).
 - **Q4** Tables 8 et 9 du Casanova sans vue assise : par défaut on livre la démo ainsi, sans nouveau rendu.
-- **Q5** Mot nouveau : état « Refusée » d'une demande (D7), et le message reçu par le pro. Proposé par le lot D.
+- **Q5** Mot nouveau : état d'une demande refusée (D7) et message reçu par le pro. Posée à Paul par le CTO. D'ici
+  sa réponse, AUCUN texte visible : clés i18n provisoires `…refused.TODO` (valeur « [à valider] »), faciles à remplacer.
 - **D13** à confirmer (réduire les animations).
 
 ## 6. Fini quand
