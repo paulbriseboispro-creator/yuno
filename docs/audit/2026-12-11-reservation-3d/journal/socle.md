@@ -122,3 +122,17 @@ principal). Régénérer les valeurs attendues du JSON : elles viennent du miroi
 | Menu de l'admin | « Plans 3D » (EN « 3D plans », ES « Planos 3D ») |
 | Page d'attente de l'admin | « Quels plans 3D sont demandés, et lesquels sont en ligne ? » / « Cette page est en construction » |
 | Clé provisoire (Q5) | `vip.plan3d.refused.TODO` = « [à valider] » |
+
+## Demandes de Paul après le lot (13/12, transmises au CTO)
+
+1. **« Ça doit être en ligne partout, et aussi sur l'app »** : seul le socle existe (aucun écran). Rien appliqué ni
+   poussé par ce lot. Il faut les lots A à G puis Z, la migration appliquée, les deux interrupteurs allumés ensemble,
+   le front déployé et un OTA. Il manque une RPC pour allumer `app_settings.vip_3d_enabled`.
+2. **Plan 3D Casanova sur les comptes organisateur OUI.JADORE** (`9edb87cd-b447-412c-90c7-782d666caecf`) **et Amoris**
+   (`06ce47f8-66a5-42d5-a7bf-56253619ff96`) : Paul y organise une soirée au Casanova ; le club ouvrira son compte plus
+   tard. Pas fait (tables absentes en prod, paquet Casanova pas encore au format v1, comptes réels). Aucun des deux n'a
+   de soirée à venir ni de plan enregistré. Recette : plan 2D Casanova en plan enregistré chez chaque organisateur
+   (même géométrie que `womber`), un paquet par organisateur sous `o-<organisateur>/<paquet>/`,
+   `admin_vip_3d_register_package(…, p_organizer_user_id, p_saved_plan_id)`, `admin_vip_3d_activate`, puis à chaque
+   soirée : appliquer le plan enregistré, mode « le client choisit sa table ». Hors démo : visible seulement quand
+   l'interrupteur serveur est allumé. À ajouter au lot E ou à un lot à part.
