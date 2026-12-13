@@ -21,9 +21,12 @@ export const PACKAGE_WEIGHT_HINTS = { view: 300_000, thumb: 300_000, seat: 700_0
 export type ManifestProblem =
   | 'not_object' | 'format' | 'views' | 'top_view' | 'view_image' | 'tables' | 'table_at' | 'file_name';
 
-export type ManifestRead =
-  | { ok: true; manifest: Manifest3d }
-  | { ok: false; problems: { code: ManifestProblem; at?: string }[] };
+/** Résultat d'une lecture : `ok` et le fichier de scène, ou `manifest: null` et la liste des problèmes. */
+export interface ManifestRead {
+  ok: boolean;
+  manifest: Manifest3d | null;
+  problems: { code: ManifestProblem; at?: string }[];
+}
 
 function readView(raw: unknown): Manifest3dView | null {
   if (!isObj(raw)) return null;
@@ -50,7 +53,7 @@ function readTable(raw: unknown): Manifest3dTable | null {
  * absent, une table sans position, un nom de fichier qui n'est pas simple. Les champs inconnus sont ignorés.
  */
 export function readManifest(raw: unknown): ManifestRead {
-  if (!isObj(raw)) return { ok: false, problems: [{ code: 'not_object' }] };
+  if (!isObj(raw)) return { ok: false, manifest: null, problems: [{ code: 'not_object' }] };
   const problems: { code: ManifestProblem; at?: string }[] = [];
   if (raw.format !== 1) problems.push({ code: 'format' });
   const views: Record<string, Manifest3dView> = {};
@@ -82,7 +85,7 @@ export function readManifest(raw: unknown): ManifestRead {
     marks: isObj(raw.marks) ? (raw.marks as Manifest3d['marks']) : {},
   };
   for (const f of manifestFiles(manifest)) if (!PACKAGE_FILE_NAME.test(f.name)) problems.push({ code: 'file_name', at: f.name });
-  return problems.length ? { ok: false, problems } : { ok: true, manifest };
+  return problems.length ? { ok: false, manifest: null, problems } : { ok: true, manifest, problems: [] };
 }
 
 export type ManifestFileKind = 'view' | 'seat' | 'thumb' | 'flight';

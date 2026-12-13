@@ -79,7 +79,7 @@ const rawManifest = () => ({
 
 const manifest = (): Manifest3d => {
   const r = readManifest(rawManifest());
-  if (!r.ok) throw new Error('fichier de scène de test illisible');
+  if (!r.manifest) throw new Error('fichier de scène de test illisible');
   return r.manifest;
 };
 
@@ -93,7 +93,7 @@ describe('fichier de scène v1', () => {
   });
 
   it('refuse un format inconnu, une vue de haut absente, une table sans position, un nom de fichier à dossier', () => {
-    const codes = (raw: unknown) => { const r = readManifest(raw); return r.ok ? [] : r.problems.map((p) => p.code); };
+    const codes = (raw: unknown) => readManifest(raw).problems.map((p) => p.code);
     expect(codes(null)).toEqual(['not_object']);
     expect(codes({ ...rawManifest(), format: 2 })).toContain('format');
     expect(codes({ ...rawManifest(), views: { 'zoom:a': { image: 'a.webp' } } })).toContain('top_view');
