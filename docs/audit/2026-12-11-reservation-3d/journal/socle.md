@@ -2,52 +2,111 @@
 
 Branche : `claude/stoic-lehmann-1f5c89` (partie de `claude/resa-3d-mise-en-place-fc3ff6`, fusionnée en avance rapide).
 
-## Pause du 13/12 (à la demande de Paul, wifi coupé)
+## Fait (13/12)
 
-État au moment de la pause : travail EN COURS, rien n'est prouvé.
+| Livrable | Où |
+|---|---|
+| Migration (jamais appliquée) | `supabase/migrations/20270110100000_vip_3d_socle.sql` |
+| Smoke rejouable, annulé | `scripts/demo/smoke-vip-3d-socle.sql` |
+| Recopie des cas partagés dans le smoke | `scripts/vip-3d/sync-fingerprint-fixtures.mjs` |
+| Fichiers purs | `src/vip/plan3d/{types,fingerprint,manifest,tableStates,urls,errors,api}.ts` |
+| Cas partagés base / TypeScript | `src/vip/plan3d/__tests__/fixtures/plan-fingerprints.json` (15 cas, 9 écarts) |
+| Tests | `src/vip/plan3d/__tests__/plan3d.test.ts` (42 tests) |
+| Interrupteur du front | `VIP_3D_LIVE = false`, `useVip3dVisible()` dans `src/vip/lib/flags.ts` |
+| Mesure | 11 événements `vip_3d_*` dans `YunoEvent` ; `vip_3d_opened` → tunnel `opened` / `plan3d` (`funnelRowFor`) |
+| Notifications | 5 types dans `NOTIF_CATALOGUE`, liens admin et pro (`vip3dPlanLink`), `notif.type.*` ×3 |
+| Traductions | `vip/modules/res3d.ts` (client), `vip/modules/plan3d.ts` (Console), `admin/modules/plans3d.ts`, enregistrés |
+| Admin | entrée « Plans 3D » (`src/admin/nav.ts`, libellé dans `shell.ts`), route `/admin/pros/plans-3d`, page d'attente `src/admin/pros/plans3d/Plans3dPage.tsx` |
 
-### Écrit (commit d'étape, non vérifié)
+## Prouvé
 
-- `supabase/migrations/20270110100000_vip_3d_socle.sql` : complète à la lecture, JAMAIS jouée. Horodatage libre sur
-  `origin/main` (dernière : `20270109100000`).
-- `scripts/demo/smoke-vip-3d-socle.sql` : scénario complet écrit, JAMAIS joué. Le bloc des cas partagés
-  (`-- FIXTURES:BEGIN` / `END`) est encore vide (`{}`) : le smoke s'arrête sur `SMOKE_SETUP` tant qu'il n'est pas rempli.
-- `src/vip/plan3d/` : `types.ts`, `fingerprint.ts`, `manifest.ts`, `tableStates.ts`, `urls.ts`, `api.ts`, et
-  `__tests__/fixtures/plan-fingerprints.json` (16 cas, valeurs attendues calculées par le miroir TypeScript ; la base ne
-  les a pas encore confirmées).
+- **Migration + smoke répétés sur la base liée dans UNE transaction annulée** (API `database/query`, base au calme avant) :
+  `SMOKE_OK vip-3d-socle : empreinte 15 cas, écart 9 cas · sans droit refusé ×10 · demandes club + organisateur, 2
+  alertes · refus (motif, journal, notification) puis nouvelle demande · paquet contrôlé (5 refus, 2 avertissements) et
+  activé · lecture publique (démo, club qui place, plan propre) · interrupteur du pro · capacité : pas de coupure ;
+  déplacement : coupure + 1 alerte admin (1 après rejeu) ; identique + réactivation · coupure Yuno · organisateur :
+  paquet, coupure de la soirée + 1 alerte, réactivation`.
+- **Rien n'est resté en base** (relu après la répétition) : 0 table `vip_3d_*`, 0 fonction, pas de colonne
+  `vip_3d_enabled`, pas de seau, pas de ligne `schema_migrations`. Aucun `NOTIFY pgrst`.
+- La base et le miroir TypeScript rendent le même texte canonique et la même empreinte sur les 15 cas ; le bloc du smoke
+  est identique au JSON (test).
+- `npx vitest run` : 230 fichiers, 2 714 tests verts. `npm run lint` : 0 erreur. `npm run build` : vert.
+  `tsc -p tsconfig.app.json` : aucune erreur dans les fichiers de ce lot.
+- `track_event_funnel` (définition vivante lue) ignore sans erreur une ouverture dont la ref n'est pas `lineup`, `plan`,
+  `video` : `plan3d` ne casse rien d'ici la migration du lot F.
+- Horodatage `20270110100000` libre sur `origin/main` (dernière : `20270109100000`).
 
-### Reste à faire, dans l'ordre
+Une seule correction pendant la répétition : dans `_vip_plan_geometry_parts`, la longueur d'un point de mur était lue
+avant de vérifier que c'est un tableau (erreur sur un plan abîmé). Corrigé, cas `junk` des cas partagés.
 
-1. `scripts/vip-3d/sync-fingerprint-fixtures.mjs` : recopie le JSON des cas dans le bloc du smoke.
-2. Répétition : migration PUIS smoke dans une transaction annulée (API `database/query`, jeton dans le `.env.local` du
-   dépôt principal ; regarder `pg_stat_activity` avant). Corriger ce qui tombe. Points à surveiller : contrainte sur
-   `notification_type` des trois tables de notifications, insertion directe dans `storage.objects`, création des
-   policies sur `storage.objects`.
-3. Tests vitest de `src/vip/plan3d/` (empreinte contre les cas, fichier de scène, états de table, adresses, codes
-   d'erreur, bloc du smoke identique au JSON).
-4. Fichiers partagés de 2.9 : `VIP_3D_LIVE` et `useVip3dVisible()` dans `src/vip/lib/flags.ts` ; événements `vip_3d_*`
-   dans `YunoEvent` et cas `plan3d` de `funnelRowFor` ; cinq types de notification (`NOTIF_CATALOGUE`, `adminNotifLink`,
-   lien côté pro, `notif.type.*` ×3) ; modules i18n `vip/modules/res3d.ts`, `plan3d.ts`, `admin/modules/plans3d.ts` ;
-   entrée « Plans 3D » de `src/admin/nav.ts` et route `/admin/pros/plans-3d` (page d'attente).
-5. `npx vitest run src/vip`, `npm run lint`, `npm run build`, un à la fois. Commits. Journal final.
+## Non prouvé
 
-### Choix déjà pris (à relire par la directrice)
+- **Refus en accès assisté** de `vip_3d_set_visible` et `vip_3d_reactivate` : écrit, pas joué (le smoke ne simule pas
+  une session d'accès assisté).
+- **Interrupteur éteint pour une soirée HORS démo** : le smoke reste sur le périmètre démo ; la règle (« éteint → rien
+  hors démo ») est lue dans le code, pas jouée. `app_settings.vip_3d_enabled = true` n'est pas joué non plus.
+- **Aperçu démo en lecture seule** : `vip_3d_state`, `vip_3d_plan_impact`, `get_event_vip_3d` n'écrivent rien (STABLE),
+  mais ne sont pas dans `demo_preview_writable_rpc()` et n'ont pas été appelées sous le garde d'aperçu.
+- **Vrai téléversement dans le seau** (policies `storage.objects`, limite de 50 Mo, types) : le smoke insère les lignes
+  `storage.objects` en direct, il ne passe pas par l'API de stockage.
+- **Page d'attente de l'admin** : compile, jamais ouverte dans un navigateur (aucun compte super admin de démo).
+- Rien n'est vérifié sur un téléphone ; ce lot n'a pas d'écran client.
+
+## Reprendre le smoke
+
+```
+node scripts/vip-3d/sync-fingerprint-fixtures.mjs        # après toute modification du JSON des cas
+node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-vip-3d-socle.sql 20270110100000_vip_3d_socle.sql
+```
+`rehearse.mjs` lit le jeton dans `.env.local` à la racine du dépôt (dans un worktree : un lien vers celui du dépôt
+principal). Régénérer les valeurs attendues du JSON : elles viennent du miroir TypeScript (`planGeometryCanonical`,
+`planGeometryFingerprint`), puis la base les confirme par le smoke.
+
+## Pour les lots suivants (contrats posés)
+
+- **Lot A (client)** : `useEventVip3d(eventId)` rend `{ vip3d }` ; `null` = parcours 2D d'aujourd'hui (pas de paquet,
+  interrupteur éteint, panne). `vip3d.plan_tables` donne, par table du paquet, `id`, `zone_id`, `pack_id`, `capacity`,
+  `max_extra`, `blocked`, et `number` seulement si `client_picks`. États : `table3dStates`, `zoneStates`,
+  `siblingTables`, `splitAvailability` (`tableStates.ts`). Fichiers : `packageFileUrl`. Paiement : `tableCheckoutHref`.
+  Partage : `tableShareHref`, `readSharedTable`, `resolveSharedTable`. Une soirée en mode `basic` n'a jamais la 3D (E11).
+- **Lot B (infos)** : `readTableCheckoutParams(search)` → `{ zoneId, guests, tableId, from3d }`.
+- **Lot C (console)** : `fetchVip3dState`, `requestVip3d`, `cancelVip3dRequest`, `setVip3dVisible`, `reactivateVip3d`,
+  `fetchVip3dPlanImpact` (à appeler AVANT `vip_save_floor_plan` et « Appliquer un plan enregistré »), `useVip3dVisible()`.
+  Organisateur : `vip_3d_state(NULL, orga, soirée)` pour le plan d'une soirée ; sans soirée, `packages` liste ses salles.
+  Codes d'erreur : `vip3dErrorCode` (`errors.ts`).
+- **Lot D (admin)** : `fetchAdminVip3dList`, `fetchAdminVip3dRequest` (porte `plan_snapshot` pour l'export),
+  `setAdminVip3dRequest` (`start` = accepter, `refuse`, `note`), puis : tirer un id de paquet, téléverser dans
+  `vip-3d/<packageStoragePrefix(...)>`, `manifestToTableIds`, `registerAdminVip3dPackage` (rapport `checks`),
+  `activateAdminVip3dPackage`, `disableAdminVip3dPackage`. Pré-contrôle à l'écran : `readManifest`, `checkManifest`.
+  Il n'existe PAS de RPC pour allumer `app_settings.vip_3d_enabled` : à ajouter au lot D ou Z (ou
+  `admin_set_platform_switch` si elle convient).
+- **Lot E (démo)** : le plan de `womber` est déjà la salle Casanova (9 tables, ids `ca5a0000-…`). Le fichier de scène
+  doit porter `plan_fingerprint` = empreinte du plan vivant.
+- **Lot F (mesure)** : ajouter `plan3d` à la liste blanche de `track_event_funnel` (depuis la définition vivante).
+- **Lot G (aide)** : ajouter `vip_3d_state`, `vip_3d_plan_impact` à la réflexion sur l'aperçu démo si un écran en lecture
+  seule les appelle.
+
+## Choix pris (à relire par la directrice)
 
 - Empreinte = sha256 d'un texte canonique (`vip-geo-1`, une ligne par table / mur / élément, triées). Positions et
-  tailles arrondies à l'unité, rotation au degré. L'id d'un mur ou d'un élément ne compte pas (souvent un rang).
-- `get_event_vip_3d` rend NULL pour une soirée en mode `basic` (E11) ; `client_picks` = réglage du club ; elle rend
-  aussi `plan_tables` (id, catégorie, formule, capacité ; le numéro seulement si le client choisit sa table).
-- Le navigateur convertit les numéros en ids (`manifestToTableIds`) ; la base ne reçoit que des ids et contrôle.
-- Le contrôle de livraison lit lui-même le seau (`storage.objects`) : fichiers présents, poids.
+  tailles arrondies à l'unité, rotation au degré, valeurs bornées à ± 1 000 000. L'id d'un mur ou d'un élément ne compte
+  pas (souvent un rang) ; une table sans id uuid est ignorée, comme dans `toPlanV2`.
+- Écart : un élément du même type retiré ici et ajouté là est rendu « déplacé » ; les murs ne sont que comptés.
+- `get_event_vip_3d` rend NULL pour une soirée en mode `basic`, annulée, inactive, sans tables ouvertes, ou coupée.
+- Le navigateur convertit les numéros en ids ; la base ne reçoit que des ids et contrôle. Elle lit elle-même le seau
+  (`storage.objects`) pour les fichiers présents et les poids.
 - Dossier d'un paquet : `v-<club>/<paquet>/` ou `o-<organisateur>/<paquet>/`.
-- Seau public sans policy de lecture pour les visiteurs (un fichier se lit par son adresse, pas de liste publique).
-- Rejouer la même coupure (même paquet, même nouveau plan) ne renvoie pas d'alerte : même `dedup_key`.
-- Aucune fonction existante modifiée.
-
-### Non joué, à dire tel quel si ce n'est pas fait
-
-- Refus en accès assisté (`vip_3d_set_visible`, `vip_3d_reactivate`) : écrit, pas dans le smoke.
-- Interrupteur éteint pour une soirée HORS démo : lu dans le code, pas dans le smoke (périmètre démo seulement).
+- Seau public SANS policy de lecture pour les visiteurs : un fichier se lit par son adresse, la liste n'est pas publique.
+- Un index de plus que le plan : un seul paquet `active` par club.
+- Activer un paquet d'organisateur lève les coupures de ses soirées dont le plan est celui du nouveau paquet.
+- Rejouer la même coupure (même paquet, même nouveau plan) ne renvoie pas d'alerte : même `dedup_key`. Conséquence : un
+  club qui refait exactement le même déplacement des semaines plus tard ne déclenche pas de seconde alerte.
+- Une demande n'alerte pas Paul quand le plan change PENDANT la fabrication (pas de 3D à couper) : la fiche de la
+  demande montre l'écart (`changed_since_request`).
+- Les comptes démo notifient l'admin comme les autres (le parcours de la démo doit montrer la notification).
+- Aucune fonction existante modifiée ; un seul fichier existant de la base touché : un déclencheur AFTER ajouté à
+  `venue_floor_plans`, une colonne ajoutée à `app_settings`.
+- `node_modules` et `.env.local` du worktree sont des liens vers ceux du dépôt principal (ignorés par git).
 
 ## Mots à valider (textes provisoires)
 
@@ -59,3 +118,7 @@ Branche : `claude/stoic-lehmann-1f5c89` (partie de `claude/resa-3d-mise-en-place
 | Notification au pro, coupure (soirée d'organisateur) | « Votre plan 3D est désactivé pour cette soirée » / « Le plan 2D de la soirée a changé : vos clients voient le plan 2D. » |
 | Alerte admin, demande | « Demande de plan 3D : <nom> » |
 | Alerte admin, coupure | « Plan 3D coupé : <nom> » |
+| Libellés de type (`notif.type.*`, FR) | « Demande de plan 3D », « Plan 3D coupé », « Plan 3D en ligne », « Plan 3D désactivé », refus : « [à valider] » |
+| Menu de l'admin | « Plans 3D » (EN « 3D plans », ES « Planos 3D ») |
+| Page d'attente de l'admin | « Quels plans 3D sont demandés, et lesquels sont en ligne ? » / « Cette page est en construction » |
+| Clé provisoire (Q5) | `vip.plan3d.refused.TODO` = « [à valider] » |
