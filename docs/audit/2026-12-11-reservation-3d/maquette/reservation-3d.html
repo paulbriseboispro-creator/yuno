@@ -366,6 +366,13 @@ body.bare{background:#0A0A0A}
 #ccr button:hover,#ccr button.on{background:rgba(255,255,255,.07)}
 #ccr button small{margin-left:auto;color:#9A9A9A;font-family:'JetBrains Mono';font-size:12px}
 .flds .dob{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px}
+/* Champs en CASES (défaut, 13/12) : plus voyants qu'un simple trait ; ?champs=lignes rend l'ancienne version */
+.boxed .flds small{margin-bottom:6px}
+.boxed .flds input,.boxed .flds .ccbtn{height:48px;padding:0 14px;background:#161618;border:1px solid rgba(255,255,255,.12);border-radius:12px;font-size:16px}
+.boxed .flds input:focus{border-color:rgba(255,255,255,.55);background:#1b1b1e}
+.boxed .flds input::placeholder{color:#5f5f64}
+.boxed .flds .tel{gap:8px}
+.boxed .flds .two{gap:10px}.boxed .flds .dob{gap:8px}.boxed .flds .dob input{text-align:center;padding:0 6px}
 .opt{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:13px;color:#C9C9C9}
 .opt input{width:18px;height:18px;accent-color:#E8192C;flex:0 0 auto;margin-top:1px}
 .rqb{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 26px;background:linear-gradient(rgba(10,10,10,0),#0A0A0A 22%)}
@@ -916,7 +923,7 @@ function checkoutHTML(tid) {
   const wide = false;  // 1:1 retenu par Paul (12/12)
   const c = catOf(tid), C = CATS[c], seat = seatOf(tid), g = GROUP || Math.min(6, C.cap);
   const fee = Math.round(C.dep * 0.04 * 100) / 100, total = C.min + fee, online = C.dep + fee, club = C.min - C.dep, e0 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";  // frais Yuno : 4 % de ce qui est payé en ligne (Paul, 12/12)
-  return `<div class="rq"><header class="rqh"><button class="bb" id="ckback" aria-label="Retour">${ARROW}</button><div><b>Amoris</b><small>Mer 18 nov · Tía Felisa</small></div></header>
+  return `<div class="rq${Q.get("champs") === "lignes" ? "" : " boxed"}"><header class="rqh"><button class="bb" id="ckback" aria-label="Retour">${ARROW}</button><div><b>Amoris</b><small>Mer 18 nov · Tía Felisa</small></div></header>
     <div class="rqs" id="rqs">
       <div class="tix ${wide ? "wide" : ""}"><div class="ta">${wide ? flyerHTML("w") : ""}<div class="top">${wide ? "" : flyerHTML("sq")}
         <div class="tx"><small>Mer 18 nov · 23:30 · Tía Felisa</small><h2>Table ${tid}</h2><p><i style="background:${C.hex}"></i>${C.sector === "backstage" ? "Backstage · " : ""}${C.name}</p></div></div>

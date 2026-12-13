@@ -180,7 +180,7 @@ français et aux règles de Yuno Tickets :
 - **Vos infos** : « Déjà un compte ? Se connecter » à droite du titre (remplit tout, puis « Connectée · Lucie ») ;
   champs soulignés **Prénom | Nom** côte à côte, e-mail, **téléphone : le drapeau ouvre la liste cherchable des pays,
   le numéro se met en forme au format du pays pendant la frappe** (« 6 12 34 56 78 », « 612 34 56 78 », « 7700 900123 » ;
-  un « +44… » collé change le pays ; même règle que `PhoneInputWithCountry`), **date de naissance en trois cases**
+  un « +44… » collé change le pays ; même règle que `PhoneInputWithCountry`), **date de naissance en trois cases** (champs en CASES pleines, 48 px, coins 12, choix du 13/12 : un simple trait n'était pas assez voyant)
   (18 ans ou plus : règle de Yuno, reprise d'`AdultBirthGate`). Une seule case, jamais précochée : les soirées de
   Casanova par e-mail.
 - **Bas fixe** : « Continuer vers le paiement » (Stripe : carte, Apple Pay, Google Pay), puis la phrase « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente
