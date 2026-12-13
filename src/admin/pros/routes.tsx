@@ -19,6 +19,7 @@ const ProspectsPage = lazyWithRetry(() => import('./ProspectsPage'));
 const InvitePage = lazyWithRetry(() => import('./InvitePage'));
 const DemoPage = lazyWithRetry(() => import('./DemoPage'));
 const SupportPage = lazyWithRetry(() => import('./SupportPage'));
+const Plans3dPage = lazyWithRetry(() => import('./plans3d/Plans3dPage'));
 
 /** Une adresse du lot 0 (`/admin/pros/venues/<id>`, `/admin/pros/crm/<clé>`…) : sa nouvelle place. */
 function ProsLegacy() {
@@ -34,6 +35,8 @@ export default function ProsRoutes() {
       <Route path="invite" element={<InvitePage />} />
       <Route path="demo" element={<DemoPage />} />
       <Route path="support" element={<SupportPage />} />
+      {/* Plans 3D : avant `:key`, sinon « plans-3d » serait lu comme la clé d'un compte. */}
+      <Route path="plans-3d" element={<Plans3dPage />} />
       {/* La fiche : `venue:<id>`, `org:<uuid>`, `agency:<uuid>`. Une clé illisible repart par ProsLegacy. */}
       <Route path=":key" element={<AccountPage />} />
       <Route path="*" element={<ProsLegacy />} />

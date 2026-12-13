@@ -58,6 +58,7 @@ const dict: AdminDict = {
   'adm.nav2.pros.demo': ['Demo', 'Démo', 'Demo'],
   'adm.nav2.pros.crmDemo': ['CRM demo', 'Démo CRM', 'Demo CRM'],
   'adm.nav2.pros.support': ['Assisted access', 'Accès assisté', 'Acceso asistido'],
+  'adm.nav2.pros.plans3d': ['3D plans', 'Plans 3D', 'Planos 3D'],
   'adm.nav2.pros.crmSupport': ['CRM assisted access', 'Accès assisté CRM', 'Acceso asistido CRM'],
 
   'adm.nav2.clients': ['Customers', 'Clients', 'Clientes'],

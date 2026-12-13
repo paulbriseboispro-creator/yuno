@@ -118,6 +118,10 @@ export const NOTIF_CATALOGUE: Record<string, NotifDef> = {
   connection_accepted: { icon: UserCheck, category: 'people', label: 'notif.type.connection_accepted' },
   staff_login:         { icon: Users,     category: 'people', label: 'notif.type.staff_login' },
   favorite_added:      { icon: Heart,     category: 'people', label: 'notif.type.favorite_added' },
+  // Réservation de table en 3D : paquet en ligne, coupé (le plan 2D a changé), demande refusée.
+  vip_3d_live:     { icon: Crown,         category: 'people', label: 'notif.type.vip_3d_live' },
+  vip_3d_outdated: { icon: AlertTriangle, category: 'people', label: 'notif.type.vip_3d_outdated' },
+  vip_3d_refused:  { icon: Crown,         category: 'people', label: 'notif.type.vip_3d_refused' },
   // 📧 Marketing
   campaign_sent: { icon: Mail, category: 'marketing', label: 'notif.type.campaign_sent' },
   // « Yuno te propose d'allumer… » — une recette éteinte que les faits justifient
@@ -160,6 +164,9 @@ export const NOTIF_CATALOGUE: Record<string, NotifDef> = {
   admin_showcase_claim:      { icon: Rocket,        category: 'growth',    label: 'notif.type.admin_showcase_claim' },
   admin_waitlist_signup:     { icon: Users,         category: 'growth',    label: 'notif.type.admin_waitlist_signup' },
   admin_links_pro_lead:      { icon: Rocket,        category: 'growth',    label: 'notif.type.admin_links_pro_lead' },
+  // Plan 3D : un pro demande sa 3D ; un plan 2D a changé et a coupé une 3D en ligne.
+  admin_vip_3d_request:      { icon: Crown,         category: 'growth',    label: 'notif.type.admin_vip_3d_request' },
+  admin_vip_3d_cut:          { icon: AlertTriangle, category: 'growth',    label: 'notif.type.admin_vip_3d_cut' },
   // Inscription pro en libre-service depuis la landing (compte créé / lead).
   admin_pro_signup:          { icon: UserPlus,      category: 'growth',    label: 'notif.type.admin_pro_signup' },
   admin_pro_signup_lead:     { icon: Handshake,     category: 'growth',    label: 'notif.type.admin_pro_signup_lead' },
@@ -419,6 +426,12 @@ export function vipServiceLink(basePath: string, eventId?: string | null): strin
   return eventId ? `${base}?event=${eventId}` : base;
 }
 
+/** Plan de salle, onglet 3D, de la Console du destinataire (club, manager, organisateur). */
+export function vip3dPlanLink(basePath: string, eventId?: string | null): string {
+  const base = `${basePath}/vip/plan?tab=3d`;
+  return eventId ? `${base}&event=${eventId}` : base;
+}
+
 export function notifLink(n: AppNotif, config: FeedConfig): string | null {
   const basePath = config.basePath;
   const isOrganizer = config.table === 'organizer_notifications';
@@ -584,6 +597,12 @@ export function notifLink(n: AppNotif, config: FeedConfig): string | null {
     // CRM.
     case 'favorite_added':
       return `${basePath}/clients`;
+
+    // Plan 3D : la page Plan de salle, onglet 3D (sur la soirée pour un organisateur).
+    case 'vip_3d_live':
+    case 'vip_3d_outdated':
+    case 'vip_3d_refused':
+      return vip3dPlanLink(basePath, eventId);
 
     // Staff (owner/manager only).
     case 'staff_login':
@@ -787,6 +806,15 @@ function adminNotifLinkLegacy(n: AppNotif): string | null {
     case 'admin_table_paid_no_email':
     case 'admin_payment_disputed':
       return '/admin/money/issues#alerts';
+
+    // Plans 3D : la demande s'ouvre dans la liste (une coupure porte l'id de sa demande d'origine quand il y en a une).
+    case 'admin_vip_3d_request':
+      return ref ? `/admin/pros/plans-3d?open=${encodeURIComponent(ref)}` : '/admin/pros/plans-3d';
+    case 'admin_vip_3d_cut': {
+      const request = typeof n.metadata?.request_id === 'string' ? n.metadata.request_id : null;
+      if (request) return `/admin/pros/plans-3d?open=${encodeURIComponent(request)}`;
+      return ref ? `/admin/pros/plans-3d?package=${encodeURIComponent(ref)}` : '/admin/pros/plans-3d';
+    }
 
     case 'admin_pro_signup':
     case 'admin_pro_signup_lead':

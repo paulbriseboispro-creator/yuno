@@ -32,3 +32,17 @@ export function useVipRefonteVisible(live: boolean = VIP_REFONTE_LIVE): boolean 
   if (!user) return false;
   return superAdmin || isDemoEmail(user.email);
 }
+
+/**
+ * L'interrupteur FRONT de la réservation de table en 3D (docs/audit/2026-12-11-reservation-3d/PLAN-CONSTRUCTION.md § 2.6).
+ * Tant qu'il est à false, l'onglet « 3D » de Plan de salle n'apparaît qu'au super admin et aux comptes démo. Il a un
+ * jumeau SERVEUR, `app_settings.vip_3d_enabled` : éteint, `get_event_vip_3d` ne rend un paquet qu'aux soirées du
+ * périmètre démo, donc la page Billets de tout autre club reste celle d'aujourd'hui. Les deux s'allument ENSEMBLE.
+ * L'admin (Pros › Plans 3D) est toujours visible du super admin.
+ */
+export const VIP_3D_LIVE = false;
+
+/** L'onglet 3D de la Console est-il montré à ce compte ? (tous à l'ouverture ; avant : super admin et comptes démo). */
+export function useVip3dVisible(live: boolean = VIP_3D_LIVE): boolean {
+  return useVipRefonteVisible(live);
+}

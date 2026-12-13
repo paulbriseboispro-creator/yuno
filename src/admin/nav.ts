@@ -85,6 +85,7 @@ export const ADMIN_NAV: AdminRubric[] = [
       { key: 'invite', path: '/admin/pros/invite' },
       { key: 'demo', path: '/admin/pros/demo' },
       { key: 'support', path: '/admin/pros/support' },
+      { key: 'plans3d', path: '/admin/pros/plans-3d' },
     ],
   },
   {

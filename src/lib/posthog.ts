@@ -95,6 +95,18 @@ export type YunoEvent =
   | 'promoter_attributed' //       { pillar, source: 'link' | 'code' }
   | 'table_zone_viewed' //         { zone_id }
   | 'table_pack_selected' //       { pack_id, payment_mode, price }
+  // Réservation de table en 3D (src/vip/plan3d). Toujours avec `marketProps()`.
+  | 'vip_3d_opened' //             { source: 'section' | 'list_row' | 'link' | 'checkout_change' } — miroir tunnel : opened / plan3d
+  | 'vip_3d_sector_opened' //      { sector_id }
+  | 'vip_3d_table_viewed' //       { table_id, category_id, state }
+  | 'vip_3d_table_switched' //     { table_id, from_table_id, via: 'arrow' | 'card' | 'chip' }
+  | 'vip_3d_where_opened' //       { table_id } — « Sur le plan » depuis la vue assise
+  | 'vip_3d_upsell_viewed' //      { table_id, other_table_id, delta }
+  | 'vip_3d_upsell_taken' //       { table_id, other_table_id, delta }
+  | 'vip_3d_downsell_viewed' //    { table_id, other_table_id, delta }
+  | 'vip_3d_downsell_taken' //     { table_id, other_table_id, delta }
+  | 'vip_3d_table_chosen' //       { table_id?, category_id, pack_id, guests } — « Réserver la table » (ouvre le paiement)
+  | 'vip_3d_fallback' //           { reason } — la 3D n'a pas pu s'ouvrir, la page garde le plan 2D
   | 'drinks_menu_viewed' //        { venue_id }
   | 'drink_added_to_cart' //       { venue_id, price }
   | 'checkout_failed' //           { pillar, reason (code court, jamais le message brut) }
