@@ -1,0 +1,1727 @@
+{
+  "$comment": "Cas partagés de l'empreinte de géométrie d'un plan : src/vip/plan3d/fingerprint.ts (vitest) ET vip_plan_geometry_fingerprint (scripts/demo/smoke-vip-3d-socle.sql, bloc recopié à l'identique, vérifié par le test). Régénérer : voir docs/audit/2026-12-11-reservation-3d/journal/socle.md.",
+  "cases": [
+    {
+      "name": "base",
+      "note": "Plan v2 : 3 tables, 1 mur, 2 éléments, étiquette, zone dessinée, photo de fond.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:793fd4efbe2bc58b3384c17366cd0cdbd9143f87abcd0139f929652c38ccd474"
+    },
+    {
+      "name": "cosmetic",
+      "note": "Même salle : prix, catégorie, formule, capacité, couleur, numéro, nom, blocage, étiquettes, zones, fond, ordre des tableaux, casse des ids, demi-pixel, formes équivalentes, nombres en texte, rotation 360.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 900,
+          "height": 700
+        },
+        "walls": [
+          {
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5.2
+          }
+        ],
+        "elements": [
+          {
+            "id": "x",
+            "kind": "bar",
+            "label": "Le bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 450
+          },
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "Cabine",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          }
+        ],
+        "labels": [],
+        "zoneAreas": [],
+        "tables": [
+          {
+            "id": "AAAAAAAA-0000-4000-8000-000000000003",
+            "name": "Carré Or",
+            "number": "U3",
+            "x": "105",
+            "y": 132.4,
+            "width": 22.4,
+            "height": "22",
+            "shape": "circle",
+            "rotation": 360,
+            "capacity": 12,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000002",
+            "zoneName": "Palco",
+            "zoneColor": "#3B82F6",
+            "packId": "cccccccc-0000-4000-8000-000000000001",
+            "color": "#fff",
+            "blocked": true,
+            "blockedReason": "travaux",
+            "maxExtraPersons": 2,
+            "extraPersonPrice": 50
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "B",
+            "number": "22",
+            "x": 105.49,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "square",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C",
+            "borderRadius": 6,
+            "fillOpacity": 0.5
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "A",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": -360,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "visible": false
+        },
+        "showTableLabels": false,
+        "bgScale": 2
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:793fd4efbe2bc58b3384c17366cd0cdbd9143f87abcd0139f929652c38ccd474"
+    },
+    {
+      "name": "table_moved",
+      "note": "La table 1 glisse de 5 unités.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 110.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|110|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:33b6723b51ef50db84fcce4d42b4e3ceb496f9c890a77ff0d1e0059eacff1006"
+    },
+    {
+      "name": "table_rotated",
+      "note": "La table 2 tourne de 45°.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 45,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|45\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:f94aedb65a38c33b02fae5a8e4f69d9450aa2719a75fdf204cc6f5037b16b9a5"
+    },
+    {
+      "name": "table_resized",
+      "note": "La table 3 grandit et devient une étoile.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 40,
+            "height": 22,
+            "shape": "star",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|40|22|star|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:32342e225db10a57fadefb679393cf8d56c1643cd556c45e7b26f55d382fafa8"
+    },
+    {
+      "name": "table_added",
+      "note": "Une table 4 est posée.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000004",
+            "name": "Table 4",
+            "number": "4",
+            "x": 200,
+            "y": 200,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000004|200|200|22|22|round|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:c1512831ffb4b8ec6ef550a9710c0002ed9bf63ff350efd8c79aa4e97292ae4a"
+    },
+    {
+      "name": "table_removed",
+      "note": "La table 3 est retirée.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:c4f06794bb8db87b16e46a0228c0277b14d9657340cfdd3515af3280c84689ac"
+    },
+    {
+      "name": "wall_changed",
+      "note": "Un point du mur bouge.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                360,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|161|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nW|5|15,53;360,53;349,8;584,8",
+      "fingerprint": "sha256:99217fc32d9fcddbc5a1fe3928d02ad9db49e41eacc8d13637d4879811170283"
+    },
+    {
+      "name": "element_moved",
+      "note": "La cabine DJ est déplacée.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 220,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-2",
+            "kind": "bar",
+            "label": "Bar",
+            "x": 300,
+            "y": 300,
+            "width": 120,
+            "height": 24,
+            "rotation": 90
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|bar|300|300|120|24|90\nE|dj|220|129|65|19|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:6e60b58b0f8bd8dc7356c5d0a98a3bcc8d06e9fd089f5e097bd717ceb5e55f38"
+    },
+    {
+      "name": "element_added",
+      "note": "Une scène est ajoutée, le bar retiré.",
+      "layout": {
+        "version": 2,
+        "canvas": {
+          "width": 600,
+          "height": 400
+        },
+        "walls": [
+          {
+            "id": "wall-1",
+            "points": [
+              [
+                15.3,
+                52.5
+              ],
+              [
+                348.6,
+                52.5
+              ],
+              [
+                348.6,
+                8.3
+              ],
+              [
+                584.2,
+                8.3
+              ]
+            ],
+            "thickness": 5
+          }
+        ],
+        "elements": [
+          {
+            "id": "el-1",
+            "kind": "dj",
+            "label": "DJ",
+            "x": 161.2,
+            "y": 129.4,
+            "width": 65,
+            "height": 19,
+            "rotation": 0
+          },
+          {
+            "id": "el-3",
+            "kind": "stage",
+            "x": 10,
+            "y": 10,
+            "width": 80,
+            "height": 40
+          }
+        ],
+        "labels": [
+          {
+            "id": "l1",
+            "text": "Piste",
+            "x": 200,
+            "y": 200
+          }
+        ],
+        "zoneAreas": [
+          {
+            "id": "za1",
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "x": 90,
+            "y": 50,
+            "width": 60,
+            "height": 120
+          }
+        ],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "number": "1",
+            "x": 105.3,
+            "y": 60.7,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "number": "2",
+            "x": 105.3,
+            "y": 96.4,
+            "width": 30,
+            "height": 20,
+            "shape": "rectangle",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000003",
+            "name": "Table 3",
+            "number": "3",
+            "x": 105.3,
+            "y": 132.1,
+            "width": 22,
+            "height": 22,
+            "shape": "round",
+            "rotation": 0,
+            "capacity": 8,
+            "zoneId": "bbbbbbbb-0000-4000-8000-000000000001",
+            "zoneName": "Cabina",
+            "zoneColor": "#F2B23C"
+          }
+        ],
+        "background": {
+          "opacity": 0.4,
+          "visible": true
+        },
+        "showTableLabels": true
+      },
+      "canonical": "vip-geo-1\nE|dj|161|129|65|19|0\nE|stage|10|10|80|40|0\nT|aaaaaaaa-0000-4000-8000-000000000001|105|61|22|22|round|0\nT|aaaaaaaa-0000-4000-8000-000000000002|105|96|30|20|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000003|105|132|22|22|round|0\nW|5|15,53;349,53;349,8;584,8",
+      "fingerprint": "sha256:70f6f6205bbc2e4a8e7cf1fa4f1cb39d46a6a074c392da3708f78f25be578550"
+    },
+    {
+      "name": "v1_tables_only",
+      "note": "Plan v1 : seulement des tables, sans forme ni rotation.",
+      "layout": {
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "Table 1",
+            "x": 10,
+            "y": 20,
+            "width": 40,
+            "height": 40
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "Table 2",
+            "x": 60,
+            "y": 20
+          }
+        ]
+      },
+      "canonical": "vip-geo-1\nT|aaaaaaaa-0000-4000-8000-000000000001|10|20|40|40|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000002|60|20|40|40|rect|0",
+      "fingerprint": "sha256:6725b61008400c847b1685e919a69420699482f1618311a4344c66feeca7fd0b"
+    },
+    {
+      "name": "v1_defaults",
+      "note": "Le même plan v1 avec ses valeurs par défaut écrites.",
+      "layout": {
+        "version": 2,
+        "walls": [],
+        "elements": [],
+        "tables": [
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "name": "x",
+            "x": 60,
+            "y": 20,
+            "width": 40,
+            "height": 40,
+            "shape": "rectangle",
+            "rotation": 0
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "name": "y",
+            "x": 10,
+            "y": 20,
+            "width": 40,
+            "height": 40,
+            "shape": "square"
+          }
+        ]
+      },
+      "canonical": "vip-geo-1\nT|aaaaaaaa-0000-4000-8000-000000000001|10|20|40|40|rect|0\nT|aaaaaaaa-0000-4000-8000-000000000002|60|20|40|40|rect|0",
+      "fingerprint": "sha256:6725b61008400c847b1685e919a69420699482f1618311a4344c66feeca7fd0b"
+    },
+    {
+      "name": "junk",
+      "note": "Lignes abîmées : id illisible, doublon, pas un objet, demi négatif, valeur géante, largeur nulle, type inconnu, mur à un point, texte non numérique.",
+      "layout": {
+        "tables": [
+          "oops",
+          null,
+          {
+            "id": "table-12",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": 42
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "x": -2.5,
+            "y": 2.5,
+            "width": 0,
+            "height": -5,
+            "rotation": -90.5,
+            "shape": "diamond"
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000001",
+            "x": 999,
+            "y": 999
+          },
+          {
+            "id": "aaaaaaaa-0000-4000-8000-000000000002",
+            "x": 1000000000000,
+            "y": "abc",
+            "width": "12.6",
+            "height": " 7 ",
+            "rotation": 725
+          }
+        ],
+        "walls": [
+          {
+            "points": [
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          {
+            "points": [
+              [
+                0,
+                0
+              ],
+              "x",
+              [
+                10.5,
+                -10.5
+              ],
+              [
+                1
+              ]
+            ],
+            "thickness": "épais"
+          },
+          "nope"
+        ],
+        "elements": [
+          {
+            "kind": "piscine",
+            "x": 5
+          },
+          {
+            "kind": "wc",
+            "x": 1,
+            "y": 2,
+            "width": 0.2,
+            "height": 0,
+            "rotation": -45
+          },
+          7
+        ]
+      },
+      "canonical": "vip-geo-1\nE|custom|5|0|40|20|0\nE|wc|1|2|1|1|315\nT|aaaaaaaa-0000-4000-8000-000000000001|-3|3|1|1|diamond|269\nT|aaaaaaaa-0000-4000-8000-000000000002|1000000|0|13|7|rect|5\nW|3|0,0;11,-11",
+      "fingerprint": "sha256:e78e6a3024a0c8f3df973994df7bb815da1498fb7d1784592768f4b6ae47a68e"
+    },
+    {
+      "name": "empty",
+      "note": "Plan vide.",
+      "layout": {},
+      "canonical": "vip-geo-1",
+      "fingerprint": "sha256:ecb396675e6e71047971a8a5464946c5a941c7e767d90bfc8b7a850b9c49740f"
+    },
+    {
+      "name": "not_a_plan",
+      "note": "Pas un plan.",
+      "layout": null,
+      "canonical": "vip-geo-1",
+      "fingerprint": "sha256:ecb396675e6e71047971a8a5464946c5a941c7e767d90bfc8b7a850b9c49740f"
+    }
+  ],
+  "same": [
+    [
+      "base",
+      "cosmetic"
+    ],
+    [
+      "v1_tables_only",
+      "v1_defaults"
+    ],
+    [
+      "empty",
+      "not_a_plan"
+    ]
+  ],
+  "different": [
+    [
+      "base",
+      "table_moved"
+    ],
+    [
+      "base",
+      "table_rotated"
+    ],
+    [
+      "base",
+      "table_resized"
+    ],
+    [
+      "base",
+      "table_added"
+    ],
+    [
+      "base",
+      "table_removed"
+    ],
+    [
+      "base",
+      "wall_changed"
+    ],
+    [
+      "base",
+      "element_moved"
+    ],
+    [
+      "base",
+      "element_added"
+    ]
+  ],
+  "diffs": [
+    {
+      "old": "base",
+      "new": "cosmetic",
+      "expect": {
+        "changed": false,
+        "tables": {
+          "added": [],
+          "removed": [],
+          "moved": [],
+          "rotated": [],
+          "resized": []
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": []
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "table_moved",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [],
+          "removed": [],
+          "moved": [
+            {
+              "id": "aaaaaaaa-0000-4000-8000-000000000001",
+              "label": "1"
+            }
+          ],
+          "rotated": [],
+          "resized": []
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": []
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "table_rotated",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [],
+          "removed": [],
+          "moved": [],
+          "rotated": [
+            {
+              "id": "aaaaaaaa-0000-4000-8000-000000000002",
+              "label": "2"
+            }
+          ],
+          "resized": []
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": []
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "table_resized",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [],
+          "removed": [],
+          "moved": [],
+          "rotated": [],
+          "resized": [
+            {
+              "id": "aaaaaaaa-0000-4000-8000-000000000003",
+              "label": "3"
+            }
+          ]
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": []
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "table_added",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [
+            {
+              "id": "aaaaaaaa-0000-4000-8000-000000000004",
+              "label": "4"
+            }
+          ],
+          "removed": [],
+          "moved": [],
+          "rotated": [],
+          "resized": []
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": []
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "table_removed",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [],
+          "removed": [
+            {
+              "id": "aaaaaaaa-0000-4000-8000-000000000003",
+              "label": "3"
+            }
+          ],
+          "moved": [],
+          "rotated": [],
+          "resized": []
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": []
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "wall_changed",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [],
+          "removed": [],
+          "moved": [],
+          "rotated": [],
+          "resized": []
+        },
+        "walls": {
+          "added": 1,
+          "removed": 1
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": []
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "element_moved",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [],
+          "removed": [],
+          "moved": [],
+          "rotated": [],
+          "resized": []
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [],
+          "removed": [],
+          "moved": [
+            "dj"
+          ]
+        }
+      }
+    },
+    {
+      "old": "base",
+      "new": "element_added",
+      "expect": {
+        "changed": true,
+        "tables": {
+          "added": [],
+          "removed": [],
+          "moved": [],
+          "rotated": [],
+          "resized": []
+        },
+        "walls": {
+          "added": 0,
+          "removed": 0
+        },
+        "elements": {
+          "added": [
+            "stage"
+          ],
+          "removed": [
+            "bar"
+          ],
+          "moved": []
+        }
+      }
+    }
+  ]
+}
