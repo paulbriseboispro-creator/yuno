@@ -83,7 +83,7 @@ AS $$
              count(*) AS n
         FROM jsonb_array_elements(CASE WHEN jsonb_typeof(w.v->'points') = 'array' THEN w.v->'points' ELSE '[]'::jsonb END)
              WITH ORDINALITY AS p(v, ord)
-       WHERE jsonb_typeof(p.v) = 'array' AND jsonb_array_length(p.v) >= 2
+       WHERE CASE WHEN jsonb_typeof(p.v) = 'array' THEN jsonb_array_length(p.v) >= 2 ELSE false END
     ) pts
    WHERE jsonb_typeof(w.v) = 'object' AND pts.n >= 2
   UNION ALL
