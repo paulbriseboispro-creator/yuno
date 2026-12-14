@@ -1,0 +1,74 @@
+/**
+ * Ce que la page Billets passe à la section 3D, et la règle qui décide si elle la montre. La page n'a qu'à appeler ce
+ * crochet : sans paquet (ou après un repli), `active` est faux et la section Tables VIP d'aujourd'hui s'affiche telle quelle.
+ */
+import { useCallback, useMemo, useState } from 'react';
+import { marketProps } from '@/lib/geo';
+import type { SoldOutFlags } from '@/lib/soldOut';
+import type { TablePack, TableZone } from '@/types/ticketing';
+import type { EventVip3d } from './types';
+import type { Vip3dFallbackReason, Vip3dTablesProps } from './Vip3dTables';
+
+/** La section 3D remplace la section 2D seulement avec un paquet et sans repli. Pur, testé. */
+export function vip3dSectionActive(vip3d: EventVip3d | null | undefined, failed: Vip3dFallbackReason | null): boolean {
+  return !!vip3d && !failed && Object.keys(vip3d.manifest?.tables ?? {}).length > 0 && (vip3d.plan_tables?.length ?? 0) > 0;
+}
+
+const LOCALES: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES' };
+
+/** « Mer 18 nov » dans la langue de la page, au fuseau de la soirée. */
+export function shortEventDate(iso: string | undefined, language: string, timeZone?: string | null): string {
+  if (!iso) return '';
+  try {
+    const s = new Intl.DateTimeFormat(LOCALES[language] ?? 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: timeZone || undefined }).format(new Date(iso));
+    return s.replace(/\./g, '').replace(/^./, (c) => c.toUpperCase());
+  } catch { return ''; }
+}
+
+interface Input {
+  vip3d: EventVip3d | null;
+  eventData: { title: string; startAt: string; city?: string | null; timezone?: string | null; venueId: string | null; organizerUserId?: string | null; waitlistEnabled?: boolean } | null;
+  language: string;
+  basePath: string;
+  eventId: string | null | undefined;
+  zones: readonly TableZone[];
+  sellablePacks: readonly TablePack[];
+  soldOut: SoldOutFlags;
+  reservationsByPack: Record<string, number>;
+  unavailableTableIds: ReadonlySet<string>;
+  searchParams: URLSearchParams;
+}
+
+export function useVip3dSection(i: Input) {
+  const [failed, setFailed] = useState<Vip3dFallbackReason | null>(null);
+  const active = vip3dSectionActive(i.vip3d, failed) && !!i.eventData && !!i.eventId;
+  const page = useMemo(() => ({
+    zones: i.zones.map((z) => ({ id: z.id, name: z.name, color: z.color })),
+    packs: i.sellablePacks.map((p) => ({
+      id: p.id, zoneId: p.zoneId, name: p.name, basePrice: p.basePrice, baseCapacity: p.baseCapacity, maxExtraPersons: p.maxExtraPersons,
+      deposit: p.deposit, depositType: p.depositType, paymentMode: p.paymentMode, tablesCount: p.tablesCount, limitTables: p.limitTables,
+    })),
+    soldOut: i.soldOut,
+    reservationsByPack: i.reservationsByPack,
+    waitlist: !!i.eventData?.waitlistEnabled,
+  }), [i.zones, i.sellablePacks, i.soldOut, i.reservationsByPack, i.eventData?.waitlistEnabled]);
+  const ed = i.eventData;
+  const market = useMemo(() => marketProps({ timezone: ed?.timezone, city: ed?.city, eventId: i.eventId, venueId: ed?.venueId, organizerUserId: ed?.organizerUserId }),
+    [ed?.timezone, ed?.city, i.eventId, ed?.venueId, ed?.organizerUserId]);
+  const search = i.searchParams.toString();
+  const props = useCallback((vip3d: EventVip3d): Omit<Vip3dTablesProps, 'neutral' | 'navigate'> => ({
+    vip3d,
+    eventId: i.eventId as string,
+    basePath: i.basePath,
+    page,
+    unavailableTableIds: i.unavailableTableIds,
+    title: ed?.title ?? '',
+    subtitle: [shortEventDate(ed?.startAt, i.language, ed?.timezone), ed?.city].filter(Boolean).join(' · '),
+    market,
+    carry: { ref: (i.searchParams.get('ref') || '').trim() || undefined, src: (i.searchParams.get('src') || '').trim() || undefined },
+    search: search ? `?${search}` : '',
+    onFallback: setFailed,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [i.eventId, i.basePath, page, i.unavailableTableIds, ed?.title, ed?.startAt, ed?.timezone, ed?.city, i.language, market, search]);
+  return { active, failed, props };
+}

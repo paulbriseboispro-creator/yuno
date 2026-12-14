@@ -46,6 +46,8 @@ export interface Vip3dChooserProps {
   startTable?: string | null;
   /** Le nombre déjà validé (mémoire, SPEC 2.1 bis). */
   groupDone: number;
+  /** Nombre proposé quand la question est posée (le dernier validé, sinon 6). */
+  initialGroup?: number;
   onGroupDone: (n: number) => void;
   /** Marché de la soirée (mesure). */
   market: Record<string, string>;
@@ -99,7 +101,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   // ── État de l'écran ──
   const [on, setOn] = useState(false);
   const [mode, setModeState] = useState<Mode>('group');
-  const [group, setGroup] = useState<number>(props.groupDone || DEFAULT_GROUP);
+  const [group, setGroup] = useState<number>(props.groupDone || props.initialGroup || DEFAULT_GROUP);
   const [groupDone, setGroupDone] = useState<number>(props.groupDone);
   const [focusCat, setFocusCat] = useState<string | null>(null);
   const [focusSector, setFocusSector] = useState<string | null>(null);
@@ -306,7 +308,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       // Vues rapprochées : préchargées à l'ouverture (SPEC 6).
       for (const s of model.sectors) if (s.zoomKey) loadView(vip3d, s.zoomKey).then((v) => { imgsRef.current[s.zoomKey!] = v; }).catch(() => undefined);
       const start = props.startTable && model.tables.has(props.startTable) ? props.startTable : null;
-      if (props.groupDone || start) { setMode('top'); setGroupDone(props.groupDone || DEFAULT_GROUP); setGroup(props.groupDone || DEFAULT_GROUP); flashRef.current = performance.now() + 1050; } else setMode('group');
+      if (props.groupDone || start) { setMode('top'); setGroupDone(props.groupDone || props.initialGroup || DEFAULT_GROUP); setGroup(props.groupDone || props.initialGroup || DEFAULT_GROUP); flashRef.current = performance.now() + 1050; } else setMode('group');
       setOn(true);
       const fromCv = !reduced && !start ? props.fromCanvas : null;
       const from = fromCv ? cardView(fromCv) : null;

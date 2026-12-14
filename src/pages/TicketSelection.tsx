@@ -39,6 +39,9 @@ import { marketProps } from '@/lib/geo';
 import { formatTicketDate, normalizeChainVisibility, publicFreeTickets, type ChainVisibility } from '@/lib/freeTicketing';
 import { groupTicketsForDisplay, mapTicketGroup, ticketDisplayName, type TicketGroup } from '@/lib/ticketGroups';
 import { TicketPackSection } from '@/components/ticketing/TicketPackSection';
+import { useEventVip3d } from '@/vip/plan3d/api';
+import { Vip3dTables } from '@/vip/plan3d/Vip3dTables';
+import { useVip3dSection } from '@/vip/plan3d/useVip3dSection';
 
 type SelectionType = 'ticket' | 'table' | 'guestlist';
 type Selection = {
@@ -494,6 +497,10 @@ export default function TicketSelection() {
   const sellablePacks = (!tablesPaymentsReady ? packs.filter(p => p.paymentMode === 'on_site') : packs);
   const tablesBlocked = !tablesPaymentsReady && sellablePacks.length === 0;
   const tablesExist = salesIsOpen && !saleLocked && !tablesBlocked && zones.length > 0;
+  // Réservation en 3D : sans paquet rendu par le serveur (interrupteur éteint, pas de 3D, panne), la section Tables VIP
+  // reste EXACTEMENT celle d'aujourd'hui (test vip3dSection.test.ts).
+  const { vip3d } = useEventVip3d(eventId, { enabled: !!eventData?.tablesEnabled });
+  const vip3dSection = useVip3dSection({ vip3d, eventData, language, basePath, eventId, zones, sellablePacks, soldOut: soldOutFlagsEv, reservationsByPack, unavailableTableIds, searchParams });
   const showSectionTabs = ticketsExist && tablesExist;
 
   const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
@@ -997,7 +1004,12 @@ export default function TicketSelection() {
         )}
 
         {/* TABLES */}
-        {salesIsOpen && !saleLocked && !tablesBlocked && zones.length > 0 && (
+        {salesIsOpen && !saleLocked && !tablesBlocked && zones.length > 0 && (vip3dSection.active && vip3d ? (
+          <div ref={tablesRef} className="space-y-2.5">
+            <SectionDivider icon={<Users className="h-2.5 w-2.5" />} label={t('tables.vipTables')} />
+            <Vip3dTables {...vip3dSection.props(vip3d)} neutral={!!selection} navigate={navigate} />
+          </div>
+        ) : (
           <div ref={tablesRef} className="space-y-2.5">
             <SectionDivider icon={<Users className="h-2.5 w-2.5" />} label={t('tables.vipTables')} />
             <div className="space-y-2.5">
@@ -1088,7 +1100,7 @@ export default function TicketSelection() {
               )}
             </div>
           </div>
-        )}
+        ))}
       </div>
       </PublicPage>
 

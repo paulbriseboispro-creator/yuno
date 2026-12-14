@@ -143,7 +143,7 @@ export function Vip3dTables(props: Vip3dTablesProps) {
 
   // ── Le calque (import dynamique) ──
   const [Chooser, setChooser] = useState<ComponentType<Vip3dChooserProps> | null>(null);
-  const [open, setOpen] = useState<{ startTable: string | null; sharedTaken: string | null; reuse: boolean } | null>(null);
+  const [open, setOpen] = useState<{ startTable: string | null; sharedTaken: string | null; reuse: boolean; askGroup: boolean } | null>(null);
   const [hidden, setHidden] = useState(false);
   const [groupDone, setGroupDone] = useState<number>(() => Number(sessionStorage.getItem(groupKey(eventId))) || 0);
   const loadChooser = useCallback(() => import('./Vip3dChooser').then((m) => { setChooser(() => m.default); return m.default; }), []);
@@ -154,12 +154,12 @@ export function Vip3dTables(props: Vip3dTablesProps) {
     return () => { if (!idle) window.clearTimeout(id); };
   }, [loadChooser]);
 
-  const openChooser = useCallback((source: 'section' | 'link' | 'checkout_change', opts: { startTable?: string | null; sharedTaken?: string | null; reuse?: boolean } = {}) => {
+  const openChooser = useCallback((source: 'section' | 'link' | 'checkout_change', opts: { startTable?: string | null; sharedTaken?: string | null; reuse?: boolean; askGroup?: boolean } = {}) => {
     if (!imgs) return;
     capturePosthog('vip_3d_opened', { source, ...market });
     void avail.refresh();
     loadChooser()
-      .then(() => setOpen({ startTable: opts.startTable ?? null, sharedTaken: opts.sharedTaken ?? null, reuse: !!opts.reuse }))
+      .then(() => setOpen({ startTable: opts.startTable ?? null, sharedTaken: opts.sharedTaken ?? null, reuse: !!opts.reuse, askGroup: !!opts.askGroup }))
       .catch(() => fallback('chunk'));
   }, [imgs, market, avail, loadChooser, fallback]);
 
@@ -175,10 +175,13 @@ export function Vip3dTables(props: Vip3dTablesProps) {
       return;
     }
     const param = readSharedTable(props.search);
-    if (!param) return;
+    // `guests=ask` : « Changer » le nombre depuis le paiement (lot B) — la salle rouvre sur « Vous serez combien ? ».
+    const askGroup = new URLSearchParams(props.search).get('guests') === 'ask';
+    if (!param && !askGroup) return;
     autoOpened.current = true;
     const id = resolveSharedTable(param, vip3d.plan_tables);
     const free = id ? states.get(id)?.state === 'free' : false;
+    if (askGroup) { openChooser('checkout_change', { askGroup: true }); return; }
     openChooser('link', { startTable: free ? id : null, sharedTaken: id && !free ? model.tables.get(id)?.number || param : null });
   }, [imgs, eventId, model, states, vip3d, props.search, openChooser]);
 
@@ -256,7 +259,8 @@ export function Vip3dTables(props: Vip3dTablesProps) {
           fromCanvas={canvasRef.current}
           startTable={open.startTable}
           sharedTakenNumber={open.sharedTaken}
-          groupDone={groupDone}
+          groupDone={open.askGroup ? 0 : groupDone}
+          initialGroup={groupDone}
           onGroupDone={(n) => { setGroupDone(n); sessionStorage.setItem(groupKey(eventId), String(n)); }}
           market={market}
           eventHref={eventHref}
