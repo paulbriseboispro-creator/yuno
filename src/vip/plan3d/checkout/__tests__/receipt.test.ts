@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildTable3dReceipt, decideTable3d, formatReceiptMoney, roomReturnHref, tableNumberLabel,
+  buildTable3dReceipt, decideTable3d, formatReceiptMoney, roomReturnHref, tableNumberLabel, ticketZoneLabel,
   type Table3dPackPrice, type Table3dPricing,
 } from '../receipt';
 import { TABLE3D_WORDS, optInText, table3dWord } from '../words';
@@ -110,5 +110,31 @@ describe('optInText', () => {
     expect(optInText('fr', 'Amoris')).toBe("Recevoir les prochaines soirées d'Amoris par e-mail (facultatif)");
     expect(optInText('fr', 'Yuno')).toBe('Recevoir les prochaines soirées de Yuno par e-mail (facultatif)');
     expect(optInText('es', 'Amoris')).toBe('Recibir las próximas fiestas de Amoris por e-mail (opcional)');
+  });
+});
+
+describe('ticketZoneLabel', () => {
+  const sq = (x0: number, y0: number, x1: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as [number, number][];
+  const manifest = {
+    sectors: [
+      { id: 'backstage', name: 'Backstage', poly: { top: sq(0.5, 0, 1, 0.5) } },
+      { id: 'pista', name: 'Pasillo', poly: { top: sq(0, 0.5, 0.5, 1) } },
+      { id: 'sans-nom', poly: { top: sq(0, 0, 0.5, 0.5) } },
+    ],
+    tables: {
+      t3: { at: { top: { c: [0.7, 0.3] as [number, number], r: 10 } } },
+      t8: { at: { top: { c: [0.2, 0.8] as [number, number], r: 10 } } },
+      t1: { at: { top: { c: [0.2, 0.2] as [number, number], r: 10 } } },
+      t9: { at: { top: { c: [0.9, 0.9] as [number, number], r: 10 } } },
+    },
+  };
+  it('secteur · catégorie quand ils diffèrent', () => {
+    expect(ticketZoneLabel(manifest, 't3', 'Pasillo')).toBe('Backstage · Pasillo');
+  });
+  it('la catégorie seule : même nom, secteur sans nom, hors secteur, sans paquet', () => {
+    expect(ticketZoneLabel(manifest, 't8', 'pasillo')).toBe('pasillo');
+    expect(ticketZoneLabel(manifest, 't1', 'Cabina')).toBe('Cabina');
+    expect(ticketZoneLabel(manifest, 't9', 'Pista')).toBe('Pista');
+    expect(ticketZoneLabel(null, 't3', 'Pasillo')).toBe('Pasillo');
   });
 });

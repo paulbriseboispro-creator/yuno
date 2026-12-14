@@ -6,6 +6,8 @@
  * dérivé est le prix par personne, jamais envoyé au serveur (écart E4 du plan).
  */
 import { tableShareHref } from '../urls';
+import { inPoly } from '../model';
+import type { Manifest3d } from '../types';
 
 /** Ce que rend `calculatePricing` (TableCheckout), dans la forme utile au reçu. */
 export interface Table3dPricing {
@@ -124,4 +126,23 @@ export function decideTable3d(input: {
 export function tableNumberLabel(name: string): string {
   const n = name.trim();
   return n.replace(/^(table|mesa)\s+/i, '') || n;
+}
+
+/**
+ * Ce que le billet écrit sous « TABLE N » : « Backstage · Pasillo » (secteur du paquet 3D · catégorie) quand la table
+ * est dans un secteur nommé et que ce nom diffère de la catégorie, sinon la catégorie seule. Le secteur d'une table est
+ * celui dont le polygone de la vue de haut contient son centre (même règle que la salle, `buildModel`).
+ */
+export function ticketZoneLabel(
+  manifest: Pick<Manifest3d, 'sectors' | 'tables'> | null | undefined,
+  tableId: string,
+  categoryName: string | null,
+): string | null {
+  const c = manifest?.tables?.[tableId]?.at?.top?.c;
+  const sector = c ? manifest?.sectors?.find((s) => s.poly?.top && inPoly(c, s.poly.top)) : undefined;
+  const sectorName = sector?.name?.trim() || null;
+  const cat = categoryName?.trim() || null;
+  if (!sectorName) return cat;
+  if (!cat) return sectorName;
+  return sectorName.toLocaleLowerCase() === cat.toLocaleLowerCase() ? cat : `${sectorName} · ${cat}`;
 }
