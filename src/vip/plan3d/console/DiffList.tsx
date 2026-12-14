@@ -18,7 +18,11 @@ export function useDiffWords(categoryOf?: TableCategoryOf) {
     const v = t(k);
     return v === k ? type : v;
   };
-  const tag = (l: DiffLine) => (l.subject === 'table' ? t(`vip.plan3d.diff.table.${l.kind}`) : t(`vip.plan3d.diff.item.${l.kind === 'added' || l.kind === 'removed' ? l.kind : 'moved'}`));
+  const tag = (l: DiffLine) => {
+    if (l.subject === 'table') return t(`vip.plan3d.diff.table.${l.kind}`);
+    const k = l.kind === 'added' || l.kind === 'removed' ? l.kind : 'moved';
+    return t(l.subject === 'walls' && k !== 'moved' ? `vip.plan3d.diff.wall.${k}` : `vip.plan3d.diff.item.${k}`);
+  };
   const text = (l: DiffLine) => {
     if (l.subject === 'walls') return l.label === '1' ? t('vip.plan3d.diff.wallsOne') : t('vip.plan3d.diff.walls', { n: l.label });
     if (l.subject === 'element') return elementLabel(l.label);

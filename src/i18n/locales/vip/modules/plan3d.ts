@@ -185,7 +185,7 @@ const dict: Record<string, Triple> = {
     'Si vous remettez votre plan exactement comme avant, vous pourrez réactiver la 3D d\'un clic.',
     'Si vuelves a dejar tu plano exactamente como antes, podrás reactivar el 3D con un clic.',
   ],
-  'vip.plan3d.cut.restored': ['Your plan is back to the one of the 3D', 'Votre plan est revenu à celui de la 3D', 'Tu plano ha vuelto a ser el del 3D'],
+  'vip.plan3d.cut.restored': ['Your plan matches the 3D again', 'Votre plan est revenu à celui de la 3D', 'Tu plano vuelve a ser el del 3D'],
   'vip.plan3d.cut.reactivate': ['Turn the 3D back on', 'Réactiver la 3D', 'Reactivar el 3D'],
   'vip.plan3d.cut.reactivated': ['The 3D is back on.', 'La 3D est réactivée.', 'El 3D vuelve a estar activo.'],
   'vip.plan3d.cut.previewTag': ['3D plan of {date} · off', 'Plan 3D du {date} · désactivé', 'Plano 3D del {date} · desactivado'],
@@ -206,7 +206,10 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.diff.item.removed': ['Removed', 'Retiré', 'Quitado'],
   'vip.plan3d.diff.item.moved': ['Modified', 'Modifié', 'Modificado'],
   'vip.plan3d.diff.table': ['Table {n}', 'Table {n}', 'Mesa {n}'],
-  'vip.plan3d.diff.walls': ['{n} wall(s)', '{n} mur(s)', '{n} pared(es)'],
+  // Les murs : « pared » est féminin en espagnol (mots à valider).
+  'vip.plan3d.diff.wall.added': ['Added', 'Ajouté', 'Añadida'],
+  'vip.plan3d.diff.wall.removed': ['Removed', 'Retiré', 'Quitada'],
+  'vip.plan3d.diff.walls': ['{n} walls', '{n} murs', '{n} paredes'],
   'vip.plan3d.diff.wallsOne': ['1 wall', '1 mur', '1 pared'],
 
   // ── p5 : confirmation dans l'éditeur ───────────────────────────────────────────────────────────
@@ -240,7 +243,7 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.cut.saveGo': ['Save and turn off the 3D', 'Enregistrer et désactiver la 3D', 'Guardar y desactivar el 3D'],
   'vip.plan3d.cut.updateAsked': ['Update requested from Yuno.', 'Mise à jour demandée à Yuno.', 'Actualización solicitada a Yuno.'],
   'vip.plan3d.save.untouched': ['This change does not affect your 3D.', 'Ce changement ne touche pas votre 3D.', 'Este cambio no afecta a tu 3D.'],
-  'vip.plan3d.save.restored': ['Your plan is back to the one of the 3D', 'Votre plan est revenu à celui de la 3D', 'Tu plano ha vuelto a ser el del 3D'],
+  'vip.plan3d.save.restored': ['Your plan matches the 3D again', 'Votre plan est revenu à celui de la 3D', 'Tu plano vuelve a ser el del 3D'],
   'vip.plan3d.save.inspectorHint': [
     'Changing the category, seats or number does not affect your 3D.',
     'Changer la catégorie, les places ou le numéro ne touche pas votre 3D.',
