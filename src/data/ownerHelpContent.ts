@@ -896,7 +896,7 @@ export const ownerHelpCategories: OwnerHelpCategory[] = [
         titleKey: 'ohelp.v3d.title',
         descKey: 'ohelp.v3d.desc',
         icon: 'Crown',
-        actionLink: { labelKey: 'ohelp.action.goToVipService', path: '/vip/plan?tab=3d' },
+        actionLink: { labelKey: 'ohelp.org.openPage', path: '/vip/plan?tab=3d' },
         relatedArticleIds: ['vip-console'],
         keywords: ['3d', 'plan 3d', 'salle en 3d', 'visite 3d', 'visite de la salle', '3d plan', 'venue in 3d', 'tour', 'plano 3d', 'sala en 3d', 'plan de salle', 'floor plan', 'plano', 'table', 'mesa', 'vip', 'réactiver la 3d', 'turn the 3d back on', 'reactivar el 3d', 'montrer la 3d', 'demander mon plan 3d', 'request my 3d plan', 'solicitar mi plano 3d'],
         sections: [
