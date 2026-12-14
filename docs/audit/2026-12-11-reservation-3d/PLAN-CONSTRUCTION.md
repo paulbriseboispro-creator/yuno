@@ -134,13 +134,27 @@ entrée de menu admin et route `/admin/pros/plans-3d` (page vide), contrat d'adr
 | A | `claude/resa-3d-client` | Lecteur (`TopView`, `SeatView`, vols, replis, liste accessible) ; aperçu sur la page Billets, pivot, « Vous serez combien ? », vue de haut, vue rapprochée, vue assise, flèches, « Sur le plan », comparaison +/− prix, table prise éteinte (D12), club qui place (D10), lien `?table=`, « Réduire les animations » (D13) ; banc local avec le paquet Casanova | `src/vip/plan3d/*.tsx`, `TicketSelection.tsx`, `EventDetails` (lien `?table=` seulement), `vip/modules/res3d.ts` | S |
 | B | `claude/resa-3d-infos` | « Vos infos » de la maquette quand `from=3d` : billet en tête, reçu, champs en cases, « Changer » ; montants = ceux du calcul existant | `TableCheckout.tsx`, `src/components/checkout/*` nouveaux fichiers | S (contrat d'adresse) |
 | C | `claude/resa-3d-console` | Onglets 2D / 3D, quatre états, demande (club ET organisateur), interrupteur, « Réactiver la 3D », confirmation dans l'éditeur et « Appliquer un plan enregistré », avertissement soirée à plan propre | `src/vip/plan/PlanPage.tsx`, `PlanEditor.tsx`, `SavedPlansDialog.tsx`, `src/vip/plan3d/console/*`, `vip/modules/plan3d.ts` | S |
-| D | `claude/resa-3d-admin` | Pros › Plans 3D : liste, demande, accepter / refuser, export du plan (.zip), dépôt et contrôle du paquet, aperçu, activer, couper ; état 3D dans la fiche d'un pro | `src/admin/pros/plans3d/*`, une ligne dans `AccountPage.tsx`, `admin/modules/plans3d.ts` | S |
+| D | `claude/resa-3d-admin` | Pros › Plans 3D : liste, demande, accepter / refuser, export du plan (.zip), dépôt et contrôle du paquet, aperçu, activer, couper ; état 3D dans la fiche d'un pro ; fonction et bouton qui allument `app_settings.vip_3d_enabled` (super admin, motif, journal d'audit) | `src/admin/pros/plans3d/*`, une ligne dans `AccountPage.tsx`, `admin/modules/plans3d.ts` | S |
 | E | `claude/resa-3d-demo` | Club démo `womber` = salle Casanova : plan 2D (9 tables, 4 catégories, grille de Paul, acompte 50 %), paquet Casanova converti au format v1 (script, sans rendu), déposé par l'écran admin, états de la maquette (2, 8, 9 prises ; 6 bloquée) ; scripts rejouables dans `scripts/demo/` | `scripts/demo/*3d*`, `scripts/vip-3d/*` | S, D |
 | F | `claude/resa-3d-mesure` | Ref `plan3d` du tunnel (migration : liste blanche de `track_event_funnel`, agrégat Trafic), ligne « Vu par … » de l'onglet 3D, `from=3d` dans le contexte d'achat | migration 2, `eventFunnel.ts` si besoin | A, C |
 | G | `claude/resa-3d-aide` | Mode d'emploi ×3 (`ohelp.*`, club et organisateur), articles assistant (`console-help-articles.ts`, `yuno-assistant`), section `CLAUDE.md` | locales `help`, `ownerHelpContent.ts`, `_shared/console-help-articles.ts` | A, C, D |
 | Z | `claude/resa-3d-assemblage` | Fusion de tout, parcours complet joué sur la démo, types / tests / lint / compilation, liste du non prouvé | — | tout |
+| E2 | `claude/resa-3d-casanova-orgas` | Salle Casanova chez les organisateurs réels OUI.JADORE et Amoris (Paul y organise au Casanova, le club ouvrira son compte plus tard) : paquet au format v1 par organisateur, recette écrite (plan enregistré de même géométrie que `womber`, `admin_vip_3d_register_package`, activation). Prix de Paul du 14/12, PAS ceux de la démo : fond du Backstage (4 tables) 50 € par personne, tables « un peu à droite » 40 €, piste 35 €, 8 personnes au plus par table ; à préciser par Paul avant d'écrire : prix par personne annoncée ou prix de table, quelles tables sont « à droite », acompte. **Le lot PRÉPARE ; aucune écriture sur ces deux comptes sans un oui de Paul donné à ce moment-là** | `scripts/vip-3d/*` | D, E |
 
-Ordre : S seul. Puis A, B, C, D en parallèle (aucun fichier commun). E dès que D est fini. F et G en dernier. Z.
+Ordre : S seul (fait). Puis A, B, C, D en parallèle (aucun fichier commun). E dès que D est fini, puis E2. F et G en
+dernier. Z. Cible du lot Z (demande de Paul du 13/12) : en ligne partout, app comprise ; fusion, déploiement, OTA et
+interrupteurs sur son feu vert à la fin.
+
+### État au 14/12
+
+- **Lot S terminé**, fusionné dans la branche de zone (`claude/stoic-lehmann-1f5c89`, journal `journal/socle.md`, qui
+  donne les contrats de chaque lot). Migration `20270110100000_vip_3d_socle.sql` **appliquée en prod le 14/12** par le
+  CTO sur le oui de Paul (relue et répétée par lui) ; interrupteurs éteints. Une migration de suite (notifications en
+  trois langues, demande de Paul) est préparée par la session Socle et relue par le CTO.
+- **Manque connu : transfert de portée.** Un plan 3D livré à un organisateur ne peut pas passer à un club. Quand le
+  Casanova ouvrira son compte, il faudra soit une fonction admin de transfert, soit une nouvelle livraison du même
+  paquet au club. À décider avant ce jour-là, hors lots actuels.
+- Mots à valider (refus d'une demande, notifications) : posés à Paul par le CTO ; clés provisoires en attendant.
 
 ## 4. Écarts entre la maquette et ce que le serveur fait vraiment
 
