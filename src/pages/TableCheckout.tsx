@@ -65,7 +65,7 @@ import { bestDiscount, forgetPromoForEvent, normalizePromoCode, promoDiscountAmo
 import { VIP_BOTTLES_LIVE } from '@/lib/drinksPillar';
 import { readTableCheckoutParams } from '@/vip/plan3d/urls';
 import { clientTableAction, toPlanV2 } from '@/vip/lib/plan';
-import { Table3dInfos, Table3dTerms } from '@/vip/plan3d/checkout/Table3dInfos';
+import { Table3dInfos, Table3dInfosSkeleton, Table3dTerms } from '@/vip/plan3d/checkout/Table3dInfos';
 import { Table3dFields, Table3dOptIn } from '@/vip/plan3d/checkout/Table3dFields';
 import { buildTable3dReceipt, decideTable3d, roomReturnHref, tableNumberLabel, type Table3dDecision } from '@/vip/plan3d/checkout/receipt';
 import { optInText, table3dWord } from '@/vip/plan3d/checkout/words';
@@ -1076,6 +1076,12 @@ export default function TableCheckout() {
     }
   };
 
+  // Arrivée de la 3D : la forme de « Vos infos » s'affiche tout de suite (elle porte le fondu depuis la salle), puis la
+  // page remplie la remplace. Le squelette d'aujourd'hui ne sert qu'à l'écran d'aujourd'hui.
+  const pending3d = params3d.from3d && !!params3d.tableId && decision3d !== 'off';
+  if (pending3d && (authLoading || loading || resolving || (!!user && !profileLoaded) || decision3d !== 'on')) {
+    return <Table3dInfosSkeleton onBack={() => navigate(roomReturnHref(basePath, params3d.tableId!), { state: { eventId } })} />;
+  }
   if (authLoading || loading || resolving || (!!user && !profileLoaded) || decision3d === 'pending' || decision3d === 'taken') {
     return <TableCheckoutSkeleton />;
   }

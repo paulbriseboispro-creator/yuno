@@ -81,8 +81,9 @@ export function Table3dInfos(p: Table3dInfosProps) {
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (
-    // Fondu d'entrée de la maquette (0,32 s) : la page arrive par-dessus la salle sans saut.
-    <motion.div className="min-h-screen bg-[#0A0A0A] text-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.32, ease: 'easeOut' }}>
+    // Pas de fondu ici : c'est la forme de la page (`Table3dInfosSkeleton`, montée dès l'adresse) qui arrive en fondu
+    // par-dessus la salle ; la page remplie la remplace sans second fondu.
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
       <header
         className="sticky top-0 z-20 flex items-center gap-3 bg-[#0A0A0A]/95 px-4 pb-2.5 backdrop-blur"
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
@@ -235,7 +236,7 @@ export function Table3dInfos(p: Table3dInfosProps) {
           <p className="mt-1.5 text-center text-[10.5px] leading-[1.4] text-[#7A7A7A]">{p.terms}</p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -272,5 +273,64 @@ export function Table3dTerms() {
       <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className={link}>{w('privacyLink')}</a>
       {w('termsEnd')}
     </>
+  );
+}
+
+const bar = (w: string, h = 12) => <span className="block animate-pulse rounded bg-white/[0.08]" style={{ width: w, height: h }} aria-hidden />;
+
+/**
+ * La forme de « Vos infos », montée dès l'adresse `table=…&from=3d`, avant toute lecture : en-tête, billet, reçu,
+ * champs (avec leurs vrais libellés) et bouton. C'est elle qui arrive en fondu (0,32 s) par-dessus la salle ; la page
+ * remplie prend sa place sans saut. Aucun montant n'y figure (ils attendent le calcul).
+ */
+export function Table3dInfosSkeleton({ onBack }: { onBack: () => void }) {
+  const w = useTable3dWords();
+  const label = 'mb-1.5 block font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-[#7A7A7A]';
+  const box = 'h-12 rounded-xl border border-white/[0.12] bg-[#161618]';
+  return (
+    <motion.div className="min-h-screen bg-[#0A0A0A] text-white" aria-busy initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.32, ease: 'easeOut' }}>
+      <header className="flex items-center gap-3 px-4 pb-2.5" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}>
+        <button type="button" onClick={onBack} aria-label={w('back')} className="grid h-10 w-10 shrink-0 place-items-center rounded border border-white/[0.14]">
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+        </button>
+        <div className="flex flex-col gap-1.5">{bar('150px', 14)}{bar('110px', 8)}</div>
+      </header>
+      <main className="mx-auto max-w-lg px-4 pb-[190px] pt-1">
+        <div style={{ filter: 'drop-shadow(0 0 0.5px rgba(255,255,255,.35))' }}>
+          <div className="rounded-t-lg" style={{ background: CARD, ...topMask }}>
+            <div className="flex items-center gap-3.5 p-3">
+              <span className="h-[104px] w-[104px] shrink-0 animate-pulse rounded bg-white/[0.06]" aria-hidden />
+              <div className="flex flex-1 flex-col gap-2">{bar('70%', 8)}{bar('55%', 24)}{bar('40%', 12)}</div>
+            </div>
+            <div className="flex items-center justify-between px-3 pb-3.5">{bar('150px', 32)}{bar('96px', 12)}</div>
+          </div>
+          <div className="relative flex flex-col gap-3 rounded-b-lg px-3.5 pb-4 pt-5" style={{ background: CARD, ...bottomMask }}>
+            <span className="absolute left-[18px] right-[18px] top-0 border-t-2 border-dashed border-white/[0.13]" aria-hidden />
+            <div className="flex justify-between">{bar('55%')}{bar('48px')}</div>
+            <div className="flex justify-between">{bar('35%')}{bar('36px')}</div>
+            <div className="flex justify-between border-t border-white/[0.08] pt-3">{bar('22%', 16)}{bar('64px', 16)}</div>
+            <div className="flex justify-between border-t border-dashed border-white/[0.12] pt-3">{bar('40%')}{bar('56px')}</div>
+            <div className="flex justify-between">{bar('50%')}{bar('48px')}</div>
+          </div>
+        </div>
+        <section className="mt-5">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9A9A9A]">{w('infos')}</p>
+          <div className="mt-3.5 flex flex-col gap-3.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div><span className={label}>{w('firstName')}</span><div className={box} /></div>
+              <div><span className={label}>{w('lastName')}</span><div className={box} /></div>
+            </div>
+            <div><span className={label}>{w('email')}</span><div className={box} /></div>
+            <div><span className={label}>{w('phone')}</span><div className={box} /></div>
+          </div>
+        </section>
+      </main>
+      <div className="fixed inset-x-0 bottom-0 z-30 px-4 pt-3.5" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)', background: 'linear-gradient(rgba(10,10,10,0), #0A0A0A 22%)' }}>
+        <div className="mx-auto max-w-lg">
+          <div className="flex h-[52px] w-full items-center justify-center rounded-full bg-[#E8192C] font-display text-[15px] font-bold uppercase tracking-[0.06em] opacity-70">{w('cta')}</div>
+          <p className="mt-1.5 text-center text-[10.5px] leading-[1.4] text-[#7A7A7A]"><Table3dTerms /></p>
+        </div>
+      </div>
+    </motion.div>
   );
 }
