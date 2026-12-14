@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 const BASE = '/demo3d/oui-jadore/';
+// Taille de casanova/top.webp (plan vu de haut, vertical).
+const TOP_W = 1755;
+const TOP_H = 2700;
 
 const ZONES: { name: string; color: string; price: string; state: string; full?: boolean }[] = [
   { name: 'Backstage', color: '#F2B23C', price: 'min. 400 €', state: '4 libres' },
@@ -17,12 +20,15 @@ export function Demo3dCard({ onOpen }: { onOpen: () => void }) {
         type="button"
         onClick={onOpen}
         aria-label="Réserver une table : ouvrir la salle"
-        className="relative block h-[190px] w-full overflow-hidden bg-black"
+        className="relative block w-full overflow-hidden bg-black"
+        style={{ aspectRatio: `${TOP_H} / ${TOP_W}` }}
       >
+        {/* Plan vertical montré couché : l'image tournée d'un quart de tour remplit exactement le cadre. */}
         <img
           src={`${BASE}casanova/top.webp`}
           alt=""
-          className="absolute left-1/2 top-1/2 h-[390px] w-[390px] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90 object-contain"
+          className="absolute left-1/2 top-1/2 h-auto max-w-none"
+          style={{ width: `${(TOP_W / TOP_H) * 100}%`, transform: 'translate(-50%, -50%) rotate(90deg) scale(1.12)' }}
         />
         <span className="absolute left-3 top-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
           Vue 3D

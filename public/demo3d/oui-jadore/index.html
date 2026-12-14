@@ -703,7 +703,7 @@ function toScreen(v, key, n) {
 // Rectangles [x0, y0, x1, y1] en fraction de l'image : chaque cadre serre l'espace VIP (tables + banquettes), sans déborder.
 const FRAMES = {
   top: [{ area: "backstage", cats: ["cabina", "pasillo"], rect: [0.695, 0.274, 0.795, 0.561] }, { area: "alcova", cats: ["palco"], rect: [0.802, 0.568, 0.895, 0.77] }, { area: "pista", cats: ["pista"], rect: [0.355, 0.495, 0.605, 0.556] }],
-  zoom_bs: [{ area: "cabina", cats: ["cabina"], rect: [0.48, 0.15, 0.68, 0.495] }, { area: "pasillo", cats: ["pasillo"], rect: [0.48, 0.535, 0.68, 0.875] }],
+  zoom_bs: [{ area: "backstage", cats: ["cabina", "pasillo"], rect: [0.48, 0.15, 0.68, 0.875] }],
 };
 function drawZoneFrames(ctx, v, key, opt) {
   const r = SCENE[key].res;
@@ -768,7 +768,7 @@ function labelsHTML(key) {
     h += `<div class="lbl full" data-pt="pista" style="--c:${CATS.pista.rgb}"><b>Pista</b><small>Complet</small></div>`;
     h += `<div class="mk" data-pt="mk_dj">DJ</div><div class="mk" data-pt="mk_bar">Bar</div><div class="mk" data-pt="mk_in">← Entrée</div>`;
   } else {
-    for (const c of ["cabina", "pasillo"]) h += `<div class="lbl" data-pt="${c}" style="--c:${CATS[c].txt}"><b>${CATS[c].name}</b><small>minimum ${eur(CATS[c].min)}</small></div>`;
+    for (const c of ["cabina"]) h += `<div class="lbl" data-pt="${c}" style="--c:${CATS[c].txt}"><b>${CATS[c].name}</b><small>minimum ${eur(CATS[c].min)}</small></div>`;
     h += `<div class="mk" data-pt="mk_dj">DJ</div>`;
   }
   for (const tid of Object.keys(SCENE[key].tables)) if (key === "top" || CATS[catOf(tid)].sector === "backstage") h += `<div class="tn" data-tn="${tid}">${tid}</div>`;
@@ -1123,8 +1123,8 @@ function makeExperience() {
     const fitN = (cats) => cats.reduce((n, c) => n + freeOf(c).length, 0);
     const head = `<div class="sk"><span>${mode === "zoom" ? "Backstage" : "Zones pour vous"}</span><span>${GROUP ? GROUP + " pers." : ""}</span></div>`;
     let cards;
-    if (mode === "zoom") cards = ["cabina", "pasillo"].map((c) => { const C = CATS[c], f = freeOf(c).length;
-      return `<button class="zc ${focus === c ? "on" : ""}" data-c="${c}" style="--c:${C.rgb};${f ? "" : "opacity:.45"}"><span class="zk"><i></i>Tables ${C.tables.join(" et ")}</span><b>${eur(C.min)}</b><small>${f ? `${f} table${f > 1 ? "s" : ""} pour ${GROUP || C.cap}` : `Jusqu'à ${C.cap} pers.`}</small></button>`; }).join("");
+    if (mode === "zoom") cards = ["cabina"].map((c) => { const C = CATS[c], f = freeOf("cabina").length + freeOf("pasillo").length;
+      return `<button class="zc ${focus === c ? "on" : ""}" data-c="${c}" style="--c:${C.rgb};${f ? "" : "opacity:.45"}"><span class="zk"><i></i>${C.name}</span><b>${eur(C.min)}</b><small>${f ? `${f} table${f > 1 ? "s" : ""} pour ${GROUP || C.cap}` : `Jusqu'à ${C.cap} pers.`}</small></button>`; }).join("");
     else cards = ZONES.map((z) => {
       const multi = z.cats.length > 1, C0 = CATS[z.cats[0]], f = fitN(z.cats), isFull = z.cats.every((c) => full(c));
       const dot = multi ? `<i style="background:linear-gradient(${z.cats.map((c) => CATS[c].hex).join(",")})"></i>` : "<i></i>";
@@ -1147,11 +1147,11 @@ function makeExperience() {
     focus = c; cardsTop();
     if (full(c)) { toast(`${CATS[c].name} · complet`); return; }
     if (CATS[c].sector === "backstage" && mode === "top") { setTimeout(() => zoom(), 280); return; }
-    const f = freeOf(c); if (f.length) setTimeout(() => seat(f[0]), 280); else toast("Aucune table assez grande pour votre groupe");
+    const f = CATS[c].sector === "backstage" ? [...freeOf("cabina"), ...freeOf("pasillo")] : freeOf(c); if (f.length) setTimeout(() => seat(f[0]), 280); else toast("Aucune table assez grande pour votre groupe");
   }
   // Tables qu'on fait défiler en vue assise : celles du PRIX choisi (Pasillo = 3 et 4), libres et assez grandes.
   // Même prix seulement : jamais une table plus chère (ou moins chère) par les flèches.
-  const zoneTables = (tid) => [...CATS[catOf(tid)].tables].sort((a, b) => a - b);
+  const zoneTables = (tid) => (CATS[catOf(tid)].sector === "backstage" ? [...CATS.cabina.tables, ...CATS.pasillo.tables] : [...CATS[catOf(tid)].tables]).sort((a, b) => a - b);
   function ring(tid) { const r = zoneTables(tid).filter((t) => tstate(t) === "free"); if (!r.includes(String(tid)) && !r.includes(+tid)) r.push(tid); return r.map(String).sort((a, b) => a - b); }
   function stepSeat(d) { if (mode !== "seat" || ov.classList.contains("flying")) return; const r = ring(curT), i = r.indexOf(String(curT)); if (r.length < 2) return; switchSeat(r[(i + d + r.length) % r.length], d); }
   function tableCard(tid, opts = {}) {
@@ -1414,7 +1414,7 @@ function makeExperience() {
       set(img, s) {
         LAT0 = s.lat[0]; LAT1 = s.lat[1]; marks = s.marks.concat((s.tags || []).map((x) => ({ ...x, tbl: 1 })));
         $("#pmarks").innerHTML = marks.map((m) => m.tbl ? `<div class="pm tg" data-t="${m.t}"></div>` : `<div class="pm"><b>${m.t}</b><i></i><em></em></div>`).join("");
-        $("#looks").innerHTML = marks.map((m) => `<button data-u="${m.u}">${m.t === "DJ" ? "Voir le DJ" : "Le bar"}</button>`).join("") + `<button data-u="${s.look}">Recentrer</button>`;
+        $("#looks").innerHTML = marks.filter((m) => m.t === "DJ").map((m) => `<button data-u="${m.u}">Voir le DJ</button>`).join("");
         $("#looks").querySelectorAll("button").forEach((b) => (b.onclick = () => { turn = { a: yaw, b: yawOf(+b.dataset.u), t0: performance.now() }; tYaw = turn.b; tPitch = -4; dirty = true; }));
         $("#flat").style.backgroundImage = `url(${img.src})`; $("#flat").style.backgroundPosition = `${s.look * 100}% 55%`;
         let flat = !ok;
