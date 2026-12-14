@@ -175,3 +175,12 @@ table N est déjà prise ») et `…/billets?table=<id>&guests=ask` (rouvre sur 
 depuis « Vos infos » reprend le calque par l'historique (sessionStorage `yuno.vip3d.resume.<eventId>`, côté lot A).
 À joindre au lot Z : la flèche Retour de la page pousse `?table=<id>` ; elle pourrait faire un retour d'historique
 quand l'entrée du calque existe.
+
+## Demande du lot A : « Vos infos » sans attendre le chargement (14/12)
+
+La forme de la page (`Table3dInfosSkeleton` : en-tête, billet, reçu, champs avec leurs vrais libellés, bouton,
+phrase des conditions) s'affiche dès l'adresse `table=…&from=3d`, avant toute lecture, et porte le fondu de 0,32 s.
+La page remplie la remplace sans second fondu ; la flèche Retour marche déjà (salle à la table). Mesuré en
+navigateur (navigation interne, comme depuis la salle) : forme à l'écran en **88 ms**, page remplie à **1,4 s**
+(`captures/lot-b/forme-a-250ms.webp`, prise en plein fondu). Le squelette d'aujourd'hui ne sert plus qu'à l'écran
+d'aujourd'hui. Aucun montant n'est affiché avant le calcul. Tests, lint et compilation au vert.
