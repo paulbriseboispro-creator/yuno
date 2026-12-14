@@ -269,6 +269,13 @@ const dict: Record<string, Triple> = {
     'Elige una noche arriba para ver su 3D, o solicita un 3D para uno de tus planos guardados.',
   ],
 
+  // Mot à valider : la soirée de l'en-tête est celle du club qui l'accueille.
+  'vip.plan3d.org.foreignEvent': [
+    'This event belongs to the club that hosts it: its 3D is requested by the club. You can request a 3D for one of your saved plans.',
+    'Cette soirée est celle du club qui l\'accueille : sa 3D se demande depuis le compte du club. Vous pouvez demander une 3D pour un de vos plans enregistrés.',
+    'Esta noche es la del club que la acoge: su 3D se solicita desde la cuenta del club. Puedes solicitar un 3D para uno de tus planos guardados.',
+  ],
+
   // ── Erreurs (mots à valider sauf mention) ──────────────────────────────────────────────────────
   'vip.plan3d.err.support': [
     'Not possible during assisted access: only the account holder can do this.',

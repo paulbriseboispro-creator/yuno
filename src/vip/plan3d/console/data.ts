@@ -8,7 +8,7 @@ import { useCallback } from 'react';
 import { VipRpcError } from '../../lib/rpc';
 import { fetchVip3dState, vip3dErrorCode, vip3dStateKey, type Vip3dScope } from '../api';
 import { readManifest } from '../manifest';
-import type { EventVip3d, Manifest3d, Vip3dPackage, Vip3dPlanTable } from '../types';
+import type { EventVip3d, Manifest3d, Vip3dPackage, Vip3dPlanTable, Vip3dState } from '../types';
 import { packageFileUrl, VIP_3D_BUCKET } from '../urls';
 import { vip3dErrorKey } from './model';
 
@@ -25,9 +25,23 @@ export function useVip3dState(scope: Vip3dScope, eventId: string | null, enabled
     enabled: on,
     staleTime: 30_000,
     retry: false,
-    queryFn: () => fetchVip3dState(scope, eventId),
+    queryFn: async (): Promise<Vip3dConsoleState> => {
+      try {
+        return await fetchVip3dState(scope, eventId);
+      } catch (e) {
+        // Organisateur : la soirée de l'en-tête peut être celle d'un club qui l'accueille (partenaire, co-hôte) : la
+        // base refuse d'en lire le plan pour la 3D. On montre alors l'état de ses salles, sans cette soirée.
+        if (!scope.venueId && eventId && vip3dErrorCode(e) === 'not_allowed') {
+          return { ...(await fetchVip3dState(scope, null)), foreign_event: true };
+        }
+        throw e;
+      }
+    },
   });
 }
+
+/** L'état rendu par la base, plus `foreign_event` : la soirée choisie n'est pas celle de cet organisateur. */
+export type Vip3dConsoleState = Vip3dState & { foreign_event?: boolean };
 
 export function useInvalidateVip3d() {
   const qc = useQueryClient();

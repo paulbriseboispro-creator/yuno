@@ -15,8 +15,8 @@ import { useVipCategories, type VipEventOption } from '../../lib/hooks';
 import type { VipScope } from '../../lib/types';
 import { useSavedPlans, useTargetPlan, type PlanTarget } from '../../plan/usePlanData';
 import { cancelVip3dRequest, reactivateVip3d, setVip3dVisible, vip3dErrorCode } from '../api';
-import type { Vip3dPackage, Vip3dPlanTable, Vip3dState } from '../types';
-import { packageAsEventVip3d, useInvalidateVip3d, useVip3dExample, useVip3dState } from './data';
+import type { Vip3dPackage, Vip3dPlanTable } from '../types';
+import { packageAsEventVip3d, useInvalidateVip3d, useVip3dExample, useVip3dState, type Vip3dConsoleState } from './data';
 import { DiffList } from './DiffList';
 import { usePlan3dT } from './i18n';
 import { canRequestWith, firstName, isRequestOpen, vip3dErrorKey, vip3dView } from './model';
@@ -52,7 +52,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
   const state = useVip3dState(scope3d, eventId, true);
   const invalidate = useInvalidateVip3d();
   const view = vip3dView(state.data);
-  const event = isOrg && eventId ? p.events.find((e) => e.id === eventId) ?? null : null;
+  const eventOption = isOrg && eventId ? p.events.find((e) => e.id === eventId) ?? null : null;
 
   // Le plan vivant (pour « Voir comme un client » et les catégories de l'écart).
   const target: PlanTarget | null = p.scope.venueId ? { kind: 'venue', venueId: p.scope.venueId } : eventId ? { kind: 'event', eventId } : null;
@@ -98,7 +98,8 @@ export function Vip3dTab(p: Vip3dTabProps) {
     );
   }
 
-  const s: Vip3dState = state.data;
+  const s: Vip3dConsoleState = state.data;
+  const foreign = !!s.foreign_event;
   const pkg = s.package;
   const req = s.request;
   const reload = () => { invalidate(); state.refetch(); };
@@ -215,7 +216,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
     );
   } else {
     // p1 (et demande refusée, D7)
-    body = <Intro isOrg={isOrg} refused={view === 'refused' ? req?.refused_reason ?? '' : null} canAsk={canAsk} onAsk={() => setAskOpen(true)} noEvent={isOrg && !eventId} />;
+    body = <Intro isOrg={isOrg} refused={view === 'refused' ? req?.refused_reason ?? '' : null} canAsk={canAsk} onAsk={() => setAskOpen(true)} noEvent={isOrg && !eventId} foreign={foreign} />;
   }
 
   return (
@@ -226,13 +227,13 @@ export function Vip3dTab(p: Vip3dTabProps) {
           busy={busy} onVisible={(pk, v) => void run(`visible:${pk.id}`, () => setVip3dVisible(scope3d, v, pk.id), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
       )}
       <Vip3dRequestDialog open={askOpen} onOpenChange={closeAsk} scope={p.scope} state={s} update={view === 'cut' || view === 'cut_yuno'}
-        event={event ? { id: event.id, title: event.title } : null} onSent={reload} />
+        event={eventOption && !foreign ? { id: eventOption.id, title: eventOption.title } : null} onSent={reload} />
       {req && (
         <Modal open={cancelOpen} onOpenChange={(o) => { if (!cancelBusy) setCancelOpen(o); }} title={t('vip.plan3d.req.cancelTitle')} lead={t('vip.plan3d.req.cancelChange')}>
           <ModalSum rows={[{ label: t('vip.plan3d.req.contact'), value: contactLine }, { label: t('vip.plan3d.req.planSent'), value: planLine }]} />
           <ErrorLine text={cancelError} />
           <ModalActions>
-            <PBtn tone="ghost" disabled={cancelBusy} onClick={() => setCancelOpen(false)}>{t('vip.plan3d.ask.cancel')}</PBtn>
+            <PBtn tone="ghost" disabled={cancelBusy} onClick={() => setCancelOpen(false)}>{t('vip.confirm.back')}</PBtn>
             <PBtn tone="pri" disabled={cancelBusy} onClick={async () => {
               setCancelBusy(true);
               setCancelError(null);
@@ -255,7 +256,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
 }
 
 // ── p1 : jamais demandé (et demande refusée, D7) ─────────────────────────────────────────────────
-function Intro({ isOrg, refused, canAsk, onAsk, noEvent }: { isOrg: boolean; refused: string | null; canAsk: boolean; onAsk: () => void; noEvent: boolean }) {
+function Intro({ isOrg, refused, canAsk, onAsk, noEvent, foreign = false }: { isOrg: boolean; refused: string | null; canAsk: boolean; onAsk: () => void; noEvent: boolean; foreign?: boolean }) {
   const { t } = usePlan3dT();
   const example = useVip3dExample(true);
   const ex = example.data ?? null;
@@ -283,6 +284,7 @@ function Intro({ isOrg, refused, canAsk, onAsk, noEvent }: { isOrg: boolean; ref
           <Sub className="mt-4">{t('vip.plan3d.intro.note')}</Sub>
           {!canAsk && <p className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-fbbf24)' }}>{t('vip.plan3d.intro.noPlan')}</p>}
           {noEvent && <Sub className="mt-3">{t('vip.plan3d.org.pickEvent')}</Sub>}
+          {foreign && <Sub className="mt-3">{t('vip.plan3d.org.foreignEvent')}</Sub>}
           <div className="mt-5 flex flex-wrap gap-2">
             <PBtn tone="pri" disabled={!canAsk} onClick={onAsk}>{t('vip.plan3d.intro.ask')}</PBtn>
             <Vip3dPreviewLauncher vip3d={ex}>

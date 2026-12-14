@@ -27,7 +27,8 @@ export function Card({ children, className = '', black = false }: { children: Re
 
 /** `.pc h3` */
 export function H3({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
-  return <h3 className={`text-[16px] font-[650] ${className}`} style={{ color: INK(1), ...style }}>{children}</h3>;
+  // La feuille globale donne aux titres la police d'affichage : la maquette les veut en Inter, comme le texte.
+  return <h3 className={`text-[16px] font-[650] ${className}`} style={{ color: INK(1), fontFamily: 'inherit', letterSpacing: 'normal', ...style }}>{children}</h3>;
 }
 
 /** `.pc .sub` */
@@ -146,7 +147,7 @@ export function Modal({ open, onOpenChange, title, lead, children }: { open: boo
         <DialogPrimitive.Content
           className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[18px] p-[22px] outline-none"
           style={{ background: SF.modal, border: `1px solid ${INK(0.12)}`, color: INK(1) }}>
-          <DialogPrimitive.Title className="text-[17px] font-[650]" style={{ color: INK(1) }}>{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="text-[17px] font-[650]" style={{ color: INK(1), fontFamily: 'inherit', letterSpacing: 'normal' }}>{title}</DialogPrimitive.Title>
           {lead ? <DialogPrimitive.Description className="mt-2 text-[13.5px] leading-[1.55]" style={{ color: INK(0.66) }}>{lead}</DialogPrimitive.Description>
             : <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>}
           {children}
