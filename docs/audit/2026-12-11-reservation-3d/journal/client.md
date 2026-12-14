@@ -94,9 +94,10 @@ de `TicketSelection.tsx` est octet pour octet celui du commit `8d6791c1` (emprei
   et dans Instagram, mémoire du WebGL sur un vieil iPhone, barre d'adresse qui bouge pendant la vue assise.
 - Vraies données de prod : `get_event_vip_3d` n'existe pas en base (migration du socle jamais appliquée) ; le banc
   simule sa réponse.
-- La page « Vos infos » du lot B : le banc passe par le `TableCheckout` d'aujourd'hui, qui affiche son squelette de
-  chargement pendant ~1,4 s après le fondu. Quand le lot B affichera la page depuis l'adresse, le fondu tombera sur
-  « Vos infos » directement.
+- La page « Vos infos » du lot B : le banc passe par le `TableCheckout` de cette branche, qui affiche son ancien
+  squelette pendant ~1,4 s après le fondu. Le lot B rend désormais la forme de « Vos infos » en 88 ms avec
+  `from=3d` (`Table3dInfosSkeleton`, commit 357994ce sur `claude/fervent-booth-b6f56b`) : le fondu de la salle
+  (0,32 s) tombera dessus. Non rejoué ici tant que les deux branches ne sont pas réunies.
 - Mode « le club place lui-même » (D10) et « Réduire les animations » : écrits, pas rejoués en capture.
 
 ## Mots à valider (clés provisoires, marquées « PROVISOIRE » dans `res3d.ts`)
