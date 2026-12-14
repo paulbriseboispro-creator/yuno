@@ -38,6 +38,10 @@ html.embed,html.embed body,html.embed .phone{background:transparent!important}
 html.embed #page{visibility:hidden}
 html.embed #page:has(.rq){visibility:visible}
 html.embed{color-scheme:dark}
+html.card,html.card body{background:transparent!important;color-scheme:dark;height:auto}
+html.card #phone,html.card .shell{display:none}
+#cardbox{display:flex;flex-direction:column;gap:12px}
+html.card body{margin:0;padding:0}
 .pscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .pscroll::-webkit-scrollbar{display:none}
 .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;text-transform:uppercase}
@@ -609,10 +613,16 @@ table.at{width:100%;border-collapse:collapse;font-size:13px}
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
-const Q = new URLSearchParams(location.search || "?s=c1g&bare=1&embed=1");
+const Q = new URLSearchParams(location.search || window.__Q || "?s=c1g&bare=1&embed=1");
+// Carte « Tables VIP » posée sur la vraie page Billets : seulement le plan, la liste des zones et le bouton.
+const CARD = !!Q.get("card") && window.parent !== window;
+if (CARD) document.documentElement.classList.add("card");
 // Démo sur la vraie page Billets : le calque est transparent, il part de la vraie carte du plan et y revient.
 const EMBED = !!Q.get("embed") && window.parent !== window;
-const realCard = () => { try { return EMBED ? parent.document.getElementById("demo3d-plan") : null; } catch (e) { return null; } };
+const realCard = () => { try {
+  if (!EMBED) return null; const fr = parent.document.getElementById("demo3d-cardframe"), pv = fr && fr.contentDocument && fr.contentDocument.getElementById("pv"); if (!pv) return null;
+  return { style: pv.style, getBoundingClientRect() { const a = fr.getBoundingClientRect(), b = pv.getBoundingClientRect(); return { left: a.left + b.left, top: a.top + b.top, right: a.left + b.right, bottom: a.top + b.bottom, width: b.width, height: b.height }; } };
+} catch (e) { return null; } };
 if (EMBED) document.documentElement.classList.add("embed");
 const BARE = Q.get("bare") === "1", NOFLY = Q.get("nofly") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (BARE) document.body.classList.add("bare");
@@ -954,6 +964,11 @@ function renderClient(view) {
   window.__toCheckout = showCheckout;  // avant tout « return » : depuis la page Billets aussi, « Réserver la table » doit marcher
   if (CUR === "c6") { showCheckout(Q.get("t") || "3"); return; }
   showBillets();
+  if (CARD) {
+    const box = document.createElement("div"); box.id = "cardbox"; box.append($("#plancard"), $("#choose")); document.body.append(box);
+    const post = () => parent.postMessage({ t: "yuno-demo3d:h", h: box.offsetHeight }, "*"); new ResizeObserver(post).observe(box); post();
+    return;
+  }
   if (CUR === "c1") return;
   baseP.then(async () => {
     await new Promise((r) => setTimeout(r, 60));
@@ -973,7 +988,7 @@ function renderClient(view) {
     $("#page").innerHTML = billetsHTML();
     const paint = () => { const cv = $("#pvc"); if (!cv) return; const v = paintLand(cv, null); const L = $("#pvl"); L.innerHTML = landLabelsHTML(); placeLabels(L, "top", v, ANCH.land); };
     baseP.then(() => { paint(); if (["c1p", "c1g", "c2"].includes(CUR) || Q.get("scroll") === "tables") $("#ps").scrollTop = $("#tables").offsetTop - 96; });
-    const enter = () => X.open(null, null, { pivot: true });
+    const enter = () => (CARD ? parent.postMessage("yuno-demo3d:open", "*") : X.open(null, null, { pivot: true }));
     $("#pv").onclick = enter; $("#choose").onclick = enter;
     // Un billet choisi : la barre de paiement des billets est LE bouton rouge ; celui des tables redevient neutre.
     let tk = null, q = 0;

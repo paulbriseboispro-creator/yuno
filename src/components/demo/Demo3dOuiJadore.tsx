@@ -32,75 +32,35 @@ const WORDS = {
   en: { tag: '3D view', open: 'Book a table: open the room', book: 'Book a table', from: 'from 320 €', free: 'free', full: 'Sold out', title: 'Book a table' },
 } as const;
 
+// La carte « Tables VIP » est celle de la simulation (plan vivant, étiquettes, liste des zones, bouton), rendue
+// dans un petit cadre transparent ; elle demande l'ouverture par message, le pivot part de son plan.
 export function Demo3dCard({ onOpen, lang }: { onOpen: () => void; lang?: string }) {
-  const w = WORDS[langOf(lang)];
-  useEffect(() => { preloadDemo3d(lang); }, [lang]);
-  const zones = [
-    { name: 'Backstage', color: GOLD, price: 'min. 400 €', state: `4 ${w.free}`, full: false },
-    { name: 'Patio', color: VIOLET, price: 'min. 320 €', state: `3 ${w.free}`, full: false },
-    { name: 'Pista', color: '#3A3A3E', price: '—', state: w.full, full: true },
-  ];
+  const l = langOf(lang);
+  const [html, setHtml] = useState<string | null>(null);
+  const [h, setH] = useState(0);
+  const openRef = useRef(onOpen);
+  openRef.current = onOpen;
+  useEffect(() => {
+    let alive = true;
+    loadHtml(l).then((t) => { if (alive) setHtml(t.replace('<head>', '<head><script>window.__Q="?s=c1&bare=1&card=1"</script>')); }).catch(() => undefined);
+    const onMsg = (e: MessageEvent) => {
+      if (e.data === 'yuno-demo3d:open') openRef.current();
+      else if (e.data && typeof e.data === 'object' && e.data.t === 'yuno-demo3d:h' && typeof e.data.h === 'number') setH(e.data.h);
+    };
+    window.addEventListener('message', onMsg);
+    return () => { alive = false; window.removeEventListener('message', onMsg); };
+  }, [l]);
   return (
-    <div className="overflow-hidden rounded-[18px] border border-white/[0.08] bg-white/[0.04]">
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={w.open}
-        className="relative block w-full overflow-hidden bg-black"
-        style={{ aspectRatio: '3 / 2' }}
-      >
-        <style>{'@keyframes yd3b{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}'}</style>
-        {/* Même cadrage que la simulation (landView) : la salle couchée d'un quart de tour, entrée à gauche, centrée.
-            `demo3d-plan` est lu par la simulation : le pivot part de ce cadre et y revient. */}
-        <div id="demo3d-plan" className="absolute inset-0">
-        <div
-          className="absolute left-1/2 top-1/2"
-          style={{ width: `${((TOP_W * 1.02) / 1800 / 1.5) * 100}%`, aspectRatio: `${TOP_W} / ${TOP_H}`, transform: 'translate(-50%, -50%) rotate(-90deg)' }}
-        >
-          <img src={`${BASE}casanova/top.webp`} alt="" className="absolute inset-0 h-full w-full" />
-          {TABLES.map((t) => (
-            <i
-              key={t.id}
-              className="absolute block rounded-full"
-              style={{
-                left: `${t.x * 100}%`,
-                top: `${t.y * 100}%`,
-                width: '7.4%',
-                aspectRatio: '1 / 1',
-                transform: 'translate(-50%, -50%)',
-                border: `2px solid ${t.color}`,
-                background: t.off ? 'rgba(20,20,22,.72)' : `${t.color}55`,
-                boxShadow: t.off ? 'none' : `0 0 10px 2px ${t.color}aa`,
-                animation: t.off ? undefined : `yd3b 2.6s ease-in-out ${Number(t.id) * 0.18}s infinite`,
-              }}
-            />
-          ))}
-        </div>
-        </div>
-        <span className="absolute left-3 top-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
-          {w.tag}
-        </span>
-      </button>
-      <div className="divide-y divide-white/[0.06] px-4">
-        {zones.map((z) => (
-          <div key={z.name} className={`flex items-center gap-3 py-2.5 text-[13px] ${z.full ? 'text-white/40' : 'text-white'}`}>
-            <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: z.color }} />
-            <span className="flex-1 font-semibold">{z.name}</span>
-            <span className="text-white/60">{z.price}</span>
-            <span className="w-[64px] text-right text-white/60">{z.state}</span>
-          </div>
-        ))}
-      </div>
-      <div className="p-4 pt-3">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="flex h-12 w-full items-center justify-between rounded-full bg-[#E8192C] px-5 text-[13px] font-bold uppercase tracking-[0.06em] text-white active:scale-[0.99]"
-        >
-          <span>{w.book}</span>
-          <span className="font-semibold normal-case tracking-normal text-white/85">{w.from}</span>
-        </button>
-      </div>
+    <div style={{ minHeight: h ? undefined : 320 }}>
+      {html && (
+        <iframe
+          id="demo3d-cardframe"
+          title={WORDS[l].book}
+          srcDoc={html}
+          scrolling="no"
+          style={{ display: 'block', width: '100%', height: h || 320, border: 0, background: 'transparent', colorScheme: 'dark', overflow: 'hidden' }}
+        />
+      )}
     </div>
   );
 }
