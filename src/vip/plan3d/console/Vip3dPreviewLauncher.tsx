@@ -9,7 +9,7 @@
  * Le calque envoie lui-même ses événements de mesure (on ne le modifie pas) : ils portent `preview: 'console'` pour
  * ne jamais se mêler aux chiffres d'une soirée.
  */
-import { lazy, Suspense, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { NO_SOLD_OUT } from '@/lib/soldOut';
 import type { VipCategory } from '../../lib/types';
@@ -55,11 +55,17 @@ export interface Vip3dPreviewLauncherProps {
   /** Message montré quand on choisit une table dans l'aperçu. */
   choseText: string;
   /** Le bouton, dessiné par l'écran (il reçoit la fonction d'ouverture). */
-  children: (open: () => void) => ReactNode;
+  children?: (open: () => void) => ReactNode;
+  /** Ouvert dès l'affichage (aperçu de l'admin, `preview/AdminPreview.tsx`). */
+  autoOpen?: boolean;
+  /** Le calque s'est refermé. */
+  onClosed?: () => void;
+  /** Étiquette de mesure (`preview`), `console` par défaut. */
+  source?: string;
 }
 
-export function Vip3dPreviewLauncher({ vip3d, page, title, subtitle, choseText, children }: Vip3dPreviewLauncherProps) {
-  const [open, setOpen] = useState(false);
+export function Vip3dPreviewLauncher({ vip3d, page, title, subtitle, choseText, children, autoOpen = false, onClosed, source = 'console' }: Vip3dPreviewLauncherProps) {
+  const [open, setOpen] = useState(autoOpen);
   const [group, setGroup] = useState(0);
   const Chooser = useMemo(() => (LOAD
     ? lazy<ComponentType<Vip3dChooserProps>>(async () => {
@@ -70,10 +76,14 @@ export function Vip3dPreviewLauncher({ vip3d, page, title, subtitle, choseText, 
     })
     : null), []);
   const model = useMemo(() => (vip3d ? buildModel(vip3d, page) : null), [vip3d, page]);
+  const usable = !!(Chooser && vip3d && model && model.sectors.length);
+  // Ouvert d'office mais rien à montrer (paquet vide) : on le dit à l'écran appelant au lieu de rester muet.
+  useEffect(() => { if (autoOpen && vip3d && model && !usable) onClosed?.(); }, [autoOpen, vip3d, model, usable, onClosed]);
+  const close = () => { setOpen(false); onClosed?.(); };
   if (!Chooser || !vip3d || !model || !model.sectors.length) return null;
   return (
     <>
-      {children(() => setOpen(true))}
+      {children?.(() => setOpen(true))}
       {open && (
         <Suspense fallback={null}>
           <Chooser
@@ -85,11 +95,11 @@ export function Vip3dPreviewLauncher({ vip3d, page, title, subtitle, choseText, 
             fromCanvas={null}
             groupDone={group}
             onGroupDone={setGroup}
-            market={{ preview: 'console' }}
+            market={{ preview: source }}
             eventHref={typeof window !== 'undefined' ? window.location.origin : ''}
             onHidePreview={() => undefined}
-            onChoose={() => { setOpen(false); toast.info(choseText); }}
-            onClose={() => setOpen(false)}
+            onChoose={() => { close(); toast.info(choseText); }}
+            onClose={close}
           />
         </Suspense>
       )}

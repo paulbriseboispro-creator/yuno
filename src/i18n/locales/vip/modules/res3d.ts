@@ -133,6 +133,14 @@ const dict: Record<string, Triple> = {
   'vip.res3d.toast.copied': ['Link copied', 'Lien copié', 'Enlace copiado'],
   'vip.res3d.share.text': ['Table {n} · {event}', 'Table {n} · {event}', 'Mesa {n} · {event}'],
 
+  // Aperçu de l'admin (preview/AdminPreview.tsx) : rien n'est réservé.
+  'vip.res3d.preview.title': ['Customer preview', 'Aperçu client', 'Vista del cliente'],
+  'vip.res3d.preview.chose': [
+    'Preview: the customer would now go to payment. Nothing was booked.',
+    "Aperçu : le client passerait maintenant au paiement. Rien n'a été réservé.",
+    'Vista previa: el cliente pasaría ahora al pago. No se ha reservado nada.',
+  ],
+
   // Replis (SPEC 2.5)
   // PROVISOIRE : « Message discret + bouton Voir le plan simple » ; le message n'est pas écrit dans la SPEC.
   'vip.res3d.err.read': ['The 3D view could not open.', "La vue 3D n'a pas pu s'ouvrir.", 'La vista 3D no ha podido abrirse.'],

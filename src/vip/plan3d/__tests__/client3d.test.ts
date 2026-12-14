@@ -217,3 +217,22 @@ describe('page Billets sans paquet 3D : la section d\'aujourd\'hui ne change pas
     expect(createHash('sha256').update(block).digest('hex')).toBe('0b28639e30cbfc98fe01aea46be7bf0b5cc4a57704fff4c082108a8f774520d2');
   });
 });
+
+describe('aperçu de l\'admin', () => {
+  it('zones et formules lues → entrées du calque, aucune table prise ; le paquet Casanova s\'y construit', async () => {
+    const { adminPageInput } = await import('../preview/pageInput');
+    const pg = adminPageInput(
+      [{ id: Z.pista, name: 'Pista', color: '#2FC4C4', position: 4 }, { id: Z.cabina, name: 'Cabina', color: '#F2B23C', position: 1 },
+        { id: Z.pasillo, name: 'Pasillo', color: '#2E6BFF', position: 2 }, { id: Z.palco, name: 'Palco', color: '#B388FF', position: 3 }],
+      [{ id: 'p1', zone_id: Z.cabina, name: 'Cabina', base_price: '1000', base_capacity: 10, max_extra_persons: 0, deposit: '500', deposit_type: 'fixed', payment_mode: 'online', tables_count: 2, limit_tables: false },
+        { id: 'p2', zone_id: Z.pasillo, name: 'Pasillo', base_price: 800, base_capacity: 10, max_extra_persons: null, deposit: 50, deposit_type: 'percentage', payment_mode: null, tables_count: null, limit_tables: null }],
+    );
+    expect(pg.zones.map((z) => z.name)).toEqual(['Cabina', 'Pasillo', 'Palco', 'Pista']);
+    expect(pg.packs[0]).toMatchObject({ basePrice: 1000, deposit: 500, depositType: 'fixed', paymentMode: 'online' });
+    expect(pg.packs[1]).toMatchObject({ basePrice: 800, depositType: 'percentage', paymentMode: 'online', tablesCount: 1, limitTables: false });
+    expect(pg.taken.size).toBe(0);
+    const m = buildModel(vip3d, pg);
+    expect(m.cats.get(Z.cabina)?.price).toBe(1000);
+    expect(m.cats.get(Z.palco)?.sellable).toBe(false);
+  });
+});
