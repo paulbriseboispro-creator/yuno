@@ -55,7 +55,10 @@ le navigateur refuse la texture WebGL : piège à ne pas refaire en comparant).
 | Retour du paiement | la salle revient en 0,2 s, assise à la même table, comme la maquette | `film-back.webp` |
 | Trois langues | FR, EN, ES parcourus sur la vue assise, la vue de haut, la vue rapprochée, « combien », table prise : aucun mot d'une autre langue (voir plus bas) | — |
 
-Tests : `npx vitest run src/vip` (voir le rapport final), dont la non-régression : sans paquet 3D, le bloc Tables VIP
+Vérifications (une à la fois, 14/12) : `npx vitest run src/vip` 234 tests verts ; eslint 0 erreur sur `src/vip`, les
+deux pages et le script (le seul avertissement restant, `TicketSelection.tsx:140`, existait avant) ; `tsc` sans erreur
+dans ces fichiers ; `npm run build` réussi, le calque est un morceau chargé à la demande (`Vip3dChooser-*.js`, 44 Ko),
+aucune image ni vidéo de paquet dans le bundle. Dont la non-régression : sans paquet 3D, le bloc Tables VIP
 de `TicketSelection.tsx` est octet pour octet celui du commit `8d6791c1` (empreinte sha256 du bloc).
 
 ## Écarts trouvés et corrigés en comparant (à retenir pour les autres lots)

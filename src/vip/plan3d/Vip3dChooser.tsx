@@ -315,9 +315,11 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
 
   // ── Historique : une entrée, le retour ferme l'étape en cours ──
   const backRefFn = useRef<() => boolean>(() => false);
+  // Lu une fois, à l'ouverture : l'entrée d'historique du calque ne se pose qu'une fois.
+  const reuseHistoryRef = useRef(props.reuseHistory);
   useEffect(() => {
     const st = (window.history.state ?? {}) as Record<string, unknown>;
-    if (!props.reuseHistory || !st.vip3d) window.history.pushState({ ...st, vip3d: true }, '');
+    if (!reuseHistoryRef.current || !st.vip3d) window.history.pushState({ ...st, vip3d: true }, '');
     const onPop = () => {
       const stillOpen = backRefFn.current();
       if (stillOpen) {
