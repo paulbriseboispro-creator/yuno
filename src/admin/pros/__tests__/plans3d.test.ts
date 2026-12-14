@@ -8,7 +8,7 @@ import { planGeometryFingerprint } from '@/vip/plan3d/fingerprint';
 import fx from '@/vip/plan3d/__tests__/fixtures/plan-fingerprints.json';
 import {
   buildPlanExportFiles, buildPlanZip, canUpload, countByFilter, diffParts, filterRows, mimeOf, onlineState, planZipName,
-  preCheck, readFilter, scopeOfKey, shortFingerprint, waitingSince,
+  preCheck, readFilter, scopeOfKey, shortFingerprint, waitingSince, waitShort, ddmm,
 } from '../plans3d/model';
 import { diffText } from '../plans3d/words';
 
@@ -67,6 +67,16 @@ describe('liste des demandes', () => {
   it('une demande close n’attend plus', () => {
     expect(waitingSince(rows[0] as never)).toBe(rows[0].created_at);
     expect(waitingSince(rows[3] as never)).toBeNull();
+  });
+
+  it('écrit l’attente et les dates comme la maquette', () => {
+    const now = new Date('2026-12-20T18:00:00Z').getTime();
+    expect(waitShort('2026-12-20T16:00:00Z', 'fr', now)).toBe('il y a 2 h');
+    expect(waitShort('2026-12-17T18:00:00Z', 'fr', now)).toBe('3 j');
+    expect(waitShort('2026-12-20T16:00:00Z', 'en', now)).toBe('2 h ago');
+    expect(waitShort('2026-12-15T18:00:00Z', 'es', now)).toBe('5 d');
+    expect(ddmm(new Date(2026, 11, 20, 16, 2).toISOString(), true)).toBe('20/12 16:02');
+    expect(ddmm(null)).toBe('—');
   });
 
   it('dit ce que voient les clients', () => {

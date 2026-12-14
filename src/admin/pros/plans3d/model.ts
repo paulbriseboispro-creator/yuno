@@ -42,6 +42,29 @@ export function readFilter(v: string | null): RequestFilter {
   return (REQUEST_FILTERS as readonly string[]).includes(v ?? '') ? (v as RequestFilter) : 'all';
 }
 
+/** Attente courte, comme la maquette : « il y a 2 h » le jour même, puis « 3 j ». Pur (`now` en paramètre). */
+export function waitShort(iso: string, lang: string, now: number = Date.now()): string {
+  const ms = Math.max(0, now - new Date(iso).getTime());
+  const min = Math.floor(ms / 60_000);
+  const h = Math.floor(min / 60);
+  const d = Math.floor(h / 24);
+  const L = lang === 'fr' ? { min: (n: number) => `il y a ${n} min`, h: (n: number) => `il y a ${n} h`, d: (n: number) => `${n} j` }
+    : lang === 'es' ? { min: (n: number) => `hace ${n} min`, h: (n: number) => `hace ${n} h`, d: (n: number) => `${n} d` }
+      : { min: (n: number) => `${n} min ago`, h: (n: number) => `${n} h ago`, d: (n: number) => `${n} d` };
+  return d >= 1 ? L.d(d) : h >= 1 ? L.h(h) : L.min(Math.max(1, min));
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Date courte de la maquette : « 20/12 » ; avec l'heure : « 20/12 16:02 ». Heure locale du navigateur. */
+export function ddmm(iso: string | null | undefined, withTime = false): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const day = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return withTime ? `${day} ${pad(d.getHours())}:${pad(d.getMinutes())}` : day;
+}
+export const hhmm = (iso: string) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
 /** L'attente d'une demande ouverte compte depuis son envoi ; une demande close n'attend plus (null). */
 export function waitingSince(r: Pick<AdminVip3dRequestRow, 'status' | 'created_at'>): string | null {
   return isOpenRequest(r.status) ? r.created_at : null;
@@ -154,6 +177,9 @@ export interface LocalCheck {
   /** Fichiers à téléverser (cités par le fichier de scène ET présents dans le dossier). */
   upload: { name: string; kind: ManifestFileKind }[];
   bytesTotal: number;
+  /** Poids de la vue de haut et de la plus lourde vue assise (ligne « Poids » de la maquette). */
+  topBytes: number;
+  seatMax: number;
 }
 
 const HINT: Record<ManifestFileKind, number> = { view: PACKAGE_WEIGHT_HINTS.view, thumb: PACKAGE_WEIGHT_HINTS.thumb, seat: PACKAGE_WEIGHT_HINTS.seat, flight: PACKAGE_WEIGHT_HINTS.flight };
@@ -164,7 +190,7 @@ const HINT: Record<ManifestFileKind, number> = { view: PACKAGE_WEIGHT_HINTS.view
  * absents du dossier, poids au-dessus des repères. Une table sans vue assise est un AVERTISSEMENT (plan 2.8).
  */
 export function preCheck(manifestText: string | null, files: readonly DroppedFile[], layout: unknown, planFingerprint: string = planGeometryFingerprint(layout)): LocalCheck {
-  const empty: LocalCheck = { manifest: null, problems: [], checks: [], upload: [], bytesTotal: 0 };
+  const empty: LocalCheck = { manifest: null, problems: [], checks: [], upload: [], bytesTotal: 0, topBytes: 0, seatMax: 0 };
   if (manifestText == null) return { ...empty, problems: [{ code: 'no_manifest' }] };
   let raw: unknown;
   try { raw = JSON.parse(manifestText); } catch { return { ...empty, problems: [{ code: 'manifest_json' }] }; }
@@ -185,7 +211,9 @@ export function preCheck(manifestText: string | null, files: readonly DroppedFil
   const filesCheck: Vip3dCheck = { code: 'files', level: missing.length ? 'error' : 'ok', missing };
   const checks: Vip3dCheck[] = [...base.slice(0, at), filesCheck, ...base.slice(at)];
   checks.push({ code: 'weight', level: heavy.length || bytesTotal > PACKAGE_WEIGHT_HINTS.total ? 'warning' : 'ok', files: heavy, bytes_total: bytesTotal });
-  return { manifest, problems, checks, upload, bytesTotal };
+  const topBytes = byName.get(manifest.views.top?.image ?? '')?.size ?? 0;
+  const seatMax = upload.filter((f) => f.kind === 'seat').reduce((m, f) => Math.max(m, byName.get(f.name)?.size ?? 0), 0);
+  return { manifest, problems, checks, upload, bytesTotal, topBytes, seatMax };
 }
 
 /** Un pré-contrôle laisse-t-il envoyer ? Aucun problème de lecture, aucune ligne `error`. */

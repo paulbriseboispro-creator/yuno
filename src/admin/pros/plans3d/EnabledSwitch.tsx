@@ -18,7 +18,6 @@ export function EnabledSwitch({ enabled, loading }: { enabled: boolean | undefin
   const next = !enabled;
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="a-t2 text-[12.5px]">{t('adm.p3d.sw.label')}</span>
       <Status tone={enabled ? 'positive' : 'neutral'} strong>{t(enabled ? 'adm.p3d.sw.on' : 'adm.p3d.sw.off')}</Status>
       <button type="button" className="a-btn" onClick={() => setOpen(true)}>{t(enabled ? 'adm.p3d.sw.turnOff' : 'adm.p3d.sw.turnOn')}</button>
       <ReasonDialog

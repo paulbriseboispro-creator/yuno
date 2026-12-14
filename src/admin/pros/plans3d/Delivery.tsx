@@ -11,14 +11,14 @@ import { lazy, Suspense, useMemo, useRef, useState, type ComponentType, type Dra
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, ReasonDialog, Status } from '@/admin/ui';
-import { fmtDate } from '@/lib/adminFormat';
+import { CardTitle } from './CardTitle';
 import { tableNumber, toPlanV2 } from '@/vip/lib/plan';
 import { activateAdminVip3dPackage, disableAdminVip3dPackage, registerAdminVip3dPackage } from '@/vip/plan3d/api';
 import { checksPass } from '@/vip/plan3d/manifest';
 import { packageStoragePrefix, VIP_3D_BUCKET } from '@/vip/plan3d/urls';
 import type { AdminVip3dRegisterResult, AdminVip3dRequestDetail, EventVip3d, Manifest3d, Vip3dCheck, Vip3dPackage } from '@/vip/plan3d/types';
 import { usePlans3dRefresh } from './data';
-import { canUpload, mimeOf, PACKAGE_CACHE_SECONDS, preCheck, scopeOfKey, type LocalCheck } from './model';
+import { canUpload, ddmm, mimeOf, PACKAGE_CACHE_SECONDS, preCheck, scopeOfKey, type LocalCheck } from './model';
 import { CheckReport } from './CheckReport';
 import { useP3dWords } from './words';
 
@@ -85,7 +85,7 @@ type Phase = { kind: 'idle' } | { kind: 'checked'; local: LocalCheck; files: Map
   | { kind: 'uploading'; done: number; total: number } | { kind: 'registering' } | { kind: 'result'; res: AdminVip3dRegisterResult };
 
 export function Delivery({ d }: { d: AdminVip3dRequestDetail }) {
-  const { t, lang, err, bytes } = useP3dWords();
+  const { t, err, bytes } = useP3dWords();
   const refresh = usePlans3dRefresh();
   const input = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
@@ -95,14 +95,16 @@ export function Delivery({ d }: { d: AdminVip3dRequestDetail }) {
   const planTables = useMemo(() => (layout ? toPlanV2(layout).tables.length : 0), [layout]);
   const canDeliver = d.request.status !== 'refused' && d.request.status !== 'cancelled';
   // Le paquet « courant » : le plus récent qui n'est pas retiré.
+  // Un paquet coupé parce que le plan a changé est déjà dit dans la carte « Demande » (maquette a2) : rien ici.
   const current = [...d.packages].filter((p) => p.status !== 'retired').sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+  const shown = current && !(current.status === 'outdated' && current.disabled_reason === 'plan_changed') ? current : null;
 
   const take = (files: File[], folder: string) => {
     if (!layout) return;
     const map = byBaseName(files);
     const mf = map.get('manifest.json');
     const go = (text: string | null) => setPhase({
-      kind: 'checked', files: map, folder: folder || files[0]?.webkitRelativePath?.split('/')[0] || '—',
+      kind: 'checked', files: map, folder: folder || files[0]?.webkitRelativePath?.split('/')[0] || '',
       local: preCheck(text, [...map.values()].map((f) => ({ name: f.name, size: f.size })), layout, fp),
     });
     if (mf) void mf.text().then(go, () => go(null)); else go(null);
@@ -161,14 +163,10 @@ export function Delivery({ d }: { d: AdminVip3dRequestDetail }) {
     }
   };
 
+  const report = phase.kind === 'checked' || phase.kind === 'uploading' || phase.kind === 'registering' || phase.kind === 'result';
   return (
-    <Card title={t('adm.p3d.card.delivery')}>
-      {current && phase.kind !== 'result' && (
-        <div className="mb-4">
-          <PackageActions pkg={current} layout={layout} scope={d.account.scope} fingerprintDate={d.live_plan?.updated_at ?? null} planTables={planTables} showReport />
-        </div>
-      )}
-
+    <Card>
+      <CardTitle>{t('adm.p3d.card.delivery')}</CardTitle>
       {canDeliver && layout && (phase.kind === 'idle' || phase.kind === 'checked') && (
         <div
           role="button"
@@ -178,12 +176,12 @@ export function Delivery({ d }: { d: AdminVip3dRequestDetail }) {
           onDragOver={(e) => { e.preventDefault(); setOver(true); }}
           onDragLeave={() => setOver(false)}
           onDrop={(e) => void onDrop(e)}
-          className="a-focus flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-6 text-center"
-          style={{ borderColor: over ? 'var(--a-accent)' : 'var(--a-border-strong)', background: over ? 'var(--a-accent-soft)' : 'var(--a-subtle)' }}
+          aria-label={`${t('adm.p3d.drop.title')} (${t('adm.p3d.drop.hint')})`}
+          className="a-focus a-t2 flex cursor-pointer flex-col items-center rounded-[10px] border border-dashed p-4 text-center text-[12.5px]"
+          style={{ borderColor: over ? 'var(--a-accent)' : 'var(--a-border-strong)', background: over ? 'var(--a-accent-soft)' : 'var(--a-bg)' }}
         >
-          <span className="a-t1 text-[13px]">{t('adm.p3d.drop.title')}</span>
-          <span className="a-t3 text-[12px]">{t('adm.p3d.drop.hint')}</span>
-          <span className="a-t2 mt-1 text-[12px] underline underline-offset-2">{t('adm.p3d.drop.pick')}</span>
+          <span>{t('adm.p3d.drop.title')}</span>
+          <small className="a-t3 text-[11.5px]">{t('adm.p3d.drop.hint')}</small>
           <input
             ref={input} type="file" multiple hidden
             {...({ webkitdirectory: '', directory: '' } as Record<string, string>)}
@@ -191,29 +189,36 @@ export function Delivery({ d }: { d: AdminVip3dRequestDetail }) {
           />
         </div>
       )}
-      {!canDeliver && <p className="a-t3 text-[12.5px]">{t('adm.p3d.drop.closed')}</p>}
+      {!canDeliver && !shown && <p className="a-t3 text-[12.5px]">{t('adm.p3d.drop.closed')}</p>}
       {canDeliver && !layout && <p className="a-t3 text-[12.5px]">{t('adm.p3d.drop.noPlan')}</p>}
 
       {phase.kind === 'checked' && (
-        <div className="mt-4">
-          <p className="a-t1 text-[13px] font-semibold">
-            {t('adm.p3d.check.local', { folder: phase.folder, n: phase.local.upload.length, size: bytes(phase.local.bytesTotal) })}
+        <div className="mt-3">
+          <p className="a-t1 text-[12.5px] font-semibold">
+            {t(phase.folder && phase.folder !== '—' ? 'adm.p3d.check.local' : 'adm.p3d.check.localFiles', { folder: phase.folder, n: phase.local.upload.length, size: bytes(phase.local.bytesTotal) })}
           </p>
-          <CheckReport checks={phase.local.checks} problems={phase.local.problems} planTables={planTables} planDate={d.live_plan?.updated_at ?? null} />
+          <CheckReport checks={phase.local.checks} problems={phase.local.problems} planTables={planTables}
+            planDate={d.live_plan?.updated_at ?? null} weights={{ top: phase.local.topBytes, seatMax: phase.local.seatMax }} />
           <div className="mt-3 flex flex-wrap gap-1.5">
             <button type="button" className="a-btn a-btn--primary" disabled={!canUpload(phase.local)} onClick={() => void send(phase.local, phase.files)}>{t('adm.p3d.up.send')}</button>
-            <button type="button" className="a-btn a-btn--ghost" onClick={() => setPhase({ kind: 'idle' })}>{t('adm.ui.cancel')}</button>
+            <button type="button" className="a-btn" onClick={() => setPhase({ kind: 'idle' })}>{t('adm.ui.cancel')}</button>
           </div>
+          <p className="a-t3 mt-2 text-[12px] leading-normal">{t('adm.p3d.up.hint')}</p>
         </div>
       )}
-      {phase.kind === 'uploading' && <p className="a-t2 mt-4 text-[13px]" role="status">{t('adm.p3d.up.sending', { done: phase.done, total: phase.total })}</p>}
-      {phase.kind === 'registering' && <p className="a-t2 mt-4 text-[13px]" role="status">{t('adm.p3d.up.checking')}</p>}
+      {phase.kind === 'uploading' && <p className="a-t2 mt-3 text-[12.5px]" role="status">{t('adm.p3d.up.sending', { done: phase.done, total: phase.total })}</p>}
+      {phase.kind === 'registering' && <p className="a-t2 mt-3 text-[12.5px]" role="status">{t('adm.p3d.up.checking')}</p>}
       {phase.kind === 'result' && (
-        <div>
-          <p className="a-t1 text-[13px] font-semibold">{t('adm.p3d.check.server', { date: fmtDate(new Date().toISOString(), lang, 'datetime'), size: bytes(phase.res.bytes_total ?? 0) })}</p>
+        <div className="mt-3">
+          <p className="a-t1 text-[12.5px] font-semibold">{t('adm.p3d.check.server', { date: ddmm(new Date().toISOString(), true), size: bytes(phase.res.bytes_total ?? 0) })}</p>
           <CheckReport checks={phase.res.checks} planTables={planTables} planDate={d.live_plan?.updated_at ?? null} />
-          {!phase.res.ok && <p className="mt-2 text-[12.5px]" style={{ color: 'var(--a-neg)' }}>{t('adm.p3d.up.refused')}</p>}
+          <p className="mt-2 text-[12.5px]" style={{ color: 'var(--a-neg)' }}>{t('adm.p3d.up.refused')}</p>
           <div className="mt-3"><button type="button" className="a-btn" onClick={() => setPhase({ kind: 'idle' })}>{t('adm.p3d.up.reset')}</button></div>
+        </div>
+      )}
+      {shown && !report && (
+        <div className={canDeliver && layout ? 'mt-3' : ''}>
+          <PackageActions pkg={shown} layout={layout} scope={d.account.scope} fingerprintDate={d.live_plan?.updated_at ?? null} planTables={planTables} showReport />
         </div>
       )}
     </Card>
@@ -232,28 +237,28 @@ export function PackageActions({
   showReport?: boolean;
   eventCuts?: number;
 }) {
-  const { t, lang, err, bytes } = useP3dWords();
+  const { t, err, bytes } = useP3dWords();
   const refresh = usePlans3dRefresh();
   const [dlg, setDlg] = useState<'activate' | 'disable' | null>(null);
   const [preview, setPreview] = useState(false);
   const checks = pkg.checks ?? [];
   const blocked = !checksPass(checks);
   const canActivate = pkg.status === 'checked' || (pkg.status === 'outdated' && pkg.disabled_reason === 'yuno');
-  const canDisable = pkg.status === 'active' || (pkg.status === 'outdated' && pkg.disabled_reason === 'plan_changed');
+  const canDisable = pkg.status === 'active';
   const payload = layout && HAS_CLIENT_PREVIEW ? previewPayload(pkg, layout, scope) : null;
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        {pkg.status === 'active' && <Status tone="positive" strong>{t('adm.p3d.pkg.live', { date: fmtDate(pkg.activated_at, lang) })}</Status>}
-        {pkg.status === 'outdated' && pkg.disabled_reason === 'yuno' && <Status tone="neutral" strong>{t('adm.p3d.pkg.yuno', { date: fmtDate(pkg.disabled_at, lang) })}</Status>}
-        {pkg.status === 'outdated' && pkg.disabled_reason === 'plan_changed' && <Status tone="warning" strong>{t('adm.p3d.pkg.planChanged', { date: fmtDate(pkg.disabled_at, lang) })}</Status>}
+        {pkg.status === 'active' && <Status tone="positive" strong>{t('adm.p3d.pkg.live', { date: ddmm(pkg.activated_at) })}</Status>}
+        {pkg.status === 'outdated' && pkg.disabled_reason === 'yuno' && <Status tone="neutral" strong>{t('adm.p3d.pkg.yuno', { date: ddmm(pkg.disabled_at) })}</Status>}
+        {pkg.status === 'outdated' && pkg.disabled_reason === 'plan_changed' && <Status tone="warning" strong>{t('adm.p3d.pkg.planChanged', { date: ddmm(pkg.disabled_at) })}</Status>}
         {!pkg.owner_visible && pkg.status === 'active' && <span className="a-t3 text-[12px]">· {t('adm.p3d.pkg.hidden')}</span>}
         {eventCuts > 0 && <span className="a-t3 text-[12px]">· {t('adm.p3d.pkg.cuts', { n: eventCuts })}</span>}
       </div>
-      {showReport && checks.length > 0 && (
+      {showReport && pkg.status === 'checked' && checks.length > 0 && (
         <>
-          <p className="a-t1 text-[13px] font-semibold">{t('adm.p3d.check.server', { date: fmtDate(pkg.created_at, lang, 'datetime'), size: bytes(pkg.bytes_total) })}</p>
+          <p className="a-t1 text-[12.5px] font-semibold">{t('adm.p3d.check.server', { date: ddmm(pkg.created_at, true), size: bytes(pkg.bytes_total) })}</p>
           <CheckReport checks={checks} planTables={planTables} planDate={fingerprintDate} />
         </>
       )}
@@ -266,7 +271,7 @@ export function PackageActions({
         )}
         {canDisable && <button type="button" className="a-btn" onClick={() => setDlg('disable')}>{t('adm.p3d.act.disable')}</button>}
       </div>
-      {pkg.status === 'checked' && <p className="a-t3 text-[12px] leading-snug">{t('adm.p3d.activate.hint')}</p>}
+      {pkg.status === 'checked' && <p className="a-t3 text-[12px] leading-normal">{t('adm.p3d.activate.hint')}</p>}
 
       <ReasonDialog open={dlg === 'activate'} onOpenChange={(v) => setDlg(v ? 'activate' : null)}
         title={t('adm.p3d.activate.title')} description={t('adm.p3d.activate.desc')} confirmLabel={t(pkg.status === 'outdated' ? 'adm.p3d.act.reactivate' : 'adm.p3d.act.activate')}

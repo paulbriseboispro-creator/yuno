@@ -1,18 +1,20 @@
 /**
- * « Quels plans 3D sont demandés, et lesquels sont en ligne ? » (`/admin/pros/plans-3d`, maquette a1).
- * Une liste des demandes (clubs ET organisateurs), filtrée par état (`?f=`). Une ligne ouvre la demande (`?open=<id>`,
- * lien des alertes). `?package=<id>` (alerte de coupure sans demande) ouvre la demande du paquet, sinon le paquet seul.
- * Données : src/vip/plan3d/api.ts (`admin_vip_3d_requests`) + `admin_vip_3d_plan_drift` (plan changé depuis la demande).
+ * Pros › Plans 3D (`/admin/pros/plans-3d`), écran a1 de la maquette validée, reproduit tel quel : titre « Plans 3D »
+ * (le fil d'Ariane « Pros › » est celui de la barre du haut), filtres « Tout · 4 », « À contacter · 2 »…, tableau
+ * Club / Demande / Contact / Plan 2D / État / Attente / 3D en ligne. Ajouts du lot, sous le tableau : les plans 3D livrés
+ * sans demande et l'interrupteur général. Les organisateurs (D7) ont leurs lignes, dites « Organisateur ».
+ * Une ligne ouvre la demande (`?open=<id>`, lien des alertes) ; `?package=<id>` (alerte de coupure) ouvre la demande du
+ * paquet, sinon le paquet seul.
  */
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Badge, Chips, DataTable, Page, Section, Status, type ColumnDef } from '@/admin/ui';
-import { fmtDate, fmtRelative } from '@/lib/adminFormat';
+import { fmtDate } from '@/lib/adminFormat';
 import type { AdminVip3dPackageRow, AdminVip3dRequestRow } from '@/vip/plan3d/types';
 import { phoneLinks } from '../accounts';
 import { usePlanDrift, usePlans3dList } from './data';
 import { EnabledSwitch } from './EnabledSwitch';
-import { countByFilter, filterRows, ONLINE_TONE, onlineState, readFilter, REQUEST_FILTERS, REQUEST_TONE, waitingSince } from './model';
+import { countByFilter, ddmm, filterRows, onlineState, readFilter, REQUEST_FILTERS, REQUEST_TONE, waitingSince, waitShort } from './model';
 import { PackageView, RequestView } from './RequestView';
 import { useP3dWords } from './words';
 
@@ -29,7 +31,8 @@ function Plans3dList() {
   const { t, lang, state, online } = useP3dWords();
   const [sp, setSp] = useSearchParams();
   const q = usePlans3dList();
-  const drift = usePlanDrift().data ?? {};
+  const driftQ = usePlanDrift();
+  const drift = useMemo(() => driftQ.data ?? {}, [driftQ.data]);
   const filter = readFilter(sp.get('f'));
   const all = useMemo(() => q.data?.requests ?? [], [q.data]);
   const counts = countByFilter(all);
@@ -42,19 +45,26 @@ function Plans3dList() {
   }, [q.data]);
   const loose = (q.data?.packages ?? []).filter((p) => !p.request_id && p.status !== 'checked');
 
-  const go = (patch: Record<string, string | null>) => {
+  const setFilter = (v: string) => {
     const next = new URLSearchParams(sp);
-    for (const [k, v] of Object.entries(patch)) { if (v == null) next.delete(k); else next.set(k, v); }
-    setSp(next, { replace: false });
+    if (v === 'all') next.delete('f'); else next.set('f', v);
+    setSp(next);
+  };
+  const openRow = (id: string) => {
+    const next = new URLSearchParams(sp);
+    next.set('open', id);
+    setSp(next);
   };
 
   const columns = useMemo<ColumnDef<AdminVip3dRequestRow, unknown>[]>(() => [
     {
-      id: 'pro', header: t('adm.p3d.col.pro'), accessorFn: (r) => r.account.name ?? '',
+      id: 'pro', header: t('adm.p3d.col.club'), accessorFn: (r) => r.account.name ?? '',
       cell: ({ row: { original: r } }) => (
         <div className="min-w-0">
           <div className="a-t1 truncate font-semibold">{r.account.name ?? '—'}</div>
-          <div className="a-t3 mt-0.5 truncate text-[12px]">{[r.account.city, t(`adm.p3d.scope.${r.account.scope}`)].filter(Boolean).join(' · ')}</div>
+          <div className="a-t3 truncate text-[12px]">
+            {[r.account.city, r.account.scope === 'organizer' ? t('adm.p3d.scope.organizer') : null].filter(Boolean).join(' · ') || '—'}
+          </div>
         </div>
       ),
     },
@@ -65,8 +75,8 @@ function Plans3dList() {
         const ph = phoneLinks(r.contact_phone);
         return (
           <div className="min-w-0">
-            <div className="a-t1 truncate">{r.contact_name}</div>
-            <div className="a-t3 mt-0.5 truncate text-[12px]">
+            <div className="truncate">{r.contact_name}</div>
+            <div className="a-t3 truncate text-[12px]">
               {r.contact_phone ?? r.contact_email ?? '—'}
               {ph && <> · <a className="hover:underline" href={ph.wa} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{t('adm.p3d.whatsapp')}</a></>}
             </div>
@@ -78,7 +88,7 @@ function Plans3dList() {
       id: 'plan', header: t('adm.p3d.col.plan'), accessorFn: (r) => r.plan.tables,
       cell: ({ row: { original: r } }) => (
         <div className="min-w-0">
-          <div>{t('adm.p3d.plan.line', { n: r.plan.tables, date: fmtDate(r.created_at, lang) })}</div>
+          <div>{t('adm.p3d.plan.line', { n: r.plan.tables, date: ddmm(r.created_at) })}</div>
           {drift[r.id]?.changed && <div className="mt-1"><Badge tone="warning">{t('adm.p3d.plan.changed')}</Badge></div>}
         </div>
       ),
@@ -91,27 +101,24 @@ function Plans3dList() {
       id: 'wait', header: t('adm.p3d.col.wait'), accessorFn: (r) => (waitingSince(r) ? -new Date(r.created_at).getTime() : 0),
       cell: ({ row: { original: r } }) => {
         const since = waitingSince(r);
-        return since ? <span title={fmtDate(since, lang, 'datetime')}>{fmtRelative(since, lang)}</span> : <span className="a-t3">—</span>;
+        return since ? <span title={fmtDate(since, lang, 'datetime')}>{waitShort(since, lang)}</span> : <span>—</span>;
       },
     },
     {
       id: 'online', header: t('adm.p3d.col.online'), accessorFn: (r) => r.package_status ?? '',
-      cell: ({ row: { original: r } }) => {
-        const s = onlineState(r.package_status, reasonOf.get(r.account.key)?.disabled_reason);
-        return s === 'none' ? <span className="a-t3">—</span> : <Status tone={ONLINE_TONE[s]}>{online(s)}</Status>;
-      },
+      cell: ({ row: { original: r } }) => online(onlineState(r.package_status, reasonOf.get(r.account.key)?.disabled_reason)),
     },
   ], [t, lang, state, online, drift, reasonOf]);
 
   return (
-    <Page title={t('adm.p3d.title')} subtitle={t('adm.p3d.subtitle')} actions={<EnabledSwitch enabled={q.data?.enabled} loading={q.isLoading} />}>
+    <Page title={t('adm.p3d.title')}>
       <Chips<(typeof REQUEST_FILTERS)[number]>
         label={t('adm.p3d.f.label')}
         value={filter}
-        onChange={(v) => go({ f: v === 'all' ? null : v })}
+        onChange={setFilter}
         options={REQUEST_FILTERS
           .filter((f) => f !== 'refused' || counts.refused > 0)
-          .map((f) => ({ value: f, label: t(`adm.p3d.f.${f}`), count: counts[f] || (f === 'all' ? 0 : null) }))}
+          .map((f) => ({ value: f, label: counts[f] || f === 'all' ? `${t(`adm.p3d.f.${f}`)} · ${counts[f]}` : t(`adm.p3d.f.${f}`) }))}
       />
       <DataTable
         data={rows}
@@ -120,7 +127,7 @@ function Plans3dList() {
         error={q.error}
         onRetry={() => void q.refetch()}
         getRowId={(r) => r.id}
-        onRowClick={(r) => go({ open: r.id })}
+        onRowClick={(r) => openRow(r.id)}
         empty={filter === 'all'
           ? { title: t('adm.p3d.empty.title'), body: t('adm.p3d.empty.body') }
           : { title: t('adm.p3d.empty.filter') }}
@@ -128,21 +135,21 @@ function Plans3dList() {
       {loose.length > 0 && (
         <Section title={t('adm.p3d.loose.title')} description={t('adm.p3d.loose.hint')}>
           <ul className="flex flex-col border-y">
-            {loose.map((p) => {
-              const s = onlineState(p.status, p.disabled_reason);
-              return (
-                <li key={p.id} className="flex items-center gap-3 border-b py-2.5 last:border-b-0">
-                  <Link className="a-t1 min-w-0 flex-1 truncate font-medium hover:underline" to={`?package=${encodeURIComponent(p.id)}`}>
-                    {p.account.name ?? '—'}<span className="a-t3 font-normal"> · {p.account.city ?? t(`adm.p3d.scope.${p.account.scope}`)}</span>
-                  </Link>
-                  <span className="a-t3 text-[12px]">{t('adm.p3d.plan.tables', { n: p.plan.tables })}</span>
-                  {s !== 'none' && <Status tone={ONLINE_TONE[s]}>{online(s)}</Status>}
-                </li>
-              );
-            })}
+            {loose.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 border-b py-2.5 last:border-b-0 text-[13px]">
+                <Link className="a-t1 min-w-0 flex-1 truncate font-medium hover:underline" to={`?package=${encodeURIComponent(p.id)}`}>
+                  {p.account.name ?? '—'}<span className="a-t3 font-normal"> · {p.account.city ?? t(`adm.p3d.scope.${p.account.scope}`)}</span>
+                </Link>
+                <span className="a-t3 text-[12px]">{t('adm.p3d.plan.tables', { n: p.plan.tables })}</span>
+                <span>{online(onlineState(p.status, p.disabled_reason))}</span>
+              </li>
+            ))}
           </ul>
         </Section>
       )}
+      <Section title={t('adm.p3d.sw.label')} description={t('adm.p3d.sw.hint')}>
+        <EnabledSwitch enabled={q.data?.enabled} loading={q.isLoading} />
+      </Section>
     </Page>
   );
 }

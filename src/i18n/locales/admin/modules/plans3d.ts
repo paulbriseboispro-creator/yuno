@@ -5,12 +5,8 @@ import type { AdminDict } from './types';
 // (docs/audit/2026-12-11-reservation-3d/journal/admin.md, « Mots à valider »). L'état « refusée » n'a pas de mot validé
 // (Q5) : clé provisoire `adm.p3d.st.refused.TODO`.
 const dict: AdminDict = {
-  'adm.p3d.title': ['Which 3D floor plans are requested, and which are live?', 'Quels plans 3D sont demandés, et lesquels sont en ligne ?', '¿Qué planos 3D se han pedido y cuáles están en línea?'],
-  'adm.p3d.subtitle': [
-    'Requests from clubs and organisers, packages delivered, 3D plans switched off because a 2D plan changed.',
-    'Demandes des clubs et des organisateurs, paquets livrés, plans 3D coupés parce qu\'un plan 2D a changé.',
-    'Solicitudes de clubs y organizadores, paquetes entregados, planos 3D desactivados porque cambió un plano 2D.',
-  ],
+  // Titre de la maquette a1 (« Plans 3D »), pas une question : la maquette validée fait foi (consigne du 14/12).
+  'adm.p3d.title': ['3D plans', 'Plans 3D', 'Planos 3D'],
 
   // ── Liste (a1) ──
   'adm.p3d.f.label': ['Filter by state', 'Filtrer par état', 'Filtrar por estado'],
@@ -25,7 +21,7 @@ const dict: AdminDict = {
   'adm.p3d.st.delivered': ['Delivered', 'Livrée', 'Entregada'],
   'adm.p3d.st.cancelled': ['Cancelled', 'Annulée', 'Cancelada'],
   'adm.p3d.st.refused.TODO': ['[to confirm]', '[à valider]', '[por validar]'],
-  'adm.p3d.col.pro': ['Pro', 'Pro', 'Pro'],
+  'adm.p3d.col.club': ['Club', 'Club', 'Club'],
   'adm.p3d.col.kind': ['Request', 'Demande', 'Solicitud'],
   'adm.p3d.col.contact': ['Contact', 'Contact', 'Contacto'],
   'adm.p3d.col.plan': ['2D plan', 'Plan 2D', 'Plano 2D'],
@@ -55,6 +51,11 @@ const dict: AdminDict = {
 
   // ── Interrupteur général ──
   'adm.p3d.sw.label': ['3D for customers', '3D pour les clients', '3D para los clientes'],
+  'adm.p3d.sw.hint': [
+    'Off, only the demo shows the 3D. The app has its own lock: both are turned on together.',
+    'Éteinte, seule la démo montre la 3D. L\'app a son propre verrou : les deux s\'allument ensemble.',
+    'Apagada, solo la demo muestra la 3D. La app tiene su propio cerrojo: los dos se encienden juntos.',
+  ],
   'adm.p3d.sw.on': ['On', 'Allumée', 'Encendida'],
   'adm.p3d.sw.off': ['Off (demo only)', 'Éteinte (démo seulement)', 'Apagada (solo demo)'],
   'adm.p3d.sw.turnOn': ['Turn on', 'Allumer', 'Encender'],
@@ -89,7 +90,7 @@ const dict: AdminDict = {
   'adm.p3d.card.plan': ['2D plan to reproduce', 'Plan 2D à reproduire', 'Plano 2D a reproducir'],
   'adm.p3d.card.history': ['History', 'Historique', 'Historial'],
   'adm.p3d.card.delivery': ['Delivery', 'Livraison', 'Entrega'],
-  'adm.p3d.req.sent': ['Sent on {date}', 'Envoyée le {date}', 'Enviada el {date}'],
+  'adm.p3d.req.sent': ['Sent on {date} at {time}', 'Envoyée le {date} à {time}', 'Enviada el {date} a las {time}'],
   'adm.p3d.req.event': ['Event: {title}', 'Soirée : {title}', 'Noche: {title}'],
   'adm.p3d.req.savedPlan': ['Saved plan of the organiser', 'Plan enregistré de l\'organisateur', 'Plano guardado del organizador'],
   'adm.p3d.req.cut': ['3D off since {date} (plan changed: {diff})', '3D désactivée le {date} (plan changé : {diff})', '3D desactivada el {date} (plano cambiado: {diff})'],
@@ -131,13 +132,12 @@ const dict: AdminDict = {
   ],
   'adm.p3d.plan.exportFail': ['The .zip could not be built', 'Le .zip n\'a pas pu être fabriqué', 'No se pudo crear el .zip'],
   'adm.p3d.plan.viewTitle': ['2D plan of {name}', 'Plan 2D de {name}', 'Plano 2D de {name}'],
-  'adm.p3d.hist.created': ['{kind} request', 'Demande ({kind})', 'Solicitud ({kind})'],
-  'adm.p3d.hist.started': ['Building started', 'Passée en fabrication', 'Pasada a fabricación'],
-  'adm.p3d.hist.delivered': ['Delivered', 'Livrée', 'Entregada'],
-  'adm.p3d.hist.cancelled': ['Cancelled by the pro', 'Annulée par le pro', 'Cancelada por el pro'],
-  'adm.p3d.hist.package': ['Package delivered ({size})', 'Paquet déposé ({size})', 'Paquete entregado ({size})'],
-  'adm.p3d.hist.activated': ['Package live', 'Paquet en ligne', 'Paquete en línea'],
-  'adm.p3d.hist.disabled': ['Package switched off', 'Paquet désactivé', 'Paquete desactivado'],
+  'adm.p3d.hist.first': ['first request', 'première demande', 'primera solicitud'],
+  'adm.p3d.hist.update': ['update requested', 'mise à jour demandée', 'actualización pedida'],
+  'adm.p3d.hist.startedOn': ['in progress since {date}', 'en fabrication depuis le {date}', 'en fabricación desde el {date}'],
+  'adm.p3d.hist.deliveredPkg': ['delivered on {date} (package v1, {size})', 'livrée le {date} (paquet v1, {size})', 'entregada el {date} (paquete v1, {size})'],
+  'adm.p3d.hist.deliveredOn': ['delivered on {date}', 'livrée le {date}', 'entregada el {date}'],
+  'adm.p3d.hist.cancelledOn': ['cancelled by the pro on {date}', 'annulée par le pro le {date}', 'cancelada por el pro el {date}'],
   'adm.p3d.hist.empty': ['Nothing yet', 'Rien pour l\'instant', 'Nada por ahora'],
 
   // ── Livraison ──
@@ -151,7 +151,8 @@ const dict: AdminDict = {
   ],
   'adm.p3d.drop.noPlan': ['The 2D plan no longer exists: nothing to check against.', 'Le plan 2D n\'existe plus : rien à contrôler.', 'El plano 2D ya no existe: nada que controlar.'],
   'adm.p3d.check.local': ['Check of the dropped package · {folder} ({n} {n|file|files}, {size})', 'Contrôle du paquet déposé · {folder} ({n} {n|fichier|fichiers}, {size})', 'Control del paquete depositado · {folder} ({n} {n|archivo|archivos}, {size})'],
-  'adm.p3d.check.server': ['Check by the database · package of {date} ({size})', 'Contrôle de la base · paquet du {date} ({size})', 'Control de la base · paquete del {date} ({size})'],
+  'adm.p3d.check.localFiles': ['Check of the dropped package ({n} {n|file|files}, {size})', 'Contrôle du paquet déposé ({n} {n|fichier|fichiers}, {size})', 'Control del paquete depositado ({n} {n|archivo|archivos}, {size})'],
+  'adm.p3d.check.server': ['Check of the dropped package · package of {date} ({size})', 'Contrôle du paquet déposé · paquet du {date} ({size})', 'Control del paquete depositado · paquete del {date} ({size})'],
   'adm.p3d.check.format.ok': ['Scene file format: version 1', 'Format du fichier de scène : version 1', 'Formato del archivo de escena: versión 1'],
   'adm.p3d.check.format.error': ['The scene file is not format version 1', 'Le fichier de scène n\'est pas au format version 1', 'El archivo de escena no tiene el formato versión 1'],
   'adm.p3d.check.files.ok': ['Every file named is present', 'Tous les fichiers cités sont présents', 'Todos los archivos citados están presentes'],
@@ -167,6 +168,7 @@ const dict: AdminDict = {
   'adm.p3d.check.seat_missing.ok': ['Every table has its seated view', 'Chaque table a sa vue assise', 'Cada mesa tiene su vista sentada'],
   'adm.p3d.check.seat_missing.warning': ['Table {list}: no seated view', 'Table {list} : pas de vue assise', 'Mesa {list}: sin vista sentada'],
   'adm.p3d.check.seat_missing.hint': ['its card opens “On the plan”', 'sa carte s\'ouvrira « Sur le plan »', 'su tarjeta se abrirá «En el plano»'],
+  'adm.p3d.check.weight.okDetail': ['Weight: top view {top} · seated views ≤ {seat} · total {size}', 'Poids : vue de haut {top} · vues assises ≤ {seat} · total {size}', 'Peso: vista de arriba {top} · vistas sentadas ≤ {seat} · total {size}'],
   'adm.p3d.check.weight.ok': ['Weight: total {size}', 'Poids : total {size}', 'Peso: total {size}'],
   'adm.p3d.check.weight.warning': ['Above the weight guides: {list} · total {size}', 'Au-dessus des repères de poids : {list} · total {size}', 'Por encima de las referencias de peso: {list} · total {size}'],
   'adm.p3d.check.problem.no_manifest': ['No manifest.json in the folder', 'Aucun manifest.json dans le dossier', 'No hay manifest.json en la carpeta'],
@@ -180,6 +182,11 @@ const dict: AdminDict = {
   'adm.p3d.check.problem.table_at': ['Table without position: {at}', 'Table sans position : {at}', 'Mesa sin posición: {at}'],
   'adm.p3d.check.problem.file_name': ['File name not allowed: {at}', 'Nom de fichier refusé : {at}', 'Nombre de archivo no permitido: {at}'],
   'adm.p3d.check.problem.duplicate_numbers': ['Two tables of the plan have number {at}', 'Deux tables du plan portent le numéro {at}', 'Dos mesas del plano tienen el número {at}'],
+  'adm.p3d.up.hint': [
+    'Upload stays grey while a line is red. The files go to a new package folder, then the database checks them again.',
+    'Envoyer reste grisé tant qu\'une ligne est rouge. Les fichiers partent dans un nouveau dossier de paquet, puis la base les contrôle à nouveau.',
+    'Subir queda en gris mientras una línea esté en rojo. Los archivos van a una carpeta de paquete nueva y la base los vuelve a controlar.',
+  ],
   'adm.p3d.up.send': ['Upload and check', 'Envoyer et contrôler', 'Subir y controlar'],
   'adm.p3d.up.sending': ['Uploading {done} / {total}…', 'Envoi {done} / {total}…', 'Subiendo {done} / {total}…'],
   'adm.p3d.up.checking': ['The database checks the package…', 'La base contrôle le paquet…', 'La base controla el paquete…'],
