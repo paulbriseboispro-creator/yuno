@@ -7,7 +7,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { VipRpcError } from '../../lib/rpc';
 import { fetchVip3dState, vip3dErrorCode, vip3dStateKey, type Vip3dScope } from '../api';
+import { NO_SOLD_OUT } from '@/lib/soldOut';
 import { readManifest } from '../manifest';
+import type { Pack3dInput, PageTablesInput, Zone3dInput } from '../model';
 import type { EventVip3d, Manifest3d, Vip3dPackage, Vip3dPlanTable, Vip3dState } from '../types';
 import { packageFileUrl, VIP_3D_BUCKET } from '../urls';
 import { vip3dErrorKey } from './model';
@@ -17,6 +19,7 @@ export const SUPABASE_URL: string = (import.meta.env.VITE_SUPABASE_URL as string
 /** Le dossier de l'exemple dans le seau. Déposé par Yuno (lot démo) ; absent, « Voir l'exemple » ne s'affiche pas. */
 export const EXAMPLE_PREFIX = 'exemple/casanova/';
 export const EXAMPLE_SCENE = 'scene.json';
+export const EXAMPLE_SIDE = 'example.json';
 
 export function useVip3dState(scope: Vip3dScope, eventId: string | null, enabled: boolean) {
   const on = enabled && (!!scope.venueId || !!scope.organizerUserId);
@@ -49,29 +52,54 @@ export function useInvalidateVip3d() {
 }
 
 /** Paquet de l'exemple : le fichier de scène lu dans le seau. `null` tant qu'il n'est pas déposé. */
+/**
+ * L'exemple de la Console (« Voir l'exemple ») : la scène du seau `vip-3d` (`exemple/casanova/scene.json`) et, à côté,
+ * `example.json` = ce que la page Billets d'un club fournirait ({ zones, packs, tables: { <id>: { zone_id, number } } }).
+ * Jamais un fichier du dépôt, jamais un prix inventé : un des deux fichiers absent ou illisible = pas d'exemple, le
+ * bouton ne s'affiche pas.
+ */
+export interface Vip3dExample { vip3d: EventVip3d; page: PageTablesInput }
+
+export function readExampleSide(raw: unknown): { page: PageTablesInput; tables: Record<string, { zone_id: string; number: string }> } | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as { zones?: unknown; packs?: unknown; tables?: unknown };
+  if (!Array.isArray(r.zones) || !Array.isArray(r.packs) || !r.tables || typeof r.tables !== 'object') return null;
+  const zones = (r.zones as Zone3dInput[]).filter((z) => z && typeof z.id === 'string' && typeof z.name === 'string' && typeof z.color === 'string');
+  const packs = (r.packs as Pack3dInput[]).filter((x) => x && typeof x.id === 'string' && typeof x.zoneId === 'string' && Number.isFinite(x.basePrice));
+  if (!zones.length || !packs.length) return null;
+  const none = new Set<string>();
+  return {
+    page: { zones, packs, soldOut: NO_SOLD_OUT, reservationsByPack: {}, taken: none, blockedTonight: none, waitlist: false },
+    tables: r.tables as Record<string, { zone_id: string; number: string }>,
+  };
+}
+
 export function useVip3dExample(enabled: boolean) {
   return useQuery({
     queryKey: ['vip-3d', 'example'],
     enabled: enabled && !!SUPABASE_URL,
     staleTime: Infinity,
     retry: false,
-    queryFn: async (): Promise<EventVip3d | null> => {
-      const url = `${SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/public/${VIP_3D_BUCKET}/${EXAMPLE_PREFIX}${EXAMPLE_SCENE}`;
+    queryFn: async (): Promise<Vip3dExample | null> => {
+      const base = `${SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/public/${VIP_3D_BUCKET}/${EXAMPLE_PREFIX}`;
       try {
-        const res = await fetch(url, { cache: 'force-cache' });
-        if (!res.ok) return null;
-        const raw: unknown = await res.json();
-        const manifest: Manifest3d | null = readManifest(raw).manifest;
-        if (!manifest) return null;
+        const [res, side] = await Promise.all([fetch(base + EXAMPLE_SCENE, { cache: 'force-cache' }), fetch(base + EXAMPLE_SIDE, { cache: 'force-cache' })]);
+        if (!res.ok || !side.ok) return null;
+        const manifest: Manifest3d | null = readManifest(await res.json()).manifest;
+        const extra = readExampleSide(await side.json());
+        if (!manifest || !extra) return null;
         return {
-          package_id: 'example',
-          scope: 'venue',
-          bucket: VIP_3D_BUCKET,
-          storage_prefix: EXAMPLE_PREFIX,
-          plan_fingerprint: manifest.plan_fingerprint,
-          client_picks: true,
-          manifest,
-          plan_tables: Object.keys(manifest.tables).map((k) => ({ id: k, number: k })),
+          page: extra.page,
+          vip3d: {
+            package_id: 'example',
+            scope: 'venue',
+            bucket: VIP_3D_BUCKET,
+            storage_prefix: EXAMPLE_PREFIX,
+            plan_fingerprint: manifest.plan_fingerprint,
+            client_picks: true,
+            manifest,
+            plan_tables: Object.keys(manifest.tables).map((k) => ({ id: k, number: extra.tables[k]?.number ?? k, ...(extra.tables[k]?.zone_id ? { zone_id: extra.tables[k].zone_id } : {}) })),
+          },
         };
       } catch {
         return null;
@@ -80,7 +108,6 @@ export function useVip3dExample(enabled: boolean) {
   });
 }
 
-/** Le paquet d'un pro mis à la forme de la page client, pour « Voir comme un client » (rien n'est réservable). */
 export function packageAsEventVip3d(pkg: Vip3dPackage, scope: 'venue' | 'organizer', tables: Vip3dPlanTable[]): EventVip3d | null {
   if (!pkg.manifest) return null;
   return {

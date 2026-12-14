@@ -279,6 +279,16 @@ const dict: Record<string, Triple> = {
     'Esta noche es la del club que la acoge: su 3D se solicita desde la cuenta del club. Puedes solicitar un 3D para uno de tus planos guardados.',
   ],
 
+  // ── Aperçu « comme un client » (mots à valider) ────────────────────────────────────────────────
+  'vip.plan3d.preview.title': ['Your venue in 3D', 'Votre salle en 3D', 'Tu sala en 3D'],
+  'vip.plan3d.preview.exampleTitle': ['Example: Casanova', 'Exemple : Casanova', 'Ejemplo: Casanova'],
+  'vip.plan3d.preview.subtitle': ['Preview, nothing is booked', 'Aperçu, rien n\'est réservé', 'Vista previa, no se reserva nada'],
+  'vip.plan3d.preview.chose': [
+    'Preview: your client would now go to payment. Nothing was booked.',
+    'Aperçu : votre client passerait maintenant au paiement. Rien n\'a été réservé.',
+    'Vista previa: tu cliente pasaría ahora al pago. No se ha reservado nada.',
+  ],
+
   // ── Erreurs (mots à valider sauf mention) ──────────────────────────────────────────────────────
   'vip.plan3d.err.support': [
     'Not possible during assisted access: only the account holder can do this.',

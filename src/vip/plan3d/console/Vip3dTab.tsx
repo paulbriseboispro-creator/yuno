@@ -21,7 +21,9 @@ import { DiffList } from './DiffList';
 import { usePlan3dT } from './i18n';
 import { canRequestWith, firstName, isRequestOpen, vip3dErrorKey, vip3dView } from './model';
 import { AmberBanner, Card, Grid, H3, INK, KeyValues, LINE, Modal, ModalActions, ModalSum, PBtn, Pill, SF, Sub, Sw, Toggle, TopPreview } from './ui3d';
-import { Vip3dPreviewLauncher } from './Vip3dPreviewLauncher';
+import { consolePageInput, Vip3dPreviewLauncher } from './Vip3dPreviewLauncher';
+
+const EMPTY_PAGE = consolePageInput([]);
 import { Vip3dRequestDialog } from './Vip3dRequestDialog';
 
 export interface Vip3dTabProps {
@@ -69,6 +71,8 @@ export function Vip3dTab(p: Vip3dTabProps) {
     id: x.id, number: tableNumber(x), ...(x.zoneId ? { zone_id: x.zoneId } : {}), ...(x.packId ? { pack_id: x.packId } : {}),
     ...(x.capacity ? { capacity: x.capacity } : {}), ...(x.maxExtraPersons ? { max_extra: x.maxExtraPersons } : {}),
   })), [liveTables]);
+
+  const consolePage = useMemo(() => consolePageInput(categories.data ?? []), [categories.data]);
 
   const [askOpen, setAskOpen] = useState(!!p.askOnOpen);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -170,7 +174,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
               onChange={(v) => void run('visible', () => setVip3dVisible(scope3d, v, isOrg ? pkg.id : null), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
           </Toggle>
           <ErrorLine text={inlineError} />
-          <Vip3dPreviewLauncher vip3d={asClient}>
+          <Vip3dPreviewLauncher vip3d={asClient} page={consolePage} title={t('vip.plan3d.preview.title')} subtitle={t('vip.plan3d.preview.subtitle')} choseText={t('vip.plan3d.preview.chose')}>
             {(open) => <div className="mt-4 flex gap-2"><PBtn onClick={open}>{t('vip.plan3d.active.asClient')}</PBtn></div>}
           </Vip3dPreviewLauncher>
           <Sub className="mt-4">{t('vip.plan3d.active.note')}</Sub>
@@ -259,7 +263,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
 function Intro({ isOrg, refused, canAsk, onAsk, noEvent, foreign = false }: { isOrg: boolean; refused: string | null; canAsk: boolean; onAsk: () => void; noEvent: boolean; foreign?: boolean }) {
   const { t } = usePlan3dT();
   const example = useVip3dExample(true);
-  const ex = example.data ?? null;
+  const ex = example.data?.vip3d ?? null;
   return (
     <>
       {refused !== null && (
@@ -287,7 +291,7 @@ function Intro({ isOrg, refused, canAsk, onAsk, noEvent, foreign = false }: { is
           {foreign && <Sub className="mt-3">{t('vip.plan3d.org.foreignEvent')}</Sub>}
           <div className="mt-5 flex flex-wrap gap-2">
             <PBtn tone="pri" disabled={!canAsk} onClick={onAsk}>{t('vip.plan3d.intro.ask')}</PBtn>
-            <Vip3dPreviewLauncher vip3d={ex}>
+            <Vip3dPreviewLauncher vip3d={ex} page={example.data?.page ?? EMPTY_PAGE} title={t('vip.plan3d.preview.exampleTitle')} subtitle={t('vip.plan3d.preview.subtitle')} choseText={t('vip.plan3d.preview.chose')}>
               {(open) => <PBtn tone="ghost" onClick={open}>{t('vip.plan3d.intro.example')}</PBtn>}
             </Vip3dPreviewLauncher>
           </div>
