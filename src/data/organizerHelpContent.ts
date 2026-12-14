@@ -10,7 +10,7 @@
 // Reuses the OwnerHelp* types and the shared glossaryTerms from ownerHelpContent.
 
 import { gatedArticles, type OwnerHelpCategory } from './ownerHelpContent';
-import { VIP_REFONTE_LIVE } from '@/vip/lib/flags';
+import { VIP_REFONTE_LIVE, VIP_3D_LIVE } from '@/vip/lib/flags';
 
 // All organizer action links share one "open this page" label.
 const OPEN = 'ohelp.org.openPage';
@@ -215,6 +215,28 @@ export const organizerHelpCategories: OwnerHelpCategory[] = [
           { headingKey: 'ohelp.vipc.s8h', bodyKey: 'ohelp.vipc.s8b' },
           { headingKey: 'ohelp.vipc.s9h', bodyKey: 'ohelp.vipc.s9b' },
           { headingKey: 'ohelp.vipc.s10h', bodyKey: 'ohelp.vipc.s10b' },
+        ],
+      }]),
+      // Réservation de table en 3D (lot G) : montré avec l'onglet « 3D » de Plan de salle (VIP_3D_LIVE, src/vip/lib/flags.ts).
+      // Partagé avec l'autre guide (même espace de clés `ohelp.v3d.*`).
+      ...gatedArticles(VIP_3D_LIVE, [{
+        id: 'org-vip-3d',
+        titleKey: 'ohelp.v3d.title',
+        descKey: 'ohelp.v3d.desc',
+        icon: 'Crown',
+        actionLink: { labelKey: OPEN, path: '/vip/plan?tab=3d' },
+        relatedArticleIds: ['org-vip-console'],
+        keywords: ['3d', 'plan 3d', 'salle en 3d', 'visite 3d', 'visite de la salle', '3d plan', 'venue in 3d', 'tour', 'plano 3d', 'sala en 3d', 'plan de salle', 'floor plan', 'plano', 'table', 'mesa', 'vip', 'réactiver la 3d', 'turn the 3d back on', 'reactivar el 3d', 'montrer la 3d', 'demander mon plan 3d', 'request my 3d plan', 'solicitar mi plano 3d'],
+        sections: [
+          { headingKey: 'ohelp.v3d.s1h', bodyKey: 'ohelp.v3d.s1b' },
+          { headingKey: 'ohelp.v3d.s2h', bodyKey: 'ohelp.v3d.s2b', type: 'steps' },
+          { headingKey: 'ohelp.v3d.s3h', bodyKey: 'ohelp.v3d.s3b' },
+          { headingKey: 'ohelp.v3d.s4h', bodyKey: 'ohelp.v3d.s4b' },
+          { headingKey: 'ohelp.v3d.s5h', bodyKey: 'ohelp.v3d.s5b', type: 'warning' },
+          { headingKey: 'ohelp.v3d.s6h', bodyKey: 'ohelp.v3d.s6b' },
+          { headingKey: 'ohelp.v3d.s7h', bodyKey: 'ohelp.v3d.s7b', type: 'tip' },
+          { headingKey: 'ohelp.v3d.s8h', bodyKey: 'ohelp.v3d.s8b' },
+          { headingKey: 'ohelp.v3d.s9h', bodyKey: 'ohelp.v3d.s9b' },
         ],
       }]),
       {
