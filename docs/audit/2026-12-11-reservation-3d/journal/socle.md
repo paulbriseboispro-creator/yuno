@@ -136,3 +136,38 @@ principal). Régénérer les valeurs attendues du JSON : elles viennent du miroi
    `admin_vip_3d_register_package(…, p_organizer_user_id, p_saved_plan_id)`, `admin_vip_3d_activate`, puis à chaque
    soirée : appliquer le plan enregistré, mode « le client choisit sa table ». Hors démo : visible seulement quand
    l'interrupteur serveur est allumé. À ajouter au lot E ou à un lot à part.
+
+## Suite du 14/12 : notifications du pro en français, anglais, espagnol (demande de Paul, par le CTO)
+
+Le socle `20270110100000` est appliqué en prod depuis le 14/12 (par le CTO) : il ne se modifie plus.
+
+- **Migration de suite** : `supabase/migrations/20270111100000_vip_3d_notifications_i18n.sql` (horodatage libre sur
+  `origin/main` et en base, dernière appliquée : `20270110100000`). NON appliquée.
+- **Mécanisme, celui du projet** : la langue du PROFIL du destinataire (`profiles.preferred_language`, par
+  `_pro_notif_lang`, déjà en base : récap de la veille, e-mail de vente non livré), français par défaut ; le texte est
+  écrit dans la ligne à l'émission. Destinataire : le propriétaire du club, ou l'organisateur.
+- **Une seule fonction existante change** : `_vip_3d_notify_pro` (aide interne du socle, même signature). Elle choisit
+  titre et message d'après le type, par la nouvelle `_vip_3d_notify_text(type, langue)`. Les trois appelants
+  (déclencheur de coupure, activation, refus) ne sont pas réécrits.
+- **Refus d'une demande** : « [à valider] » dans les trois langues (mot non validé par Paul, Q5).
+- **Admin** : rien à changer. Les titres des alertes restent en français comme les autres alertes plateforme ; les
+  libellés par type (`notif.type.admin_vip_3d_request`, `…_cut`, et les trois du pro) sont en EN / FR / ES depuis le lot.
+- **Smoke** : `scripts/demo/smoke-vip-3d-notifications.sql` (vrais émetteurs : activation, coupure par le déclencheur
+  pour un club puis pour une soirée d'organisateur, refus ; club en anglais, organisateur en espagnol, puis français
+  par défaut).
+
+Prouvé (base au calme, transactions annulées, rien resté en base : relu) :
+- migration + smoke des notifications → `SMOKE_OK vip-3d-notifications : en ligne : club EN, organisateur ES ; refus :
+  repère provisoire · coupure : club EN, soirée d'organisateur ES, 2 alertes admin inchangées · français par défaut` ;
+- migration + smoke du socle rejoué → `SMOKE_OK` (aucune régression).
+
+Non prouvé : une notification déjà émise ne change pas de langue (le texte est figé à l'émission, comme partout) ; le
+rendu dans la cloche de la Console n'a pas été ouvert dans un navigateur.
+
+Mots à valider en plus (anglais et espagnol, tutoiement en espagnol comme les autres notifications) :
+
+| Notification | EN | ES |
+|---|---|---|
+| En ligne | « Your 3D floor plan is live » / « Your customers can now tour the room and pick their table in 3D. » | « Tu plano 3D ya está en línea » / « Tus clientes ya pueden visitar la sala y elegir su mesa en 3D. » |
+| Désactivé (club) | « Your 3D floor plan is switched off » / « Your 2D floor plan changed: your customers see the 2D plan until the 3D is updated. » | « Tu plano 3D está desactivado » / « Tu plano 2D ha cambiado: tus clientes ven el plano 2D hasta que se actualice el 3D. » |
+| Désactivé pour cette soirée | « Your 3D floor plan is switched off for this event » / « The event's 2D floor plan changed: your customers see the 2D plan. » | « Tu plano 3D está desactivado para este evento » / « El plano 2D del evento ha cambiado: tus clientes ven el plano 2D. » |
