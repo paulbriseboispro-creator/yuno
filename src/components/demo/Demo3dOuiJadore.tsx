@@ -34,6 +34,7 @@ const WORDS = {
 
 export function Demo3dCard({ onOpen, lang }: { onOpen: () => void; lang?: string }) {
   const w = WORDS[langOf(lang)];
+  useEffect(() => { preloadDemo3d(lang); }, [lang]);
   const zones = [
     { name: 'Backstage', color: GOLD, price: 'min. 400 €', state: `4 ${w.free}`, full: false },
     { name: 'Patio', color: VIOLET, price: 'min. 320 €', state: `3 ${w.free}`, full: false },
@@ -46,12 +47,15 @@ export function Demo3dCard({ onOpen, lang }: { onOpen: () => void; lang?: string
         onClick={onOpen}
         aria-label={w.open}
         className="relative block w-full overflow-hidden bg-black"
-        style={{ aspectRatio: `${TOP_H} / ${TOP_W}` }}
+        style={{ aspectRatio: '3 / 2' }}
       >
-        {/* Plan vertical montré couché : le calque (image + tables) tourne d'un quart de tour et remplit le cadre. */}
+        <style>{'@keyframes yd3b{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}'}</style>
+        {/* Même cadrage que la simulation (landView) : la salle couchée d'un quart de tour, entrée à gauche, centrée.
+            `demo3d-plan` est lu par la simulation : le pivot part de ce cadre et y revient. */}
+        <div id="demo3d-plan" className="absolute inset-0">
         <div
           className="absolute left-1/2 top-1/2"
-          style={{ width: `${(TOP_W / TOP_H) * 100}%`, aspectRatio: `${TOP_W} / ${TOP_H}`, transform: 'translate(-50%, -50%) rotate(90deg)' }}
+          style={{ width: `${((TOP_W * 1.02) / 1800 / 1.5) * 100}%`, aspectRatio: `${TOP_W} / ${TOP_H}`, transform: 'translate(-50%, -50%) rotate(-90deg)' }}
         >
           <img src={`${BASE}casanova/top.webp`} alt="" className="absolute inset-0 h-full w-full" />
           {TABLES.map((t) => (
@@ -67,9 +71,11 @@ export function Demo3dCard({ onOpen, lang }: { onOpen: () => void; lang?: string
                 border: `2px solid ${t.color}`,
                 background: t.off ? 'rgba(20,20,22,.72)' : `${t.color}55`,
                 boxShadow: t.off ? 'none' : `0 0 10px 2px ${t.color}aa`,
+                animation: t.off ? undefined : `yd3b 2.6s ease-in-out ${Number(t.id) * 0.18}s infinite`,
               }}
             />
           ))}
+        </div>
         </div>
         <span className="absolute left-3 top-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
           {w.tag}
@@ -99,6 +105,18 @@ export function Demo3dCard({ onOpen, lang }: { onOpen: () => void; lang?: string
   );
 }
 
+let htmlCache: Partial<Record<Lang, Promise<string>>> = {};
+function loadHtml(l: Lang): Promise<string> {
+  if (!htmlCache[l]) {
+    htmlCache[l] = fetch(`${BASE}${l === 'en' ? 'index.en.html' : 'index.html'}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((t) => t.replace('<head>', `<head><base href="${BASE}">`).replace('href="casanova/fonts.css"', `href="${BASE}casanova/fonts.css"`))
+      .catch((e) => { htmlCache = { ...htmlCache, [l]: undefined }; throw e; });
+  }
+  return htmlCache[l] as Promise<string>;
+}
+export function preloadDemo3d(lang?: string) { loadHtml(langOf(lang)).catch(() => undefined); }
+
 export function Demo3dOverlay({ onClose, lang }: { onClose: () => void; lang?: string }) {
   const [html, setHtml] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
@@ -110,12 +128,8 @@ export function Demo3dOverlay({ onClose, lang }: { onClose: () => void; lang?: s
     let alive = true;
     // Lu par fetch puis posé en srcDoc : une navigation vers ce fichier serait rattrapée par le service worker
     // d'un navigateur qui a déjà ouvert le site (il servirait l'application à la place).
-    fetch(`${BASE}${l === 'en' ? 'index.en.html' : 'index.html'}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-      .then((t) => {
-        if (!alive) return;
-        setHtml(t.replace('<head>', `<head><base href="${BASE}">`).replace('href="casanova/fonts.css"', `href="${BASE}casanova/fonts.css"`));
-      })
+    loadHtml(l)
+      .then((t) => { if (alive) setHtml(t); })
       .catch(() => { if (alive) closeRef.current(); });
     const onMsg = (e: MessageEvent) => { if (e.data === 'yuno-demo3d:close') closeRef.current(); };
     window.addEventListener('message', onMsg);
@@ -130,7 +144,7 @@ export function Demo3dOverlay({ onClose, lang }: { onClose: () => void; lang?: s
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 2147483000, background: '#000', opacity: shown ? 1 : 0, transition: 'opacity .25s ease' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 2147483000, background: 'transparent', visibility: shown ? 'visible' : 'hidden' }}
     >
       {html && (
         <iframe
@@ -138,7 +152,7 @@ export function Demo3dOverlay({ onClose, lang }: { onClose: () => void; lang?: s
           srcDoc={html}
           onLoad={() => setShown(true)}
           allow="autoplay; fullscreen"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: '#000' }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: 'transparent', colorScheme: 'dark' }}
         />
       )}
     </div>

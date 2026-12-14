@@ -34,6 +34,9 @@ body.bare .note{display:none}
 .phone{position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:#0A0A0A;box-shadow:0 0 0 10px #1b1b1e,0 0 0 11px #2a2a2e,0 30px 80px rgba(0,0,0,.6);flex:0 0 auto}
 body.bare .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
 body.bare{background:#0A0A0A}
+html.embed,html.embed body,html.embed .phone{background:transparent!important}
+html.embed #page{visibility:hidden}
+html.embed{color-scheme:dark}
 .pscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .pscroll::-webkit-scrollbar{display:none}
 .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;text-transform:uppercase}
@@ -605,7 +608,11 @@ table.at{width:100%;border-collapse:collapse;font-size:13px}
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
-const Q = new URLSearchParams(location.search || "?s=c1g&bare=1&nopivot=1");
+const Q = new URLSearchParams(location.search || "?s=c1g&bare=1&embed=1");
+// Démo sur la vraie page Billets : le calque est transparent, il part de la vraie carte du plan et y revient.
+const EMBED = !!Q.get("embed") && window.parent !== window;
+const realCard = () => { try { return EMBED ? parent.document.getElementById("demo3d-plan") : null; } catch (e) { return null; } };
+if (EMBED) document.documentElement.classList.add("embed");
 const BARE = Q.get("bare") === "1", NOFLY = Q.get("nofly") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (BARE) document.body.classList.add("bare");
 const A = "casanova/";
@@ -1083,7 +1090,7 @@ function makeExperience() {
   }
   // la vue de la carte horizontale de la page, dans le repère du calque
   function cardView() {
-    const cv = document.getElementById("pvc"); if (!cv) return null;
+    const rc = realCard(), cv = rc || document.getElementById("pvc"); if (!cv) return null;
     const r = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect(); if (r.bottom < sr.top || r.top > sr.bottom) return null;
     const v = landView(r.width, r.height); return { ...v, tx: v.tx + r.left - sr.left, ty: v.ty + r.top - sr.top };
   }
@@ -1265,7 +1272,7 @@ function makeExperience() {
     zoomP();
     if (from) {  // le plan de la page se soulève, pivote d'un quart de tour et s'agrandit jusqu'au plein écran
       ov.classList.add("entering", "flying"); ov.style.background = "rgba(0,0,0,0)";
-      const pv = document.getElementById("pv"); if (pv) pv.classList.add("hid");
+      const pv = document.getElementById("pv"); if (pv) pv.classList.add("hid"); const rc = realCard(); if (rc) rc.style.visibility = "hidden";
       view = from;
       await new Promise((r) => { anim = { a: from, b: to, t0: performance.now(), ms: 1050, pivot: true, freeze: opt.freeze, done: r }; });
       ov.style.background = ""; ov.classList.remove("entering", "flying");
@@ -1327,13 +1334,13 @@ function makeExperience() {
   window.__step = stepSeat; $("#sprev").onclick = () => stepSeat(-1); $("#snext").onclick = () => stepSeat(1);
   document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") stepSeat(1); if (e.key === "ArrowLeft") stepSeat(-1); });
   async function close(silent) {
-    const to = !silent && !NOFLY && !Q.get("nopivot") && mode === "top" && view && !anim ? cardView() : null;
+    const to = !silent && !NOFLY && mode === "top" && view && !anim ? cardView() : null;
     if (to) {  // le chemin inverse : le plan se rétracte et se recouche dans la carte de la page
       ov.classList.add("entering", "flying");
       await new Promise((r) => { anim = { a: view, b: to, t0: performance.now(), ms: 850, pivot: true, out: true, done: r }; });
       ov.style.background = ""; ov.classList.remove("entering", "flying");
     }
-    const pv = document.getElementById("pv"); if (pv) pv.classList.remove("hid");
+    const pv = document.getElementById("pv"); if (pv) pv.classList.remove("hid"); const rc = realCard(); if (rc) rc.style.visibility = "";
     ov.classList.remove("on", "seat", "flying"); mode = "top";
     if (window.parent !== window) { try { parent.postMessage("yuno-demo3d:close", "*"); } catch (e) {} }
   }
