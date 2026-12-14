@@ -166,3 +166,12 @@ paiement (ce serait toucher au chemin d'argent / au placement : hors de ce lot).
 - Mots ajoutés (EN / ES proposés, FR = maquette) : libellés des champs, exemples (« Lucy », « Lucía »), « Il faut avoir
   18 ans ou plus pour réserver une table. » (proposé), « Vouliez-vous dire … ? » / « Corriger » (proposés),
   « Mesa N ».
+
+## Accord du lot A (14/12)
+
+Le lot A confirme les adresses : `…/billets?table=<id>` (salle assise à la table si libre, sinon vue de haut et « La
+table N est déjà prise ») et `…/billets?table=<id>&guests=ask` (rouvre sur « Vous serez combien ? »). Le helper est
+`roomReturnHref` dans `src/vip/plan3d/checkout/receipt.ts` (pas de fichier `roomHref.ts`). Le Retour du navigateur
+depuis « Vos infos » reprend le calque par l'historique (sessionStorage `yuno.vip3d.resume.<eventId>`, côté lot A).
+À joindre au lot Z : la flèche Retour de la page pousse `?table=<id>` ; elle pourrait faire un retour d'historique
+quand l'entrée du calque existe.
