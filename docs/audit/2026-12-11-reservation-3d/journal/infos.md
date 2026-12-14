@@ -134,3 +134,11 @@ paiement (ce serait toucher au chemin d'argent / au placement : hors de ce lot).
   d'aide sous le champ) au lieu de « Prénom » / « Nom » au-dessus de chaque case et « Téléphone · pour vous joindre le
   soir même ». Même chose pour la date de naissance (« Date de naissance », trois cases, aide sous les cases).
 - Le titre de l'en-tête est le nom de la soirée (la maquette montre « Amoris », l'organisateur).
+
+## Point d'arrêt (14/12, arrêt demandé pour limite de crédits)
+
+- Fait : lot B terminé et commité (page « Vos infos », reçu, retour à la salle, tests, preuves démo, journal).
+- En cours : rien ; aucune modification non commitée.
+- Prochaine étape : réponse du lot A sur l'adresse qui rouvre la salle (`?table=`, `&guests=ask`), à aligner si elle diffère.
+- Prochaine étape : rejouer le clic « Continuer vers le paiement » sur une préversion déployée (origine `yunoapp.eu`).
+- Prochaine étape : décisions de Paul sur E6 (table « demandée » après paiement) et les mots à valider.
