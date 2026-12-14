@@ -46,6 +46,7 @@ import { useResolvePurchaseSource, useResolveTrackedLink } from '@/hooks/usePurc
 import { useStore } from '@/store/useStore';
 import { useVisitorTracking } from '@/hooks/useVisitorTracking';
 import { useEventPillarPaymentsReady } from '@/lib/paymentsReady';
+import { demo3dFor } from '@/lib/demo3d';
 import { useMetaPixel } from '@/hooks/useMetaPixel';
 import { rememberPromoForEvent } from '@/lib/promoCode';
 import { trackGuestArtistClick, type GuestArtist } from '@/lib/guestArtists';
@@ -819,7 +820,9 @@ export default function EventDetails() {
   // Les comptes démo @womber.fr passent (checkout simulé côté serveur).
   // Billets : seul le compte qui ENCAISSE les billets compte. La porte globale exigeait aussi celui des tables :
   // organisateur prêt + club partenaire sans Stripe cachait les billets que le serveur vendait.
-  const paymentsReady = useEventPillarPaymentsReady(eventId, 'tickets');
+  // Démo temporaire (lien privé ?demo3d=1) : le bouton vers les billets s'affiche même sans compte de paiement relié.
+  const paymentsReadyReal = useEventPillarPaymentsReady(eventId, 'tickets');
+  const paymentsReady = demo3dFor(eventId) ? true : paymentsReadyReal;
   const tablesPaymentsReady = useEventPillarPaymentsReady(eventId, 'tables');
   const paidBlocked = !paymentsReady;
   // Liste invités publique de la soirée : requête légère, hors du gros bundle

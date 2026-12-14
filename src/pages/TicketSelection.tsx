@@ -1100,12 +1100,12 @@ export default function TicketSelection() {
         {demo3dFor(eventId) && (
           <div className="space-y-2.5">
             <SectionDivider icon={<Users className="h-2.5 w-2.5" />} label={t('tables.vipTables')} />
-            <Demo3dCard onOpen={() => setDemo3dOpen(true)} />
+            <Demo3dCard lang={language} onOpen={() => setDemo3dOpen(true)} />
           </div>
         )}
       </div>
       </PublicPage>
-      {demo3dOpen && <Demo3dOverlay onClose={() => setDemo3dOpen(false)} />}
+      {demo3dOpen && <Demo3dOverlay lang={language} onClose={() => setDemo3dOpen(false)} />}
 
       {/* Sticky footer */}
       <AnimatePresence>
