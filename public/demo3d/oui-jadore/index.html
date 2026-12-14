@@ -1407,7 +1407,7 @@ function makeExperience() {
   // Même champ horizontal que la maquette (80° vertical sur 390 × 844) quelle que soit la hauteur de l'écran :
   // sur un écran court (Safari et sa barre d'adresse), la vue assise garde le grand angle validé.
   // sur un écran court, le panneau du bas couvre plus de place : le regard part plus bas, comme dans la maquette (platines visibles)
-  function aimY() { const st = $("#sheet").getBoundingClientRect().top - stage.getBoundingClientRect().top; return Math.min(H / 2, st * 0.79); }
+  function aimY() { const st = $("#sheet").getBoundingClientRect().top - stage.getBoundingClientRect().top; return Math.min(H / 2, st - 146); }
   function baseFov() { const asp = W && H ? W / H : 390 / 844; return Math.max(46, Math.min(80, (2 * Math.atan((Math.tan((40 * Math.PI) / 180) * (390 / 844)) / asp) * 180) / Math.PI)); }
   const pano = (() => {
     const c = $("#gl"), gl = c.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: true });
