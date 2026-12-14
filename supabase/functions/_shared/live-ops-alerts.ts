@@ -14,6 +14,8 @@
 // par notifAlreadySent avec une fenêtre par type (30 min à 1× par nuit).
 
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.57.2';
+import type { RpcClient } from './rpc-client.ts';
+import { loadReservationCommitments } from './vip-commitments.ts';
 import { insertOwnerNotif, notifAlreadySent, type NotifPriority, type OwnerNotifPayload } from './owner-notifications.ts';
 
 type Lang = 'fr' | 'en' | 'es';
@@ -108,7 +110,6 @@ interface LiveTableRow {
   status: string;
   checked_in_at: string | null;
   entry_scanned: boolean | null;
-  minimum_spend: number | null;
 }
 
 interface PendingAlert {
@@ -190,7 +191,7 @@ export async function dispatchLiveOpsAlerts(
           .eq('entry_scanned', true),
         admin
           .from('table_reservations')
-          .select('id, full_name, status, checked_in_at, entry_scanned, minimum_spend')
+          .select('id, full_name, status, checked_in_at, entry_scanned')
           .eq('event_id', event.id)
           .neq('status', 'cancelled'),
       ]);
@@ -239,7 +240,14 @@ export async function dispatchLiveOpsAlerts(
       // ── VIP : minimum conso à risque à T-90 min ──────────────────────────
       const remainingMs = endMs - now.getTime();
       if (remainingMs > 0 && remainingMs <= 90 * 60_000) {
-        const arrived = tables.filter((t) => (t.checked_in_at || t.entry_scanned) && Number(t.minimum_spend || 0) > 0);
+        // Minimum = l'engagement calculé par la base (celui du Service VIP), jamais la colonne minimum_spend,
+        // qui vaut 0 pour une réservation en ligne. Lu seulement dans la fenêtre des 90 dernières minutes.
+        const arrivedAll = tables.filter((t) => t.checked_in_at || t.entry_scanned);
+        const minimums = arrivedAll.length > 0
+          ? await loadReservationCommitments(admin as unknown as RpcClient, arrivedAll.map((t) => t.id))
+          : new Map<string, number>();
+        const minOf = (id: string) => minimums.get(id) || 0;
+        const arrived = arrivedAll.filter((t) => minOf(t.id) > 0);
         if (arrived.length > 0) {
           const { data: consumptions } = await admin
             .from('vip_consumptions')
@@ -251,13 +259,13 @@ export async function dispatchLiveOpsAlerts(
             spendByTable.set(c.table_reservation_id, (spendByTable.get(c.table_reservation_id) || 0) + Number(c.total_price || 0));
           });
           arrived
-            .filter((t) => (spendByTable.get(t.id) || 0) < Number(t.minimum_spend) * 0.6)
+            .filter((t) => (spendByTable.get(t.id) || 0) < minOf(t.id) * 0.6)
             .slice(0, 3)
             .forEach((t) => {
               pending.push({
                 type: 'liveops_min_spend_risk', priority: 'urgent', referenceType: 'reservation', referenceId: t.id,
                 dedupHours: 12, push: true,
-                vars: { name: t.full_name || 'VIP', spent: Math.round(spendByTable.get(t.id) || 0), min: Math.round(Number(t.minimum_spend)) },
+                vars: { name: t.full_name || 'VIP', spent: Math.round(spendByTable.get(t.id) || 0), min: Math.round(minOf(t.id)) },
               });
             });
         }
