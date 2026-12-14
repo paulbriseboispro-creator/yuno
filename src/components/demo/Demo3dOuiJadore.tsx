@@ -28,7 +28,7 @@ export function Demo3dCard({ onOpen }: { onOpen: () => void }) {
           src={`${BASE}casanova/top.webp`}
           alt=""
           className="absolute left-1/2 top-1/2 h-auto max-w-none"
-          style={{ width: `${(TOP_W / TOP_H) * 100}%`, transform: 'translate(-50%, -50%) rotate(90deg) scale(1.12)' }}
+          style={{ width: `${(TOP_W / TOP_H) * 100}%`, transform: 'translate(-50%, -50%) rotate(90deg)' }}
         />
         <span className="absolute left-3 top-3 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
           Vue 3D
