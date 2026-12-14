@@ -32,6 +32,8 @@ const ZOOM = 'zoom:backstage';
 const ANCH = {
   top: { backstage: [0.726, 0.213], pista: [0.479, 0.6], alcova: [0.64, 0.705] },
   land: { backstage: [0.737, 0.152], alcova: [0.728, 0.655], pista: [0.48, 0.628] },
+  // Vue rapprochée : une étiquette par prix, du haut vers le bas (`zoom:<secteur>#1`, `#2`).
+  zoom: [[0.42, 0.112], [0.34, 0.6]],
 };
 const MARKS = {
   top: [{ kind: 'dj', at: [0.49, 0.33] }, { kind: 'bar', at: [0.462, 0.828] }, { kind: 'entrance', at: [0.15, 0.112] }],
@@ -82,7 +84,7 @@ const manifest = {
     [ZOOM]: { image: 'zoom_bs.webp', light: 'zoom_bs_light.webp', size: scene.zoom_bs.res },
   },
   sectors: [
-    { id: 'backstage', name: 'Backstage', zoom: ZOOM, poly: { top: scene.top.areas.backstage, [ZOOM]: scene.zoom_bs.areas.backstage }, frame: { top: rect(FRAMES.backstage) }, label_at: { top: ANCH.top.backstage, land: ANCH.land.backstage } },
+    { id: 'backstage', name: 'Backstage', zoom: ZOOM, poly: { top: scene.top.areas.backstage, [ZOOM]: scene.zoom_bs.areas.backstage }, frame: { top: rect(FRAMES.backstage) }, label_at: { top: ANCH.top.backstage, land: ANCH.land.backstage, [`${ZOOM}#1`]: ANCH.zoom[0], [`${ZOOM}#2`]: ANCH.zoom[1] } },
     { id: 'alcova', name: 'Alcova', poly: { top: scene.top.areas.alcova }, frame: { top: rect(FRAMES.alcova) }, label_at: { top: ANCH.top.alcova, land: ANCH.land.alcova } },
     { id: 'pista', name: 'Pista', poly: { top: scene.top.areas.pista }, frame: { top: rect(FRAMES.pista) }, label_at: { top: ANCH.top.pista, land: ANCH.land.pista } },
   ],

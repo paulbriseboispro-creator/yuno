@@ -56,10 +56,19 @@ function declutter(items: Placed[]) {
 }
 
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
-const FS = `precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tv,asp,lon,lat0,lat1;
-void main(){vec3 d=normalize(vec3(v.x*tv*asp,v.y*tv,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);
+const FS = `precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tv,asp,lon,lat0,lat1,cy0;
+void main(){vec3 d=normalize(vec3(v.x*tv*asp,(v.y-cy0)*tv,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);
 float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);float lo=degrees(atan(d.x,d.z)),la=degrees(asin(clamp(d.y,-1.,1.)));
 vec2 uv=vec2(.5+lo/lon,(lat1-la)/(lat1-lat0));if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)gl_FragColor=vec4(0.,0.,0.,1.);else gl_FragColor=texture2D(t,uv);}`;
+
+/**
+ * Cadrage de la maquette (téléphone de 390 × 844, 80° de haut) tenu sur tout écran : même champ HORIZONTAL, et le centre
+ * de la vue posé à la même hauteur relative au-dessus de la carte (422 px pour une carte qui commence à 521 px, au téléphone de la maquette). Un écran
+ * plus court garde donc l'enseigne et les platines au milieu de ce qu'on voit, au lieu de les glisser sous la carte.
+ * À 390 × 844, le rendu est celui de la maquette au pixel près (rapport 1, centre au milieu de l'écran).
+ */
+const REF_ASP = 390 / 844;
+const REF_CENTER = 422 / 521;
 
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
@@ -72,6 +81,8 @@ export class Panorama {
   private fov = 80;
   private tYaw = 0;
   private tPitch = -4;
+  /** Inclinaison voulue (avant les bornes) : un cadrage provisoire ne la déplace jamais pour de bon. */
+  private wantPitch = -4;
   private tFov = 80;
   private dirty = true;
   private LON = 200;
@@ -85,6 +96,8 @@ export class Panorama {
   private flatX = 50;
   W = 0;
   H = 0;
+  /** Haut de la carte (px depuis le haut de la scène) : la partie visible du panorama s'arrête là. 0 = inconnu. */
+  private win = 0;
   /** WebGL indisponible (ou texture refusée) : image plate. */
   flat = false;
 
@@ -113,11 +126,38 @@ export class Panorama {
     if (this.gl && this.prog) this.gl.uniform1f(this.gl.getUniformLocation(this.prog, n), v);
   }
 
+  /** Projection : `tv` = tangente de la demi-hauteur, `c` = centre optique (-1 bas, 1 haut), `asp` = largeur ÷ hauteur. */
+  private proj(fov = this.fov) {
+    const asp = this.W && this.H ? this.W / this.H : this.canvas.width / Math.max(1, this.canvas.height);
+    const k = Math.max(0.55, Math.min(1, REF_ASP / asp));
+    const tv = Math.tan((fov * Math.PI) / 360) * k;
+    const centerY = this.win > 0 ? REF_CENTER * this.win : this.H / 2;
+    const c = this.H ? Math.max(-0.6, Math.min(0.6, 1 - (2 * centerY) / this.H)) : 0;
+    return { tv, c, asp };
+  }
+
   private lim() {
-    const asp = this.canvas.width / Math.max(1, this.canvas.height);
-    const tv = Math.tan((this.fov * Math.PI) / 360);
+    const { tv, c, asp } = this.proj();
     const hh = (Math.atan(tv * asp) * 180) / Math.PI;
-    return { yaw: Math.max(0, this.LON / 2 - hh - 2), p0: this.LAT0 + this.fov / 2 + 1, p1: this.LAT1 - this.fov / 2 - 1, fmax: Math.min(82, this.LAT1 - this.LAT0 - 3) };
+    const up = (Math.atan((1 - c) * tv) * 180) / Math.PI;
+    const down = (Math.atan((1 + c) * tv) * 180) / Math.PI;
+    return { yaw: Math.max(0, this.LON / 2 - hh - 2), p0: this.LAT0 + down + 1, p1: this.LAT1 - up - 1, fmax: Math.min(82, this.LAT1 - this.LAT0 - 3) };
+  }
+
+  /** Haut de la carte, pour cadrer la partie visible (voir REF_CENTER). */
+  setWindow(top: number) {
+    const t = Math.round(top);
+    if (t === this.win) return;
+    this.win = t;
+    if (this.flat) { this.flatPlace(); return; }
+    this.clampAll();
+    this.dirty = true;
+  }
+
+  /** Fin d'un vol : la dernière image de la vidéo (83° de haut) recouvre exactement le panorama de départ. */
+  flightEnd(): { h: number; cx: number; cy: number } {
+    const { tv, c } = this.proj(80);
+    return { h: (this.H * Math.tan((41.5 * Math.PI) / 180)) / tv, cx: this.W / 2, cy: ((1 - c) / 2) * this.H };
   }
 
   private clampAll() {
@@ -125,7 +165,7 @@ export class Panorama {
     this.fov = this.tFov;
     const L = this.lim();
     this.tYaw = Math.max(-L.yaw, Math.min(L.yaw, this.tYaw));
-    this.tPitch = Math.max(L.p0, Math.min(Math.max(L.p0, L.p1), this.tPitch));
+    this.tPitch = Math.max(L.p0, Math.min(Math.max(L.p0, L.p1), this.wantPitch));
   }
 
   private yawOf(u: number) { return (u - 0.5) * this.LON; }
@@ -158,7 +198,7 @@ export class Panorama {
     if (flat) { this.tex = null; requestAnimationFrame(() => this.flatPlace()); return; }
     this.Y0 = this.yawOf(look);
     this.yaw = this.tYaw = 0;
-    this.pitch = this.tPitch = -4;
+    this.pitch = this.tPitch = this.wantPitch = -4;
     this.fov = this.tFov = 80;
     this.clampAll();
     this.pitch = this.tPitch;
@@ -179,7 +219,7 @@ export class Panorama {
   get look(): { yaw: number; pitch: number; fov: number } { return { yaw: this.tYaw, pitch: this.tPitch, fov: this.tFov }; }
   setLook(l: { yaw: number; pitch: number; fov: number }) {
     if (this.flat) return;
-    this.yaw = this.tYaw = l.yaw; this.pitch = this.tPitch = l.pitch; this.fov = this.tFov = l.fov; this.turn = null;
+    this.yaw = this.tYaw = l.yaw; this.pitch = this.tPitch = this.wantPitch = l.pitch; this.fov = this.tFov = l.fov; this.turn = null;
     this.clampAll(); this.dirty = true;
   }
 
@@ -196,7 +236,7 @@ export class Panorama {
     }
     const b = this.yawOf(u);
     if (opts.instant || opts.reduced) { this.yaw = this.tYaw = b; this.turn = null; } else { this.turn = { a: this.yaw, b, t0: performance.now() }; this.tYaw = b; }
-    this.tPitch = -4;
+    this.wantPitch = -4;
     this.clampAll();
     this.dirty = true;
   }
@@ -222,10 +262,11 @@ export class Panorama {
       return;
     }
     this.turn = null;
-    const k = this.fov / Math.max(1, this.H);
+    const k = (2 * Math.atan(this.proj().tv) * 180) / Math.PI / Math.max(1, this.H);
     this.tYaw -= dx * k;
-    this.tPitch += dy * k;
+    this.wantPitch = this.tPitch + dy * k;
     this.clampAll();
+    this.wantPitch = this.tPitch;
     this.dirty = true;
   }
 
@@ -258,8 +299,8 @@ export class Panorama {
 
   private placeMarks() {
     const els = this.marksRoot.children;
-    const asp = this.canvas.width / Math.max(1, this.canvas.height);
-    const tv = Math.tan((this.fov * Math.PI) / 360);
+    const { tv, c, asp } = this.proj();
+    const bottom = this.win > 0 ? this.win + 16 : this.H - 280;
     const cy = Math.cos((this.yaw * Math.PI) / 180);
     const sy = Math.sin((this.yaw * Math.PI) / 180);
     const cp = Math.cos((this.pitch * Math.PI) / 180);
@@ -279,12 +320,18 @@ export class Panorama {
       const z = y1 * sp + z2 * cp;
       if (z <= 0.05) { el.style.display = 'none'; return; }
       const px = ((x / z / (tv * asp) + 1) / 2) * this.W;
-      const py = ((1 - y / z / tv) / 2) * this.H;
-      el.style.display = px < -60 || px > this.W + 60 || py < 130 || py > this.H - 280 ? 'none' : '';
+      const py = ((1 - (y / z / tv + c)) / 2) * this.H;
+      el.style.display = px < -60 || px > this.W + 60 || py < 130 || py > bottom ? 'none' : '';
       el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
       items.push({ el, x: px, y: py, v: m.v, tag: !!m.tag });
     });
     declutter(items);
+  }
+
+  /** L'image affichée, en PNG : redessinée puis lue dans la même tâche (pas besoin de garder le tampon WebGL). */
+  snapshot(): string | null {
+    if (this.flat || !this.gl || !this.tex) return null;
+    try { this.dirty = true; this.draw(true); return this.canvas.toDataURL('image/jpeg', 0.9); } catch { return null; }
   }
 
   /** Une image : rattrape le regard visé, dessine, replace les repères. */
@@ -306,7 +353,9 @@ export class Panorama {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     this.U('yaw', (this.yaw * Math.PI) / 180);
     this.U('pitch', (this.pitch * Math.PI) / 180);
-    this.U('tv', Math.tan((this.fov * Math.PI) / 360));
+    const { tv, c } = this.proj();
+    this.U('tv', tv);
+    this.U('cy0', c);
     this.U('asp', this.canvas.width / Math.max(1, this.canvas.height));
     this.U('lon', this.LON);
     this.U('lat0', this.LAT0);

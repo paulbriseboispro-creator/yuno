@@ -41,7 +41,10 @@ export function playFlight(video: HTMLVideoElement, src: string, from: FlightRec
       if (to && typeof video.animate === 'function') {
         video.animate([box(from), box(to)], { duration: (video.duration || 2) * 1000, easing: FLIGHT_EASING, fill: 'forwards' });
       }
-      video.onended = () => { if (!done) { done = true; cleanup(); resolve(); } };
+      const finish = () => { if (!done) { done = true; cleanup(); window.clearTimeout(stall); resolve(); } };
+      // Une vidéo qui cale en route ne bloque jamais : on arrive à la place une seconde et demie après sa fin prévue.
+      const stall = window.setTimeout(finish, ((video.duration || 2) + 1.5) * 1000);
+      video.onended = finish;
     };
     video.oncanplaythrough = go;
     video.src = src;

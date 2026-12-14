@@ -21,6 +21,7 @@ import { readSharedTable, resolveSharedTable, tableCheckoutHref } from './urls';
 import type { EventVip3d } from './types';
 import type { Vip3dChoice, Vip3dChooserProps } from './Vip3dChooser';
 import './vip3d.css';
+import { resumeKey } from './park';
 
 export type Vip3dFallbackReason = 'timeout' | 'image' | 'save_data' | 'empty' | 'chunk';
 
@@ -45,7 +46,6 @@ export interface Vip3dTablesProps {
 }
 
 const PREVIEW_TIMEOUT_MS = 4000;
-const resumeKey = (eventId: string) => `yuno.vip3d.resume.${eventId}`;
 const groupKey = (eventId: string) => `yuno.vip3d.group.${eventId}`;
 
 /** Lecture publique de l'occupation, séparée en tables PRISES et tables BLOQUÉES ce soir (croix ou hachures). */
@@ -157,6 +157,8 @@ export function Vip3dTables(props: Vip3dTablesProps) {
   const openChooser = useCallback((source: 'section' | 'link' | 'checkout_change', opts: { startTable?: string | null; sharedTaken?: string | null; reuse?: boolean; askGroup?: boolean } = {}) => {
     if (!imgs) return;
     capturePosthog('vip_3d_opened', { source, ...market });
+    // La page « Vos infos » se précharge : le fondu de la salle (0,32 s) ne doit jamais tomber sur un écran de chargement.
+    void import('@/pages/TableCheckout').catch(() => undefined);
     void avail.refresh();
     loadChooser()
       .then(() => setOpen({ startTable: opts.startTable ?? null, sharedTaken: opts.sharedTaken ?? null, reuse: !!opts.reuse, askGroup: !!opts.askGroup }))

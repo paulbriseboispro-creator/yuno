@@ -61,7 +61,7 @@ const dict: Record<string, Triple> = {
   'vip.res3d.t.title': ['Table {n}', 'Table {n}', 'Mesa {n}'],
   'vip.res3d.t.minimum': ['Minimum spend', 'Minimum en consommation', 'Consumo mínimo'],
   'vip.res3d.t.upTo': ['Up to {n} ppl', "Jusqu'à {n} pers.", 'Hasta {n} pers.'],
-  'vip.res3d.t.perPerson': ['from {price}/pers.', 'dès {price}/pers.', 'desde {price}/pers.'],
+  'vip.res3d.t.perPerson': ['from {price}/person', 'dès {price}/pers.', 'desde {price}/pers.'],
   'vip.res3d.t.depositToday': ['Deposit today', "Acompte aujourd'hui", 'Depósito hoy'],
   // PROVISOIRE : formule payée en entier en ligne (la maquette n'a que des acomptes).
   'vip.res3d.t.payToday': ['To pay today', "À régler aujourd'hui", 'A pagar hoy'],

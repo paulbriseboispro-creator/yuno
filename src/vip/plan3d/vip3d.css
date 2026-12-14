@@ -5,6 +5,8 @@
  */
 .v3d, .v3d * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 .v3d button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; margin: 0; }
+/* Base de la maquette (14 px / 1,4) : la page en hérite 16 px / 1,5. Classes jamais nommées comme un utilitaire Tailwind (`ring`, `grow`…). */
+.v3d, .v3d-ov { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
 .v3d { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; color: #fff; }
 
 /* ── Aperçu de la page Billets ── */
@@ -62,7 +64,7 @@
 .v3d-ov.seat.flatmode .gl, .v3d-ov.seat.flatmode .looks, .v3d-ov.seat.flatmode .pm:not(.tg) { display: none; }
 .v3d-ov.seat .plan, .v3d-ov.seat .labels { opacity: 0; pointer-events: none; }
 .v3d-ov .labels { position: absolute; inset: 0; pointer-events: none; }
-.v3d-ov .fly { position: absolute; left: 0; top: 0; object-fit: fill; opacity: 0; pointer-events: none; z-index: 2; background: #000; transition: opacity .2s; }
+.v3d-ov .fly { position: absolute; left: 0; top: 0; max-width: none; max-height: none; object-fit: fill; opacity: 0; pointer-events: none; z-index: 2; background: #000; transition: opacity .2s; }
 .v3d-ov .fly.on { opacity: 1; }
 .v3d-ov .obar { position: absolute; left: 0; right: 0; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 50px) 12px 10px; background: linear-gradient(#000d, #0000); }
 .v3d-ov .ib { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); display: grid; place-items: center; background: rgba(10,10,12,.6); flex: 0 0 auto; }
@@ -105,15 +107,15 @@
 .v3d-ov .ghostbtn { display: flex; align-items: center; justify-content: center; width: 100%; height: 46px; margin-top: 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); font: 600 13px Inter, sans-serif; color: #E5E5E5; }
 .v3d-ov .warnline { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 9px 11px; border-radius: 4px; background: rgba(242,178,60,.08); border: 1px solid rgba(242,178,60,.28); font-size: 12.5px; color: #F2D28C; }
 .v3d-ov .note { margin-top: 10px; font-size: 12.5px; color: #C9C9C9; }
-.v3d-ov .snav { position: absolute; left: 0; right: 0; top: 46%; z-index: 21; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
+.v3d-ov .snav { position: absolute; left: 0; right: 0; top: var(--v3d-snav-top, 46%); z-index: 21; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
 .v3d-ov.seat .snav.has { display: flex; }
 .v3d-ov.flying .snav { opacity: 0; }
 .v3d-ov .snav button { pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(10,10,12,.55); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .15s, background .15s; }
 .v3d-ov .snav button:active { transform: scale(.92); background: rgba(255,255,255,.14); }
-.v3d-ov .ring { display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 500 10px/1 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #9A9A9A; }
-.v3d-ov .ring .dots { display: flex; gap: 5px; }
-.v3d-ov .ring .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.22); transition: all .25s; }
-.v3d-ov .ring .dots i.on { width: 16px; border-radius: 3px; background: var(--rc, #fff); }
+.v3d-ov .tring { display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 500 10px/1 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #9A9A9A; }
+.v3d-ov .tring .dots { display: flex; gap: 5px; }
+.v3d-ov .tring .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.22); transition: all .25s; }
+.v3d-ov .tring .dots i.on { width: 16px; border-radius: 3px; background: var(--rc, #fff); }
 .v3d-ov .refit { position: absolute; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 104px); z-index: 22; display: none; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(10,10,12,.72); border: 1px solid rgba(255,255,255,.16); font: 600 12px Inter, sans-serif; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .v3d-ov .refit.on { display: flex; } .v3d-ov.seat .refit, .v3d-ov.flying .refit { display: none; }
 .v3d-ov .vtog { display: flex; gap: 4px; width: max-content; margin: 0 0 8px auto; padding: 3px; border-radius: 999px; background: rgba(10,10,12,.72); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
@@ -183,10 +185,10 @@
 .v3d-ov .gstep { padding: 18px 16px 16px; border-radius: 4px; background: rgba(12,12,14,.86); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .v3d-ov .gstep .k { font: 500 10px 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #9A9A9A; text-align: center; }
 .v3d-ov .gstep h3 { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; text-align: center; margin: 4px 0 0; }
-.v3d-ov .grow { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 14px; }
-.v3d-ov .grow button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); font-size: 22px; }
-.v3d-ov .grow button.p { background: rgba(232,25,44,.85); border: 0; }
-.v3d-ov .grow button[disabled] { opacity: .3; }
+.v3d-ov .gcount { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 14px; }
+.v3d-ov .gcount button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); font-size: 22px; }
+.v3d-ov .gcount button.p { background: rgba(232,25,44,.85); border: 0; }
+.v3d-ov .gcount button[disabled] { opacity: .3; }
 .v3d-ov .gnum { width: 84px; text-align: center; }
 .v3d-ov .gnum b { display: block; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 52px; letter-spacing: -.04em; line-height: 1; }
 .v3d-ov .gnum small { display: block; font: 500 9px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #5A5A5E; margin-top: 5px; }

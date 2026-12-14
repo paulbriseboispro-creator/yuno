@@ -98,7 +98,7 @@ const LOCALES: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES' 
 export function formatEur(n: number, language: string): string {
   return new Intl.NumberFormat(LOCALES[language] ?? 'fr-FR', {
     style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2,
-  }).format(n);
+  }).format(n).replace(/\u202f/g, '\u00a0'); // espace pleine largeur, comme la maquette (« 1 000 € »), jamais coupée
 }
 
 // ── Le modèle ───────────────────────────────────────────────────────────────────────────────────────

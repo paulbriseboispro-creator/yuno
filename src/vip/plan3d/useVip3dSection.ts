@@ -2,11 +2,14 @@
  * Ce que la page Billets passe à la section 3D, et la règle qui décide si elle la montre. La page n'a qu'à appeler ce
  * crochet : sans paquet (ou après un repli), `active` est faux et la section Tables VIP d'aujourd'hui s'affiche telle quelle.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import { marketProps } from '@/lib/geo';
 import type { SoldOutFlags } from '@/lib/soldOut';
 import type { TablePack, TableZone } from '@/types/ticketing';
 import type { EventVip3d } from './types';
+import { resumeKey, unparkRoom } from './park';
+import { prefersReducedMotion } from './assets';
 import type { Vip3dFallbackReason, Vip3dTablesProps } from './Vip3dTables';
 
 /** La section 3D remplace la section 2D seulement avec un paquet et sans repli. Pur, testé. */
@@ -52,7 +55,23 @@ export function useVip3dSection(i: Input) {
     reservationsByPack: i.reservationsByPack,
     waitlist: !!i.eventData?.waitlistEnabled,
   }), [i.zones, i.sellablePacks, i.soldOut, i.reservationsByPack, i.eventData?.waitlistEnabled]);
+  // Retour du paiement : la salle parquée revient tout de suite, pendant que la page se recharge dessous.
+  useEffect(() => {
+    if (!i.eventId) return;
+    const st = (window.history.state ?? {}) as Record<string, unknown>;
+    if (st.vip3d && sessionStorage.getItem(resumeKey(i.eventId))) unparkRoom(i.eventId, prefersReducedMotion());
+  }, [i.eventId]);
   const ed = i.eventData;
+  // Le sous-titre du calque nomme le lieu (« Mer 18 nov · Tía Felisa ») : lu seulement quand un paquet 3D existe, la ville en repli.
+  const [venueName, setVenueName] = useState<string | null>(null);
+  const hasPkg = !!i.vip3d;
+  useEffect(() => {
+    if (!hasPkg || !ed?.venueId) return;
+    let off = false;
+    void supabase.from('venues').select('name').eq('id', ed.venueId).maybeSingle()
+      .then(({ data }) => { if (!off && data?.name) setVenueName(String(data.name)); });
+    return () => { off = true; };
+  }, [hasPkg, ed?.venueId]);
   const market = useMemo(() => marketProps({ timezone: ed?.timezone, city: ed?.city, eventId: i.eventId, venueId: ed?.venueId, organizerUserId: ed?.organizerUserId }),
     [ed?.timezone, ed?.city, i.eventId, ed?.venueId, ed?.organizerUserId]);
   const search = i.searchParams.toString();
@@ -63,12 +82,12 @@ export function useVip3dSection(i: Input) {
     page,
     unavailableTableIds: i.unavailableTableIds,
     title: ed?.title ?? '',
-    subtitle: [shortEventDate(ed?.startAt, i.language, ed?.timezone), ed?.city].filter(Boolean).join(' · '),
+    subtitle: [shortEventDate(ed?.startAt, i.language, ed?.timezone), venueName || ed?.city].filter(Boolean).join(' · '),
     market,
     carry: { ref: (i.searchParams.get('ref') || '').trim() || undefined, src: (i.searchParams.get('src') || '').trim() || undefined },
     search: search ? `?${search}` : '',
     onFallback: setFailed,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [i.eventId, i.basePath, page, i.unavailableTableIds, ed?.title, ed?.startAt, ed?.timezone, ed?.city, i.language, market, search]);
+  }), [i.eventId, i.basePath, page, i.unavailableTableIds, ed?.title, ed?.startAt, ed?.timezone, ed?.city, venueName, i.language, market, search]);
   return { active, failed, props };
 }

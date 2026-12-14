@@ -17,6 +17,7 @@ import { capturePosthog } from '@/lib/posthog';
 import { loadImage, loadView, fileUrl, prefersReducedMotion } from './assets';
 import { drawView, type ViewImages } from './draw';
 import { hideFlight, playFlight } from './flight';
+import { dropParked, parkRoom } from './park';
 import {
   catCards, catFull, catTableIds, clampView, contextOf, easeOutCubic, easePivot, fitCount, fitView, formatEur, framesOf,
   freeIn, landView, lerpView, perPerson, ringOf, sectorCards, statesOf, tagOf, toScreen, topMatch, inPoly,
@@ -79,6 +80,16 @@ interface Anim {
 const BAR = 96;
 const MAX_GROUP = 20;
 const DEFAULT_GROUP = 6;
+
+/** L'entrée se montre du doigt vers le bord le plus proche (« ← Entrée » de la maquette) : un côté d'abord, sinon le haut ou le bas. */
+const edgeArrow = (at: [number, number], on: boolean) => {
+  if (!on) return '';
+  if (at[0] < 0.25) return '← ';
+  if (at[0] > 0.75) return '→ ';
+  if (at[1] < 0.2) return '↑ ';
+  if (at[1] > 0.8) return '↓ ';
+  return '';
+};
 
 const ARROW_BACK = (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -226,7 +237,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
           }
         }
       }
-      if (L.mode === 'seat') panoRef.current?.draw();
+      if (L.mode === 'seat') { syncWindowRef.current(); panoRef.current?.draw(); }
     };
     raf = requestAnimationFrame(loop);
     return () => { aliveRef.current = false; cancelAnimationFrame(raf); };
@@ -267,6 +278,34 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     return () => window.removeEventListener('resize', resize);
   }, [resize]);
 
+  // Le panorama se cadre sur la partie visible au-dessus de la carte (panorama.ts, REF_CENTER).
+  const syncWindow = useCallback(() => {
+    const sheet = sheetRef.current;
+    const first = sheet?.firstElementChild as HTMLElement | null;
+    if (!sheet || !first || !panoRef.current) return;
+    // Positions de mise en page (offsetTop), jamais l'écran : la carte glisse en entrant et fausserait la mesure.
+    const top = sheet.offsetTop + first.offsetTop;
+    panoRef.current.setWindow(top);
+    // Flèches entre tables : même hauteur relative au-dessus de la carte que dans la maquette (46 % de 844 = 388 px sur 521).
+    ovRef.current?.style.setProperty('--v3d-snav-top', `${Math.round(top * (0.46 * 844) / 521)}px`);
+  }, []);
+  const syncWindowRef = useRef(syncWindow);
+  syncWindowRef.current = syncWindow;
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => syncWindow());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [syncWindow]);
+
+  // La salle parquée (retour du paiement) s'en va une fois la vraie salle à l'écran.
+  useEffect(() => {
+    if (!on) return;
+    const id = window.setTimeout(() => dropParked(), 350);
+    return () => window.clearTimeout(id);
+  }, [on]);
+
   // ── Panorama ──
   useEffect(() => {
     if (!glRef.current || !pmarksRef.current || !flatRef.current) return;
@@ -287,9 +326,12 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       }
     };
     window.addEventListener('popstate', onPop);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('popstate', onPop); document.body.style.overflow = prevOverflow; };
+    // Verrou posé sur la racine, pas sur <body> : `body` est en `overflow-x: hidden`, un `overflow: hidden` en ferait son
+    // propre conteneur de défilement et les en-têtes collants de la page sauteraient pendant le pivot.
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { window.removeEventListener('popstate', onPop); root.style.overflow = prevOverflow; };
   }, []);
 
   // ── Ouverture : pivot depuis la carte de la page ──
@@ -352,7 +394,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     if (closing.current) return;
     closing.current = true;
     const cv = props.fromCanvas;
-    const to = !reduced && live.current.mode === 'top' && viewRef.current && !animRef.current && cv ? cardView(cv) : null;
+    const to = !reduced && (live.current.mode === 'top' || live.current.mode === 'group') && viewRef.current && !animRef.current && cv ? cardView(cv) : null;
     if (to && viewRef.current) {
       setEntering(true);
       setFlying(true);
@@ -444,6 +486,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     await new Promise((r) => requestAnimationFrame(() => r(null)));
     panoRef.current?.set(img, seat, marks);
     panoRef.current?.resize(sizeRef.current.W, sizeRef.current.H);
+    syncWindow();
     return true;
   };
 
@@ -478,8 +521,9 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       const im = imgSize(fromV.key);
       const h = im.height * fromV.s;
       const { W, H } = sizeRef.current;
-      const endH = H / (Math.tan((80 * Math.PI) / 360) / Math.tan((41.5 * Math.PI) / 180));
-      await playFlight(flyRef.current, fileUrl(vip3d, flight.video), { h, cx: fromV.tx + (im.width * fromV.s) / 2, cy: fromV.ty + h / 2 }, { h: endH, cx: W / 2, cy: H / 2 });
+      syncWindow();
+      const end = panoRef.current?.flightEnd() ?? { h: H / (Math.tan((80 * Math.PI) / 360) / Math.tan((41.5 * Math.PI) / 180)), cx: W / 2, cy: H / 2 };
+      await playFlight(flyRef.current, fileUrl(vip3d, flight.video), { h, cx: fromV.tx + (im.width * fromV.s) / 2, cy: fromV.ty + h / 2 }, end);
     } catch { /* vol absent ou lent : fondu */ }
     setSeatOn(true);
     setSeatHidden(false);
@@ -507,6 +551,8 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   };
 
   const peek = (tid: string) => {
+    // La salle garde son cadre (maquette) : la carte de la table vient par-dessus, « Toute la salle » recadre.
+    fittedRef.current = false;
     setCompare(null);
     setCurT(tid);
     setFocusCat(catOfTable(tid));
@@ -736,12 +782,16 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   };
 
   // ── Réserver ──
+  // « Réserver » : la salle s'efface par-dessus « Vos infos » et revient au retour (park.ts).
+  const parkRoomNow = () => { if (ovRef.current) parkRoom(ovRef.current, panoRef.current?.snapshot() ?? null, market.event_id ?? vip3d.package_id, reduced); };
+
   const book = (tid: string | null, catId: string) => {
     const info = tid ? model.tables.get(tid) : null;
     const packId = info?.packId ?? model.cats.get(catId)?.packId;
     if (!packId) return;
     const guests = groupDone || group;
     track('vip_3d_table_chosen', { table_id: tid ?? undefined, category_id: catId, pack_id: packId, guests });
+    parkRoomNow();
     props.onChoose({ tableId: model.clientPicks ? tid : null, packId, zoneId: catId, guests });
   };
 
@@ -789,18 +839,21 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     } else {
       const s = model.sectors.find((x) => x.zoomKey === key);
       const im = imgSize(key);
-      for (const f of framesOf(model, key, im)) {
+      // Ancrages posés à la main dans le paquet (`zoom:<secteur>#1`, `#2`… du haut vers le bas), sinon à gauche du cadre.
+      const frames = [...framesOf(model, key, im)].sort((x, y) => x.rect[1] - y.rect[1]);
+      for (const [fi, f] of frames.entries()) {
         const c = model.cats.get(f.catIds[0]);
         if (!c) continue;
+        const at = s?.raw.label_at?.[`${key}#${fi + 1}`];
         out.push(
-          <div key={`l-${c.id}`} className="lbl" data-ax={Math.max(0.04, f.rect[0] - 0.1)} data-ay={f.rect[1] + 0.03} style={{ ['--c' as string]: c.txt }}>
+          <div key={`l-${c.id}`} className="lbl" data-ax={at ? at[0] : Math.max(0.04, f.rect[0] - 0.1)} data-ay={at ? at[1] : f.rect[1] + 0.03} style={{ ['--c' as string]: c.txt }}>
             <b>{c.name}</b><small>{c.price != null ? t('vip.res3d.lbl.minimum', { price: eur(c.price) }) : t('vip.res3d.full')}</small>
           </div>,
         );
       }
       void s;
     }
-    for (const [i, m] of (model.manifest.marks[key] ?? []).entries()) out.push(<div key={`m-${i}`} className="mk" data-ax={m.at[0]} data-ay={m.at[1]}>{markLabel(m.kind)}</div>);
+    for (const [i, m] of (model.manifest.marks[key] ?? []).entries()) out.push(<div key={`m-${i}`} className="mk" data-ax={m.at[0]} data-ay={m.at[1]}>{m.kind === 'entrance' ? edgeArrow(m.at, key === 'top') : ''}{markLabel(m.kind)}</div>);
     if (model.clientPicks) {
       for (const id of model.order) {
         const at = model.manifest.tables[id]?.at?.[key];
@@ -842,7 +895,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     );
     const ri = ring.indexOf(curT);
     const ringEl = mode === 'seat' && ring.length > 1 && model.clientPicks ? (
-      <div className="ring" style={{ ['--rc' as string]: curCat?.hex }}>
+      <div className="tring" style={{ ['--rc' as string]: curCat?.hex }}>
         <span className="dots" aria-hidden="true">{ring.map((id) => <i key={id} className={id === curT ? 'on' : ''} />)}</span>{t('vip.res3d.t.ring', { i: ri + 1, n: ring.length })}
       </div>
     ) : null;
@@ -970,7 +1023,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         <div className="gstep">
           <div className="k">{t('vip.res3d.g.kicker')}</div>
           <h3 id="v3d-gtitle">{t('vip.res3d.g.title')}</h3>
-          <div className="grow">
+          <div className="gcount">
             <button type="button" aria-label={t('vip.res3d.g.less')} disabled={group <= 1} onClick={() => setGroup((g) => Math.max(1, g - 1))}>−</button>
             <div className="gnum"><b aria-live="polite">{group}</b><small>{group > 1 ? t('vip.res3d.g.people') : t('vip.res3d.g.person')}</small></div>
             <button type="button" className="p" aria-label={t('vip.res3d.g.more')} disabled={group >= MAX_GROUP} onClick={() => setGroup((g) => Math.min(MAX_GROUP, g + 1))}>+</button>
@@ -1099,7 +1152,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         <button ref={backRef} type="button" className="ib" aria-label={t('vip.res3d.back')} onClick={goBack}>{ARROW_BACK}</button>
         <div className="ottl"><b>{props.title}</b><small>{props.subtitle}</small></div>
         <button type="button" className={`chip${g ? ' on' : ''}`} aria-label={t('vip.res3d.g.title')} onClick={() => { if (mode === 'top' || mode === 'zoom' || mode === 'group') openGroupStep(); }}>
-          {USERS}<span>{g ? t('vip.res3d.groupN', { n: g }) : t('vip.res3d.group')}</span>
+          {USERS}<span>{mode === 'group' || g ? t('vip.res3d.groupN', { n: mode === 'group' ? group : g }) : t('vip.res3d.group')}</span>
         </button>
         <button type="button" className="chip" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>{t('vip.res3d.list')}</button>
       </div>
@@ -1117,7 +1170,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3.5 12.5 9 7 14.5" /></svg>
         </button>
       </div>
-      <button type="button" className={`refit${refitOn && (mode === 'top' || mode === 'zoom' || mode === 'where') ? ' on' : ''}`} aria-label={t('vip.res3d.refitAria')} onClick={refit}>
+      <button type="button" className={`refit${refitOn && (mode === 'top' || mode === 'zoom' || mode === 'peek' || mode === 'where') ? ' on' : ''}`} aria-label={t('vip.res3d.refitAria')} onClick={refit}>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" /></svg>{t('vip.res3d.refit')}
       </button>
       <div ref={sheetRef} className="sheet" aria-labelledby={mode === 'group' ? 'v3d-gtitle' : undefined}>{sheet}</div>
