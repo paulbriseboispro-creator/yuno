@@ -184,3 +184,22 @@ La page remplie la remplace sans second fondu ; la flèche Retour marche déjà 
 navigateur (navigation interne, comme depuis la salle) : forme à l'écran en **88 ms**, page remplie à **1,4 s**
 (`captures/lot-b/forme-a-250ms.webp`, prise en plein fondu). Le squelette d'aujourd'hui ne sert plus qu'à l'écran
 d'aujourd'hui. Aucun montant n'est affiché avant le calcul. Tests, lint et compilation au vert.
+
+## Suite du 14/12 (après la fusion a804678f de la branche de zone)
+
+- **Secteur sur le billet** : « Backstage · Pasillo » quand la table est dans un secteur nommé du paquet 3D et que ce
+  nom diffère de la catégorie, sinon la catégorie seule (`ticketZoneLabel`, `receipt.ts`, même règle de secteur que
+  la salle : le polygone de la vue de haut contient le centre de la table ; 2 tests). Le paquet est lu par
+  `useEventVip3d` (en cache depuis la salle) ; la forme de la page reste affichée tant qu'il charge, pour éviter un
+  libellé qui change sous les yeux.
+- **`minimum_spend = 0` en base : comportement existant, rien changé.** `create-table-checkout` n'écrit jamais
+  `minimum_spend` (ni `reserve_table_slot`), et le corps du parcours 2D n'a aucun champ pour lui : TOUTE réservation
+  faite en ligne a 0 (relu en base : réservations payées avec table choisie et frais Yuno → 0). Les seules lignes
+  > 0 viennent de l'ajout manuel du Service VIP (`purchase_source = 'manual'`, `create_manual_table_reservation`) et
+  des données semées de la démo. Le minimum vit sur la formule (`table_packs.minimum_spend` = 800 pour Pasillo).
+  À décider ailleurs (chemin d'argent) : recopier le minimum de la formule sur la réservation à l'achat.
+- **Vu à l'écran, en vrai** (`owner@womber.fr`, « Yuno Reggaeton Party », table 3, 390 px, sans paiement) : FR, EN, ES
+  lus en entier, « Backstage · Pasillo » dans les trois, « Mesa 3 » en espagnol, montants 800 / 16 / 816 / 416 / 400.
+  Avec le lot A fusionné : « Changer de table » rouvre la salle ASSISE à la table 3 ; « Changer » rouvre sur
+  « Vous serez combien ? » (6 gardé). Captures : `captures/lot-b/reel/`.
+- `npx vitest run` 2 791 verts, `npm run lint` 0 erreur, `npm run build` vert.
