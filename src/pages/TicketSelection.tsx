@@ -126,7 +126,10 @@ export default function TicketSelection() {
   usePromoterTracking(eventData?.venueId || slug, eventId);
   const scarcitySettings = useEventScarcity(eventId);
   // Porte PAR PILIER : chaque pilier ne dépend que du compte qui l'encaisse.
-  const paymentsReady = useEventPillarPaymentsReady(eventId, 'tickets');
+  // Démo temporaire (lien privé) : les billets s'affichent même sans compte de paiement relié ; le serveur refuse
+  // toujours le paiement lui-même.
+  const paymentsReadyReal = useEventPillarPaymentsReady(eventId, 'tickets');
+  const paymentsReady = demo3dFor(eventId) ? true : paymentsReadyReal;
   const tablesPaymentsReady = useEventPillarPaymentsReady(eventId, 'tables');
   // Occupation réelle des tables (RPC SECURITY DEFINER, lisible en anon).
   // L'ancienne lecture directe de table_reservations rendait 0 ligne pour un
