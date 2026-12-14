@@ -966,7 +966,7 @@ function renderClient(view) {
   showBillets();
   if (CARD) {
     const box = document.createElement("div"); box.id = "cardbox"; box.append($("#plancard"), $("#choose")); document.body.append(box);
-    const post = () => parent.postMessage({ t: "yuno-demo3d:h", h: box.offsetHeight }, "*"); new ResizeObserver(post).observe(box); post();
+    const post = () => parent.postMessage({ t: "yuno-demo3d:h", h: Math.ceil(Math.max(box.getBoundingClientRect().bottom + scrollY, document.documentElement.scrollHeight)) + 2 }, "*"); new ResizeObserver(post).observe(box); new ResizeObserver(post).observe(document.body); post(); addEventListener("load", post); setTimeout(post, 800); setTimeout(post, 2500);
     return;
   }
   if (CUR === "c1") return;
