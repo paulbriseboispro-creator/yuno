@@ -1320,11 +1320,11 @@ function makeExperience() {
     curT = tid; focus = c; capture("vip_3d_table_viewed", tid);
     const img = await load("seat_" + tid, s.img);
     const fromV = view; mode = "seat"; ov.classList.add("flying");
-    pano.set(img, s); paintTags(); tableCard(tid); $("#gl").style.opacity = 0;
+    pano.set(img, s); paintTags(); tableCard(tid); $("#gl").style.opacity = 0; const ay = aimY(); pano.aim(ay);
     try {
       if (instant || !s.fly || fromV.img !== s.from) throw 0;
-      const endH = H / (Math.tan((80 * Math.PI) / 360) / Math.tan((41.5 * Math.PI) / 180));
-      await playFly(s.fly, rectOf(fromV), { h: endH, cx: W / 2, cy: H / 2 });
+      const endH = H / (Math.tan((baseFov() * Math.PI) / 360) / Math.tan((41.5 * Math.PI) / 180));
+      await playFly(s.fly, rectOf(fromV), { h: endH, cx: W / 2, cy: ay });
     } catch { /* vol absent : fondu */ }
     ov.classList.add("seat"); $("#gl").style.opacity = ""; ov.classList.remove("flying"); hideFly(); pano.turn();
     if (anyway) $("#sheet").querySelector(".card").insertAdjacentHTML("afterbegin", `<div class="mono" style="font-size:9px;letter-spacing:.14em;color:#ff5a64;margin-bottom:6px">Table already booked · view only</div>`);
@@ -1343,7 +1343,7 @@ function makeExperience() {
   async function switchSeat(tid, d = 1) {
     const c = catOf(tid), gl = $("#gl"); capture("vip_3d_table_switched", tid);
     gl.classList.add(d > 0 ? "sw-l" : "sw-r"); gl.style.opacity = 0; await new Promise((r) => setTimeout(r, 260));
-    const ss = seatOf(tid); curT = tid; focus = c; pano.set(await load("seat_" + tid, ss.img), ss); paintTags(); tableCard(tid);
+    const ss = seatOf(tid); curT = tid; focus = c; pano.set(await load("seat_" + tid, ss.img), ss); paintTags(); tableCard(tid); pano.aim(aimY());
     gl.classList.remove("sw-l", "sw-r"); gl.classList.add(d > 0 ? "sw-r" : "sw-l"); void gl.offsetWidth;
     gl.classList.remove("sw-l", "sw-r"); gl.style.opacity = "";
   }
@@ -1404,6 +1404,11 @@ function makeExperience() {
   function tap2d(e) { const g = e.target.closest("g[data-t]"); if (!g) return; const t = g.dataset.t, st = tstate(t); if (st === "blocked") return toast(`Table ${t}: not available tonight`); mode = "2d"; curT = t; tableCard(t); }
 
   // ── vue assise : panorama partiel (repris de la démo Madrid, sans dépendance) ──
+  // Même champ horizontal que la maquette (80° vertical sur 390 × 844) quelle que soit la hauteur de l'écran :
+  // sur un écran court (Safari et sa barre d'adresse), la vue assise garde le grand angle validé.
+  // sur un écran court, le panneau du bas couvre plus de place : le regard part plus bas, comme dans la maquette (platines visibles)
+  function aimY() { const st = $("#sheet").getBoundingClientRect().top - stage.getBoundingClientRect().top; return Math.min(H / 2, st * 0.79); }
+  function baseFov() { const asp = W && H ? W / H : 390 / 844; return Math.max(46, Math.min(80, (2 * Math.atan((Math.tan((40 * Math.PI) / 180) * (390 / 844)) / asp) * 180) / Math.PI)); }
   const pano = (() => {
     const c = $("#gl"), gl = c.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: true });
     let tex = null, prog, yaw = 0, pitch = -4, fov = 80, tYaw = 0, tPitch = -4, tFov = 80, dirty = true, LON = 200, LAT0 = -65, LAT1 = 40, marks = [], turn = null, Y0 = 0;
@@ -1444,7 +1449,7 @@ function makeExperience() {
         if (ok) { try { if (!tex) tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch { flat = true; } }
         $("#flat")._img = img; $("#ov").classList.toggle("flatmode", flat); if (flat) { tex = null; requestAnimationFrame(() => this.flatPlace()); return; }
         for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-        Y0 = yawOf(s.look); yaw = tYaw = 0; pitch = tPitch = -4; fov = tFov = 80; clampAll(); pitch = tPitch; dirty = true; this.resize();
+        Y0 = yawOf(s.look); yaw = tYaw = 0; pitch = tPitch = -4; fov = tFov = baseFov(); clampAll(); pitch = tPitch; dirty = true; this.resize();
       },
       turn() { turn = { a: yaw, b: Y0, t0: performance.now() + 150 }; tYaw = Y0; dirty = true; },
       // Image plate (WebGL indisponible) : étiquettes posées sur l'image elle-même.
@@ -1455,6 +1460,7 @@ function makeExperience() {
         declutterTags();
       },
       lookAt(u, inst) { if ($("#ov").classList.contains("flatmode")) { const f = $("#flat"), im = f._img, Wi = H * im.width / im.height; f.style.backgroundPosition = `${Math.max(0, Math.min(100, ((W / 2 - u * Wi) / (W - Wi)) * 100))}% 55%`; this.flatPlace(); return; } const b = yawOf(u); if (inst) { yaw = tYaw = b; turn = null; } else { turn = { a: yaw, b, t0: performance.now() }; tYaw = b; } clampAll(); dirty = true; },
+      aim(y) { pitch = tPitch = -4 - (H / 2 - y) * (fov / H); clampAll(); pitch = tPitch; dirty = true; },
       resize() { if (!ok || !W) return; const d = Math.min(devicePixelRatio || 1, 2); c.width = W * d; c.height = H * d; clampAll(); dirty = true; },
       look(dx, dy) { turn = null; const k = fov / H; tYaw -= dx * k; tPitch += dy * k; clampAll(); dirty = true; },
       zoom(f) { tFov /= f; clampAll(); dirty = true; },
