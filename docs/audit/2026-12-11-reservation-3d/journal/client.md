@@ -82,23 +82,83 @@ de `TicketSelection.tsx` est octet pour octet celui du commit `8d6791c1` (emprei
   calcul redonne la maquette au pixel près. Inclinaison du regard gardée à part de ses bornes (un cadrage pendant le
   vol la bloquait à −10° au lieu de −4°).
 
+## Reprise du 14/12 : lots A à E réunis, joué contre la vraie base
+
+Branche `claude/elastic-kare-3262c3` (fusion de `claude/resa-3d-mise-en-place-fc3ff6`, lots A, B, C, D, E).
+
+### Ce qui a changé
+
+- **Vue rapprochée : toute table visible porte son état** (`withZoomPositions`, `model.ts`). Le paquet du lot E ne
+  plaçait dans la vue rapprochée que les tables du Backstage : la table 8 (Pista, prise), visible au bord de l'image,
+  gardait la lueur blanche du rendu. Une vue rapprochée est la vue de haut prise de la même caméra, objectif plus
+  long : la position d'une table manquante se déduit de la vue de haut (échelle + translation, ajustées sur les
+  tables placées). Sur Casanova le calcul retombe sur les positions de la maquette à la 4ᵉ décimale (table 8 :
+  0,1256 / 0,7851 contre 0,12555 / 0,78514). Seules les tables dont le disque entre dans l'image sont ajoutées (5 et 8 ;
+  pas 6, 7, 9). Numéros et cadres restent ceux du secteur zoomé, comme la maquette. Rien n'est à redéposer : le
+  paquet actif de la démo est corrigé à la lecture. Le script `casanova-to-v1.mjs` écrit aussi ces positions.
+- **Aperçu client de l'admin** : `src/vip/plan3d/preview/AdminPreview.tsx` (contrat du lot D, export par défaut
+  `({ vip3d, onClose })`). Il réutilise le lanceur de la Console du lot C (`Vip3dPreviewLauncher`, trois options
+  facultatives ajoutées : `autoOpen`, `onClosed`, `source` ; la Console ne change pas). Zones et formules lues par
+  les `zone_id` du plan (`preview/pageInput.ts`, testé), aucune table prise, choisir une table referme l'aperçu.
+  Mesure : `preview: 'admin'`. Compile (tsc), testé ; **pas vu à l'écran** (aucun compte démo n'est super admin).
+
+### Prouvé contre la vraie base (paquet actif du lot E, soirée « Yuno Reggaeton Party » du 19/12)
+
+App locale de cette branche, Chrome sans tête, 390 × 844, compte `owner@womber.fr`, en français, anglais et
+espagnol, parcours entier sans simulation ni paiement. Captures : `captures/lot-a/reel/` (étapes en français, une
+planche par langue `parcours-fr|en|es.webp`).
+
+| Étape | Résultat |
+|---|---|
+| Billets | plan couché, tables 2, 8, 9 éteintes, 6 hachurée, Pista « Complet », bouton « Réserver une table · dès 500 € » |
+| Vous serez combien ? | 6 personnes, « Voir les 5 tables pour 6 » |
+| Vue de haut | Backstage « Cabina 1 000 € / Pasillo 800 € », Palco « dès 500 € », Pista « Complet » |
+| Vue rapprochée | table 2 barrée, **table 8 barrée au bord** (corrigé), table 5 teintée Palco |
+| Vue assise table 3, flèche → table 4 | « 1 sur 2 » → « 2 sur 2 », cadrage large, enseigne au milieu |
+| Sur le plan | table 4 désignée sur la vue de haut |
+| Comparaison | table 1 « +200 € », « Votre table / Mieux placée », « Garder la table 4 / Voir la table 1 » |
+| Table prise (2) | « Déjà réservée ce soir », « Table 1 · libre », pas de « Voir quand même » (D12) |
+| Réserver la table 3 → Vos infos | à 150 ms la salle se fond sur la forme de « Vos infos » du lot B, puis la page remplie (800 / 16 / 816 €, acompte 416 €, 400 € au club) ; adresse `…/table/<formule>?zone=…&guests=6&table=…&from=3d` |
+| Retour | à 250 ms la vue assise de la table 3 est déjà revenue ; adresse `…/billets` |
+| Lien `?table=3` depuis la page de la soirée | ouvre la vue assise de la table 3 |
+
+Aucune erreur de page dans les trois langues ; aucun mot d'une autre langue relevé dans le texte des écrans.
+
+### Le club place lui-même (D10), mode `basic`, interrupteur
+
+- **D10, prouvé à l'écran, pas en base** : même soirée réelle, réponse de `get_event_vip_3d` retouchée comme le
+  serveur la rend quand `vip_placement_enabled = false` (`client_picks: false`, numéros retirés), rien d'écrit en
+  base (`reel/d10-club-place.webp`). Aucun numéro de table, vue assise d'une table représentative, « Le club vous
+  place dans cette zone », bouton « Réserver en Backstage · Pasillo ». Le chemin serveur (le club de la démo place
+  vraiment) n'est pas joué : il faudrait changer `venues.vip_placement_enabled` du club démo.
+- **Sans paquet = page d'aujourd'hui, prouvé à l'écran** (`reel/sans-paquet-page-actuelle.webp`, réponse `null`) et
+  par le test d'empreinte du bloc Tables de `TicketSelection` (inchangé).
+- **Mode `basic` et interrupteur éteint hors démo : lus dans le code, pas joués.** `get_event_vip_3d` rend `null`
+  pour une soirée `tables_mode = 'basic'` (migration du socle, ligne 878) et hors démo tant que
+  `app_settings.vip_3d_enabled` est faux ; le front affiche alors la page d'aujourd'hui (point ci-dessus). Aucune
+  soirée `basic` de la démo n'a été ouverte, et l'interrupteur n'a pas été basculé.
+
+### Écarts relevés en rejouant
+
+- **Le bloc 2D s'affiche le temps de la lecture de la 3D**, puis cède la place à la 3D (la page n'attend pas
+  `get_event_vip_3d`). Invisible quand la réponse arrive vite, visible sur un réseau lent. Attendre la réponse avant
+  de dessiner le bloc Tables changerait la page des clubs SANS 3D (un temps d'attente de plus) : à trancher.
+- Le lien de partage `?table=3` garde le numéro ; l'adresse de la page de la soirée est remplacée par `…/billets`.
+
 ## Contrat proposé au lot E (fabrication des paquets)
 
 - `label_at["zoom:<secteur>#<n>"]` : ancrage de l'étiquette du n-ième prix de la vue rapprochée, du haut vers le bas.
   Facultatif. `scripts/vip-3d/casanova-to-v1.mjs` l'écrit pour Casanova.
+- `at["zoom:<secteur>"]` de TOUTE table visible dans la vue rapprochée (pas seulement celles du secteur). Facultatif :
+  à défaut l'app la déduit de la vue de haut ; le script l'écrit pour Casanova.
 
 ## Non prouvé
 
 - **iPhone réel** (Safari, WebView de l'app, navigateur d'Instagram) : rien n'a tourné sur un vrai téléphone. Le banc
   est Chrome sans tête à la taille d'un téléphone. Reste à voir : lecture en ligne des vidéos de vol dans la WebView
   et dans Instagram, mémoire du WebGL sur un vieil iPhone, barre d'adresse qui bouge pendant la vue assise.
-- Vraies données de prod : `get_event_vip_3d` n'existe pas en base (migration du socle jamais appliquée) ; le banc
-  simule sa réponse.
-- La page « Vos infos » du lot B : le banc passe par le `TableCheckout` de cette branche, qui affiche son ancien
-  squelette pendant ~1,4 s après le fondu. Le lot B rend désormais la forme de « Vos infos » en 88 ms avec
-  `from=3d` (`Table3dInfosSkeleton`, commit 357994ce sur `claude/fervent-booth-b6f56b`) : le fondu de la salle
-  (0,32 s) tombera dessus. Non rejoué ici tant que les deux branches ne sont pas réunies.
-- Mode « le club place lui-même » (D10) et « Réduire les animations » : écrits, pas rejoués en capture.
+- « Réduire les animations » : écrit, pas rejoué en capture. Hauteurs d'écran autres que 390 × 844 : jouées au banc
+  seulement (417 × 638, 430 × 740), pas contre la vraie base.
 
 ## Mots à valider (clés provisoires, marquées « PROVISOIRE » dans `res3d.ts`)
 
