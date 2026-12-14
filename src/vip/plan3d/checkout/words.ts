@@ -8,6 +8,7 @@ type Triple = readonly [en: string, fr: string, es: string];
 
 export const TABLE3D_WORDS = {
   back: ['Back', 'Retour', 'Volver'],
+  table: ['Table {n}', 'Table {n}', 'Mesa {n}'],
   personOne: ['person', 'personne', 'persona'],
   personMany: ['people', 'personnes', 'personas'],
   change: ['Change', 'Changer', 'Cambiar'],
@@ -43,6 +44,33 @@ export const TABLE3D_WORDS = {
   cta: ['Continue to payment', 'Continuer vers le paiement', 'Continuar al pago'],
   // proposé : formule réglée sur place (rien ne part chez Stripe)
   ctaOnSite: ['Confirm my table', 'Confirmer ma table', 'Confirmar mi mesa'],
+  // Champs : libellés de la maquette (c6)
+  firstName: ['First name', 'Prénom', 'Nombre'],
+  lastName: ['Last name', 'Nom', 'Apellido'],
+  email: ['Email', 'E-mail', 'E-mail'],
+  phone: ['Phone · to reach you on the night', 'Téléphone · pour vous joindre le soir même', 'Teléfono · para avisarte esa noche'],
+  birth: ['Date of birth · 18 or over', 'Date de naissance · 18 ans ou plus', 'Fecha de nacimiento · 18 años o más'],
+  firstNamePh: ['Lucy', 'Lucie', 'Lucía'],
+  lastNamePh: ['Fernandez', 'Fernandez', 'Fernández'],
+  emailPh: ['lucy@email.com', 'lucie@email.com', 'lucia@email.com'],
+  dayPh: ['DD', 'JJ', 'DD'],
+  monthPh: ['MM', 'MM', 'MM'],
+  yearPh: ['YYYY', 'AAAA', 'AAAA'],
+  day: ['Day', 'Jour', 'Día'],
+  month: ['Month', 'Mois', 'Mes'],
+  year: ['Year', 'Année', 'Año'],
+  // proposé : refus d'âge, et la correction d'adresse proposée
+  underage: ['You must be 18 or over to book a table.', 'Il faut avoir 18 ans ou plus pour réserver une table.', 'Hay que tener 18 años o más para reservar una mesa.'],
+  emailFix: ['Did you mean {email}?', 'Vouliez-vous dire {email} ?', '¿Querías decir {email}?'],
+  emailFixYes: ['Fix', 'Corriger', 'Corregir'],
+  // Case d'accord, jamais précochée (« d' » devant une voyelle en français : `optInText`)
+  optIn: ["Get {name}'s upcoming events by email (optional)", 'Recevoir les prochaines soirées de {name} par e-mail (facultatif)', 'Recibir las próximas fiestas de {name} por e-mail (opcional)'],
+  // Phrase sous le bouton : {terms} et {privacy} sont des liens
+  termsBefore: ['By continuing, you confirm you are 18 or over and accept the ', 'En continuant, vous certifiez avoir 18 ans ou plus et acceptez les ', 'Al continuar, confirmas que tienes 18 años o más y aceptas las '],
+  termsLink: ['terms of sale', 'conditions de vente', 'condiciones de venta'],
+  termsAnd: [' and the ', ' et la ', ' y la '],
+  privacyLink: ['privacy policy', 'politique de confidentialité', 'política de privacidad'],
+  termsEnd: ['.', '.', '.'],
   // SPEC 2.2, point 6
   taken: ['Table {table} is already taken', 'La table {table} est déjà prise', 'La mesa {table} ya está reservada'],
 } as const satisfies Record<string, Triple>;
@@ -59,3 +87,9 @@ export function table3dWord(lang: string, key: Table3dWordKey, vars?: Record<str
   return s;
 }
 
+/** Texte exact de la case d'accord (affiché ET gardé comme preuve) : « d'Amoris », « de Casanova ». */
+export function optInText(lang: string, name: string): string {
+  const n = name.trim();
+  const s = table3dWord(lang, 'optIn', { name: n });
+  return lang === 'fr' && /^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? s.replace(`de ${n}`, `d'${n}`) : s;
+}

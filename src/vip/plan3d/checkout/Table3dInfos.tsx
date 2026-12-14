@@ -10,9 +10,11 @@
  */
 import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { CHECKOUT_ERROR } from '@/components/checkout/checkoutFieldStyle';
 import { formatReceiptMoney, type Table3dReceipt } from './receipt';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { DEFAULT_TERMS_URL, useTermsSettings } from '@/lib/termsAcceptance';
 import { table3dWord, type Table3dWordKey } from './words';
 
 function useTable3dWords() {
@@ -79,7 +81,8 @@ export function Table3dInfos(p: Table3dInfosProps) {
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
+    // Fondu d'entrée de la maquette (0,32 s) : la page arrive par-dessus la salle sans saut.
+    <motion.div className="min-h-screen bg-[#0A0A0A] text-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.32, ease: 'easeOut' }}>
       <header
         className="sticky top-0 z-20 flex items-center gap-3 bg-[#0A0A0A]/95 px-4 pb-2.5 backdrop-blur"
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
@@ -191,15 +194,17 @@ export function Table3dInfos(p: Table3dInfosProps) {
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="t3d-infos" className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#9A9A9A]">{w('infos')}</h2>
             {p.loggedName ? (
-              <span className="truncate text-[12px] text-[#9A9A9A]">{w('connected', { name: p.loggedName })}</span>
+              <span className="truncate text-[12px] text-[#9A9A9A]">
+                {w('connected', { name: '\u0000' }).split('\u0000')[0]}<b className="font-semibold text-white">{p.loggedName}</b>{w('connected', { name: '\u0000' }).split('\u0000')[1]}
+              </span>
             ) : (
               <button type="button" onClick={p.onLogin} className="text-[12px] text-[#9A9A9A] hover:text-white">
                 {w('haveAccount')} <u className="underline-offset-2">{w('logIn')}</u>
               </button>
             )}
           </div>
-          <div className="mt-3.5 flex flex-col gap-[18px]">{p.fields}</div>
-          <div className="mt-[18px]">{p.optIn}</div>
+          <div className="mt-3.5">{p.fields}</div>
+          {p.optIn}
         </section>
       </main>
 
@@ -230,7 +235,7 @@ export function Table3dInfos(p: Table3dInfosProps) {
           <p className="mt-1.5 text-center text-[10.5px] leading-[1.4] text-[#7A7A7A]">{p.terms}</p>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -251,5 +256,21 @@ function Dots({ label, value, on = false }: { label: string; value: string; on?:
       <i className="min-w-3 flex-1 -translate-y-[3px] border-b border-dotted border-white/20" aria-hidden />
       <b className={`shrink-0 tabular-nums ${on ? 'font-bold' : 'font-semibold'}`}>{value}</b>
     </div>
+  );
+}
+
+/** « En continuant, vous certifiez avoir 18 ans ou plus et acceptez les conditions de vente et la politique de confidentialité. » */
+export function Table3dTerms() {
+  const w = useTable3dWords();
+  const settings = useTermsSettings();
+  const link = 'text-[#C9C9C9] underline underline-offset-2 hover:text-white';
+  return (
+    <>
+      {w('termsBefore')}
+      <a href={settings?.url ?? DEFAULT_TERMS_URL} target="_blank" rel="noopener noreferrer" className={link}>{w('termsLink')}</a>
+      {w('termsAnd')}
+      <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className={link}>{w('privacyLink')}</a>
+      {w('termsEnd')}
+    </>
   );
 }

@@ -65,9 +65,10 @@ import { bestDiscount, forgetPromoForEvent, normalizePromoCode, promoDiscountAmo
 import { VIP_BOTTLES_LIVE } from '@/lib/drinksPillar';
 import { readTableCheckoutParams } from '@/vip/plan3d/urls';
 import { clientTableAction, toPlanV2 } from '@/vip/lib/plan';
-import { Table3dInfos } from '@/vip/plan3d/checkout/Table3dInfos';
+import { Table3dInfos, Table3dTerms } from '@/vip/plan3d/checkout/Table3dInfos';
+import { Table3dFields, Table3dOptIn } from '@/vip/plan3d/checkout/Table3dFields';
 import { buildTable3dReceipt, decideTable3d, roomReturnHref, tableNumberLabel, type Table3dDecision } from '@/vip/plan3d/checkout/receipt';
-import { table3dWord } from '@/vip/plan3d/checkout/words';
+import { optInText, table3dWord } from '@/vip/plan3d/checkout/words';
 
 interface PromoterDiscount {
   promoterId: string;
@@ -866,14 +867,16 @@ export default function TableCheckout() {
       // Preuve d'un consentement nouveau seulement (art. 7(1) RGPD ; EDPB
       // 05/2020 §108 pour le libellé exact, §106 pour ne pas journaliser plus
       // que nécessaire).
-      const { email: emailConsentWording } = marketingConsentWording(t, coorgHosts.emailScopeName || scopeName, language);
+      const { email: classicEmailWording } = marketingConsentWording(t, coorgHosts.emailScopeName || scopeName, language);
+      // 3D : la case montre le texte de la maquette ; la preuve garde CE texte, mot pour mot.
+      const emailConsentWording = mode3d ? optInText(language, coorgHosts.emailScopeName || scopeName || '') : classicEmailWording;
       const { sms: smsConsentWording } = marketingConsentWording(t, scopeName, language);
       const consentOrganizerId = venue?.id ? null : (organizer?.user_id ?? null);
       if (newsletterOptIn && !marketingConsent.emailGranted) {
         void recordConsentGrant({
           channel: 'email',
           wordingText: emailConsentWording,
-          wordingKey: 'consent.emailOffersFrom',
+          wordingKey: mode3d ? 'vip.res3d.optIn' : 'consent.emailOffersFrom',
           venueId: venue?.id ?? null,
           organizerUserId: consentOrganizerId,
           email: consentEmail,
@@ -1142,6 +1145,7 @@ export default function TableCheckout() {
     const discountCode = pricing.discountSource === 'promo' ? appliedPromo?.code ?? null
       : pricing.discountSource === 'promoter' ? promoterDiscount?.promoCode ?? null : null;
     const firstName = user ? (fullName.trim().split(/\s+/)[0] || null) : null;
+    const optIn3dName = (coorgHosts.emailScopeName || scopeName || '').trim();
     const goRoom = (askGroup: boolean) => navigate(roomReturnHref(basePath, table3d.id, { askGroup }), { state: { eventId } });
     return (
       <>
@@ -1150,7 +1154,8 @@ export default function TableCheckout() {
           headerLine={[formatInTimeZone(start, tz, 'EEE d MMM', { locale: getLocale() }), venueLabel].filter(Boolean).join(' · ')}
           ticketLine={[formatInTimeZone(start, tz, 'EEE d MMM · HH:mm', { locale: getLocale() }), venueLabel].filter(Boolean).join(' · ')}
           posterUrl={event.poster_url}
-          tableName={table3d.name}
+          // Le numéro du plan, dans la langue de la page (« Mesa 3 ») ; sans numéro, le nom donné par le club.
+          tableName={table3d.number ? table3dWord(language, 'table', { n: table3d.number }) : table3d.name}
           zoneName={zoneLabel}
           zoneColor={zoneColor}
           receipt={receipt}
@@ -1201,65 +1206,39 @@ export default function TableCheckout() {
             </>
           )}
           fields={(
-            <>
-              <BuyerFields
-                splitName
-                buyer={{ fullName, email: buyerEmail, phone }}
-                onChange={(field, value) => {
-                  if (field === 'fullName') setFullName(value);
-                  else if (field === 'email') setEmail(value);
-                  else setPhone(value);
-                }}
-                onBlur={markTouched}
-                errors={{ name: shownError('name') ?? undefined, email: shownError('email') ?? undefined, phone: shownError('phone') ?? undefined }}
-                valid={{
-                  name: fieldValid('name', fullName),
-                  email: !user && fieldValid('email', email),
-                  phone: fieldValid('phone', phone),
-                }}
-                emailReadOnly={!!user}
-                emailSuggestion={emailSuggestion}
-                onAcceptSuggestion={() => emailSuggestion && setEmail(emailSuggestion)}
-                emailNotice={!user && guestEmailHasAccount ? <ExistingAccountNotice email={email.trim()} /> : undefined}
-                emailHint={t('tableCheckout.emailHint')}
-                emailAccountHint={t('tableCheckout.emailAccountHint')}
-                defaultCountry={phoneCountry}
-                fieldRefs={fieldRefs}
-              />
-              <AdultBirthGate
-                userId={user?.id}
-                hint={t('tableCheckout.birthHint')}
-                onReady={setAgeGateReady}
-                onBirthDate={setDeclaredBirthDate}
-                onBirthState={setBirthState}
-                error={shownError('birth')}
-                invalidField={birthInvalidFieldFor(formErrors.birth)}
-                onBlur={() => markTouched('birth')}
-                anchorRef={birthRef}
-              />
-            </>
-          )}
-          optIn={(
-            <MarketingOptIns
-              variant="flat"
-              // Une seule case (maquette) : les soirées du club / de l'organisateur par e-mail, jamais précochée.
-              showEmail={!!scopeName}
-              showSms={false}
-              newsletterOptIn={newsletterOptIn}
-              onNewsletterChange={setNewsletterOptIn}
-              smsOptIn={false}
-              onSmsChange={handleSmsOptInChange}
-              scopeName={coorgHosts.emailScopeName || scopeName}
-              smsScopeName={scopeName}
-              emailAlreadyGranted={marketingConsent.emailGranted && !coorgHosts.hasCohosts}
-              smsAlreadyGranted={marketingConsent.smsGranted}
-              pending={marketingConsent.pending || coorgHosts.pending}
+            <Table3dFields
+              w={(key, vars) => table3dWord(language, key, vars)}
+              fullName={fullName}
+              email={buyerEmail}
+              phone={phone}
+              onName={setFullName}
+              onEmail={setEmail}
+              onPhone={setPhone}
+              onBlur={markTouched}
+              errors={{ name: shownError('name'), email: shownError('email'), phone: shownError('phone'), birth: shownError('birth') }}
+              emailReadOnly={!!user}
+              emailSuggestion={emailSuggestion}
+              onAcceptSuggestion={() => emailSuggestion && setEmail(emailSuggestion)}
+              emailNotice={!user && guestEmailHasAccount ? <ExistingAccountNotice email={email.trim()} /> : undefined}
+              defaultCountry={phoneCountry}
+              fieldRefs={fieldRefs}
+              birth={{
+                userId: user?.id,
+                onReady: setAgeGateReady,
+                onBirthDate: setDeclaredBirthDate,
+                onBirthState: setBirthState,
+                invalidField: birthInvalidFieldFor(formErrors.birth),
+                anchorRef: birthRef,
+              }}
             />
           )}
+          optIn={optIn3dName && !(marketingConsent.emailGranted && !coorgHosts.hasCohosts) && !marketingConsent.pending && !coorgHosts.pending ? (
+            <Table3dOptIn label={optInText(language, optIn3dName)} checked={newsletterOptIn} onChange={setNewsletterOptIn} />
+          ) : null}
           submitting={submitting}
           onSubmit={() => void handleSubmit()}
           alert={detailsAlert}
-          terms={<TermsNotice lead={t('tableCheckout.termsAgeBefore')} />}
+          terms={<Table3dTerms />}
         />
         {venue?.id && (
           <VipTableWaitlistDialog

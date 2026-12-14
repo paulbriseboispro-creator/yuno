@@ -3,7 +3,7 @@ import {
   buildTable3dReceipt, decideTable3d, formatReceiptMoney, roomReturnHref, tableNumberLabel,
   type Table3dPackPrice, type Table3dPricing,
 } from '../receipt';
-import { TABLE3D_WORDS, table3dWord } from '../words';
+import { TABLE3D_WORDS, optInText, table3dWord } from '../words';
 
 const pack: Table3dPackPrice = { basePrice: 800, baseCapacity: 6, extraPersonPrice: 50, maxExtraPersons: 2, paymentMode: 'online' };
 // Ce que rend calculatePricing pour la table 3 de la maquette : acompte 50 %, frais 4 % de l'acompte.
@@ -102,5 +102,13 @@ describe('mots', () => {
   it('remplace les variables, anglais par défaut', () => {
     expect(table3dWord('fr', 'taken', { table: 3 })).toBe('La table 3 est déjà prise');
     expect(table3dWord('de', 'cta')).toBe('Continue to payment');
+  });
+});
+
+describe('optInText', () => {
+  it('élide devant une voyelle, jamais devant Y', () => {
+    expect(optInText('fr', 'Amoris')).toBe("Recevoir les prochaines soirées d'Amoris par e-mail (facultatif)");
+    expect(optInText('fr', 'Yuno')).toBe('Recevoir les prochaines soirées de Yuno par e-mail (facultatif)');
+    expect(optInText('es', 'Amoris')).toBe('Recibir las próximas fiestas de Amoris por e-mail (opcional)');
   });
 });
