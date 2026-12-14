@@ -125,15 +125,14 @@ paiement (ce serait toucher au chemin d'argent / au placement : hors de ce lot).
 | `connected` | « Connecté · Prénom » (maquette : « Connectée · Lucie », accordé ; ici sans genre) |
 | EN / ES | toutes les traductions, la maquette n'existe qu'en français |
 
-## Écarts avec la maquette
+## Écarts avec la maquette (après la reprise du 14/12)
 
-- La phrase sous le bouton dit « …acceptez les conditions de vente. » ; la maquette ajoute « et la politique de
-  confidentialité » : `TermsNotice` (partagé) ne porte que les conditions. À ajouter dans `TermsNotice` si Paul le veut
-  (il sert aussi aux billets).
-- Libellés des champs : ceux du paiement d'aujourd'hui (« Prénom et nom », « Adresse e-mail », « Téléphone » + ligne
-  d'aide sous le champ) au lieu de « Prénom » / « Nom » au-dessus de chaque case et « Téléphone · pour vous joindre le
-  soir même ». Même chose pour la date de naissance (« Date de naissance », trois cases, aide sous les cases).
-- Le titre de l'en-tête est le nom de la soirée (la maquette montre « Amoris », l'organisateur).
+- Repli « Code promo, remarque pour le club » sous le reçu (Q2, absent de la maquette).
+- En-tête : le nom de la soirée (la maquette montre « Amoris », l'organisateur).
+- Zone : son nom seul (« Pasillo » ; la maquette : « Backstage · Pasillo », le secteur vit dans le paquet 3D).
+- Compte connecté : la date de naissance connue s'affiche dans ses cases, non modifiable (elle est déjà au profil).
+- Une correction d'adresse proposée (« Vouliez-vous dire … ? ») et l'erreur sous un champ n'apparaissent qu'en cas de
+  besoin ; la maquette n'en montre pas.
 
 ## Point d'arrêt (14/12, arrêt demandé pour limite de crédits)
 
@@ -142,3 +141,28 @@ paiement (ce serait toucher au chemin d'argent / au placement : hors de ce lot).
 - Prochaine étape : réponse du lot A sur l'adresse qui rouvre la salle (`?table=`, `&guests=ask`), à aligner si elle diffère.
 - Prochaine étape : rejouer le clic « Continuer vers le paiement » sur une préversion déployée (origine `yunoapp.eu`).
 - Prochaine étape : décisions de Paul sur E6 (table « demandée » après paiement) et les mots à valider.
+
+## Reprise du 14/12 (consigne : `?s=c6` à l'identique, trois langues entières)
+
+- Champs refaits comme la maquette (`Table3dFields.tsx`) : libellé mono au-dessus de chaque case (« Prénom », « Nom »,
+  « E-mail », « Téléphone · pour vous joindre le soir même », « Date de naissance · 18 ans ou plus »), cases pleines
+  48 px coins 12, exemples « Lucie », « Fernandez », « lucie@email.com », « JJ MM AAAA », aucune ligne d'aide. Mêmes
+  règles qu'avant (`buyerFormErrors`, `composeFullName`, porte des 18 ans, date gardée au profil).
+- Une seule case d'accord, texte de la maquette : « Recevoir les prochaines soirées de … par e-mail (facultatif) ».
+  La preuve enregistre CE texte (`optInText`, clé `vip.res3d.optIn`), pas celui du paiement d'aujourd'hui. Élision
+  « d' » devant une voyelle, jamais devant Y (« de Yuno »). Remarque : `marketingConsentWording` (paiement
+  d'aujourd'hui) élide devant Y et écrirait « d'Yuno » : à corriger à part.
+- Phrase sous le bouton de la maquette, avec ses deux liens (conditions de vente, politique de confidentialité).
+- Fondu d'entrée 0,32 s (la page arrive par-dessus la salle). « Changer » et « Changer de table » renvoient à
+  `…/billets?table=<id>` (+ `&guests=ask`) : la salle elle-même et son fondu sont au lot A.
+- Titre « Table N » / « Mesa N » depuis le numéro du plan (le nom « Table 3 » posé par le club restait en français en
+  espagnol). « Connecté · Paul » avec le prénom en gras, comme la maquette. Plus de cadenas.
+- **Trois langues lues à l'écran en entier** (texte de la page relevé en FR, EN, ES, repli ouvert) : aucun mot d'une
+  autre langue, hors données (noms de zone « Pasillo », nom de soirée). Captures : `lot-b-fr|en|es-page-entiere.webp`.
+- **Côte à côte avec la maquette** rendue dans Chrome (`?s=c6&fill=1`, état connecté) : `c6-maquette-vs-lot-b.webp`
+  (la maquette sort plus sombre : son voile d'intro). `c6.webp` du dossier date d'avant les cases pleines.
+- Non-régression refaite : sans `from=3d`, capture identique au pixel près à celle de l'ancien code.
+- `npx vitest run` 2 730 verts, `npm run lint` 0 erreur, `npm run build` vert.
+- Mots ajoutés (EN / ES proposés, FR = maquette) : libellés des champs, exemples (« Lucy », « Lucía »), « Il faut avoir
+  18 ans ou plus pour réserver une table. » (proposé), « Vouliez-vous dire … ? » / « Corriger » (proposés),
+  « Mesa N ».
