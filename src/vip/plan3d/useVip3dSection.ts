@@ -59,7 +59,9 @@ export function useVip3dSection(i: Input) {
   useEffect(() => {
     if (!i.eventId) return;
     const st = (window.history.state ?? {}) as Record<string, unknown>;
-    if (st.vip3d && sessionStorage.getItem(resumeKey(i.eventId))) unparkRoom(i.eventId, prefersReducedMotion());
+    // Retour d'historique, ou flèche du paiement qui pousse `?table=` (roomReturnHref, lot B) : même salle, tout de suite.
+    const back = st.vip3d || new URLSearchParams(window.location.search).has('table');
+    if (back && sessionStorage.getItem(resumeKey(i.eventId))) unparkRoom(i.eventId, prefersReducedMotion());
   }, [i.eventId]);
   const ed = i.eventData;
   // Le sous-titre du calque nomme le lieu (« Mer 18 nov · Tía Felisa ») : lu seulement quand un paquet 3D existe, la ville en repli.
