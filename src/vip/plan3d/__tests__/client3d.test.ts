@@ -1,0 +1,193 @@
+/**
+ * Lot A, parcours client de la réservation 3D : règles pures du modèle (prix, acompte, états, cartes, étiquettes,
+ * géométrie) sur le paquet Casanova converti (`scripts/vip-3d/casanova-to-v1.mjs`), et non-régression de la page
+ * Billets : sans paquet 3D, la section Tables VIP d'aujourd'hui reste octet pour octet celle d'avant.
+ */
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import pkg from './fixtures/casanova-v1.json';
+import {
+  buildModel, catCards, contextOf, depositOf, easePivot, fitCount, fitView, formatEur, framesOf, landView, perPerson, ringOf,
+  sectorCards, statesOf, tableNumberLabel, tagOf, toScreen, zoneRows, type Pack3dInput, type PageTablesInput,
+} from '../model';
+import { shortEventDate, vip3dSectionActive } from '../useVip3dSection';
+import type { EventVip3d } from '../types';
+
+const vip3d = pkg as unknown as EventVip3d;
+const Z = {
+  cabina: '66120dd5-b358-4f35-ac52-d5b72fa3b443',
+  pasillo: 'fd9f7ba9-4649-4efc-8aa4-cd65f985171d',
+  palco: 'b0476718-7143-4c12-a270-c397925956a4',
+  pista: '21dad245-b463-4d84-ad03-ba5640c97e9d',
+};
+const T = (n: number) => `ca5a0000-0000-4000-8000-00000000000${n}`;
+const pack = (id: string, zoneId: string, basePrice: number, extra: Partial<Pack3dInput> = {}): Pack3dInput => ({
+  id, zoneId, name: id, basePrice, baseCapacity: 6, maxExtraPersons: 0, deposit: basePrice / 2, depositType: 'fixed', paymentMode: 'online', tablesCount: 0, ...extra,
+});
+const page = (over: Partial<PageTablesInput> = {}): PageTablesInput => ({
+  zones: [
+    { id: Z.cabina, name: 'Cabina', color: '#F2B23C' },
+    { id: Z.pasillo, name: 'Pasillo', color: '#2E6BFF' },
+    { id: Z.palco, name: 'Palco', color: '#B388FF' },
+    { id: Z.pista, name: 'Pista', color: '#2FC4C4' },
+  ],
+  packs: [pack('p-cab', Z.cabina, 1000), pack('p-pas', Z.pasillo, 800), pack('p-pal', Z.palco, 500), pack('p-pis', Z.pista, 300)],
+  soldOut: { ticketsSoldOut: false, tablesSoldOut: false, guestListSoldOut: false, soldOutPackIds: [] },
+  reservationsByPack: {},
+  // États de la maquette : 2, 8, 9 prises ; 6 bloquée ce soir.
+  taken: new Set([T(2), T(8), T(9)]),
+  blockedTonight: new Set([T(6)]),
+  waitlist: false,
+  ...over,
+});
+
+describe('modèle du paquet Casanova', () => {
+  const model = buildModel(vip3d, page());
+
+  it('tables dans l\'ordre de la salle, secteurs et catégories du haut vers le bas', () => {
+    expect(model.order).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map(T));
+    expect(model.sectors.map((s) => s.id)).toEqual(['backstage', 'alcova', 'pista']);
+    const bs = model.sectors[0];
+    expect(bs.multi).toBe(true);
+    expect(bs.zoomKey).toBe('zoom:backstage');
+    expect(bs.catIds).toEqual([Z.cabina, Z.pasillo]);
+    // Un secteur à un seul prix prend le nom de sa catégorie (« Palco », pas « Alcova »).
+    expect(model.sectors[1].name).toBe('Palco');
+  });
+
+  it('prix d\'une table = sa formule, sinon la moins chère de sa catégorie ; places = capacité du plan', () => {
+    const t3 = model.tables.get(T(3))!;
+    expect(t3.price).toBe(800);
+    expect(t3.priceFrom).toBe(true);
+    expect(t3.seats).toBe(10);
+    expect(t3.hasSeat).toBe(true);
+    expect(model.tables.get(T(8))!.hasSeat).toBe(false);
+  });
+
+  it('lignes de zones sous l\'aperçu : libres, complet, nom du secteur seulement s\'il a plusieurs prix', () => {
+    const rows = zoneRows(model, statesOf(model, contextOf(model, page())));
+    expect(rows.map((r) => [r.catId, r.sectorName, r.free, r.full])).toEqual([
+      [Z.cabina, 'Backstage', 1, false],
+      [Z.pasillo, 'Backstage', 2, false],
+      [Z.palco, null, 2, false],
+      [Z.pista, null, 0, true],
+    ]);
+  });
+
+  it('« Voir les 5 tables pour 6 » et cartes de secteur', () => {
+    const st = statesOf(model, contextOf(model, page(), 6));
+    expect(fitCount(model, st)).toBe(5);
+    const cards = sectorCards(model, st);
+    expect(cards.map((c) => [c.sectorId, c.price, c.prices, c.fit, c.full])).toEqual([
+      ['backstage', 800, 2, 3, false],
+      ['alcova', 500, 1, 2, false],
+      ['pista', null, 1, 0, true],
+    ]);
+    expect(catCards(model, model.sectors[0], st).map((c) => [c.name, c.price, c.fit, c.seats])).toEqual([['Cabina', 1000, 1, 10], ['Pasillo', 800, 2, 10]]);
+  });
+
+  it('groupe trop grand : la table s\'éteint (trop petite), sans toucher aux autres', () => {
+    const st = statesOf(model, contextOf(model, page(), 9));
+    expect(st.get(T(5))?.state).toBe('too_small');
+    expect(st.get(T(1))?.state).toBe('free');
+    expect(fitCount(model, st)).toBe(3);
+  });
+
+  it('« Complet » posé à la main sur une formule : la catégorie est complète', () => {
+    const m = buildModel(vip3d, page({ soldOut: { ticketsSoldOut: false, tablesSoldOut: false, guestListSoldOut: false, soldOutPackIds: ['p-pal'] } }));
+    const st = statesOf(m, contextOf(m, page()));
+    expect(st.get(T(5))?.state).toBe('category_full');
+    expect(zoneRows(m, st).find((r) => r.catId === Z.palco)?.full).toBe(true);
+  });
+
+  it('étiquettes de la vue assise : écart de prix, prise, même prix', () => {
+    const st = statesOf(model, contextOf(model, page(), 6));
+    expect(tagOf(model, T(3), T(1), st)).toEqual({ tone: 'up', delta: 200, off: null });
+    expect(tagOf(model, T(1), T(3), st)).toEqual({ tone: 'down', delta: -200, off: null });
+    expect(tagOf(model, T(3), T(4), st).tone).toBe('same');
+    expect(tagOf(model, T(3), T(2), st)).toMatchObject({ tone: 'off', off: 'taken' });
+  });
+
+  it('flèches de la vue assise : tables libres du même prix', () => {
+    expect(ringOf(model, T(3), contextOf(model, page(), 6))).toEqual([T(3), T(4)]);
+  });
+});
+
+describe('argent et mots', () => {
+  it('acompte : fixe, pourcentage arrondi, tout payé, réglé au club', () => {
+    expect(depositOf({ basePrice: 800, deposit: 400, depositType: 'fixed', paymentMode: 'online' })).toEqual({ kind: 'deposit', amount: 400 });
+    expect(depositOf({ basePrice: 333, deposit: 50, depositType: 'percentage', paymentMode: 'online' })).toEqual({ kind: 'deposit', amount: 167 });
+    expect(depositOf({ basePrice: 300, deposit: 0, depositType: 'fixed', paymentMode: 'online' })).toEqual({ kind: 'full', amount: 300 });
+    expect(depositOf({ basePrice: 300, deposit: 300, depositType: 'fixed', paymentMode: 'online' })).toEqual({ kind: 'full', amount: 300 });
+    expect(depositOf({ basePrice: 300, deposit: 100, depositType: 'fixed', paymentMode: 'on_site' })).toEqual({ kind: 'on_site' });
+  });
+
+  it('prix par personne arrondi à l\'euro supérieur', () => {
+    expect(perPerson(800, 10)).toBe(80);
+    expect(perPerson(1000, 6)).toBe(167);
+    expect(perPerson(800, 0)).toBeNull();
+  });
+
+  it('montants : espace insécable pleine largeur (« 1 000 € », comme la maquette), trois langues', () => {
+    expect(formatEur(1000, 'fr')).toBe('1 000 €');
+    expect(formatEur(1000, 'fr')).not.toContain(' ');
+    expect(formatEur(1000, 'en')).toBe('€1,000');
+    expect(formatEur(12.5, 'es')).toMatch(/12,50\s€/);
+  });
+
+  it('numéro de table ramené au chiffre', () => {
+    expect(tableNumberLabel('Table 3')).toBe('3');
+    expect(tableNumberLabel('Mesa 12')).toBe('12');
+    expect(tableNumberLabel(' 7 ')).toBe('7');
+  });
+
+  it('date courte du calque', () => {
+    expect(shortEventDate('2026-11-18T22:30:00Z', 'fr', 'Europe/Paris')).toBe('Mer 18 nov');
+    expect(shortEventDate(undefined, 'fr')).toBe('');
+  });
+});
+
+describe('géométrie', () => {
+  const im = { width: 1755, height: 2700 };
+  it('vue ajustée : centrée, dans la bande utile', () => {
+    const v = fitView('top', im, 390, 120, 700);
+    const [x0, y0] = toScreen(v, im, [0, 0]);
+    const [x1, y1] = toScreen(v, im, [1, 1]);
+    expect(Math.round((x0 + x1) / 2)).toBe(195);
+    expect(y0).toBeGreaterThanOrEqual(120 - 0.01);
+    expect(y1).toBeLessThanOrEqual(700 + 0.01);
+  });
+  it('aperçu couché : un quart de tour (tables en haut)', () => {
+    expect(landView(im, 350, 230).a).toBeCloseTo(-Math.PI / 2);
+  });
+  it('courbe du pivot : 0 → 1, monotone', () => {
+    expect(easePivot(0)).toBeCloseTo(0);
+    expect(easePivot(1)).toBeCloseTo(1);
+    let prev = -1;
+    for (let k = 0; k <= 20; k++) { const e = easePivot(k / 20); expect(e).toBeGreaterThanOrEqual(prev - 1e-9); prev = e; }
+  });
+  it('vue rapprochée : un cadre par prix', () => {
+    const model = buildModel(vip3d, page());
+    const fr = framesOf(model, 'zoom:backstage', im);
+    expect(fr.map((f) => f.catIds[0]).sort()).toEqual([Z.cabina, Z.pasillo].sort());
+  });
+});
+
+describe('page Billets sans paquet 3D : la section d\'aujourd\'hui ne change pas', () => {
+  it('la section 3D ne s\'affiche qu\'avec un paquet et sans repli', () => {
+    expect(vip3dSectionActive(null, null)).toBe(false);
+    expect(vip3dSectionActive(undefined, null)).toBe(false);
+    expect(vip3dSectionActive(vip3d, null)).toBe(true);
+    expect(vip3dSectionActive(vip3d, 'timeout')).toBe(false);
+    expect(vip3dSectionActive({ ...vip3d, plan_tables: [] }, null)).toBe(false);
+  });
+
+  it('le bloc Tables VIP d\'avant est intact, octet pour octet', () => {
+    const src = readFileSync(new URL('../../../pages/TicketSelection.tsx', import.meta.url), 'utf8');
+    const k = src.indexOf(') : (\n', src.indexOf('<Vip3dTables')) + ') : (\n'.length;
+    const block = src.slice(k, src.indexOf('\n        ))}', k));
+    // Empreinte du bloc tel qu'il était avant la 3D (commit 8d6791c1).
+    expect(createHash('sha256').update(block).digest('hex')).toBe('0b28639e30cbfc98fe01aea46be7bf0b5cc4a57704fff4c082108a8f774520d2');
+  });
+});

@@ -1,5 +1,5 @@
 import { dismissSsrHero } from '@/lib/ssrHero';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { usePosthogEvent } from '@/hooks/usePosthogEvent';
 import { getEventPresenters, followEventHosts, followsAllEventHosts, orgEventsOr, venueEventsOr, type EventPresenter } from '@/lib/coorg';
 import { capturePosthog } from '@/lib/posthog';
@@ -128,6 +128,15 @@ export default function EventDetails() {
   useEffect(() => {
     if (searchParams.get('waitlist') === '1') setWaitlistOpen(true);
   }, [searchParams]);
+  // Lien d'une table (`?table=`, partage de la réservation en 3D) : la page Billets l'ouvre assise à cette table
+  // (sans 3D : la section Tables VIP d'aujourd'hui). La page de la soirée reste dessous dans l'historique.
+  const sharedTableHandled = useRef(false);
+  useEffect(() => {
+    const table = searchParams.get('table');
+    if (!table || sharedTableHandled.current || !((host && eventSlug) || venue?.id)) return;
+    sharedTableHandled.current = true;
+    navigate(`${checkoutBase}/billets?table=${encodeURIComponent(table)}`, { state: { eventId } });
+  }, [searchParams, host, eventSlug, venue?.id, checkoutBase, eventId, navigate]);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [djs, setDjs] = useState<EventDJ[]>([]);
   const [djFollowers, setDjFollowers] = useState<Record<string, number>>({});

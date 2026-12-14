@@ -15,6 +15,7 @@ import { AccountGestures } from './gestures';
 import { OverviewTab, SalesTab, EventsTab } from './account/MainTabs';
 import { CrmTab } from './account/CrmTab';
 import { TeamTab, SupportLegalTab, JournalTab } from './account/OtherTabs';
+import { AccountVip3dLine } from './plans3d/AccountVip3dLine';
 
 export default function AccountPage() {
   const { key: raw } = useParams();
@@ -80,6 +81,7 @@ export default function AccountPage() {
       )}
       actions={<AccountGestures card={card} />}
     >
+      {(card.kind === 'venue' || card.kind === 'org') && <AccountVip3dLine accountKey={`${card.kind}:${card.ref}`} />}
       <Tabs items={items} value={tab} onChange={setTab} />
       {tab === 'overview' && <OverviewTab card={card} onTab={setTab} />}
       {tab === 'sales' && <SalesTab card={card} />}
