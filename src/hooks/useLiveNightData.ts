@@ -8,6 +8,7 @@ import {
   type LiveExtendedData, type IncidentLive,
 } from '@/lib/liveops/extended';
 import { fetchComparableNight, type ComparableNight } from '@/lib/liveops/compare';
+import { fetchReservationCommitments } from '@/lib/vipCommitments';
 
 export type FeedItemType = 'order_created' | 'order_ready' | 'order_served' | 'ticket_scanned' | 'gl_scanned' | 'vip_scanned' | 'refund' | 'table_booked' | 'cloakroom';
 export type AlertSeverity = 'info' | 'warning' | 'critical';
@@ -47,7 +48,7 @@ type LiveTicketRow = Pick<Tables<'tickets'>,
 type LiveTableRow = Pick<Tables<'table_reservations'>,
   'id' | 'deposit' | 'management_fee' | 'fee_absorbed' | 'status' | 'entry_scanned' | 'entry_scanned_at' | 'entry_scanned_by'
   | 'full_name' | 'created_at' | 'zone_id' | 'event_id' | 'checked_in_at'
-  | 'minimum_spend' | 'guest_count' | 'finished_at'>;
+  | 'guest_count' | 'finished_at'>;
 
 type LiveCloakroomRow = Pick<Tables<'cloakroom_transactions'>,
   'id' | 'created_at' | 'cloakroom_number' | 'staff_id' | 'retrieved' | 'retrieved_at' | 'price'>;
@@ -414,7 +415,7 @@ export function useLiveNightData(venueId: string | null, scopedEventId?: string 
 
       let tablesQuery = supabase
         .from('table_reservations')
-        .select('id, deposit, management_fee, fee_absorbed, status, entry_scanned, entry_scanned_at, entry_scanned_by, full_name, created_at, zone_id, event_id, checked_in_at, minimum_spend, guest_count, finished_at, table_zones!inner(venue_id)')
+        .select('id, deposit, management_fee, fee_absorbed, status, entry_scanned, entry_scanned_at, entry_scanned_by, full_name, created_at, zone_id, event_id, checked_in_at, guest_count, finished_at, table_zones!inner(venue_id)')
         .eq('table_zones.venue_id', venueId)
         .gte('created_at', start)
         .lte('created_at', end);
@@ -688,7 +689,23 @@ export function useLiveNightData(venueId: string | null, scopedEventId?: string 
       // Station aggregates for the command center
       if (extendedOpt) {
         const now = new Date();
-        const vipStats = computeVipStats(tables as unknown as Parameters<typeof computeVipStats>[0], vipConsumptions, vipMoments);
+        // Station VIP = les tables de la SOIRÉE en cours, pas seulement celles réservées ce soir : `tables`
+        // (ci-dessus) ne porte que les réservations créées depuis 18 h, pour les ventes de la nuit ; une table
+        // prise en ligne l'est presque toujours les jours d'avant et n'aurait ni ligne ni jauge ici.
+        let vipTableRows: LiveTableRow[] = tables;
+        if (eventId) {
+          const { data: eventTables } = await supabase
+            .from('table_reservations')
+            .select('id, deposit, management_fee, fee_absorbed, status, entry_scanned, entry_scanned_at, entry_scanned_by, full_name, created_at, zone_id, event_id, checked_in_at, guest_count, finished_at')
+            .eq('event_id', eventId)
+            .in('status', ['paid', 'confirmed'])
+            .returns<LiveTableRow[]>();
+          if (eventTables) vipTableRows = eventTables;
+        }
+        // Minimum de chaque table = l'engagement calculé par la base (celui du Service VIP), jamais la colonne
+        // minimum_spend, qui vaut 0 pour une réservation en ligne.
+        const commitments = await fetchReservationCommitments(vipTableRows.map(t => t.id));
+        const vipStats = computeVipStats(vipTableRows as unknown as Parameters<typeof computeVipStats>[0], vipConsumptions, vipMoments, commitments);
         setExtended({
           door: computeDoorStats(scannedTickets, scannedTables, glEntries, vipStats.tables, activeEvent?.start_at ?? null, now),
           bar: computeBarStats(orders as unknown as Parameters<typeof computeBarStats>[0], now),

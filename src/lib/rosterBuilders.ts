@@ -16,6 +16,7 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { getEventTimezone } from '@/lib/timezone';
 import type { RosterDoc, RosterRow } from '@/lib/rosterExport';
 import { isPreorderOrder, preorderDueOnSite } from '@/lib/vipManualRules';
+import { fetchReservationCommitments } from '@/lib/vipCommitments';
 
 export interface RosterEventInfo {
   id: string;
@@ -72,6 +73,11 @@ function money(amount: number | null | undefined, lang: Lang): string {
  * revient en 414 — silencieusement, ici, puisque l'appelant retomberait sur une
  * liste au niveau acheteur. On découpe.
  */
+/** Case « Min. dépense » de l'export des tables : l'engagement lu en base, vide quand il n'est pas visible. Pur, testé. */
+export function tableMinSpendCell(commitment: number | null | undefined, lang: Lang): string {
+  return commitment == null ? '' : money(commitment, lang);
+}
+
 async function inChunks<T>(ids: string[], size: number, run: (batch: string[]) => Promise<T[]>): Promise<T[]> {
   const out: T[] = [];
   for (let i = 0; i < ids.length; i += size) {
@@ -225,7 +231,7 @@ export async function buildTableRoster(
     .from('table_reservations')
     .select(`
       id, full_name, guest_first_name, guest_last_name, user_email, phone, guest_phone,
-      guest_count, deposit, total_price, minimum_spend, status, reference_code,
+      guest_count, deposit, total_price, status, reference_code,
       entry_scanned, entry_scanned_at, assigned_table_id, requested_table_id,
       remarks, payment_mode, placement_status, created_at,
       table_zones(name),
@@ -237,6 +243,9 @@ export async function buildTableRoster(
 
   // Précommandes de bouteilles (D8) : rien n'est payé en ligne, le club les encaisse sur place.
   const resaIds = (data ?? []).map((r) => r.id);
+  // « Min. dépense » = l'engagement calculé par la base (celui du Service VIP), jamais la colonne
+  // minimum_spend, qui vaut 0 pour une réservation en ligne. Absent = montant non visible : case vide.
+  const commitments = await fetchReservationCommitments(resaIds);
   const preorders = new Map<string, { label: string; due: number }>();
   if (resaIds.length > 0) {
     type OrderRow = { table_reservation_id: string; status: string; notes: string | null; total_amount: number | null; vip_table_order_items: { quantity: number; vip_menu_items: { name: string | null } | null }[] | null };
@@ -276,7 +285,7 @@ export async function buildTableRoster(
       pack: pack?.name ?? '',
       guests: r.guest_count ?? '',
       arrival: pack?.arrival_deadline ? String(pack.arrival_deadline).slice(0, 5) : '',
-      minSpend: money(r.minimum_spend, lang),
+      minSpend: tableMinSpendCell(commitments.get(r.id), lang),
       deposit: money(r.deposit, lang),
       total: money(r.total_price, lang),
       payment: paymentMode === 'on_site' ? L.onSite : paymentMode === 'manual' ? L.manual : L.online,
