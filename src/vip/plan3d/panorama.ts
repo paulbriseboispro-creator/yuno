@@ -1,0 +1,320 @@
+/**
+ * Vue assise : panorama partiel (repris de la démo Madrid, sans dépendance). Un doigt tourne la tête, deux doigts
+ * zooment, bornes = bords de l'image. Sans WebGL : l'image plate qu'on fait glisser (SPEC 2.5). Les repères (DJ, bar)
+ * et les étiquettes des autres tables sont des éléments du DOM que ce module place à chaque image ; leur contenu est
+ * dessiné par React, dans le même ordre que `marks`.
+ */
+import type { Manifest3dSeat } from './types';
+
+export interface PanoMark {
+  u: number;
+  v: number;
+  /** Étiquette d'une autre table (déplacée pour ne pas couvrir une plus proche). */
+  tag?: boolean;
+}
+
+/** Position d'un repère à l'écran, gardée pour le désencombrement des étiquettes. */
+interface Placed {
+  el: HTMLElement;
+  x: number;
+  y: number;
+  v: number;
+  tag: boolean;
+}
+
+/**
+ * Étiquettes des autres tables : la plus proche devant, la plus lointaine plus petite (jusqu'à −22 %) et derrière ; une
+ * étiquette qui en chevaucherait une plus proche monte d'autant (son trait s'allonge), sans jamais la couvrir.
+ */
+function declutter(items: Placed[]) {
+  const tags = items.filter((p) => p.tag && p.el.style.display !== 'none').sort((a, b) => b.v - a.v);
+  if (!tags.length) return;
+  const vmax = Math.max(...tags.map((t) => t.v));
+  const placed: number[][] = [];
+  for (const it of tags) {
+    const d = Math.min(1, Math.max(0, (vmax - it.v) / 0.12));
+    const sc = 1 - 0.22 * d;
+    const bt = it.el.querySelector('button');
+    const w = (bt?.offsetWidth ?? 80) * sc;
+    const h = (bt?.offsetHeight ?? 36) * sc;
+    const stem = 22 * sc + 8;
+    let lift = 0;
+    for (let k = 0; k < 12; k++) {
+      const bx0 = it.x - w / 2 - 4;
+      const bx1 = it.x + w / 2 + 4;
+      const by1 = it.y - stem - lift + 4;
+      const by0 = by1 - h - 8;
+      const hit = placed.find((r) => bx0 < r[2] && bx1 > r[0] && by0 < r[3] && by1 > r[1]);
+      if (!hit) { placed.push([bx0, by0, bx1, by1]); break; }
+      lift += by1 - hit[1];
+    }
+    it.el.style.setProperty('--lift', `${lift / sc}px`);
+    it.el.style.zIndex = String(100 - Math.round(d * 50));
+    it.el.style.opacity = String(1 - 0.25 * d);
+    it.el.style.transform = `translate(${it.x}px,${it.y}px) translate(-50%,-100%) scale(${sc})`;
+  }
+}
+
+const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+const FS = `precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tv,asp,lon,lat0,lat1;
+void main(){vec3 d=normalize(vec3(v.x*tv*asp,v.y*tv,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);
+float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);float lo=degrees(atan(d.x,d.z)),la=degrees(asin(clamp(d.y,-1.,1.)));
+vec2 uv=vec2(.5+lo/lon,(lat1-la)/(lat1-lat0));if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)gl_FragColor=vec4(0.,0.,0.,1.);else gl_FragColor=texture2D(t,uv);}`;
+
+const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+export class Panorama {
+  private gl: WebGLRenderingContext | null = null;
+  private prog: WebGLProgram | null = null;
+  private tex: WebGLTexture | null = null;
+  private yaw = 0;
+  private pitch = -4;
+  private fov = 80;
+  private tYaw = 0;
+  private tPitch = -4;
+  private tFov = 80;
+  private dirty = true;
+  private LON = 200;
+  private LAT0 = -65;
+  private LAT1 = 40;
+  private Y0 = 0;
+  private turn: { a: number; b: number; t0: number } | null = null;
+  private marks: PanoMark[] = [];
+  private img: HTMLImageElement | null = null;
+  /** Repère de l'image plate (0 à 100 %), sans WebGL. */
+  private flatX = 50;
+  W = 0;
+  H = 0;
+  /** WebGL indisponible (ou texture refusée) : image plate. */
+  flat = false;
+
+  constructor(private canvas: HTMLCanvasElement, private marksRoot: HTMLElement, private flatEl: HTMLElement, private onFlatChange: (flat: boolean) => void) {
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+    if (!gl) { this.flat = true; return; }
+    const sh = (type: number, src: string) => { const o = gl.createShader(type)!; gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const prog = gl.createProgram();
+    if (!prog) { this.flat = true; return; }
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { this.flat = true; return; }
+    gl.useProgram(prog);
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    this.gl = gl;
+    this.prog = prog;
+  }
+
+  private U(n: string, v: number) {
+    if (this.gl && this.prog) this.gl.uniform1f(this.gl.getUniformLocation(this.prog, n), v);
+  }
+
+  private lim() {
+    const asp = this.canvas.width / Math.max(1, this.canvas.height);
+    const tv = Math.tan((this.fov * Math.PI) / 360);
+    const hh = (Math.atan(tv * asp) * 180) / Math.PI;
+    return { yaw: Math.max(0, this.LON / 2 - hh - 2), p0: this.LAT0 + this.fov / 2 + 1, p1: this.LAT1 - this.fov / 2 - 1, fmax: Math.min(82, this.LAT1 - this.LAT0 - 3) };
+  }
+
+  private clampAll() {
+    this.tFov = Math.max(46, Math.min(this.lim().fmax, this.tFov));
+    this.fov = this.tFov;
+    const L = this.lim();
+    this.tYaw = Math.max(-L.yaw, Math.min(L.yaw, this.tYaw));
+    this.tPitch = Math.max(L.p0, Math.min(Math.max(L.p0, L.p1), this.tPitch));
+  }
+
+  private yawOf(u: number) { return (u - 0.5) * this.LON; }
+
+  /** Nouvelle vue assise. `marks` = repères puis étiquettes, dans l'ordre des éléments de `marksRoot`. */
+  set(img: HTMLImageElement, seat: Manifest3dSeat, marks: PanoMark[]) {
+    this.img = img;
+    this.marks = marks;
+    this.LON = seat.lon ?? 200;
+    this.LAT0 = seat.lat?.[0] ?? -65;
+    this.LAT1 = seat.lat?.[1] ?? 40;
+    const look = seat.look_u ?? 0.5;
+    this.flatEl.style.backgroundImage = `url("${img.src}")`;
+    this.flatX = look * 100;
+    this.flatEl.style.backgroundPosition = `${this.flatX}% 55%`;
+    let flat = !this.gl;
+    if (this.gl) {
+      const gl = this.gl;
+      try {
+        if (!this.tex) this.tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, this.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+        if (gl.getError() !== gl.NO_ERROR) flat = true;
+      } catch { flat = true; }
+      if (!flat) {
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      }
+    }
+    if (flat !== this.flat) { this.flat = flat; this.onFlatChange(flat); }
+    if (flat) { this.tex = null; requestAnimationFrame(() => this.flatPlace()); return; }
+    this.Y0 = this.yawOf(look);
+    this.yaw = this.tYaw = 0;
+    this.pitch = this.tPitch = -4;
+    this.fov = this.tFov = 80;
+    this.clampAll();
+    this.pitch = this.tPitch;
+    this.dirty = true;
+    this.resize(this.W, this.H);
+  }
+
+  /** Après le vol : le regard tourne doucement vers son départ (instantané si `reduced`). */
+  turnToStart(reduced: boolean) {
+    if (this.flat) return;
+    if (reduced) { this.yaw = this.tYaw = this.Y0; this.turn = null; this.clampAll(); this.dirty = true; return; }
+    this.turn = { a: this.yaw, b: this.Y0, t0: performance.now() + 150 };
+    this.tYaw = this.Y0;
+    this.dirty = true;
+  }
+
+  /** Garder le même regard en changeant de table (flèches). */
+  get look(): { yaw: number; pitch: number; fov: number } { return { yaw: this.tYaw, pitch: this.tPitch, fov: this.tFov }; }
+  setLook(l: { yaw: number; pitch: number; fov: number }) {
+    if (this.flat) return;
+    this.yaw = this.tYaw = l.yaw; this.pitch = this.tPitch = l.pitch; this.fov = this.tFov = l.fov; this.turn = null;
+    this.clampAll(); this.dirty = true;
+  }
+
+  /** Regarder vers `u` (bouton « Voir le DJ », « Le bar », « Recentrer »). */
+  lookAt(u: number, opts: { instant?: boolean; reduced?: boolean } = {}) {
+    if (this.flat) {
+      const im = this.img;
+      if (!im) return;
+      const Wi = (this.H * im.naturalWidth) / im.naturalHeight;
+      this.flatX = Math.max(0, Math.min(100, ((this.W / 2 - u * Wi) / (this.W - Wi)) * 100));
+      this.flatEl.style.backgroundPosition = `${this.flatX}% 55%`;
+      this.flatPlace();
+      return;
+    }
+    const b = this.yawOf(u);
+    if (opts.instant || opts.reduced) { this.yaw = this.tYaw = b; this.turn = null; } else { this.turn = { a: this.yaw, b, t0: performance.now() }; this.tYaw = b; }
+    this.tPitch = -4;
+    this.clampAll();
+    this.dirty = true;
+  }
+
+  resize(W: number, H: number) {
+    this.W = W;
+    this.H = H;
+    if (this.flat) { this.flatPlace(); return; }
+    if (!this.gl || !W) return;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(W * d);
+    this.canvas.height = Math.round(H * d);
+    this.clampAll();
+    this.dirty = true;
+  }
+
+  /** Un doigt : tourner la tête. */
+  drag(dx: number, dy: number) {
+    if (this.flat) {
+      this.flatX = Math.max(0, Math.min(100, this.flatX - dx * 0.15));
+      this.flatEl.style.backgroundPosition = `${this.flatX}% 55%`;
+      this.flatPlace();
+      return;
+    }
+    this.turn = null;
+    const k = this.fov / Math.max(1, this.H);
+    this.tYaw -= dx * k;
+    this.tPitch += dy * k;
+    this.clampAll();
+    this.dirty = true;
+  }
+
+  zoom(f: number) {
+    if (this.flat) return;
+    this.tFov /= f;
+    this.clampAll();
+    this.dirty = true;
+  }
+
+  /** Image plate : repères posés sur l'image elle-même. */
+  flatPlace() {
+    const im = this.img;
+    if (!this.flat || !im) return;
+    const Wi = (this.H * im.naturalWidth) / im.naturalHeight;
+    const ox = (this.W - Wi) * (this.flatX / 100);
+    const els = this.marksRoot.children;
+    const items: Placed[] = [];
+    this.marks.forEach((m, k) => {
+      const el = els[k] as HTMLElement | undefined;
+      if (!el) return;
+      const px = ox + m.u * Wi;
+      const py = (m.v - 0.02) * this.H;
+      el.style.display = px < 20 || px > this.W - 20 || py > this.H - 280 ? 'none' : '';
+      el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
+      items.push({ el, x: px, y: py, v: m.v, tag: !!m.tag });
+    });
+    declutter(items);
+  }
+
+  private placeMarks() {
+    const els = this.marksRoot.children;
+    const asp = this.canvas.width / Math.max(1, this.canvas.height);
+    const tv = Math.tan((this.fov * Math.PI) / 360);
+    const cy = Math.cos((this.yaw * Math.PI) / 180);
+    const sy = Math.sin((this.yaw * Math.PI) / 180);
+    const cp = Math.cos((this.pitch * Math.PI) / 180);
+    const sp = Math.sin((this.pitch * Math.PI) / 180);
+    const items: Placed[] = [];
+    this.marks.forEach((m, k) => {
+      const el = els[k] as HTMLElement | undefined;
+      if (!el) return;
+      const lo = ((m.u - 0.5) * this.LON * Math.PI) / 180;
+      const la = ((this.LAT1 - m.v * (this.LAT1 - this.LAT0)) * Math.PI) / 180;
+      const x1 = Math.cos(la) * Math.sin(lo);
+      const y1 = Math.sin(la);
+      const z1 = Math.cos(la) * Math.cos(lo);
+      const x = x1 * cy - z1 * sy;
+      const z2 = x1 * sy + z1 * cy;
+      const y = y1 * cp - z2 * sp;
+      const z = y1 * sp + z2 * cp;
+      if (z <= 0.05) { el.style.display = 'none'; return; }
+      const px = ((x / z / (tv * asp) + 1) / 2) * this.W;
+      const py = ((1 - y / z / tv) / 2) * this.H;
+      el.style.display = px < -60 || px > this.W + 60 || py < 130 || py > this.H - 280 ? 'none' : '';
+      el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
+      items.push({ el, x: px, y: py, v: m.v, tag: !!m.tag });
+    });
+    declutter(items);
+  }
+
+  /** Une image : rattrape le regard visé, dessine, replace les repères. */
+  draw(force = false) {
+    if (this.flat || !this.gl || !this.tex) return;
+    let ny = this.yaw + (this.tYaw - this.yaw) * 0.22;
+    const np = this.pitch + (this.tPitch - this.pitch) * 0.22;
+    if (this.turn) {
+      const k = Math.max(0, Math.min(1, (performance.now() - this.turn.t0) / 1400));
+      ny = this.turn.a + (this.turn.b - this.turn.a) * ease(k);
+      this.dirty = true;
+      if (k >= 1) { ny = this.turn.b; this.turn = null; }
+    }
+    if (!force && !this.dirty && Math.abs(ny - this.yaw) < 0.01 && Math.abs(np - this.pitch) < 0.01) return;
+    this.yaw = ny;
+    this.pitch = np;
+    this.dirty = false;
+    const gl = this.gl;
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    this.U('yaw', (this.yaw * Math.PI) / 180);
+    this.U('pitch', (this.pitch * Math.PI) / 180);
+    this.U('tv', Math.tan((this.fov * Math.PI) / 360));
+    this.U('asp', this.canvas.width / Math.max(1, this.canvas.height));
+    this.U('lon', this.LON);
+    this.U('lat0', this.LAT0);
+    this.U('lat1', this.LAT1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    this.placeMarks();
+  }
+
+  /** Le panorama a changé de taille ou de repères sans mouvement : replacer. */
+  refresh() { this.dirty = true; if (this.flat) this.flatPlace(); }
+}
