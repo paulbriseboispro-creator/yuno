@@ -35,6 +35,12 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM NOT LIKE 'not_allowed%' THEN RAISE EXCEPTION 'SMOKE_FAIL interrupteur sans droit : %', SQLERRM; END IF;
   END;
+  BEGIN
+    PERFORM admin_vip_3d_plan_drift();
+    RAISE EXCEPTION 'SMOKE_FAIL écart des plans lisible sans droit';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM NOT LIKE 'not_allowed%' THEN RAISE EXCEPTION 'SMOKE_FAIL écart sans droit : %', SQLERRM; END IF;
+  END;
   PERFORM set_config('request.jwt.claims', '{"role":"anon"}', true);
   PERFORM set_config('request.jwt.claim.sub', '', true);
   PERFORM set_config('role', 'anon', true);
@@ -65,7 +71,7 @@ BEGIN
    WHERE admin_id = c_admin AND action = 'platform_switch_set' AND entity_type = 'platform_switch' AND entity_id = 'vip_3d_enabled'
      AND metadata->>'reason' IN ('Smoke : ouverture de la 3D', 'Smoke : on referme');
   IF v_n <> 2 THEN RAISE EXCEPTION 'SMOKE_FAIL journal de l''interrupteur : % ligne(s)', v_n; END IF;
-  v_log := v_log || 'interrupteur : sans droit ×2, sans motif refusés, allumé puis éteint, 2 lignes au journal · ';
+  v_log := v_log || 'interrupteur et écart des plans : sans droit refusés, sans motif refusé, allumé puis éteint, 2 lignes au journal · ';
 
   -- ── 2. Demande du club ──────────────────────────────────────────────────────────────────────────────────────────
   PERFORM set_config('request.jwt.claims', json_build_object('sub', c_owner, 'role', 'authenticated')::text, true);
@@ -86,6 +92,9 @@ BEGIN
      OR (v_j->'changed_since_request'->>'changed')::boolean OR jsonb_array_length(v_j->'packages') <> 0 THEN
     RAISE EXCEPTION 'SMOKE_FAIL fiche de la demande';
   END IF;
+  IF (admin_vip_3d_plan_drift()->(v_req::text)->>'changed')::boolean IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'SMOKE_FAIL écart du plan dans la liste %', admin_vip_3d_plan_drift()->(v_req::text);
+  END IF;
   v_j := admin_vip_3d_request_set(v_req, 'start');
   IF v_j->>'status' <> 'in_progress' THEN RAISE EXCEPTION 'SMOKE_FAIL fabrication %', v_j; END IF;
   BEGIN
@@ -97,7 +106,7 @@ BEGIN
   v_j := admin_vip_3d_request_set(v_req, 'note', 'Photos mardi 18 h');
   IF v_j->>'admin_note' <> 'Photos mardi 18 h' THEN RAISE EXCEPTION 'SMOKE_FAIL note %', v_j; END IF;
   IF jsonb_array_length(admin_vip_3d_requests('in_progress')->'requests') < 1 THEN RAISE EXCEPTION 'SMOKE_FAIL filtre « en fabrication »'; END IF;
-  v_log := v_log || 'demande listée, ouverte, passée en fabrication, notée · ';
+  v_log := v_log || 'demande listée (plan inchangé), ouverte, passée en fabrication, notée · ';
 
   -- ── 4. Paquet : fichiers déposés (lignes du seau posées à la main), enregistré, activé ────────────────────────────
   v_prefix := 'v-' || c_venue || '/' || v_pkg || '/';

@@ -1,5 +1,6 @@
--- Réservation de table en 3D, lot D (admin) : l'interrupteur général `app_settings.vip_3d_enabled`.
--- ADDITIVE : une fonction neuve, rien d'existant modifié. Le socle (20270110100000) a posé la colonne, éteinte ; il
+-- Réservation de table en 3D, lot D (admin) : l'interrupteur général `app_settings.vip_3d_enabled`, et l'écart des plans
+-- des demandes ouvertes pour la liste de l'admin.
+-- ADDITIVE : deux fonctions neuves, rien d'existant modifié. Le socle (20270110100000) a posé la colonne, éteinte ; il
 -- n'existait aucune porte pour l'allumer, hors un UPDATE à la main.
 --
 -- Pourquoi une fonction à part plutôt que d'étendre `admin_set_platform_switch` :
@@ -38,3 +39,26 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.admin_vip_3d_set_enabled(boolean, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_vip_3d_set_enabled(boolean, text) TO authenticated, service_role;
+
+-- Pour la liste de Pros › Plans 3D : le plan visé par chaque demande OUVERTE a-t-il bougé depuis la demande ?
+-- (`admin_vip_3d_requests` ne lit pas le plan vivant ; la fiche d'une demande, si : `changed_since_request`.)
+-- Rend { "<id de la demande>": { "changed": bool, "plan_updated_at": … } } ; un plan disparu compte comme changé.
+CREATE OR REPLACE FUNCTION public.admin_vip_3d_plan_drift()
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  PERFORM public._vip_3d_admin_gate();
+  RETURN (
+    SELECT COALESCE(jsonb_object_agg(r.id::text, jsonb_build_object(
+             'changed', live.plan IS NULL OR public.vip_plan_geometry_fingerprint(live.plan->'layout') IS DISTINCT FROM r.plan_fingerprint,
+             'plan_updated_at', live.plan->'updated_at')), '{}'::jsonb)
+      FROM public.vip_3d_requests r
+      CROSS JOIN LATERAL (SELECT public._vip_3d_target_plan(r.venue_id, r.event_id, r.saved_plan_id) AS plan) live
+     WHERE r.status IN ('to_contact', 'in_progress'));
+END;
+$$;
+REVOKE ALL ON FUNCTION public.admin_vip_3d_plan_drift() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_vip_3d_plan_drift() TO authenticated, service_role;
