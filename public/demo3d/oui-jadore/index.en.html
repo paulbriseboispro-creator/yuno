@@ -985,7 +985,7 @@ function renderClient(view) {
         const total = q * +$(`.qs[data-tk="${tk}"]`).dataset.p, fee = Math.round(total * 0.07 * 100) / 100, m2 = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2 }) + " €";
         if (!bar) { $("#page").insertAdjacentHTML("beforeend", `<div class="sbar" id="tkbar"></div>`); bar = $("#tkbar"); }
         bar.innerHTML = `<div class="stot"><span>Total</span><b>${m2(total + fee)}</b></div><div class="stot" style="margin:-8px 0 12px"><span style="letter-spacing:.06em">Service fee</span><span>${m2(fee)}</span></div><button>Continue</button>`;
-        bar.querySelector("button").onclick = () => toast("Paiement des billets (inchangé)");
+        bar.querySelector("button").onclick = () => toast("Ticket payment (unchanged)");
       } else if (bar) bar.remove();
     };
     $("#page").querySelectorAll(".qs[data-tk]").forEach((el) => {
@@ -1024,7 +1024,7 @@ function renderClient(view) {
     $("#gpill").onclick = () => reopen(true);
     $("#ckback").onclick = () => (X.parked() ? backToRoom() : showBillets());
     $("#login").onclick = () => { const v = ["Lucie", "Fernandez", "lucie.fdez@gmail.com", "6 12 34 56 78", "14", "03", "1999"]; $("#page").querySelectorAll(".flds input:not(#ccq)").forEach((e, i) => (e.value = v[i])); $("#login").innerHTML = "Connectée · <b>Lucie</b>"; };
-    $("#cont").onclick = () => toast("Paiement Stripe : carte, Apple Pay, Google Pay");
+    $("#cont").onclick = () => toast("Stripe payment: card, Apple Pay, Google Pay");
     phoneField();
     if (Q.get("fill")) $("#login").click();
   }
@@ -1194,7 +1194,7 @@ function makeExperience() {
     $("#pmarks").querySelectorAll(".tg").forEach((el) => {
       const t = el.dataset.t, C = CATS[catOf(t)], st = tstate(t), d = C.min - mine.min;
       const tone = st !== "free" ? "off" : d > 0 ? "up" : d < 0 ? "down" : "same";
-      const val = st === "taken" || st === "blocked" ? "Réservée" : st === "small" ? `${C.cap} ppl max` : d === 0 ? "Same price" : (d > 0 ? "+" : "−") + eur(Math.abs(d));
+      const val = st === "taken" || st === "blocked" ? "Booked" : st === "small" ? `${C.cap} ppl max` : d === 0 ? "Same price" : (d > 0 ? "+" : "−") + eur(Math.abs(d));
       el.className = "pm tg " + tone; el.style.setProperty("--c", C.rgb);
       el.innerHTML = `<button aria-label="Table ${t}, ${C.name}, ${val}"><span class="n"><i></i>Table ${t}</span><span class="d">${val}</span></button><i class="tgs"></i><em></em>`;
       el.querySelector("button").onclick = (e) => { e.stopPropagation(); if (tone === "same") switchSeat(t, 1); else if (tone !== "off") compareCard(t); else toast(st === "small" ? `Up to ${C.cap} people: you are ${GROUP}` : `Table ${t} · already booked`); };
@@ -1363,7 +1363,7 @@ function makeExperience() {
   $("#listb").onclick = () => {
     const L = $("#lsheet");
     if (L.classList.contains("on")) { L.classList.remove("on"); return; }
-    L.innerHTML = `<h4>All tables</h4>` + Object.keys(CATS).map((c) => CATS[c].tables.map((t) => { const st = tstate(t), lab = { free: "Libre", taken: "Réservée", blocked: "Indisponible", small: "Too small" }[st];
+    L.innerHTML = `<h4>All tables</h4>` + Object.keys(CATS).map((c) => CATS[c].tables.map((t) => { const st = tstate(t), lab = { free: "Free", taken: "Booked", blocked: "Unavailable", small: "Too small" }[st];
       return `<button class="lrow" data-t="${t}" ${st === "blocked" ? "disabled" : ""}><i style="background:${CATS[c].hex}"></i><span class="t"><b>Table ${t}</b><small>${CATS[c].name} · ${eur(CATS[c].min)} · ${CATS[c].cap} ppl</small></span><span class="s" style="color:${st === "free" ? "#4ade80" : "#9A9A9A"}">${lab}</span></button>`; }).join("")).join("");
     L.classList.add("on");
     L.querySelectorAll(".lrow").forEach((b) => (b.onclick = () => { L.classList.remove("on"); onTable(b.dataset.t); }));
@@ -1384,7 +1384,7 @@ function makeExperience() {
       svg += `<g data-t="${tid}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="17" fill="${fill}" stroke="${stroke}" stroke-width="2" ${st === "blocked" ? 'stroke-dasharray="3 3"' : ""}/><text x="${x}" y="${y + 4}" fill="${st === "free" ? "#fff" : "#777"}" font-size="12" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">${tid}</text></g>`;
     }
     P.innerHTML = svg + "</svg>";
-    $("#sheet").innerHTML = `<div class="sk"><span>Choose a table</span><span>Room map</span></div><div class="cards">${["cabina", "pasillo", "palco", "pista"].map((c) => { const C = CATS[c], f = freeOf(c).length; return `<div class="zc ${full(c) ? "full" : ""}" style="--c:${C.rgb}"><span class="zk"><i></i>${C.name}</span><b>${full(c) ? "Sold out" : eur(C.min)}</b><small>${full(c) ? "" : f + " libre" + (f > 1 ? "s" : "")}</small></div>`; }).join("")}</div>`;
+    $("#sheet").innerHTML = `<div class="sk"><span>Choose a table</span><span>Room map</span></div><div class="cards">${["cabina", "pasillo", "palco", "pista"].map((c) => { const C = CATS[c], f = freeOf(c).length; return `<div class="zc ${full(c) ? "full" : ""}" style="--c:${C.rgb}"><span class="zk"><i></i>${C.name}</span><b>${full(c) ? "Sold out" : eur(C.min)}</b><small>${full(c) ? "" : f + " free"}</small></div>`; }).join("")}</div>`;
   }
   function tap2d(e) { const g = e.target.closest("g[data-t]"); if (!g) return; const t = g.dataset.t, st = tstate(t); if (st === "blocked") return toast(`Table ${t}: not available tonight`); mode = "2d"; curT = t; tableCard(t); }
 
