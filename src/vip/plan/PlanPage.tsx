@@ -3,11 +3,17 @@
  * Club et manager : le plan du club (le même pour la vente en ligne, les réservations et le service) ; une soirée peut
  * avoir son plan propre (sélecteur en pied d'éditeur). Organisateur : le plan de la soirée choisie dans l'en-tête
  * (organisateur sans club = tout est event-scopé).
+ * Onglets « 2D » | « 3D » (réservation de table en 3D) seulement quand `useVip3dVisible()` : sinon la page est
+ * exactement celle d'avant, sans onglets ni appel à la 3D.
  */
 import { useMemo, useState } from 'react';
 import { VipPageShell, VipLoadError, VipShellSkeleton } from '../shared/VipPageShell';
 import { useVipCategories, type VipEventOption } from '../lib/hooks';
+import { useVip3dVisible } from '../lib/flags';
 import type { VipScope } from '../lib/types';
+import { PlanTabs, usePlanTab } from '../plan3d/console/PlanTabs';
+import { Vip3dTab } from '../plan3d/console/Vip3dTab';
+import { useVip3dEditorGuard, type Vip3dEditorGuard } from '../plan3d/console/editorGuard';
 import { PlanEditor } from './PlanEditor';
 import { targetKey, useTargetPlan, type PlanTarget } from './usePlanData';
 import { useT } from './format';
@@ -17,7 +23,7 @@ function eventLabel(e: VipEventOption, lang: string, t: (k: string, v?: Record<s
   return t('vip.plan.target.event', { title: e.title, date: d });
 }
 
-function PlanWorkspace({ scope, events, eventId }: { scope: VipScope; events: VipEventOption[]; eventId: string | null }) {
+function PlanWorkspace({ scope, events, eventId, vip3d = null }: { scope: VipScope; events: VipEventOption[]; eventId: string | null; vip3d?: Vip3dEditorGuard | null }) {
   const { t, language } = useT();
   const [clubTarget, setClubTarget] = useState<PlanTarget | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -61,14 +67,38 @@ function PlanWorkspace({ scope, events, eventId }: { scope: VipScope; events: Vi
       events={events}
       eventId={eventId}
       onReload={() => { plan.refetch().then(() => setReloadKey((k) => k + 1)); }}
+      vip3d={vip3d}
     />
   );
+}
+
+/** Onglets 2D / 3D. L'éditeur reste monté (caché) pendant l'onglet 3D : une modification en cours n'est jamais perdue. */
+function PlanWithTabs({ scope, events, eventId }: { scope: VipScope; events: VipEventOption[]; eventId: string | null }) {
+  const { tab, setTab, ask, clearAsk } = usePlanTab();
+  const guard = useVip3dEditorGuard({ scope, eventId, enabled: true, onOpen3d: (a) => setTab('3d', { ask: a }) });
+  return (
+    <div className="space-y-4">
+      <PlanTabs scope={scope} eventId={eventId} tab={tab} onTab={(x) => setTab(x)} />
+      <div hidden={tab !== '2d'}>
+        <PlanWorkspace scope={scope} events={events} eventId={eventId} vip3d={guard} />
+      </div>
+      {tab === '3d' && (
+        <Vip3dTab scope={scope} events={events} eventId={eventId} onGoTo2d={() => setTab('2d')} askOnOpen={ask} onAskHandled={clearAsk} />
+      )}
+    </div>
+  );
+}
+
+function PlanBody({ scope, events, eventId }: { scope: VipScope; events: VipEventOption[]; eventId: string | null }) {
+  const show3d = useVip3dVisible();
+  if (!show3d) return <PlanWorkspace scope={scope} events={events} eventId={eventId} />;
+  return <PlanWithTabs scope={scope} events={events} eventId={eventId} />;
 }
 
 export default function PlanPage() {
   return (
     <VipPageShell page="plan" withEvent="organizer">
-      {({ scope, events, eventId }) => <PlanWorkspace scope={scope} events={events} eventId={scope.mode === 'organizer' ? eventId : null} />}
+      {({ scope, events, eventId }) => <PlanBody scope={scope} events={events} eventId={scope.mode === 'organizer' ? eventId : null} />}
     </VipPageShell>
   );
 }

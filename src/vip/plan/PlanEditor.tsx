@@ -33,6 +33,8 @@ import {
   PlanSaveError, type PlanTarget, type TargetPlan,
 } from './usePlanData';
 import { Btn, Kbd } from './ui';
+import { impactNeedsConfirm, Vip3dCutConfirm, Vip3dSaveNote, type Vip3dEditorGuard } from '../plan3d/console/editorGuard';
+import type { Vip3dPlanImpact } from '../plan3d/types';
 
 export interface SeriesConfig {
   categoryId: string;
@@ -55,6 +57,8 @@ export interface PlanEditorProps {
   events: VipEventOption[];
   eventId: string | null;
   onReload: () => void;
+  /** Réservation en 3D : la garde qui demande à la base si un enregistrement coupe la 3D. Absente = éditeur d'avant. */
+  vip3d?: Vip3dEditorGuard | null;
 }
 
 const isTyping = (el: EventTarget | null) => {
@@ -90,6 +94,9 @@ export function PlanEditor(p: PlanEditorProps) {
   const [conflictAction, setConflictAction] = useState<'theirs' | 'mine' | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
+  // Réservation en 3D : la réponse de la base qui demande une confirmation, et ce qui accompagne l'enregistrement.
+  const [cut3d, setCut3d] = useState<Vip3dPlanImpact | null>(null);
+  const pending3d = useRef<{ impact: Vip3dPlanImpact | null; ask: boolean } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [blockAsk, setBlockAsk] = useState<{ tableId: string; blocked: boolean } | null>(null);
@@ -162,6 +169,8 @@ export function PlanEditor(p: PlanEditorProps) {
       const res = await saveFloorPlan(p.target, layout, doc.backgroundUrl, expected);
       setBase({ doc, updatedAt: res.updated_at, savedAt: new Date().toISOString() });
       guard.markSaved({ doc, base: res.updated_at });
+      if (p.vip3d) void p.vip3d.afterSave(pending3d.current?.impact ?? null, pending3d.current?.ask ?? false, p.target);
+      pending3d.current = null;
       setIssues(null);
       setConflict(false);
       invalidate();
@@ -185,19 +194,26 @@ export function PlanEditor(p: PlanEditorProps) {
     } finally {
       setSaving(false);
     }
-  }, [doc, p.target, guard, invalidate, t, base.doc.plan.tables, heldQ, p.categories]);
+  }, [doc, p.target, p.vip3d, guard, invalidate, t, base.doc.plan.tables, heldQ, p.categories]);
 
   /** Bouton Enregistrer (et barre globale) : contrôle, puis enregistre direct si rien ne change pour la vente, sinon résumé. */
   const requestSave = useCallback(async (): Promise<boolean> => {
     setNotice(null);
     const blocking = blockingIssues(liveIssues);
     if (blocking.length) { setIssues(liveIssues); return false; }
+    // Réservation en 3D : la base dit à blanc si cet enregistrement coupe la 3D (fenêtre de double validation).
+    pending3d.current = null;
+    if (p.vip3d) {
+      const impact = await p.vip3d.check(cleanLayout(doc), p.target);
+      if (impactNeedsConfirm(impact)) { setCut3d(impact); return false; }
+      pending3d.current = { impact, ask: false };
+    }
     if (!diff.salesNeutral) { setConfirmSave(true); return false; }
     try { return await performSave(base.updatedAt); } catch (e) {
       setNotice({ tone: 'error', text: e instanceof VipRpcError ? t(e.i18nKey) : t('vip.err.generic') });
       return false;
     }
-  }, [liveIssues, diff.salesNeutral, performSave, base.updatedAt, t]);
+  }, [liveIssues, diff.salesNeutral, performSave, base.updatedAt, t, p.vip3d, p.target, doc]);
   requestSaveRef.current = requestSave;
 
   // ── Gestes de l'éditeur ────────────────────────────────────────────────────────────────────────
@@ -382,6 +398,9 @@ export function PlanEditor(p: PlanEditorProps) {
     t('vip.plan.save.live'),
   ];
 
+  const layout3d = useMemo(() => (p.vip3d ? cleanLayout(doc) : null), [p.vip3d, doc]);
+  const categoryOf3d = useCallback((id: string) => catName((doc.plan.tables.find((x) => x.id === id) ?? base.doc.plan.tables.find((x) => x.id === id))?.zoneId), [catName, doc.plan.tables, base.doc.plan.tables]);
+
   const statusLine = saving ? t('vip.plan.status.saving')
     : dirty ? t('vip.plan.status.dirty')
     : base.savedAt ? t('vip.plan.status.savedAt', { time: fmtTime(base.savedAt) })
@@ -427,6 +446,7 @@ export function PlanEditor(p: PlanEditorProps) {
             <button type="button" className="font-semibold underline underline-offset-2" style={{ color: INK(0.8) }} onClick={() => setSavedOpen(true)}>{t('vip.plan.save.keepCopy')}</button>
           </span>
         )}
+        {p.vip3d && <Vip3dSaveNote guard={p.vip3d} layout={layout3d} dirty={dirty} target={p.target} />}
         <Btn tone={dirty ? 'primary' : 'default'} disabled={saving || (!dirty && !!p.initial.row)} title={!dirty && p.initial.row ? t('vip.plan.save.nothingNew') : undefined} onClick={() => void requestSave()}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{t('vip.plan.save.button')}
         </Btn>
@@ -540,6 +560,7 @@ export function PlanEditor(p: PlanEditorProps) {
         {panelOpen && (
           <aside className="order-2 rounded-[18px] p-4 lg:order-3 lg:max-h-[calc(100dvh-250px)] lg:min-h-[560px] lg:overflow-y-auto" style={{ background: SURFACE, border: `1px solid ${BORDER}` }}>
             {inspector}
+            {p.vip3d?.active && <p className="mt-4 text-[12px] leading-[1.5]" style={{ color: INK(0.5) }}>{t('vip.plan3d.save.inspectorHint')}</p>}
           </aside>
         )}
       </div>
@@ -562,6 +583,16 @@ export function PlanEditor(p: PlanEditorProps) {
       {/* Fenêtres */}
       <VipConfirm open={confirmSave} onOpenChange={setConfirmSave} title={t('vip.plan.save.confirmTitle')} summary={saveSummary} changes={saveChanges}
         confirmLabel={t('vip.plan.save.button')} onConfirm={async () => { const ok = await performSave(base.updatedAt); if (!ok) setConfirmSave(false); }} />
+
+      {p.vip3d && (
+        <Vip3dCutConfirm impact={cut3d} open={!!cut3d} onOpenChange={(o) => { if (!o) setCut3d(null); }} saveLabel={t('vip.plan.save.button')}
+          extraChanges={diff.salesNeutral ? undefined : saveChanges} categoryOf={categoryOf3d}
+          onConfirm={async (ask) => {
+            pending3d.current = { impact: cut3d, ask };
+            const ok = await performSave(base.updatedAt);
+            if (!ok) setCut3d(null);
+          }} />
+      )}
 
       <VipConfirm open={conflictAction === 'mine'} onOpenChange={(o) => { if (!o) setConflictAction(null); }} title={t('vip.plan.conflict.mineTitle')}
         summary={[{ label: t('vip.plan.save.target'), value: p.targetLabel }, { label: t('vip.plan.save.tables'), value: String(doc.plan.tables.length), tone: 'strong' }]}
@@ -612,7 +643,7 @@ export function PlanEditor(p: PlanEditorProps) {
       })()}
 
       <SavedPlansDialog open={savedOpen} onOpenChange={setSavedOpen} scope={p.scope} doc={doc} dirty={dirty} current={p.target} targets={p.targets}
-        onAppliedToCurrent={() => { guard.discard(); p.onReload(); }} formatDate={fmtDate}
+        onAppliedToCurrent={() => { guard.discard(); p.onReload(); }} formatDate={fmtDate} vip3d={p.vip3d ?? null}
         categories={p.categories.map((c) => ({ zone_id: c.zone_id, color: c.color, name: c.name }))} />
       <PlanPreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} doc={doc} categories={p.categories} eventId={p.target.kind === 'event' ? p.target.eventId : blockEventId} />
     </div>

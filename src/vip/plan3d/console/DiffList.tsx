@@ -1,0 +1,57 @@
+/**
+ * L'écart de géométrie rendu par la base, écrit comme la maquette : « Ajoutée · Table 10 · Palco »,
+ * « Déplacée · Table 4 · Backstage », « Modifié · 1 mur ». Et la phrase de la confirmation (`p5`) :
+ * « Vous déplacez la table 4 et ajoutez la table 10 : … ».
+ */
+import { BORDER, INK } from '../../plan/format';
+import type { PlanGeometryDiff } from '../types';
+import { diffLines, diffPhrases, type DiffLine } from './model';
+import { usePlan3dT } from './i18n';
+
+/** Le nom de la catégorie d'une table (par son id), si on le connaît. */
+export type TableCategoryOf = (tableId: string) => string | null | undefined;
+
+export function useDiffWords(categoryOf?: TableCategoryOf) {
+  const { t, list, language } = usePlan3dT();
+  const elementLabel = (type: string) => {
+    const k = `vip.plan.el.${type}`;
+    const v = t(k);
+    return v === k ? type : v;
+  };
+  const tag = (l: DiffLine) => (l.subject === 'table' ? t(`vip.plan3d.diff.table.${l.kind}`) : t(`vip.plan3d.diff.item.${l.kind === 'added' || l.kind === 'removed' ? l.kind : 'moved'}`));
+  const text = (l: DiffLine) => {
+    if (l.subject === 'walls') return l.label === '1' ? t('vip.plan3d.diff.wallsOne') : t('vip.plan3d.diff.walls', { n: l.label });
+    if (l.subject === 'element') return elementLabel(l.label);
+    const cat = categoryOf?.(l.ref);
+    return `${t('vip.plan3d.diff.table', { n: l.label })}${cat ? ` · ${cat}` : ''}`;
+  };
+  /** La phrase de la fenêtre de confirmation, ou celle par défaut quand l'écart est inconnu. */
+  const lead = (diff: PlanGeometryDiff | null | undefined) => {
+    const phrases = diffPhrases(diff).map((ph) => t(ph.key, { n: ph.key.endsWith('elements') ? ph.items.map(elementLabel).join(', ') : list(ph.items.filter((x) => x !== '…')) + (ph.items.includes('…') ? '…' : '') }));
+    if (!phrases.length) return t('vip.plan3d.cut.confirmLeadGeneric');
+    let changes = list(phrases);
+    // Espagnol : la phrase commence par le verbe (« Mueves la mesa 4… »), donc une majuscule.
+    if (language === 'es') changes = changes.charAt(0).toUpperCase() + changes.slice(1);
+    return t('vip.plan3d.cut.confirmLead', { changes });
+  };
+  return { tag, text, lead };
+}
+
+export function DiffList({ diff, categoryOf, max = 8 }: { diff: PlanGeometryDiff | null | undefined; categoryOf?: TableCategoryOf; max?: number }) {
+  const { t } = usePlan3dT();
+  const words = useDiffWords(categoryOf);
+  const lines = diffLines(diff);
+  if (!lines.length) return <p className="mt-4 text-[13px]" style={{ color: INK(0.6) }}>{t('vip.plan3d.cut.noDiff')}</p>;
+  const shown = lines.slice(0, max);
+  return (
+    <ul className="mt-4 overflow-hidden rounded-[14px]" style={{ border: `1px solid ${BORDER}` }}>
+      {shown.map((l, i) => (
+        <li key={`${l.subject}:${l.kind}:${l.ref}:${i}`} className="flex items-center gap-2.5 px-3.5 py-2.5 text-[13.5px]" style={{ borderTop: i ? `1px solid ${BORDER}` : undefined, color: INK(0.9) }}>
+          <em className="rounded-[6px] px-1.5 py-0.5 text-[11.5px] font-semibold not-italic" style={{ background: INK(0.07), color: INK(0.75) }}>{words.tag(l)}</em>
+          <span className="min-w-0 truncate">{words.text(l)}</span>
+        </li>
+      ))}
+      {lines.length > max && <li className="px-3.5 py-2 text-[12.5px]" style={{ borderTop: `1px solid ${BORDER}`, color: INK(0.5) }}>+{lines.length - max}</li>}
+    </ul>
+  );
+}

@@ -17,6 +17,8 @@ import type { EditorDoc } from './doc';
 import { applySavedPlan, deleteSavedPlan, fetchTargetPlan, saveSavedPlan, targetKey, useInvalidatePlan, useSavedPlans, type PlanTarget, type SavedPlan } from './usePlanData';
 import { Btn, TextInput } from './ui';
 import { cleanLayout, INK, useT, BORDER, SURFACE } from './format';
+import { AskUpdateCheckbox, impactNeedsConfirm, useCutConfirmContent, type Vip3dEditorGuard } from '../plan3d/console/editorGuard';
+import type { Vip3dPlanImpact } from '../plan3d/types';
 
 export interface SavedPlansDialogProps {
   open: boolean;
@@ -33,6 +35,8 @@ export interface SavedPlansDialogProps {
   formatDate: (iso: string) => string;
   /** Couleurs des catégories, pour les miniatures. */
   categories?: VipFloorPlanCategory[];
+  /** Réservation en 3D : appliquer un plan peut couper la 3D (la base le dit à blanc). Absente = fenêtre d'avant. */
+  vip3d?: Vip3dEditorGuard | null;
 }
 
 export function SavedPlansDialog(p: SavedPlansDialogProps) {
@@ -43,7 +47,8 @@ export function SavedPlansDialog(p: SavedPlansDialogProps) {
   const [nameMissing, setNameMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
-  const [apply, setApply] = useState<{ plan: SavedPlan; targetIndex: number; currentCount: number | null } | null>(null);
+  const [apply, setApply] = useState<{ plan: SavedPlan; targetIndex: number; currentCount: number | null; impact?: Vip3dPlanImpact | null } | null>(null);
+  const [askUpdate, setAskUpdate] = useState(true);
   const [replace, setReplace] = useState<SavedPlan | null>(null);
   const [remove, setRemove] = useState<SavedPlan | null>(null);
   const curKey = targetKey(p.current);
@@ -78,16 +83,27 @@ export function SavedPlansDialog(p: SavedPlansDialogProps) {
     }
   };
 
+  // Réservation en 3D : la base dit à blanc si ce plan, appliqué à cette cible, couperait la 3D (`undefined` = en cours).
+  const checkImpact = (plan: SavedPlan, i: number) => {
+    const tp = p.targets[i];
+    if (!p.vip3d || !tp) return;
+    p.vip3d.check(plan.layout, tp.target).then((impact) => setApply((a) => (a && a.plan.id === plan.id && a.targetIndex === i ? { ...a, impact } : a)));
+  };
   const openApply = async (plan: SavedPlan) => {
-    setApply({ plan, targetIndex: defaultTarget, currentCount: null });
+    setAskUpdate(true);
+    setApply({ plan, targetIndex: defaultTarget, currentCount: null, impact: p.vip3d ? undefined : null });
     const tp = p.targets[defaultTarget];
     if (tp) fetchTargetPlan(tp.target).then((r) => setApply((a) => (a && a.plan.id === plan.id ? { ...a, currentCount: count((r.row ?? r.inherited)?.layout) } : a))).catch(() => {});
+    checkImpact(plan, defaultTarget);
   };
   const chooseTarget = (i: number) => {
-    setApply((a) => (a ? { ...a, targetIndex: i, currentCount: null } : a));
+    setApply((a) => (a ? { ...a, targetIndex: i, currentCount: null, impact: p.vip3d ? undefined : null } : a));
     const tp = p.targets[i];
     if (tp) fetchTargetPlan(tp.target).then((r) => setApply((a) => (a && a.targetIndex === i ? { ...a, currentCount: count((r.row ?? r.inherited)?.layout) } : a))).catch(() => {});
+    if (apply) checkImpact(apply.plan, i);
   };
+  const cut = useCutConfirmContent(apply?.impact ?? null);
+  const cuts3d = impactNeedsConfirm(apply?.impact);
 
   const applyTarget = apply ? p.targets[apply.targetIndex] : null;
   const applyIsCurrent = !!applyTarget && targetKey(applyTarget.target) === curKey;
@@ -170,22 +186,26 @@ export function SavedPlansDialog(p: SavedPlansDialogProps) {
         <VipConfirm
           open
           onOpenChange={(o) => { if (!o) setApply(null); }}
-          title={t('vip.plan.saved.applyTitle', { name: apply.plan.name })}
+          title={cuts3d && cut ? cut.title : t('vip.plan.saved.applyTitle', { name: apply.plan.name })}
+          description={cuts3d && cut ? cut.lead : undefined}
           summary={[
             { label: t('vip.plan.saved.applyPlan'), value: `${apply.plan.name} · ${t('vip.plan.side.nTables', { n: count(apply.plan.layout) })}` },
             { label: t('vip.plan.saved.applyTo'), value: applyTarget.label, tone: 'strong' },
             { label: t('vip.plan.saved.applyReplaces'), value: apply.currentCount === null ? '…' : apply.currentCount === 0 ? t('vip.plan.saved.applyNothing') : t('vip.plan.side.nTables', { n: apply.currentCount }) },
+            ...(cuts3d && cut ? cut.rows : []),
           ]}
+          confirmDisabled={apply.impact === undefined}
           changes={[
             t('vip.plan.saved.applyChange1'),
             t('vip.plan.saved.applyChange2'),
             t('vip.plan.saved.applyChange3'),
             ...(applyIsCurrent && p.dirty ? [t('vip.plan.saved.applyDirty')] : []),
           ]}
-          confirmLabel={t('vip.plan.saved.applyGo')}
+          confirmLabel={cuts3d && cut?.confirmLabel ? cut.confirmLabel : t('vip.plan.saved.applyGo')}
           onConfirm={async () => {
             await applySavedPlan(apply.plan.id, applyTarget.target);
             invalidate();
+            if (p.vip3d) void p.vip3d.afterSave(apply.impact ?? null, cut?.kind === 'cut' && askUpdate, applyTarget.target);
             toast.success(t('vip.plan.saved.applied', { name: apply.plan.name, target: applyTarget.label }));
             if (applyIsCurrent) p.onAppliedToCurrent();
             setApply(null);
@@ -201,6 +221,7 @@ export function SavedPlansDialog(p: SavedPlansDialogProps) {
               </select>
             </label>
           )}
+          {cuts3d && cut?.kind === 'cut' && <AskUpdateCheckbox checked={askUpdate} onChange={setAskUpdate} />}
         </VipConfirm>
       )}
 
