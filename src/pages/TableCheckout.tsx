@@ -63,6 +63,11 @@ import { checkoutFailReason } from '@/lib/checkoutFailure';
 import { PromoCodeField } from '@/components/checkout/PromoCodeField';
 import { bestDiscount, forgetPromoForEvent, normalizePromoCode, promoDiscountAmount, promoReasonKey, recallPromoForEvent, rememberPromoForEvent, type AppliedPromo } from '@/lib/promoCode';
 import { VIP_BOTTLES_LIVE } from '@/lib/drinksPillar';
+import { readTableCheckoutParams } from '@/vip/plan3d/urls';
+import { clientTableAction, toPlanV2 } from '@/vip/lib/plan';
+import { Table3dInfos } from '@/vip/plan3d/checkout/Table3dInfos';
+import { buildTable3dReceipt, decideTable3d, roomReturnHref, tableNumberLabel, type Table3dDecision } from '@/vip/plan3d/checkout/receipt';
+import { table3dWord } from '@/vip/plan3d/checkout/words';
 
 interface PromoterDiscount {
   promoterId: string;
@@ -209,7 +214,7 @@ export default function TableCheckout() {
   const [preOrderTotal, setPreOrderTotal] = useState(0);
   const onPreorderChange = useCallback((items: PreorderSelection[], total: number) => { setPreOrderBottles(items); setPreOrderTotal(total); }, []);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
-  const { unavailableTableIds, reservationsByZone, reservationsByPack } = useTableAvailability(eventId);
+  const { unavailableTableIds, reservationsByZone, reservationsByPack, loading: availabilityLoading } = useTableAvailability(eventId);
 
   // Zone capacity guard — block once `tables_count` is reached for the selected zone.
   const activeZoneId = zoneId || pack?.zoneId || null;
@@ -608,6 +613,36 @@ export default function TableCheckout() {
 
   const pricing = calculatePricing();
 
+  // Réservation en 3D (lot B) : `table=…&from=3d`. La décision se prend UNE fois, données chargées : la page de la
+  // maquette si la table est encore choisissable (même règle que le plan 2D, `clientTableAction`), retour à la salle
+  // si elle a été prise entre-temps, sinon l'écran d'aujourd'hui. Elle ne se rejoue jamais : la réservation créée au
+  // paiement rend la table indisponible, la page ne doit pas repartir dans la salle pendant l'envoi.
+  const params3d = useMemo(() => readTableCheckoutParams(searchParams), [searchParams]);
+  const [decision3d, setDecision3d] = useState<Table3dDecision>(() => decideTable3d({ from3d: params3d.from3d, tableId: params3d.tableId, ready: false, action: null }));
+  const table3d = useMemo(() => {
+    if (!params3d.tableId || !floorPlan) return null;
+    return toPlanV2(floorPlan.layout).tables.find((tb) => tb.id === params3d.tableId) ?? null;
+  }, [params3d.tableId, floorPlan]);
+  useEffect(() => {
+    if (decision3d !== 'pending' || loading || availabilityLoading) return;
+    const guests3d = pack ? Math.min(Math.max(params3d.guests ?? guestCount, 1), packGuestLimit) : guestCount;
+    const action = table3d && pack && placementEnabled
+      ? clientTableAction(table3d, { unavailable: unavailableTableIds, primaryZoneId: activeZoneId ?? undefined, packId: pack.id, packNames, guestCount: guests3d })
+      : null;
+    const next = decideTable3d({ from3d: params3d.from3d, tableId: params3d.tableId, ready: true, action });
+    if (next === 'on' && params3d.tableId) {
+      setSelectedTableId(params3d.tableId);
+      setPlacementStatus('requested');
+      setGuestCount(guests3d);
+    }
+    if (next === 'taken' && params3d.tableId) {
+      toast(table3dWord(language, 'taken', { table: table3d?.number || tableNumberLabel(table3d?.name ?? '') }));
+      navigate(roomReturnHref(basePath, params3d.tableId), { replace: true, state: { eventId } });
+    }
+    setDecision3d(next);
+  }, [decision3d, loading, availabilityLoading, table3d, pack, placementEnabled, unavailableTableIds, activeZoneId, packNames, params3d, guestCount, packGuestLimit, language, basePath, eventId, navigate]);
+  const mode3d = decision3d === 'on';
+
   // Un lien « …?promo=CODE » (ou un code déjà saisi dans la session) est
   // réappliqué tout seul, après vérification.
   const [promoRestored, setPromoRestored] = useState(false);
@@ -752,7 +787,7 @@ export default function TableCheckout() {
   // Le formulaire lu d'un coup (lib/buyerForm.ts). Connecté : l'adresse est celle
   // du compte, le serveur n'en lit pas d'autre (create-table-checkout).
   const buyerEmail = user?.email ?? email;
-  const formErrors = buyerFormErrors({ fullName, email: buyerEmail, phone, birth: birthState });
+  const formErrors = buyerFormErrors({ fullName, email: buyerEmail, phone, birth: birthState, requireTwoWords: mode3d });
   // Date lisible mais refusée (mineur) : c'est la date qu'il faut revoir.
   const gateProblem = !formErrors.birth && !ageGateReady;
   const missingCount = Object.keys(formErrors).length + (gateProblem ? 1 : 0);
@@ -1038,7 +1073,7 @@ export default function TableCheckout() {
     }
   };
 
-  if (authLoading || loading || resolving || (!!user && !profileLoaded)) {
+  if (authLoading || loading || resolving || (!!user && !profileLoaded) || decision3d === 'pending' || decision3d === 'taken') {
     return <TableCheckoutSkeleton />;
   }
 
@@ -1096,6 +1131,153 @@ export default function TableCheckout() {
   const balanceNote = onSite
     ? t('tableCheckout.onSiteFootnote').replace('{amount}', money(pricing.totalPrice))
     : null;
+
+  // Réservation en 3D : la page « Vos infos » de la maquette (écran c6). Mêmes champs, mêmes cases, même envoi.
+  if (mode3d && table3d) {
+    const tz = getEventTimezone(event);
+    const start = new Date(event.start_at);
+    const receipt = buildTable3dReceipt(pack, pricing, guestCount);
+    const zoneColor = (activeZoneId && zoneColors[activeZoneId]) || zone?.color || table3d.zoneColor || null;
+    const zoneLabel = zone?.name ?? table3d.zoneName ?? null;
+    const discountCode = pricing.discountSource === 'promo' ? appliedPromo?.code ?? null
+      : pricing.discountSource === 'promoter' ? promoterDiscount?.promoCode ?? null : null;
+    const firstName = user ? (fullName.trim().split(/\s+/)[0] || null) : null;
+    const goRoom = (askGroup: boolean) => navigate(roomReturnHref(basePath, table3d.id, { askGroup }), { state: { eventId } });
+    return (
+      <>
+        <Table3dInfos
+          title={event.title}
+          headerLine={[formatInTimeZone(start, tz, 'EEE d MMM', { locale: getLocale() }), venueLabel].filter(Boolean).join(' · ')}
+          ticketLine={[formatInTimeZone(start, tz, 'EEE d MMM · HH:mm', { locale: getLocale() }), venueLabel].filter(Boolean).join(' · ')}
+          posterUrl={event.poster_url}
+          tableName={table3d.name}
+          zoneName={zoneLabel}
+          zoneColor={zoneColor}
+          receipt={receipt}
+          discountCode={discountCode}
+          arrivalDeadline={pack.arrivalDeadline ?? null}
+          locale={locale}
+          onBack={() => goRoom(false)}
+          onChangeGroup={() => goRoom(true)}
+          onChangeTable={() => goRoom(false)}
+          loggedName={firstName}
+          onLogin={() => navigate(loginHref)}
+          extras={(
+            <>
+              {!onSite && (
+                <div className="overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#141414]">
+                  <PromoCodeField
+                    variant="row"
+                    eventId={event.id}
+                    pillar="tables"
+                    applied={appliedPromo}
+                    onChange={(promo) => {
+                      setAppliedPromo(promo);
+                      if (promo) rememberPromoForEvent(event.id, promo.code);
+                      else forgetPromoForEvent(event.id);
+                    }}
+                    discount={pricing.promoAmount}
+                    outranked={!!appliedPromo && pricing.discountSource === 'promoter'}
+                  />
+                </div>
+              )}
+              <OptionalNote
+                id="tc-remarks"
+                title={t('tableCheckout.remarksAdd')}
+                hint={t('tableCheckout.remarksHint')}
+                label={t('tableCheckout.remarksLabel')}
+                placeholder={t('tableCheckout.remarksPlaceholder')}
+                value={remarks}
+                onChange={setRemarks}
+              />
+              {VIP_BOTTLES_LIVE && eventId && (
+                <VipMenuPreview
+                  eventId={eventId}
+                  displayMode={venue?.vip_menu_display_mode === 'visual' ? 'visual' : 'text'}
+                  onPreorderChange={onPreorderChange}
+                  minimumSpend={pack?.minimumSpend}
+                />
+              )}
+            </>
+          )}
+          fields={(
+            <>
+              <BuyerFields
+                splitName
+                buyer={{ fullName, email: buyerEmail, phone }}
+                onChange={(field, value) => {
+                  if (field === 'fullName') setFullName(value);
+                  else if (field === 'email') setEmail(value);
+                  else setPhone(value);
+                }}
+                onBlur={markTouched}
+                errors={{ name: shownError('name') ?? undefined, email: shownError('email') ?? undefined, phone: shownError('phone') ?? undefined }}
+                valid={{
+                  name: fieldValid('name', fullName),
+                  email: !user && fieldValid('email', email),
+                  phone: fieldValid('phone', phone),
+                }}
+                emailReadOnly={!!user}
+                emailSuggestion={emailSuggestion}
+                onAcceptSuggestion={() => emailSuggestion && setEmail(emailSuggestion)}
+                emailNotice={!user && guestEmailHasAccount ? <ExistingAccountNotice email={email.trim()} /> : undefined}
+                emailHint={t('tableCheckout.emailHint')}
+                emailAccountHint={t('tableCheckout.emailAccountHint')}
+                defaultCountry={phoneCountry}
+                fieldRefs={fieldRefs}
+              />
+              <AdultBirthGate
+                userId={user?.id}
+                hint={t('tableCheckout.birthHint')}
+                onReady={setAgeGateReady}
+                onBirthDate={setDeclaredBirthDate}
+                onBirthState={setBirthState}
+                error={shownError('birth')}
+                invalidField={birthInvalidFieldFor(formErrors.birth)}
+                onBlur={() => markTouched('birth')}
+                anchorRef={birthRef}
+              />
+            </>
+          )}
+          optIn={(
+            <MarketingOptIns
+              variant="flat"
+              // Une seule case (maquette) : les soirées du club / de l'organisateur par e-mail, jamais précochée.
+              showEmail={!!scopeName}
+              showSms={false}
+              newsletterOptIn={newsletterOptIn}
+              onNewsletterChange={setNewsletterOptIn}
+              smsOptIn={false}
+              onSmsChange={handleSmsOptInChange}
+              scopeName={coorgHosts.emailScopeName || scopeName}
+              smsScopeName={scopeName}
+              emailAlreadyGranted={marketingConsent.emailGranted && !coorgHosts.hasCohosts}
+              smsAlreadyGranted={marketingConsent.smsGranted}
+              pending={marketingConsent.pending || coorgHosts.pending}
+            />
+          )}
+          submitting={submitting}
+          onSubmit={() => void handleSubmit()}
+          alert={detailsAlert}
+          terms={<TermsNotice lead={t('tableCheckout.termsAgeBefore')} />}
+        />
+        {venue?.id && (
+          <VipTableWaitlistDialog
+            open={waitlistOpen}
+            onOpenChange={setWaitlistOpen}
+            venueId={venue.id}
+            eventId={eventId}
+            zoneId={activeZoneId}
+            packId={pack?.id}
+            defaultName={fullName}
+            defaultEmail={buyerEmail}
+            defaultPhone={phone}
+            guestCount={guestCount}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen" style={{ background: '#0A0A0A' }}>
