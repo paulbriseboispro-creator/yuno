@@ -20,6 +20,8 @@ import { getOptimizedImageUrl } from '@/lib/imageOptimization';
 import { tableCapacityLabel } from '@/lib/tableCapacity';
 import { toast } from 'sonner';
 import { CheckoutSummaryBar } from '@/components/CheckoutSummaryBar';
+import { demo3dFor } from '@/lib/demo3d';
+import { Demo3dCard, Demo3dOverlay } from '@/components/demo/Demo3dOuiJadore';
 import { OfferCard, OfferPrice, OfferStatus, OfferText, QuantitySelector } from '@/components/ticketing/OfferCard';
 import { CheckoutSteps } from '@/components/CheckoutSteps';
 import { getStoredPromoCodeForVenue, usePromoterTracking } from '@/hooks/usePromoterTracking';
@@ -118,6 +120,8 @@ export default function TicketSelection() {
   const [activeTab, setActiveTab] = useState<'tickets' | 'tables'>('tickets');
   const ticketsRef = useRef<HTMLDivElement>(null);
   const tablesRef = useRef<HTMLDivElement>(null);
+  // Démo temporaire de la réservation 3D (lien privé), voir src/lib/demo3d.ts.
+  const [demo3dOpen, setDemo3dOpen] = useState(false);
 
   usePromoterTracking(eventData?.venueId || slug, eventId);
   const scarcitySettings = useEventScarcity(eventId);
@@ -1089,8 +1093,16 @@ export default function TicketSelection() {
             </div>
           </div>
         )}
+
+        {demo3dFor(eventId) && (
+          <div className="space-y-2.5">
+            <SectionDivider icon={<Users className="h-2.5 w-2.5" />} label={t('tables.vipTables')} />
+            <Demo3dCard onOpen={() => setDemo3dOpen(true)} />
+          </div>
+        )}
       </div>
       </PublicPage>
+      {demo3dOpen && <Demo3dOverlay onClose={() => setDemo3dOpen(false)} />}
 
       {/* Sticky footer */}
       <AnimatePresence>
