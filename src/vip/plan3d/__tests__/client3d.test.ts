@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import pkg from './fixtures/casanova-v1.json';
 import {
-  buildModel, catCards, contextOf, depositOf, easePivot, fitCount, fitView, formatEur, framesOf, landView, perPerson, ringOf,
-  sectorCards, statesOf, tableNumberLabel, tagOf, toScreen, zoneRows, type Pack3dInput, type PageTablesInput,
+  buildModel, catCards, contextOf, tablesOnView, depositOf, easePivot, fitCount, fitView, formatEur, framesOf, landView, perPerson, ringOf,
+  sectorCards, statesOf, tableNumberLabel, tagOf, toScreen, withZoomPositions, zoneRows, type Pack3dInput, type PageTablesInput,
 } from '../model';
 import { shortEventDate, vip3dSectionActive } from '../useVip3dSection';
 import type { EventVip3d } from '../types';
@@ -145,6 +145,32 @@ describe('argent et mots', () => {
   it('date courte du calque', () => {
     expect(shortEventDate('2026-11-18T22:30:00Z', 'fr', 'Europe/Paris')).toBe('Mer 18 nov');
     expect(shortEventDate(undefined, 'fr')).toBe('');
+  });
+});
+
+describe('vue rapprochée : toutes les tables visibles portent leur état', () => {
+  // Le paquet déposé en démo (comme cette fixture) ne place que les tables 1 à 4 dans la vue rapprochée.
+  it('la position d\'une table hors secteur se déduit de la vue de haut (positions de la maquette)', () => {
+    expect(vip3d.manifest.tables[T(8)].at['zoom:backstage']).toBeUndefined();
+    const m = withZoomPositions(vip3d.manifest);
+    const z8 = m.tables[T(8)].at['zoom:backstage'];
+    expect(z8.c[0]).toBeCloseTo(0.12555, 3);
+    expect(z8.c[1]).toBeCloseTo(0.78514, 3);
+    expect(z8.r).toBeCloseTo(141, 0);
+    expect(m.tables[T(5)].at['zoom:backstage'].c[1]).toBeCloseTo(0.99677, 3);
+    // Hors de l'image : pas de position (table 9, table 6).
+    expect(m.tables[T(9)].at['zoom:backstage']).toBeUndefined();
+    expect(m.tables[T(6)].at['zoom:backstage']).toBeUndefined();
+    // Le manifeste reçu n'est pas modifié.
+    expect(vip3d.manifest.tables[T(8)].at['zoom:backstage']).toBeUndefined();
+  });
+
+  it('la table 8, prise, est dessinée éteinte dans la vue rapprochée ; ses numéros et cadres restent ceux du Backstage', () => {
+    const model = buildModel(vip3d, page());
+    expect(tablesOnView(model, 'zoom:backstage')).toEqual([1, 2, 3, 4, 5, 8].map(T));
+    expect(statesOf(model, contextOf(model, page())).get(T(8))?.state).toBe('taken');
+    const im = { width: 1755, height: 2700 };
+    expect(framesOf(model, 'zoom:backstage', im).flatMap((f) => f.catIds).sort()).toEqual([Z.cabina, Z.pasillo].sort());
   });
 });
 

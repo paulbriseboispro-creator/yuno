@@ -52,7 +52,13 @@ const LOOK_DJ = ['1', '2'];
 const tables = {};
 for (const [n, at] of Object.entries(scene.top.tables)) {
   const t = { at: { top: { c: at.c, r: at.r } } };
-  if (BACKSTAGE.includes(n)) t.at[ZOOM] = { c: scene.zoom_bs.tables[n].c, r: scene.zoom_bs.tables[n].r };
+  // Vue rapprochée : toute table dont le disque entre dans l'image y a sa position (la maquette les éclaire toutes,
+  // prise = éteinte et barrée) ; seuls les numéros se limitent au secteur zoomé, côté page.
+  const z = scene.zoom_bs.tables[n];
+  if (z) {
+    const [w, h] = scene.zoom_bs.res, rx = z.r / w, ry = z.r / h;
+    if (z.c[0] + rx > 0 && z.c[0] - rx < 1 && z.c[1] + ry > 0 && z.c[1] - ry < 1) t.at[ZOOM] = { c: z.c, r: z.r };
+  }
   const sd = SEAT_DATA[n];
   if (sd && fs.existsSync(path.join(SRC, `pano_t${n}.jpg`))) {
     const pj = JSON.parse(fs.readFileSync(path.join(SRC, `pano_t${n}.json`), 'utf8'));

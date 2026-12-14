@@ -190,8 +190,46 @@ export function packSellable(pack: Pack3dInput, page: Pick<PageTablesInput, 'sol
   return true;
 }
 
+/**
+ * Une vue rapprochée est la vue de haut prise de la même caméra, objectif plus long (maquette, `topMatch`) : on passe de
+ * l'une à l'autre par une similitude (échelle + translation). Toute table que le paquet ne place pas dans une vue
+ * rapprochée y reçoit donc sa position calculée depuis la vue de haut, si son disque entre dans l'image : elle y porte
+ * son état comme sur la vue de haut (prise = éteinte et barrée). Il faut au moins deux tables placées dans la vue.
+ * Sur Casanova, le calcul retombe sur les positions de la maquette à la 4e décimale. Pur ; le manifeste n'est pas modifié.
+ */
+export function withZoomPositions(manifest: Manifest3d): Manifest3d {
+  const top = manifest.views.top?.size;
+  if (!top) return manifest;
+  let tables = manifest.tables;
+  for (const [key, view] of Object.entries(manifest.views)) {
+    if (key === 'top' || !view?.size) continue;
+    const [zw, zh] = view.size;
+    const pairs = Object.values(manifest.tables).filter((t) => t.at?.top && t.at?.[key]);
+    if (pairs.length < 2) continue;
+    const A = pairs.map((t) => [t.at[key].c[0] * zw, t.at[key].c[1] * zh]);
+    const B = pairs.map((t) => [t.at.top.c[0] * top[0], t.at.top.c[1] * top[1]]);
+    const ca = [0, 1].map((i) => A.reduce((u, q) => u + q[i], 0) / A.length);
+    const cb = [0, 1].map((i) => B.reduce((u, q) => u + q[i], 0) / B.length);
+    let num = 0;
+    let den = 0;
+    A.forEach((q, k) => { const r = B[k]; num += (q[0] - ca[0]) * (r[0] - cb[0]) + (q[1] - ca[1]) * (r[1] - cb[1]); den += (r[0] - cb[0]) ** 2 + (r[1] - cb[1]) ** 2; });
+    if (!(den > 0) || !(num > 0)) continue;
+    const sc = num / den;
+    for (const [id, t] of Object.entries(manifest.tables)) {
+      if (!t.at?.top || t.at[key]) continue;
+      const x = (ca[0] + (t.at.top.c[0] * top[0] - cb[0]) * sc) / zw;
+      const y = (ca[1] + (t.at.top.c[1] * top[1] - cb[1]) * sc) / zh;
+      const r = t.at.top.r * sc;
+      if (x + r / zw <= 0 || x - r / zw >= 1 || y + r / zh <= 0 || y - r / zh >= 1) continue;
+      if (tables === manifest.tables) tables = { ...manifest.tables };
+      tables[id] = { ...t, at: { ...t.at, [key]: { c: [x, y], r } } };
+    }
+  }
+  return tables === manifest.tables ? manifest : { ...manifest, tables };
+}
+
 export function buildModel(vip3d: EventVip3d, page: PageTablesInput): Model3d {
-  const manifest = vip3d.manifest;
+  const manifest = withZoomPositions(vip3d.manifest);
   const zonesById = new Map(page.zones.map((z) => [z.id, z]));
   const sellable = page.packs.filter((p) => packSellable(p, page));
   const cheapest = (zoneId: string) =>
@@ -517,7 +555,7 @@ export function framesOf(model: Model3d, key: string, im: ImgSize): Frame3d[] {
   }).filter((f) => Number.isFinite(f.rect[0]));
 }
 
-/** Tables dessinées sur une vue : celles qui y ont une position (une vue rapprochée ne montre que son secteur). */
+/** Tables dessinées sur une vue : celles qui y ont une position (dans une vue rapprochée, aussi les tables voisines que l'image montre, voir `withZoomPositions`). */
 export function tablesOnView(model: Model3d, key: string): string[] {
   return model.order.filter((id) => !!model.manifest.tables[id]?.at?.[key]);
 }
