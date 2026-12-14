@@ -169,7 +169,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
             { label: t('vip.plan3d.active.since'), value: dateLong(pkg.activated_at) },
             { label: t('vip.plan3d.active.madeFor'), value: t('vip.plan3d.active.madeForValue', { date: date(planDateOf(pkg)), n: pkg.plan.tables }) },
           ]} />
-          <Toggle title={t('vip.plan3d.active.show')} hint={t('vip.plan3d.active.showHint')}>
+          <Toggle title={t('vip.plan3d.active.show')} hint={t(pkg.owner_visible ? 'vip.plan3d.active.showHintOn' : 'vip.plan3d.active.showHint')}>
             <Sw checked={pkg.owner_visible} disabled={busy === 'visible'} label={t('vip.plan3d.active.show')}
               onChange={(v) => void run('visible', () => setVip3dVisible(scope3d, v, isOrg ? pkg.id : null), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
           </Toggle>
@@ -177,6 +177,14 @@ export function Vip3dTab(p: Vip3dTabProps) {
           <Vip3dPreviewLauncher vip3d={asClient} page={consolePage} title={t('vip.plan3d.preview.title')} subtitle={t('vip.plan3d.preview.subtitle')} choseText={t('vip.plan3d.preview.chose')}>
             {(open) => <div className="mt-4 flex gap-2"><PBtn onClick={open}>{t('vip.plan3d.active.asClient')}</PBtn></div>}
           </Vip3dPreviewLauncher>
+          {isRequestOpen(req) && req && (
+            // Une demande de mise à jour encore ouverte alors que la 3D est revenue (plan remis à l'identique puis
+            // réactivé) : elle reste visible et annulable, jamais oubliée en base.
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-[13.5px] font-semibold" style={{ color: INK(0.7) }}>{t('vip.plan3d.req.sentOn', { date: date(req.created_at) })}</span>
+              <PBtn tone="danger" onClick={() => { setCancelError(null); setCancelOpen(true); }}>{t('vip.plan3d.req.cancel')}</PBtn>
+            </div>
+          )}
           <Sub className="mt-4">{t('vip.plan3d.active.note')}</Sub>
         </Card>
       </Grid>

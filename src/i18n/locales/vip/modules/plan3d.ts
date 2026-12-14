@@ -140,6 +140,8 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.active.madeForValue': ['your plan of {date} ({n} tables)', 'votre plan du {date} ({n} tables)', 'tu plano del {date} ({n} mesas)'],
   'vip.plan3d.active.show': ['Show the 3D to my clients', 'Montrer la 3D à mes clients', 'Mostrar el 3D a mis clientes'],
   'vip.plan3d.active.showHint': ['Off, your clients see the 2D plan.', 'Éteinte, vos clients voient le plan 2D.', 'Apagado, tus clientes ven el plano 2D.'],
+  // Mot à valider : la maquette ne dessine que l'interrupteur éteint.
+  'vip.plan3d.active.showHintOn': ['On, your clients choose their table in 3D.', 'Allumée, vos clients choisissent leur table en 3D.', 'Encendido, tus clientes eligen su mesa en 3D.'],
   'vip.plan3d.active.asClient': ['See as a client', 'Voir comme un client', 'Ver como un cliente'],
   'vip.plan3d.active.note': [
     'Indicative view: decoration and lighting may differ on the night. Changing a price, a category or blocking a table does not affect the 3D. Moving, adding or removing a table, a wall or an element turns it off until Yuno updates it.',
