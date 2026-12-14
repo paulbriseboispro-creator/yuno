@@ -1,30 +1,26 @@
 /**
- * Plan de salle › onglet « 3D » (maquette `p1` à `p4`), pour le club, le manager et l'organisateur (D7).
+ * Plan de salle › onglet « 3D » : les écrans `p1` à `p4` de la maquette validée, reproduits à l'identique
+ * (`maquette/reservation-3d.html`, `renderConsole`), pour le club, le manager et l'organisateur (D7).
  *   club / manager : la 3D du plan du club (toutes ses soirées qui suivent ce plan) ;
  *   organisateur   : la 3D du plan de la soirée choisie dans l'en-tête (une coupure vaut pour CETTE soirée), et la
  *                    liste de ses salles en 3D.
- * Toujours gratuit (D8) : aucun prix, aucune mention d'offre. La ligne « Vu par … » de `p3` arrive avec la mesure (lot F).
+ * Toujours gratuit (D8). La ligne « Vu par … » de `p3` arrive avec la mesure (lot F) : absente d'ici là.
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toPlanV2, tableNumber } from '../../lib/plan';
 import { useVipCategories, type VipEventOption } from '../../lib/hooks';
 import type { VipScope } from '../../lib/types';
-import { VipConfirm } from '../../shared/VipConfirm';
-import { VipEmptyState } from '../../shared/VipPageShell';
-import { BORDER, INK } from '../../plan/format';
-import { Btn } from '../../plan/ui';
 import { useSavedPlans, useTargetPlan, type PlanTarget } from '../../plan/usePlanData';
 import { cancelVip3dRequest, reactivateVip3d, setVip3dVisible, vip3dErrorCode } from '../api';
 import type { Vip3dPackage, Vip3dPlanTable, Vip3dState } from '../types';
-import { packageAsEventVip3d, toVip3dUiError, useInvalidateVip3d, useVip3dExample, useVip3dState } from './data';
+import { packageAsEventVip3d, useInvalidateVip3d, useVip3dExample, useVip3dState } from './data';
 import { DiffList } from './DiffList';
 import { usePlan3dT } from './i18n';
-import { canRequestWith, firstName, vip3dErrorKey, vip3dView } from './model';
-import { AmberBanner, AmberButton, Card, CardTitle, KeyValues, Pill, Sub, TopPreview } from './ui3d';
+import { canRequestWith, firstName, isRequestOpen, vip3dErrorKey, vip3dView } from './model';
+import { AmberBanner, Card, Grid, H3, INK, KeyValues, LINE, Modal, ModalActions, ModalSum, PBtn, Pill, SF, Sub, Sw, Toggle, TopPreview } from './ui3d';
 import { Vip3dPreviewLauncher } from './Vip3dPreviewLauncher';
 import { Vip3dRequestDialog } from './Vip3dRequestDialog';
 
@@ -42,6 +38,10 @@ export interface Vip3dTabProps {
 
 function errorText(t: (k: string) => string, e: unknown) {
   return t(vip3dErrorKey(vip3dErrorCode(e), e instanceof Error ? e.message : null));
+}
+
+function ErrorLine({ text }: { text: string | null }) {
+  return text ? <p role="alert" className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-ff5c63)' }}>{text}</p> : null;
 }
 
 export function Vip3dTab(p: Vip3dTabProps) {
@@ -72,21 +72,29 @@ export function Vip3dTab(p: Vip3dTabProps) {
 
   const [askOpen, setAskOpen] = useState(!!p.askOnOpen);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
 
   if (state.isLoading) {
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-[420px] rounded-[18px]" />
-        <Skeleton className="h-[420px] rounded-[18px]" />
+      <div className="max-w-[1080px]">
+        <Grid>
+          <Skeleton className="h-[420px] rounded-[18px]" />
+          <Skeleton className="h-[420px] rounded-[18px]" />
+        </Grid>
       </div>
     );
   }
   if (state.isError || !state.data) {
     return (
-      <VipEmptyState title={t('vip.plan3d.err.load')}
-        action={<Btn onClick={() => state.refetch()}>{t('vip.empty.retry')}</Btn>} />
+      <div className="max-w-[1080px]">
+        <Card>
+          <H3>{t('vip.plan3d.err.load')}</H3>
+          <div className="mt-[18px]"><PBtn onClick={() => state.refetch()}>{t('vip.empty.retry')}</PBtn></div>
+        </Card>
+      </div>
     );
   }
 
@@ -112,18 +120,14 @@ export function Vip3dTab(p: Vip3dTabProps) {
   };
 
   const canAsk = isOrg ? canRequestWith(s.plan) || (saved.data ?? []).some((sp) => toPlanV2(sp.layout).tables.length > 0) : canRequestWith(s.plan);
-  const requestDialog = (
-    <Vip3dRequestDialog open={askOpen} onOpenChange={closeAsk} scope={p.scope} state={s} update={view === 'cut' || view === 'cut_yuno'}
-      event={event ? { id: event.id, title: event.title } : null} onSent={reload} />
-  );
-
   // Date de « Plan du 11/12 » d'un paquet : celle de la demande qui l'a fait, sinon sa date de livraison.
   const planDateOf = (pk: Vip3dPackage) => (req && pk.request_id === req.id ? req.created_at : pk.created_at);
+  const contactLine = req ? [req.contact_name, req.contact_phone ?? req.contact_email].filter(Boolean).join(' · ') : '';
+  const planLine = req ? t('vip.plan3d.req.planLine', { date: date(req.created_at), n: req.plan.tables, c: req.plan.categories }) : '';
 
   let body: ReactNode = null;
-  if (view === 'none' || view === 'refused') {
-    body = <Intro isOrg={isOrg} refused={view === 'refused' ? req?.refused_reason ?? '' : null} canAsk={canAsk} onAsk={() => setAskOpen(true)} noEvent={isOrg && !eventId} />;
-  } else if (view === 'requested' || view === 'building') {
+  if (view === 'requested' || view === 'building') {
+    // p2
     const building = view === 'building';
     const steps = [
       { title: t('vip.plan3d.req.step1'), small: req ? t('vip.plan3d.req.step1Small', { date: date(req.created_at), time: time(req.created_at), name: firstName(req.contact_name) }) : '', done: true },
@@ -132,122 +136,119 @@ export function Vip3dTab(p: Vip3dTabProps) {
       { title: t('vip.plan3d.req.step4'), small: t('vip.plan3d.req.step4Small') },
     ];
     body = (
-      <div className="grid gap-4 lg:grid-cols-2">
+      <Grid>
         <Card>
-          <CardTitle>{t('vip.plan3d.req.title')}</CardTitle>
-          <Sub className="mt-1">{t(building ? 'vip.plan3d.req.leadBuilding' : 'vip.plan3d.req.lead')}</Sub>
+          <H3>{t('vip.plan3d.req.title')}</H3>
+          <Sub>{t(building ? 'vip.plan3d.req.leadBuilding' : 'vip.plan3d.req.lead')}</Sub>
           <Timeline steps={steps} />
-          {req && (
-            <KeyValues rows={[
-              { label: t('vip.plan3d.req.contact'), value: [req.contact_name, req.contact_phone ?? req.contact_email].filter(Boolean).join(' · ') },
-              { label: t('vip.plan3d.req.planSent'), value: t('vip.plan3d.req.planLine', { date: date(req.created_at), n: req.plan.tables, c: req.plan.categories }) },
-            ]} />
-          )}
-          <Sub className="mt-4">{t('vip.plan3d.req.remind')}</Sub>
-          {req?.status === 'to_contact' || req?.status === 'in_progress' ? (
-            <div className="mt-5"><Btn tone="danger" onClick={() => setCancelOpen(true)}>{t('vip.plan3d.req.cancel')}</Btn></div>
-          ) : null}
-          {inlineError && <p role="alert" className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-ff5c63)' }}>{inlineError}</p>}
+          {req && <KeyValues rows={[{ label: t('vip.plan3d.req.contact'), value: contactLine }, { label: t('vip.plan3d.req.planSent'), value: planLine }]} />}
+          <Sub className="mt-[14px]">{t('vip.plan3d.req.remind')}</Sub>
+          {isRequestOpen(req) && <div className="mt-[18px]"><PBtn tone="danger" onClick={() => { setCancelError(null); setCancelOpen(true); }}>{t('vip.plan3d.req.cancel')}</PBtn></div>}
+          <ErrorLine text={inlineError} />
         </Card>
-        <Card muted>
-          <CardTitle>{t('vip.plan3d.req.meanwhile')}</CardTitle>
-          <Sub className="mt-1">{t('vip.plan3d.req.meanwhileBody')}</Sub>
+        <Card black>
+          <H3>{t('vip.plan3d.req.meanwhile')}</H3>
+          <Sub>{t('vip.plan3d.req.meanwhileBody')}</Sub>
         </Card>
-      </div>
+      </Grid>
     );
   } else if (view === 'active' && pkg) {
+    // p3
     const asClient = packageAsEventVip3d(pkg, s.scope, planTables);
     body = (
-      <div className="grid gap-4 lg:grid-cols-2">
+      <Grid>
         <div>{pkg.manifest && <TopPreview prefix={pkg.storage_prefix} manifest={pkg.manifest} tag={t('vip.plan3d.active.previewTag')} />}</div>
         <Card>
-          <CardTitle right={<Pill tone="green">{t('vip.plan3d.pill.online')}</Pill>}>{t('vip.plan3d.active.title')}</CardTitle>
+          <div className="flex items-center gap-[10px]"><H3>{t('vip.plan3d.active.title')}</H3><Pill tone="g">{t('vip.plan3d.pill.online')}</Pill></div>
           <KeyValues rows={[
             { label: t('vip.plan3d.active.since'), value: dateLong(pkg.activated_at) },
             { label: t('vip.plan3d.active.madeFor'), value: t('vip.plan3d.active.madeForValue', { date: date(planDateOf(pkg)), n: pkg.plan.tables }) },
           ]} />
-          <div className="mt-5 flex items-center justify-between gap-4 rounded-[14px] px-4 py-3.5" style={{ background: INK(0.035), border: `1px solid ${BORDER}` }}>
-            <div className="min-w-0">
-              <div className="text-[14px] font-semibold" style={{ color: INK(0.95) }}>{t('vip.plan3d.active.show')}</div>
-              <div className="text-[12.5px]" style={{ color: INK(0.55) }}>{t('vip.plan3d.active.showHint')}</div>
-            </div>
-            <Switch checked={pkg.owner_visible} disabled={busy === 'visible'} aria-label={t('vip.plan3d.active.show')}
-              onCheckedChange={(v) => void run('visible', () => setVip3dVisible(scope3d, v, isOrg ? pkg.id : null), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
-          </div>
-          {inlineError && <p role="alert" className="mt-2 text-[12.5px]" style={{ color: 'var(--acc-ff5c63)' }}>{inlineError}</p>}
+          <Toggle title={t('vip.plan3d.active.show')} hint={t('vip.plan3d.active.showHint')}>
+            <Sw checked={pkg.owner_visible} disabled={busy === 'visible'} label={t('vip.plan3d.active.show')}
+              onChange={(v) => void run('visible', () => setVip3dVisible(scope3d, v, isOrg ? pkg.id : null), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
+          </Toggle>
+          <ErrorLine text={inlineError} />
           <Vip3dPreviewLauncher vip3d={asClient}>
-            {(open) => <div className="mt-4"><Btn onClick={open}>{t('vip.plan3d.active.asClient')}</Btn></div>}
+            {(open) => <div className="mt-4 flex gap-2"><PBtn onClick={open}>{t('vip.plan3d.active.asClient')}</PBtn></div>}
           </Vip3dPreviewLauncher>
           <Sub className="mt-4">{t('vip.plan3d.active.note')}</Sub>
         </Card>
-      </div>
+      </Grid>
     );
   } else if ((view === 'cut' || view === 'cut_yuno') && pkg) {
+    // p4
     const yuno = view === 'cut_yuno';
     const cutAt = s.event_cut?.cut_at ?? pkg.disabled_at;
     const diff = s.event_cut?.plan_diff ?? pkg.plan_diff;
-    const updateOpen = req && (req.status === 'to_contact' || req.status === 'in_progress');
+    const updateOpen = isRequestOpen(req);
     body = (
-      <div className="space-y-4">
+      <>
         {yuno
           ? <AmberBanner title={t('vip.plan3d.cut.bannerYuno')} body={t('vip.plan3d.cut.bannerYunoBody')} />
           : <AmberBanner title={t(s.event_cut ? 'vip.plan3d.cut.bannerEvent' : 'vip.plan3d.cut.banner', { date: date(cutAt) })} body={t('vip.plan3d.cut.bannerBody')} />}
-        <div className="grid gap-4 lg:grid-cols-2">
+        <Grid>
           <Card>
-            {!yuno && (
-              <>
-                <CardTitle>{t('vip.plan3d.cut.changedTitle')}</CardTitle>
-                {s.can_reactivate
-                  ? <p className="mt-4 flex items-center gap-2 text-[13.5px] font-semibold" style={{ color: 'var(--acc-22c55e)' }}><Check className="h-4 w-4" />{t('vip.plan3d.cut.restored')}</p>
-                  : <DiffList diff={diff} categoryOf={categoryOf} />}
-              </>
-            )}
-            <div className="mt-5 flex flex-wrap gap-2">
+            {!yuno && <H3>{t('vip.plan3d.cut.changedTitle')}</H3>}
+            {!yuno && (s.can_reactivate
+              ? <p className="mt-3 flex items-center gap-2 text-[13.5px] font-semibold" style={{ color: 'var(--acc-22c55e)' }}><Check className="h-4 w-4" />{t('vip.plan3d.cut.restored')}</p>
+              : <DiffList diff={diff} categoryOf={categoryOf} />)}
+            <div className={`${yuno ? '' : 'mt-[18px] '}flex flex-wrap gap-2`}>
               {s.can_reactivate && !yuno ? (
-                <Btn tone="primary" disabled={busy === 'reactivate'}
-                  onClick={() => void run('reactivate', () => reactivateVip3d(scope3d, eventId), t('vip.plan3d.cut.reactivated'))}>
+                <PBtn tone="pri" disabled={busy === 'reactivate'} onClick={() => void run('reactivate', () => reactivateVip3d(scope3d, eventId), t('vip.plan3d.cut.reactivated'))}>
                   {busy === 'reactivate' && <Loader2 className="h-4 w-4 animate-spin" />}{t('vip.plan3d.cut.reactivate')}
-                </Btn>
-              ) : updateOpen ? (
-                <span className="inline-flex h-10 items-center text-[13px] font-semibold" style={{ color: INK(0.7) }}>{t('vip.plan3d.req.sentOn', { date: date(req.created_at) })}</span>
+                </PBtn>
+              ) : updateOpen && req ? (
+                <span className="inline-flex items-center py-[11px] text-[13.5px] font-semibold" style={{ color: INK(0.7) }}>{t('vip.plan3d.req.sentOn', { date: date(req.created_at) })}</span>
               ) : (
-                <AmberButton disabled={!canAsk} onClick={() => setAskOpen(true)}>{t('vip.plan3d.cut.askUpdate')}</AmberButton>
+                <PBtn tone="amber" disabled={!canAsk} onClick={() => setAskOpen(true)}>{t('vip.plan3d.cut.askUpdate')}</PBtn>
               )}
-              {updateOpen && <Btn tone="danger" onClick={() => setCancelOpen(true)}>{t('vip.plan3d.req.cancel')}</Btn>}
-              {!yuno && !s.can_reactivate && <Btn tone="ghost" onClick={p.onGoTo2d}>{t('vip.plan3d.cut.backToPlan')}</Btn>}
+              {updateOpen && <PBtn tone="danger" onClick={() => { setCancelError(null); setCancelOpen(true); }}>{t('vip.plan3d.req.cancel')}</PBtn>}
+              {!yuno && !s.can_reactivate && <PBtn tone="ghost" onClick={p.onGoTo2d}>{t('vip.plan3d.cut.backToPlan')}</PBtn>}
             </div>
-            {inlineError && <p role="alert" className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-ff5c63)' }}>{inlineError}</p>}
-            {!yuno && !s.can_reactivate && <Sub className="mt-4">{t('vip.plan3d.cut.hint')}</Sub>}
+            <ErrorLine text={inlineError} />
+            {!yuno && !s.can_reactivate && <Sub className="mt-[14px]">{t('vip.plan3d.cut.hint')}</Sub>}
           </Card>
           <div>{pkg.manifest && <TopPreview prefix={pkg.storage_prefix} manifest={pkg.manifest} dim tag={t('vip.plan3d.cut.previewTag', { date: date(planDateOf(pkg)) })} />}</div>
-        </div>
-      </div>
+        </Grid>
+      </>
     );
   } else {
-    body = <Intro isOrg={isOrg} refused={null} canAsk={canAsk} onAsk={() => setAskOpen(true)} noEvent={isOrg && !eventId} />;
+    // p1 (et demande refusée, D7)
+    body = <Intro isOrg={isOrg} refused={view === 'refused' ? req?.refused_reason ?? '' : null} canAsk={canAsk} onAsk={() => setAskOpen(true)} noEvent={isOrg && !eventId} />;
   }
 
   return (
-    <div className="space-y-4">
-      {body}
+    <div className="max-w-[1080px] space-y-[18px]">
+      <div>{body}</div>
       {isOrg && s.packages.length > 0 && (
         <OrgRooms packages={s.packages.filter((x) => x.id !== pkg?.id || view === 'none' || view === 'refused')} planDateOf={planDateOf}
           busy={busy} onVisible={(pk, v) => void run(`visible:${pk.id}`, () => setVip3dVisible(scope3d, v, pk.id), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
       )}
-      {requestDialog}
+      <Vip3dRequestDialog open={askOpen} onOpenChange={closeAsk} scope={p.scope} state={s} update={view === 'cut' || view === 'cut_yuno'}
+        event={event ? { id: event.id, title: event.title } : null} onSent={reload} />
       {req && (
-        <VipConfirm open={cancelOpen} onOpenChange={setCancelOpen} tone="danger" title={t('vip.plan3d.req.cancelTitle')}
-          summary={[
-            { label: t('vip.plan3d.req.contact'), value: req.contact_name },
-            { label: t('vip.plan3d.req.planSent'), value: t('vip.plan3d.req.planLine', { date: date(req.created_at), n: req.plan.tables, c: req.plan.categories }) },
-          ]}
-          changes={[t('vip.plan3d.req.cancelChange')]} confirmLabel={t('vip.plan3d.req.cancel')}
-          onConfirm={async () => {
-            await cancelVip3dRequest(req.id).catch((e) => { throw toVip3dUiError(e); });
-            toast.success(t('vip.plan3d.req.cancelled'));
-            setCancelOpen(false);
-            reload();
-          }} />
+        <Modal open={cancelOpen} onOpenChange={(o) => { if (!cancelBusy) setCancelOpen(o); }} title={t('vip.plan3d.req.cancelTitle')} lead={t('vip.plan3d.req.cancelChange')}>
+          <ModalSum rows={[{ label: t('vip.plan3d.req.contact'), value: contactLine }, { label: t('vip.plan3d.req.planSent'), value: planLine }]} />
+          <ErrorLine text={cancelError} />
+          <ModalActions>
+            <PBtn tone="ghost" disabled={cancelBusy} onClick={() => setCancelOpen(false)}>{t('vip.plan3d.ask.cancel')}</PBtn>
+            <PBtn tone="pri" disabled={cancelBusy} onClick={async () => {
+              setCancelBusy(true);
+              setCancelError(null);
+              try {
+                await cancelVip3dRequest(req.id);
+                toast.success(t('vip.plan3d.req.cancelled'));
+                setCancelOpen(false);
+                reload();
+              } catch (e) {
+                setCancelError(errorText(t, e));
+              } finally {
+                setCancelBusy(false);
+              }
+            }}>{cancelBusy && <Loader2 className="h-4 w-4 animate-spin" />}{t('vip.plan3d.req.cancel')}</PBtn>
+          </ModalActions>
+        </Modal>
       )}
     </div>
   );
@@ -259,23 +260,23 @@ function Intro({ isOrg, refused, canAsk, onAsk, noEvent }: { isOrg: boolean; ref
   const example = useVip3dExample(true);
   const ex = example.data ?? null;
   return (
-    <div className="space-y-4">
+    <>
       {refused !== null && (
         // Demande refusée : le mot est à valider par Paul (Q5). Rien d'autre que la clé provisoire et le motif écrit par Yuno.
-        <div role="status" className="rounded-[14px] px-4 py-3 text-[13px]" style={{ background: INK(0.04), border: `1px solid ${BORDER}`, color: INK(0.8) }}>
+        <div role="status" className="mb-[18px] rounded-[14px] px-4 py-[14px] text-[13px]" style={{ background: SF.card, border: `1px solid ${LINE}`, color: INK(0.8) }}>
           <b>{t('vip.plan3d.refused.TODO')}</b>{refused ? <span className="ml-2" style={{ color: INK(0.6) }}>{refused}</span> : null}
         </div>
       )}
-      <div className={`grid gap-4 ${ex ? 'lg:grid-cols-2' : ''}`}>
+      <Grid>
         <Card>
-          <Pill tone="neutral">{t('vip.plan3d.intro.badge')}</Pill>
-          <h3 className="mt-3 text-[22px] font-semibold leading-tight" style={{ color: INK(0.96) }}>{t('vip.plan3d.intro.title')}</h3>
-          <p className="mt-2 text-[14px] leading-[1.55]" style={{ color: INK(0.62) }}>{t('vip.plan3d.intro.body')}</p>
-          <ol className="mt-5 grid gap-2.5 sm:grid-cols-3">
+          <Pill tone="n">{t('vip.plan3d.intro.badge')}</Pill>
+          <H3 className="mt-3" style={{ fontSize: 22 }}>{t('vip.plan3d.intro.title')}</H3>
+          <Sub style={{ fontSize: 14 }}>{t('vip.plan3d.intro.body')}</Sub>
+          <ol className="mt-[18px] grid grid-cols-3 gap-[10px]">
             {[t('vip.plan3d.intro.step1'), t('vip.plan3d.intro.step2'), t(isOrg ? 'vip.plan3d.intro.step3Org' : 'vip.plan3d.intro.step3')].map((txt, i) => (
-              <li key={i} className="rounded-[14px] p-3.5" style={{ background: INK(0.035), border: `1px solid ${BORDER}` }}>
-                <b className="grid h-6 w-6 place-items-center rounded-[7px] text-[12px]" style={{ background: INK(0.09), color: INK(0.9) }}>{i + 1}</b>
-                <p className="mt-2.5 text-[12.5px] leading-[1.45]" style={{ color: INK(0.7) }}>{txt}</p>
+              <li key={i} className="rounded-[14px] p-3" style={{ background: SF.black, border: `1px solid ${LINE}` }}>
+                <b className="mb-2 inline-grid h-[22px] w-[22px] place-items-center rounded-[7px] text-[12px]" style={{ background: SF.chip, color: INK(1) }}>{i + 1}</b>
+                <p className="text-[12.5px] leading-[1.45]" style={{ color: INK(0.62) }}>{txt}</p>
               </li>
             ))}
           </ol>
@@ -283,32 +284,32 @@ function Intro({ isOrg, refused, canAsk, onAsk, noEvent }: { isOrg: boolean; ref
           {!canAsk && <p className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-fbbf24)' }}>{t('vip.plan3d.intro.noPlan')}</p>}
           {noEvent && <Sub className="mt-3">{t('vip.plan3d.org.pickEvent')}</Sub>}
           <div className="mt-5 flex flex-wrap gap-2">
-            <Btn tone="primary" disabled={!canAsk} onClick={onAsk}>{t('vip.plan3d.intro.ask')}</Btn>
+            <PBtn tone="pri" disabled={!canAsk} onClick={onAsk}>{t('vip.plan3d.intro.ask')}</PBtn>
             <Vip3dPreviewLauncher vip3d={ex}>
-              {(open) => <Btn tone="ghost" onClick={open}>{t('vip.plan3d.intro.example')}</Btn>}
+              {(open) => <PBtn tone="ghost" onClick={open}>{t('vip.plan3d.intro.example')}</PBtn>}
             </Vip3dPreviewLauncher>
           </div>
         </Card>
-        {ex && <TopPreview prefix={ex.storage_prefix} manifest={ex.manifest} tag={t('vip.plan3d.intro.exampleTag')} />}
-      </div>
-    </div>
+        {ex ? <div><TopPreview prefix={ex.storage_prefix} manifest={ex.manifest} tag={t('vip.plan3d.intro.exampleTag')} /></div> : <div className="hidden lg:block" />}
+      </Grid>
+    </>
   );
 }
 
-// ── p2 : frise des quatre étapes ─────────────────────────────────────────────────────────────────
+// ── p2 : frise des quatre étapes (`.timeline`) ───────────────────────────────────────────────────
 function Timeline({ steps }: { steps: { title: string; small: string; done?: boolean; cur?: boolean }[] }) {
   return (
-    <ol className="mt-5 space-y-0">
+    <ol className="mt-[18px]">
       {steps.map((s, i) => (
         <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
-          {i < steps.length - 1 && <span aria-hidden className="absolute left-[11px] top-6 h-[calc(100%-18px)] w-px" style={{ background: INK(0.12) }} />}
-          <span className="relative z-[1] grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full text-[11px] font-bold"
-            style={s.done ? { background: '#22C55E', color: '#fff' } : s.cur ? { background: '#3B82F6', color: '#fff' } : { background: INK(0.08), color: INK(0.55) }}>
-            {s.done ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
-          </span>
-          <div className="min-w-0">
-            <div className="text-[14px]" style={{ color: s.done || s.cur ? INK(0.95) : INK(0.7) }}>{s.title}</div>
-            {s.small && <div className="text-[12px]" style={{ color: INK(0.5) }}>{s.small}</div>}
+          {i < steps.length - 1 && <span aria-hidden className="absolute bottom-[2px] left-[10px] top-6 w-[2px]" style={{ background: LINE }} />}
+          <b className="relative z-[1] grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full text-[11px]"
+            style={s.done ? { background: '#22C55E', color: '#04130a' } : s.cur ? { background: '#3B82F6', color: '#fff' } : { background: SF.chip, color: INK(0.5) }}>
+            {s.done ? '✓' : i + 1}
+          </b>
+          <div className="text-[13.5px]" style={{ color: INK(1) }}>
+            {s.title}
+            {s.small && <small className="block text-[12px]" style={{ color: INK(0.45) }}>{s.small}</small>}
           </div>
         </li>
       ))}
@@ -316,7 +317,7 @@ function Timeline({ steps }: { steps: { title: string; small: string; done?: boo
   );
 }
 
-// ── Organisateur : ses salles en 3D (D7) ─────────────────────────────────────────────────────────
+// ── Organisateur : ses salles en 3D (D7, hors maquette) ──────────────────────────────────────────
 function OrgRooms({ packages, planDateOf, busy, onVisible }: {
   packages: Vip3dPackage[]; planDateOf: (p: Vip3dPackage) => string; busy: string | null; onVisible: (p: Vip3dPackage, v: boolean) => void;
 }) {
@@ -324,28 +325,22 @@ function OrgRooms({ packages, planDateOf, busy, onVisible }: {
   if (!packages.length) return null;
   return (
     <Card>
-      <CardTitle>{t('vip.plan3d.org.rooms')}</CardTitle>
-      <Sub className="mt-1">{t('vip.plan3d.org.roomsLead')}</Sub>
-      <ul className="mt-4 overflow-hidden rounded-[14px]" style={{ border: `1px solid ${BORDER}` }}>
+      <H3>{t('vip.plan3d.org.rooms')}</H3>
+      <Sub>{t('vip.plan3d.org.roomsLead')}</Sub>
+      <div className="mt-3 overflow-hidden rounded-[14px]" style={{ border: `1px solid ${LINE}` }}>
         {packages.map((pk, i) => (
-          <li key={pk.id} className="flex flex-wrap items-center gap-3 px-4 py-3" style={{ borderTop: i ? `1px solid ${BORDER}` : undefined }}>
+          <div key={pk.id} className="flex flex-wrap items-center gap-3 px-[14px] py-[11px]" style={{ borderTop: i ? `1px solid ${INK(0.06)}` : undefined }}>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[14px] font-semibold" style={{ color: INK(0.95) }}>
+              <div className="flex items-center gap-[10px] text-[13.5px] font-semibold" style={{ color: INK(1) }}>
                 {t('vip.plan3d.active.title')}
-                {pk.status === 'active' ? <Pill tone="green">{t('vip.plan3d.pill.online')}</Pill> : <Pill tone="amber">{t('vip.plan3d.pill.outdated')}</Pill>}
+                {pk.status === 'active' ? <Pill tone="g">{t('vip.plan3d.pill.online')}</Pill> : <Pill tone="a">{t('vip.plan3d.pill.outdated')}</Pill>}
               </div>
-              <div className="text-[12.5px]" style={{ color: INK(0.55) }}>{t('vip.plan3d.org.roomLine', { date: date(planDateOf(pk)), n: pk.plan.tables })}</div>
+              <div className="text-[12px]" style={{ color: INK(0.5) }}>{t('vip.plan3d.org.roomLine', { date: date(planDateOf(pk)), n: pk.plan.tables })}</div>
             </div>
-            {pk.status === 'active' && (
-              <label className="flex items-center gap-2 text-[12.5px]" style={{ color: INK(0.7) }}>
-                {t('vip.plan3d.active.show')}
-                <Switch checked={pk.owner_visible} disabled={busy === `visible:${pk.id}`} onCheckedChange={(v) => onVisible(pk, v)} />
-              </label>
-            )}
-          </li>
+            {pk.status === 'active' && <Sw checked={pk.owner_visible} disabled={busy === `visible:${pk.id}`} label={t('vip.plan3d.active.show')} onChange={(v) => onVisible(pk, v)} />}
+          </div>
         ))}
-      </ul>
+      </div>
     </Card>
   );
 }
-

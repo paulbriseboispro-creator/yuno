@@ -3,7 +3,7 @@
  * « Déplacée · Table 4 · Backstage », « Modifié · 1 mur ». Et la phrase de la confirmation (`p5`) :
  * « Vous déplacez la table 4 et ajoutez la table 10 : … ».
  */
-import { BORDER, INK } from '../../plan/format';
+import { INK, LINE, SF } from './ui3d';
 import type { PlanGeometryDiff } from '../types';
 import { diffLines, diffPhrases, type DiffLine } from './model';
 import { usePlan3dT } from './i18n';
@@ -41,17 +41,18 @@ export function DiffList({ diff, categoryOf, max = 8 }: { diff: PlanGeometryDiff
   const { t } = usePlan3dT();
   const words = useDiffWords(categoryOf);
   const lines = diffLines(diff);
-  if (!lines.length) return <p className="mt-4 text-[13px]" style={{ color: INK(0.6) }}>{t('vip.plan3d.cut.noDiff')}</p>;
+  if (!lines.length) return <p className="mt-3 text-[13.5px]" style={{ color: INK(0.7) }}>{t('vip.plan3d.cut.noDiff')}</p>;
   const shown = lines.slice(0, max);
+  // `.difflist` de la maquette.
   return (
-    <ul className="mt-4 overflow-hidden rounded-[14px]" style={{ border: `1px solid ${BORDER}` }}>
+    <div className="mt-3 overflow-hidden rounded-[14px]" style={{ border: `1px solid ${LINE}` }}>
       {shown.map((l, i) => (
-        <li key={`${l.subject}:${l.kind}:${l.ref}:${i}`} className="flex items-center gap-2.5 px-3.5 py-2.5 text-[13.5px]" style={{ borderTop: i ? `1px solid ${BORDER}` : undefined, color: INK(0.9) }}>
-          <em className="rounded-[6px] px-1.5 py-0.5 text-[11.5px] font-semibold not-italic" style={{ background: INK(0.07), color: INK(0.75) }}>{words.tag(l)}</em>
+        <div key={`${l.subject}:${l.kind}:${l.ref}:${i}`} className="flex items-center gap-[10px] px-[14px] py-[11px] text-[13.5px]" style={{ borderTop: i ? `1px solid ${INK(0.06)}` : undefined, color: INK(1) }}>
+          <em className="rounded-[6px] px-[7px] py-[2px] text-[11px] font-semibold not-italic" style={{ background: SF.chip, color: INK(0.7) }}>{words.tag(l)}</em>
           <span className="min-w-0 truncate">{words.text(l)}</span>
-        </li>
+        </div>
       ))}
-      {lines.length > max && <li className="px-3.5 py-2 text-[12.5px]" style={{ borderTop: `1px solid ${BORDER}`, color: INK(0.5) }}>+{lines.length - max}</li>}
-    </ul>
+      {lines.length > max && <div className="px-[14px] py-2 text-[12.5px]" style={{ borderTop: `1px solid ${INK(0.06)}`, color: INK(0.5) }}>+{lines.length - max}</div>}
+    </div>
   );
 }

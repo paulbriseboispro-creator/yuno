@@ -9,8 +9,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { VipScope } from '../../lib/types';
-import { VipConfirm, type VipConfirmRow } from '../../shared/VipConfirm';
-import { INK } from '../../plan/format';
+import { Loader2 } from 'lucide-react';
+import { VipRpcError } from '../../lib/rpc';
+import type { VipConfirmRow } from '../../shared/VipConfirm';
 import { targetKey, type PlanTarget } from '../../plan/usePlanData';
 import { fetchVip3dPlanImpact, requestVip3d, vip3dErrorCode } from '../api';
 import type { Vip3dPlanImpact } from '../types';
@@ -18,7 +19,7 @@ import { useInvalidateVip3d, useVip3dState } from './data';
 import { useDiffWords, type TableCategoryOf } from './DiffList';
 import { usePlan3dT } from './i18n';
 import { contactReady, diffLines, isRequestOpen, vip3dView } from './model';
-import { Pill } from './ui3d';
+import { Chk, INK, Modal, ModalActions, ModalSum, PBtn, Pill } from './ui3d';
 
 export interface Vip3dEditorGuard {
   /** La 3D de cette portée est montrée aujourd'hui (pastille « 3D active » de la barre). */
@@ -119,17 +120,14 @@ export function useCutConfirmContent(impact: Vip3dPlanImpact | null, categoryOf?
 /** La case de la maquette : « Demander la mise à jour à Yuno », cochée par défaut. */
 export function AskUpdateCheckbox({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   const { t } = usePlan3dT();
-  return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px]" style={{ color: INK(0.9) }}>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#E8192C]" />
-      {t('vip.plan3d.cut.askCheckbox')}
-    </label>
-  );
+  return <Chk checked={checked} onChange={onChange}>{t('vip.plan3d.cut.askCheckbox')}</Chk>;
 }
 
 /**
- * La fenêtre de double validation de l'éditeur (`p5`). `extraChanges` : ce que l'enregistrement change pour la vente
- * (le résumé habituel de l'éditeur), pour qu'il n'y ait qu'UNE fenêtre.
+ * La fenêtre de double validation de l'éditeur (`p5`, à l'identique de la maquette : titre, phrase, résumé avec
+ * « 3D · Désactivée dès l'enregistrement », case, « Annuler » / « Enregistrer et désactiver la 3D »).
+ * `extraChanges` : ce que l'enregistrement change pour la vente (le résumé habituel de l'éditeur), pour qu'il n'y ait
+ * qu'UNE fenêtre ; absent de la maquette, montré seulement quand il y a quelque chose à dire.
  */
 export function Vip3dCutConfirm({ impact, open, onOpenChange, saveLabel, extraChanges, categoryOf, onConfirm }: {
   impact: Vip3dPlanImpact | null;
@@ -141,15 +139,40 @@ export function Vip3dCutConfirm({ impact, open, onOpenChange, saveLabel, extraCh
   categoryOf?: TableCategoryOf;
   onConfirm: (askUpdate: boolean) => Promise<unknown>;
 }) {
+  const { t } = usePlan3dT();
   const content = useCutConfirmContent(impact, categoryOf);
   const [askUpdate, setAskUpdate] = useState(true);
-  useEffect(() => { if (open) setAskUpdate(true); }, [open]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { if (open) { setAskUpdate(true); setError(null); } }, [open]);
   if (!content) return null;
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onConfirm(content.kind === 'cut' && askUpdate);
+      onOpenChange(false);
+    } catch (e) {
+      setError(e instanceof VipRpcError ? t(e.i18nKey) : t('vip.err.generic'));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <VipConfirm open={open} onOpenChange={onOpenChange} title={content.title} description={content.lead} summary={content.rows}
-      changes={extraChanges} confirmLabel={content.confirmLabel ?? saveLabel} onConfirm={() => onConfirm(content.kind === 'cut' && askUpdate)}>
+    <Modal open={open} onOpenChange={(o) => { if (!busy) onOpenChange(o); }} title={content.title} lead={content.lead}>
+      <ModalSum rows={content.rows.map((r) => ({ label: r.label, value: r.value, warn: r.tone === 'warn' }))} />
+      {!!extraChanges?.length && (
+        <ul className="mt-3 space-y-1">
+          {extraChanges.map((c, i) => <li key={i} className="text-[12.5px] leading-[1.45]" style={{ color: INK(0.62) }}>· {c}</li>)}
+        </ul>
+      )}
       {content.kind === 'cut' && <AskUpdateCheckbox checked={askUpdate} onChange={setAskUpdate} />}
-    </VipConfirm>
+      {error && <p role="alert" className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-ff5c63)' }}>{error}</p>}
+      <ModalActions>
+        <PBtn tone="ghost" disabled={busy} onClick={() => onOpenChange(false)}>{t('vip.plan3d.ask.cancel')}</PBtn>
+        <PBtn tone="pri" disabled={busy} onClick={() => void go()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{content.confirmLabel ?? saveLabel}</PBtn>
+      </ModalActions>
+    </Modal>
   );
 }
 
@@ -180,7 +203,7 @@ export function Vip3dSaveNote({ guard, layout, dirty, target }: { guard: Vip3dEd
   return (
     <span className="inline-flex items-center gap-2">
       {untouched && <span className="text-[12px]" style={{ color: INK(0.55) }}>{t('vip.plan3d.save.untouched')}</span>}
-      {guard.active && <Pill tone="green">{t('vip.plan3d.pill.3dActive')}</Pill>}
+      {guard.active && <Pill tone="g">{t('vip.plan3d.pill.3dActive')}</Pill>}
     </span>
   );
 }

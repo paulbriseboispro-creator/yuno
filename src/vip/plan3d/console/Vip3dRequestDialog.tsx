@@ -6,17 +6,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { PhoneInputWithCountry } from '@/components/PhoneInputWithCountry';
 import { toPlanV2 } from '../../lib/plan';
-import { BORDER, INK } from '../../plan/format';
-import { Btn, Field, TextInput } from '../../plan/ui';
 import { useSavedPlans } from '../../plan/usePlanData';
 import type { VipScope } from '../../lib/types';
 import { requestVip3d, vip3dErrorCode } from '../api';
 import type { Vip3dState } from '../types';
 import { contactReady, vip3dErrorKey } from './model';
 import { usePlan3dT } from './i18n';
+import { fieldClass, fieldStyle, Modal, ModalActions, ModalField, ModalSum, PBtn } from './ui3d';
 
 export interface Vip3dRequestDialogProps {
   open: boolean;
@@ -104,60 +102,42 @@ export function Vip3dRequestDialog(p: Vip3dRequestDialogProps) {
     }
   };
 
-  const inputStyle = { background: INK(0.04), color: INK(0.95), border: `1px solid ${INK(0.1)}` };
-
   return (
-    <Dialog open={p.open} onOpenChange={(o) => { if (!busy) p.onOpenChange(o); }}>
-      <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto">
-        <DialogTitle className="text-[18px] font-semibold leading-tight">{t(p.update ? 'vip.plan3d.ask.titleUpdate' : 'vip.plan3d.ask.title')}</DialogTitle>
-        <DialogDescription className="text-[13px]">{t(p.update ? 'vip.plan3d.ask.leadUpdate' : 'vip.plan3d.ask.lead')}</DialogDescription>
-
-        <div>
-          <Field label={t('vip.plan3d.ask.contact')}>
-            <TextInput value={name} maxLength={120} autoComplete="name" onChange={(e) => setName(e.target.value)} />
-          </Field>
-          <Field label={t('vip.plan3d.ask.phone')}>
-            <PhoneInputWithCountry value={phone} onChange={setPhone} />
-          </Field>
-          <Field label={t('vip.plan3d.ask.email')}>
-            <TextInput type="email" value={email} maxLength={200} autoComplete="email" onChange={(e) => setEmail(e.target.value)} />
-          </Field>
-          <Field label={t('vip.plan3d.ask.message')}>
-            <textarea value={message} maxLength={2000} rows={3} placeholder={t('vip.plan3d.ask.messagePh')} onChange={(e) => setMessage(e.target.value)}
-              className="w-full resize-none rounded-[10px] px-3 py-2 text-[14px] outline-none" style={inputStyle} />
-          </Field>
-
-          {isOrg && (eventPlan || savedPlans.length > 0) && (
-            <Field label={t('vip.plan3d.req.planSent')}>
-              <select value={source ? `${source.kind}:${source.id}` : ''} onChange={(e) => { const [kind, id] = e.target.value.split(':'); setSource({ kind: kind as Source['kind'], id }); }}
-                className="h-10 w-full rounded-[10px] px-2 text-[13.5px]" style={inputStyle}>
-                {eventPlan && p.event && <option value={`event:${p.event.id}`}>{t('vip.plan3d.ask.planEvent', { title: p.event.title })}</option>}
-                {savedPlans.map((sp) => <option key={sp.id} value={`saved:${sp.id}`}>{t('vip.plan3d.ask.planSaved', { name: sp.name })}</option>)}
-              </select>
-            </Field>
-          )}
-
-          <div className="mt-4 rounded-[12px] px-3.5 py-2.5 text-[13px]" style={{ background: INK(0.04), border: `1px solid ${BORDER}` }}>
-            {noPlan ? (
-              <span style={{ color: 'var(--acc-fbbf24)' }}>{t('vip.plan3d.intro.noPlan')}</span>
-            ) : (
-              <div className="flex items-center justify-between gap-3">
-                <span style={{ color: INK(0.55) }}>{t('vip.plan3d.req.planSent')}</span>
-                <b className="text-right" style={{ color: INK(0.95) }}>{planLine}</b>
-              </div>
-            )}
-          </div>
-
-          {error && <p role="alert" className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-ff5c63)' }}>{error}</p>}
-
-          <div className="mt-5 flex justify-end gap-2">
-            <Btn tone="ghost" disabled={busy} onClick={() => p.onOpenChange(false)}>{t('vip.plan3d.ask.cancel')}</Btn>
-            <Btn tone="primary" disabled={busy || noPlan} onClick={() => void send()}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}{t('vip.plan3d.ask.send')}
-            </Btn>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <Modal open={p.open} onOpenChange={(o) => { if (!busy) p.onOpenChange(o); }}
+      title={t(p.update ? 'vip.plan3d.ask.titleUpdate' : 'vip.plan3d.ask.title')} lead={t(p.update ? 'vip.plan3d.ask.leadUpdate' : 'vip.plan3d.ask.lead')}>
+      <ModalField label={t('vip.plan3d.ask.contact')}>
+        <input value={name} maxLength={120} autoComplete="name" onChange={(e) => setName(e.target.value)} className={fieldClass} style={fieldStyle} />
+      </ModalField>
+      <ModalField label={t('vip.plan3d.ask.phone')}>
+        <PhoneInputWithCountry value={phone} onChange={setPhone} />
+      </ModalField>
+      <ModalField label={t('vip.plan3d.ask.email')}>
+        <input type="email" value={email} maxLength={200} autoComplete="email" onChange={(e) => setEmail(e.target.value)} className={fieldClass} style={fieldStyle} />
+      </ModalField>
+      <ModalField label={t('vip.plan3d.ask.message')}>
+        <textarea value={message} maxLength={2000} placeholder={t('vip.plan3d.ask.messagePh')} onChange={(e) => setMessage(e.target.value)}
+          className={`${fieldClass} h-[70px] resize-none`} style={fieldStyle} />
+      </ModalField>
+      {/* Organisateur (D7) : quel plan envoyer. Hors maquette, qui ne montre que le club. */}
+      {isOrg && (eventPlan || savedPlans.length > 0) && (
+        <ModalField label={t('vip.plan3d.req.planSent')}>
+          <select value={source ? `${source.kind}:${source.id}` : ''} onChange={(e) => { const [kind, id] = e.target.value.split(':'); setSource({ kind: kind as Source['kind'], id }); }}
+            className={fieldClass} style={fieldStyle}>
+            {eventPlan && p.event && <option value={`event:${p.event.id}`}>{t('vip.plan3d.ask.planEvent', { title: p.event.title })}</option>}
+            {savedPlans.map((sp) => <option key={sp.id} value={`saved:${sp.id}`}>{t('vip.plan3d.ask.planSaved', { name: sp.name })}</option>)}
+          </select>
+        </ModalField>
+      )}
+      {noPlan
+        ? <p className="mt-[14px] text-[13px]" style={{ color: 'var(--acc-fbbf24)' }}>{t('vip.plan3d.intro.noPlan')}</p>
+        : <ModalSum rows={[{ label: t('vip.plan3d.req.planSent'), value: planLine }]} />}
+      {error && <p role="alert" className="mt-3 text-[12.5px]" style={{ color: 'var(--acc-ff5c63)' }}>{error}</p>}
+      <ModalActions>
+        <PBtn tone="ghost" disabled={busy} onClick={() => p.onOpenChange(false)}>{t('vip.plan3d.ask.cancel')}</PBtn>
+        <PBtn tone="pri" disabled={busy || noPlan} onClick={() => void send()}>
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />}{t('vip.plan3d.ask.send')}
+        </PBtn>
+      </ModalActions>
+    </Modal>
   );
 }

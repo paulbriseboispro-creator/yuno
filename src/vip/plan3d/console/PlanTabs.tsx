@@ -6,12 +6,11 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTabParam } from '@/hooks/useTabParam';
-import { INK, RED, BORDER } from '../../plan/format';
 import type { VipScope } from '../../lib/types';
 import { useVip3dState } from './data';
 import { usePlan3dT } from './i18n';
 import { vip3dPill, vip3dView } from './model';
-import { Pill, type PillTone } from './ui3d';
+import { INK, LINE, Pill, RED, type PillTone } from './ui3d';
 
 export const PLAN_TABS = ['2d', '3d'] as const;
 export type PlanTab = (typeof PLAN_TABS)[number];
@@ -35,7 +34,7 @@ export function usePlanTab(): { tab: PlanTab; setTab: (t: PlanTab, opts?: { ask?
   return { tab, setTab, ask: params.get('ask') === 'update', clearAsk };
 }
 
-const PILL_TONE: Record<'requested' | 'active' | 'outdated', PillTone> = { requested: 'blue', active: 'green', outdated: 'amber' };
+const PILL_TONE: Record<'requested' | 'active' | 'outdated', PillTone> = { requested: 'b', active: 'g', outdated: 'a' };
 
 export function PlanTabs({ scope, eventId, tab, onTab }: { scope: VipScope; eventId: string | null; tab: PlanTab; onTab: (t: PlanTab) => void }) {
   const { t } = usePlan3dT();
@@ -43,13 +42,13 @@ export function PlanTabs({ scope, eventId, tab, onTab }: { scope: VipScope; even
   const state = useVip3dState({ venueId: scope.venueId, organizerUserId: scope.organizerUserId }, isOrg ? eventId : null, true);
   const pill = vip3dPill(vip3dView(state.data));
   return (
-    <div role="tablist" aria-label={t('vip.plan3d.tabs.label')} className="flex gap-1" style={{ borderBottom: `1px solid ${BORDER}` }}>
+    <div role="tablist" aria-label={t('vip.plan3d.tabs.label')} className="flex gap-1" style={{ borderBottom: `1px solid ${LINE}` }}>
       {PLAN_TABS.map((key) => {
         const on = tab === key;
         return (
           <button key={key} type="button" role="tab" aria-selected={on} onClick={() => onTab(key)}
-            className="-mb-px inline-flex h-11 items-center gap-2 px-3.5 text-[14px] font-semibold transition-colors"
-            style={{ color: on ? INK(0.95) : INK(0.5), borderBottom: `2px solid ${on ? RED : 'transparent'}` }}>
+            className="-mb-px flex items-center gap-2 px-[14px] py-[10px] text-[13.5px] font-[550] transition-colors"
+            style={{ color: on ? INK(1) : INK(0.58), borderBottom: `2px solid ${on ? RED : 'transparent'}` }}>
             {t(`vip.plan3d.tab.${key}`)}
             {key === '3d' && pill && <Pill tone={PILL_TONE[pill]}>{t(`vip.plan3d.pill.${pill}`)}</Pill>}
           </button>
