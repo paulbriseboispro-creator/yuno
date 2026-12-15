@@ -20,27 +20,7 @@ import {
 import type { SidebarNavGroup, SidebarNavItem } from "@/components/app-shared";
 import { ChevronRightIcon } from "lucide-react";
 
-/**
- * Est-ce que la route courante tombe DANS cette entrée ?
- *
- * Une entrée couvre sa page et tout ce qui vit dessous (`/owner/campaigns`
- * couvre `/owner/campaigns/new`), sauf si elle est marquée `exact` — le
- * dashboard organisateur vit à `/organizer-app`, qui préfixe toute l'app.
- *
- * Une entrée qui vise un onglet (`/owner/tables?tab=packs`) exige en plus que
- * l'URL porte ce `tab` : sans ça les quatre sous-entrées d'une même page
- * s'allumeraient toutes en même temps.
- */
-function matchesPath(location: { pathname: string; search: string }, item: SidebarNavItem): boolean {
-	if (!item.path) return false;
-	const [itemPath, itemQuery] = item.path.split("?");
-	const samePath =
-		location.pathname === itemPath || (!item.exact && location.pathname.startsWith(`${itemPath}/`));
-	if (!samePath) return false;
-	if (!itemQuery) return true;
-	const current = new URLSearchParams(location.search);
-	return [...new URLSearchParams(itemQuery)].every(([k, v]) => current.get(k) === v);
-}
+import { activeNavSubItem, matchesNavPath as matchesPath } from "@/lib/navMatch";
 
 function NavBadge({ label, inset }: { label: string; inset?: boolean }) {
 	// `shrink-0` : sans lui le libellé pousse la pastille, qui se fait rogner en
@@ -65,17 +45,9 @@ function NavItemRow({ item }: { item: SidebarNavItem }) {
 	const { isMobile, setOpen: setSidebarOpen, state } = useSidebar();
 	const subItems = item.subItems ?? [];
 	const onParentPage = matchesPath(location, item);
-	// Sur `/owner/analytics` sans onglet, aucune sous-entrée ne matche alors qu'on
-	// REGARDE bien « Global » : c'est elle qu'il faut allumer, pas le parent.
-	// Plusieurs sous-entrées peuvent matcher : `/owner/campaigns/automations`
-	// tombe DANS « Campagnes » (`/owner/campaigns`) autant que dans
-	// « Automatisations ». La plus SPÉCIFIQUE gagne — sinon la première de la
-	// liste s'allume et la barre ment sur la page qu'on regarde.
-	const activeSub =
-		subItems
-			.filter((sub) => matchesPath(location, sub))
-			.sort((a, b) => (b.path ?? "").length - (a.path ?? "").length)[0] ??
-		(onParentPage ? subItems.find((sub) => sub.isDefault) : undefined);
+	// La plus SPÉCIFIQUE des sous-entrées qui matchent, sinon la vue par défaut
+	// sur la page du parent (règles dans src/lib/navMatch.ts).
+	const activeSub = activeNavSubItem(location, item);
 	const inSection = !!activeSub || onParentPage;
 	const [open, setOpen] = useState(inSection);
 

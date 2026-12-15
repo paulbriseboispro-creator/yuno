@@ -19,7 +19,7 @@ import { SMS_MARKETING_LIVE } from '@/lib/smsMarketing';
 import { useMetaIntegrationLive } from '@/lib/metaIntegration';
 import { useTixAnalysesLive, useTixClientsLive } from '@/lib/ticketsAnalyses';
 import { useVipRefonteVisible, VIP_REFONTE_LIVE } from '@/vip/lib/flags';
-import { buildVipNavGroup } from '@/vip/shared/vipNav';
+import { buildVipNavItem } from '@/vip/shared/vipNav';
 import { useActingOrganizer, type OrgCapabilities } from '@/hooks/useActingOrganizer';
 import {
 	LayoutGridIcon,
@@ -77,7 +77,7 @@ type TT = (fr: string, en: string, es?: string) => string;
 
 // `metaLive` vient de useMetaIntegrationLive() : la pastille « Bientôt » suit ce
 // que le compte voit vraiment (super admin, démo, bêta), pas la constante seule.
-function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean, tixAnalyses = false, tixClients = false, vip = false): SidebarNavGroup[] {
+export function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean, tixAnalyses = false, tixClients = false, vip = false): SidebarNavGroup[] {
 	const groups: SidebarNavGroup[] = [
 		{
 			// Pilotage : où on regarde avant d'agir.
@@ -122,6 +122,8 @@ function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean
 						{ title: t('guestList.tabs.templates'), path: "/organizer-app/guest-list?tab=templates", icon: <FolderOpenIcon /> },
 					],
 				},
+				// Les six pages VIP de la refonte, rangées comme les autres piliers (src/vip/shared/vipNav.tsx).
+				...(vip ? [buildVipNavItem(t, "/organizer-app", { preview: !VIP_REFONTE_LIVE })] : []),
 				// Ancienne entrée Tables VIP : retirée quand la refonte VIP est ouverte à tous (src/vip/lib/flags.ts).
 				...(VIP_REFONTE_LIVE ? [] : [{
 					title: tt("Tables VIP", "VIP Tables"),
@@ -245,8 +247,6 @@ function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean
 			],
 		},
 	];
-	// Groupe « VIP » de la refonte, entre Soirées et Ventes & finances (src/vip/shared/vipNav.tsx).
-	if (vip) groups.splice(2, 0, buildVipNavGroup(t, "/organizer-app", { preview: !VIP_REFONTE_LIVE }));
 	return groups;
 }
 
@@ -319,7 +319,7 @@ function pathAllowed(path: string | undefined, can: OrgCapabilities): boolean {
 	return rule ? can[rule.needs] : true;
 }
 
-function filterNavGroups(groups: SidebarNavGroup[], can: OrgCapabilities): SidebarNavGroup[] {
+export function filterNavGroups(groups: SidebarNavGroup[], can: OrgCapabilities): SidebarNavGroup[] {
 	return groups
 		.map((group) => ({
 			...group,

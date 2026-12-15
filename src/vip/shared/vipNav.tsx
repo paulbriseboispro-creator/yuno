@@ -1,10 +1,12 @@
 /**
- * Groupe « VIP » des barres latérales (club, organisateur ; onglets pour le manager), entre Événements et Ventes &
- * finances (exception assumée à la règle des cinq groupes, décision de Paul). Six entrées à plat, une par page ;
- * `Vue d'ensemble` porte `exact` (son chemin préfixe les cinq autres).
+ * Entrée « VIP » des barres latérales (club, organisateur ; onglets pour le manager), rangée dans le groupe
+ * Événements (Soirées côté organisateur) juste après Guest List, comme les autres piliers (décision de Paul du 15/12).
+ * L'entrée est une vraie destination (la Vue d'ensemble) et ses six pages sont ses sous-entrées ; `Vue d'ensemble`
+ * porte `exact` (son chemin préfixe les cinq autres) et `isDefault`.
+ * Une page VIP ajoutée (ex. la 3D) se range ICI, dans ORDER, jamais comme une entrée à part.
  */
 import { CircleDot, Euro, Gem, List, Map as MapIcon, Wine } from 'lucide-react';
-import type { SidebarNavGroup } from '@/components/app-shared';
+import type { SidebarNavItem } from '@/components/app-shared';
 import { vipHref, type VipPage } from '../lib/routes';
 import type { VipScope } from '../lib/types';
 
@@ -20,15 +22,17 @@ const ORDER: { page: VipPage; key: string }[] = [
   { page: 'menu', key: 'sidebar.vip.menu' },
 ];
 
-export function buildVipNavGroup(t: (key: string) => string, prefix: VipScope['prefix'], opts: { preview?: boolean } = {}): SidebarNavGroup {
+export function buildVipNavItem(t: (key: string) => string, prefix: VipScope['prefix'], opts: { preview?: boolean } = {}): SidebarNavItem {
   return {
-    label: t('sidebar.group.vip'),
-    items: ORDER.map(({ page, key }) => ({
+    title: t('sidebar.group.vip'),
+    path: vipHref(prefix, 'home'),
+    icon: <Gem />,
+    ...(opts.preview ? { badge: t('sidebar.vip.newBadge') } : {}),
+    subItems: ORDER.map(({ page, key }) => ({
       title: t(key),
       path: vipHref(prefix, page),
       icon: ICONS[page],
-      ...(page === 'home' ? { exact: true } : {}),
-      ...(page === 'home' && opts.preview ? { badge: t('sidebar.vip.newBadge') } : {}),
+      ...(page === 'home' ? { exact: true, isDefault: true } : {}),
     })),
   };
 }

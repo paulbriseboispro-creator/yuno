@@ -49,7 +49,7 @@ import { SUBSCRIPTIONS_ENABLED } from "@/lib/planFeatures";
 import { SMS_MARKETING_LIVE } from "@/lib/smsMarketing";
 import { META_INTEGRATION_LIVE } from "@/lib/metaIntegration";
 import { VIP_REFONTE_LIVE } from "@/vip/lib/flags";
-import { buildVipNavGroup } from "@/vip/shared/vipNav";
+import { buildVipNavItem } from "@/vip/shared/vipNav";
 
 export type SidebarNavItem = {
 	title: string;
@@ -118,7 +118,7 @@ export type SidebarNavGroup = {
 
 // `metaLive` vient de useMetaIntegrationLive() (AppSidebar) : la pastille
 // « Bientôt » suit ce que le compte voit vraiment, pas la constante seule.
-// `vip` vient de useVipRefonteVisible() (src/vip/lib/flags.ts) : le groupe « VIP » de la refonte, montré au super
+// `vip` vient de useVipRefonteVisible() (src/vip/lib/flags.ts) : l'entrée « VIP » de la refonte (groupe Événements), montrée au super
 // admin et à la démo tant que VIP_REFONTE_LIVE est faux. À l'ouverture, l'ancienne entrée « Tables VIP » s'efface.
 export function buildNavGroups(t: (key: string) => string, metaLive: boolean = META_INTEGRATION_LIVE, tixAnalyses = false, tixClients = false, vip = false): SidebarNavGroup[] {
 	const groups: SidebarNavGroup[] = [
@@ -178,6 +178,8 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 						{ title: t('guestList.tabs.templates'), path: "/owner/guest-list?tab=templates", icon: <FolderOpenIcon /> },
 					],
 				},
+				// Les six pages VIP de la refonte, rangées comme les autres piliers (src/vip/shared/vipNav.tsx).
+				...(vip ? [buildVipNavItem(t, "/owner", { preview: !VIP_REFONTE_LIVE })] : []),
 				// Ancienne entrée Tables VIP : retirée quand la refonte VIP est ouverte à tous (src/vip/lib/flags.ts).
 				...(VIP_REFONTE_LIVE ? [] : [{
 					title: t('sidebar.vipTables'),
@@ -352,8 +354,6 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 			],
 		},
 	];
-	// Groupe « VIP » de la refonte, entre Événements et Ventes & finances.
-	if (vip) groups.splice(2, 0, buildVipNavGroup(t, "/owner", { preview: !VIP_REFONTE_LIVE }));
 	return groups;
 }
 
