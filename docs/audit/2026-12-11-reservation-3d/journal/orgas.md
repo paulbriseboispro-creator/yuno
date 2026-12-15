@@ -201,3 +201,16 @@ Ce qu'il faudrait, au plus simple :
 4. Les soirées de l'organisateur AU club (club partenaire) prendraient alors la 3D du club par la règle actuelle.
 Variante sans code : une nouvelle livraison du même dossier au club par l'écran admin (demande du club, dépôt, contrôle,
 activation) ; c'est faisable dès aujourd'hui, la fonction de transfert n'évite que le re-téléversement.
+
+## 15/12 : écrit chez OUI.JADORE (oui de Paul : « Oui, ces prix », puis « Oui, écris »)
+
+Par la session directrice, `casanova-for-organizer.ts plan --write --confirm "Oui, écris"`, soirée « Après Ski By
+OUI.JADORE » (`2dc6d5e1…`). Écrit : plan enregistré « Casanova » `96e3820c…`, paquet `a5291cef…` actif (18 fichiers
+sous `vip-3d/o-9edb87cd…/a5291cef…/`, contrôle de la base ok, avertissement `seat_missing` tables 8 et 9), trois
+catégories de la soirée (Backstage 400 €, Patio 320 €, Pista 280 €, acompte 50 %, 8 personnes), plan de la soirée,
+mode « le client choisit sa table ». Relu en base : 3 zones, 3 formules, `tables_enabled = false`.
+- L'activation a émis à OUI.JADORE la notification « Your 3D floor plan is live » (19:01 UTC). Elle est en avance :
+  l'interrupteur général est éteint, leurs clients ne voient pas encore la 3D.
+- NON fait : ouvrir la vente des tables (geste de l'organisateur), Stripe (inactif chez eux), retrait de la démo
+  provisoire (`b1941e1b` toujours non fusionné : interrupteur éteint, la vraie 3D ne remplace pas encore le lien
+  `?demo3d=1`). Amoris : rien écrit (aucune soirée à venir).

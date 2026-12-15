@@ -1,10 +1,42 @@
 {
-  "label": "Casanova chez OUI.JADORE et Amoris (précisions de Paul du 14/12). Prix lus par le CTO, À CONFIRMER par Paul ; noms des catégories à valider (null = écriture refusée).",
+  "label": "Casanova chez OUI.JADORE et Amoris. Prix confirmés par Paul le 15/12 (« Oui, ces prix »), noms Backstage / Patio / Pista acceptés avec son « Oui, écris ».",
   "demo_only": false,
-  "to_confirm": "prix 400 / 320 / 280 € et noms des trois catégories",
   "categories": [
-    { "name": null, "color": "#F2B23C", "price": 400, "deposit_pct": 50, "capacity": 8, "tables": [1, 2, 3, 4] },
-    { "name": null, "color": "#B388FF", "price": 320, "deposit_pct": 50, "capacity": 8, "tables": [5, 6, 7] },
-    { "name": null, "color": "#2FC4C4", "price": 280, "deposit_pct": 50, "capacity": 8, "tables": [8, 9] }
+    {
+      "name": "Backstage",
+      "color": "#F2B23C",
+      "price": 400,
+      "deposit_pct": 50,
+      "capacity": 8,
+      "tables": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Patio",
+      "color": "#B388FF",
+      "price": 320,
+      "deposit_pct": 50,
+      "capacity": 8,
+      "tables": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "Pista",
+      "color": "#2FC4C4",
+      "price": 280,
+      "deposit_pct": 50,
+      "capacity": 8,
+      "tables": [
+        8,
+        9
+      ]
+    }
   ]
 }
