@@ -31,7 +31,7 @@ const DRINKS_PILLAR_LIVE = false; // pilier boissons en pause (2026-10-01), miro
 const VIP_REFONTE_LIVE = true;
 // Réservation de table en 3D (lot G). Miroir de VIP_3D_LIVE (src/vip/lib/flags.ts) : s'allume avec lui et avec
 // `app_settings.vip_3d_enabled` (redéployer cette fonction). Éteint, l'assistant n'en parle pas.
-const VIP_3D_LIVE = false;
+const VIP_3D_LIVE = true;
 
 /**
  * Bloc de formatage — il DÉPEND de ce que le client sait afficher.

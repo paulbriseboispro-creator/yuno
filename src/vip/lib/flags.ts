@@ -40,7 +40,7 @@ export function useVipRefonteVisible(live: boolean = VIP_REFONTE_LIVE): boolean 
  * périmètre démo, donc la page Billets de tout autre club reste celle d'aujourd'hui. Les deux s'allument ENSEMBLE.
  * L'admin (Pros › Plans 3D) est toujours visible du super admin.
  */
-export const VIP_3D_LIVE = false;
+export const VIP_3D_LIVE = true;
 
 /** L'onglet 3D de la Console est-il montré à ce compte ? (tous à l'ouverture ; avant : super admin et comptes démo). */
 export function useVip3dVisible(live: boolean = VIP_3D_LIVE): boolean {

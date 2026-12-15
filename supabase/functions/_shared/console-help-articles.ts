@@ -18,7 +18,7 @@ const VIP_REFONTE_LIVE = true;
 
 // Réservation de table en 3D (lot G). Miroir manuel de VIP_3D_LIVE (src/vip/lib/flags.ts) ; il s'allume avec lui, avec
 // `app_settings.vip_3d_enabled` et avec le miroir de yuno-assistant (redéployer owner-assistant).
-const VIP_3D_LIVE = false;
+const VIP_3D_LIVE = true;
 
 export interface ConsoleHelpArticle {
   title: string;
