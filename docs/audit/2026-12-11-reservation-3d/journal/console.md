@@ -31,3 +31,24 @@
 - **Corrigé** : en thème clair, la pastille de l'interrupteur et la coche de la case devenaient noires (`bg-white` /
   `text-white` suivent le thème) : blanc fixe (`#fff`, `text-snow`).
 - Captures : `captures/lot-c/reel/` (`p3-mesure-*`, `p3-sans-mesure-*`, `p1-org-*`, `exemple-*`).
+
+## Mesure et réactivation en vrai (15/12, migration `20270114100000` en prod)
+
+- **Ligne « Vue en 3D » prouvée en vrai.** Point de départ : `vip_3d_stats` = 0 / 0 / 0 (`since` posé). Un vrai
+  visiteur (compte `organizer@womber.fr`, mesure d'audience acceptée, page Billets publique de « Yuno Reggaeton
+  Party », pas la Console) : 3 ouvertures de la salle en 3D pendant l'exploration, puis une 4ᵉ jusqu'à « Vos infos »
+  de la table 3 (800 €, acompte 416 €), SANS payer. Base : `opened 4, chosen 1, reserved 0, events 1`. p3 :
+  « 4 visites · 1 table choisie · 0 réservée » (FR / EN / ES × sombre / clair). « Voir comme un client » ouvert et joué
+  jusqu'à « Réserver la table 3 » : chiffres inchangés (4 / 1 / 0). Aucune réservation créée (« Vos infos » seulement).
+  Corrigé : zéro a sa forme (FR « 0 réservée », EN / ES au pluriel).
+- **Demande refermée à la réactivation, prouvée en vrai.** Table 5 glissée dans l'éditeur (nouvelle géométrie),
+  « Enregistrer » → fenêtre, case « Demander la mise à jour » cochée → coupure : **+1** `admin_vip_3d_cut`, **+1**
+  `admin_vip_3d_request`, **+1** notification club, demande `update` `121cc015…` ouverte (p4 FR / EN / ES × 2 thèmes).
+  Plan remis à l'identique par `vip_save_floor_plan` (plan d'origine sauvegardé avant) → `restores: true` → clic
+  « Réactiver la 3D » à l'écran → réponse `{"status":"active","cancelled_requests":1}` ; p3 sans demande ; en base la
+  demande est `cancelled` (aucune demande ouverte).
+- **État final de la démo (relu)** : paquet `4c3aee49…` `active`, visible ; empreinte du plan = empreinte du paquet
+  (`sha256:32a9293e…`) ; `get_event_vip_3d` rend le paquet ; tables 2, 8, 9 payées, 6 bloquée ; aucune demande ouverte.
+  Écrit en base par cette preuve : 4 visites et 1 choix de table dans le tunnel (mesure), plan du club enregistré deux
+  fois (déplacé puis remis), 1 alerte coupure, 1 alerte demande, 1 notification club, demande `121cc015` créée puis
+  annulée par la réactivation.

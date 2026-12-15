@@ -169,6 +169,7 @@ export function statsParts(stats: Vip3dStats | null | undefined): StatsPart[] | 
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
   const opened = n(stats.opened), chosen = n(stats.chosen), reserved = n(stats.reserved);
   if (opened === null || chosen === null || reserved === null) return null;
-  const part = (base: string, v: number): StatsPart => ({ key: `vip.plan3d.stats.${base}${v === 1 ? 'One' : ''}`, n: v });
+  // Zéro a sa forme : singulier en français (« 0 réservée »), pluriel en anglais et en espagnol.
+  const part = (base: string, v: number): StatsPart => ({ key: `vip.plan3d.stats.${base}${v === 1 ? 'One' : v === 0 ? 'Zero' : ''}`, n: v });
   return [part('opened', opened), part('chosen', chosen), part('reserved', reserved)];
 }
