@@ -16,7 +16,7 @@ complète relancée, ils passent. Non reproduit, à surveiller.
 | `20270110100000_vip_3d_socle.sql` | en prod (14/12) |
 | `20270111100000_vip_3d_notifications_i18n.sql` | en prod (14/12) |
 | `20270112100000_vip_3d_switch.sql` | en prod (14/12) |
-| `20270114100000_vip_3d_measure.sql` | relue (avis favorable), répétée en transaction annulée, **NON appliquée** : attend le oui de Paul. À l'application, comparer `track_event_funnel` et `vip_3d_reactivate` à leur définition vivante du jour |
+| `20270114100000_vip_3d_measure.sql` | en prod (15/12, appliquée par le CTO sur le oui de Paul, définitions vivantes comparées avant / après) |
 
 Interrupteurs : `app_settings.vip_3d_enabled = false`, `VIP_3D_LIVE = false`. Seule la démo voit la 3D.
 
@@ -31,6 +31,13 @@ Interrupteurs : `app_settings.vip_3d_enabled = false`, `VIP_3D_LIVE = false`. Se
   retombe en 2D puis revient), fenêtre de coupure dans l'éditeur, coupure (une notification au club, UNE alerte admin),
   plan remis à l'identique, « Réactiver la 3D », « Voir comme un client ». Trois langues, deux thèmes.
 - Console organisateur : demande, annulation, refus propre sur la soirée d'un club, « Voir l'exemple ».
+- Mesure (15/12, lot C) : un vrai visiteur ouvre la salle 4 fois et choisit une table → la base et l'onglet 3D disent
+  « 4 visites · 1 table choisie · 0 réservée » ; « Voir comme un client » ne compte pas.
+- Réactivation (15/12, lot C) : coupure avec demande de mise à jour, plan remis à l'identique, « Réactiver la 3D » → la
+  demande est annulée seule (`cancelled_requests: 1`).
+- 3D d'un ORGANISATEUR (15/12, lot E2, organisateur démo, deux soirées privées sans club au même plan) : page Billets
+  en 3D, onglet 3D « Active », déplacement d'une table de la soirée A → 3D coupée pour A seule (B la garde), une
+  notification à l'organisateur et UNE alerte admin, plan remis à l'identique → « Réactiver la 3D ». `captures/lot-e2/`.
 - Comparaisons côte à côte avec la maquette : `captures/lot-a`, `lot-b`, `lot-c`, `lot-d`.
 
 ## Non prouvé
@@ -39,10 +46,7 @@ Interrupteurs : `app_settings.vip_3d_enabled = false`, `VIP_3D_LIVE = false`. Se
    général) : aucun compte démo n'est super admin. Vu sur un banc local et joué en SQL annulé ; recette pour Paul dans
    `journal/admin.md`. Le vrai téléversement par la session d'un super admin n'a jamais été fait (le lot E a déposé le
    paquet démo avec la clé de service).
-2. **3D d'un organisateur** : ses salles 3D, la coupure d'UNE soirée et sa réactivation ne sont prouvées que par le
-   smoke SQL et un banc (aucun paquet d'organisateur n'existe).
-3. **Après application de la migration de mesure** : la ligne « Vue en 3D : N visites · M tables choisies · K
-   réservées » remplie, et la demande de mise à jour refermée par la réactivation.
+2. **Mesure, colonne « réservées » au-dessus de zéro** : il faut une table payée passée par la 3D.
 4. **Le clic « Continuer vers le paiement » depuis un navigateur** (le serveur refuse `localhost`) et un paiement
    Stripe réel : à jouer sur une préversion déployée.
 5. **Appareils** : iPhone réel, Safari, navigateur d'Instagram, vidéos des vols dans l'app (WebView).
@@ -53,14 +57,18 @@ Interrupteurs : `app_settings.vip_3d_enabled = false`, `VIP_3D_LIVE = false`. Se
 
 ## Reste à faire
 
-- **Lot E2** : salle Casanova chez OUI.JADORE et Amoris. Rien n'est préparé. Attend la confirmation par Paul des prix de
-  table (lecture du CTO : 400 € Backstage, 320 € patio, 280 € piste, acompte 50 %, 8 personnes) et des tables de chaque
-  groupe ; aucune écriture sur ces comptes sans son oui. Son dernier geste : retirer la démo provisoire
-  (`src/lib/demo3d.ts`, `src/components/demo/Demo3dOuiJadore.tsx`, `public/demo3d/`), dans le même changement que
-  l'activation. D'ici là, la démo provisoire et la vraie 3D ne peuvent pas s'afficher ensemble.
+- **Lot E2, PRÉPARÉ, rien d'écrit chez OUI.JADORE ni Amoris** (`journal/orgas.md`, fiche des 9 tables en tête ;
+  `scripts/vip-3d/casanova-for-organizer.ts`, à blanc par défaut, refuse d'écrire hors démo sans `--confirm`). Pour
+  l'écrire chez OUI.JADORE, il faut de Paul : les prix confirmés (400 / 320 / 280 €, acomptes 200 / 160 / 140 €), les
+  noms des trois catégories (proposés : « Backstage », « Patio », « Pista »), son oui au moment de le faire, et côté
+  compte : l'encaissement Stripe d'OUI.JADORE n'est PAS actif (aucun acompte en ligne ne peut se vendre), les tables
+  d'« Après Ski » sont fermées et la soirée n'a pas de plan. Amoris n'a aucune soirée à venir. Dernier geste : fusionner
+  le commit `b1941e1b` (branche `claude/zealous-joliot-b1a12c`, NON fusionné ici) qui retire la démo provisoire, dans le
+  même changement que l'activation. D'ici là, la démo provisoire et la vraie 3D ne peuvent pas s'afficher ensemble.
+- Démo : l'organisateur démo garde un paquet actif et deux soirées privées « Casanova 3D · démo A / B ».
 - **Transfert d'un plan 3D d'un organisateur vers un club** : aucune fonction (plan, « État au 14/12 »).
 - **Analyses › Trafic** : la ref `plan3d` n'entre pas dans « ce que la page voit » (gros agrégat non réécrit).
-- **Mise en ligne** (sur le feu vert de Paul) : migration de mesure, fusion dans `main`, déploiement, OTA, les deux
+- **Mise en ligne** (sur le feu vert de Paul) : fusion dans `main`, déploiement, OTA, les deux
   interrupteurs allumés ensemble, miroirs `VIP_3D_LIVE` des deux assistants puis leur redéploiement, section de
   `CLAUDE-SECTION.md` à verser dans `CLAUDE.md`.
 
