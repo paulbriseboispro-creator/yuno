@@ -143,3 +143,35 @@ Puis `states` a annulé cette réservation (statut `cancelled`) : soirée revenu
   gauche) ; elle l'est bien sur la vue de haut. À regarder par le lot A.
 - Piège du pilote : avec le profil iPhone, la page fait 390 px de large ; les touchers sur le canvas passent par
   `Input.dispatchTouchEvent`, et les coordonnées = pixels de la capture ÷ 3,31.
+
+## Suite du 15/12 (après fusion de `claude/resa-3d-mise-en-place-fc3ff6`, 9fe87211)
+
+### « Voir l'exemple » de la Console
+
+- `example` produit aussi `vip-3d/exemple/casanova/example.json`, au format lu par `readExampleSide`
+  (`src/vip/plan3d/console/data.ts`) : `{ zones, packs, tables: { "1".."9": { zone_id, number } } }`. Tout est tiré de
+  `GRID` (grille de Paul, PLAN-DEMO.md) : Cabina 1 000 € / 500 €, Pasillo 800 / 400, Palco 500 / 250, Pista 300 / 150,
+  acompte fixe, en ligne ; capacité d'une formule = la plus grande de ses tables (10, 10, 8, 12). Aucun prix inventé.
+  Le script refuse d'envoyer un fichier que le lecteur de la Console ne lit pas. Ids neutres `ex-<catégorie>`.
+- Prouvé à l'écran (app locale de la branche de zone, même code, compte `organizer@womber.fr` qui n'a PAS de 3D,
+  `/organizer-app/vip/plan?tab=3d`, téléphone) : l'onglet 3D affiche « Voir l'exemple » ; il ouvre le vrai calque
+  « Exemple : Casanova · Aperçu, rien n'est réservé », Backstage « Cabina 1 000 € / Pasillo 800 € », Palco « dès
+  500 € », Pista « dès 300 € », 9 tables libres (`ex-onglet-3d.webp`, `ex-voir-exemple.webp`). Aucune erreur dans la
+  console du navigateur.
+
+### Langue du profil `owner@womber.fr`
+
+Déjà à `fr` en base à la lecture du 15/12 (`profiles.preferred_language`, modifié le 14/12 à 16:44, pas par ce lot).
+Vérifié en vrai : navigateur lancé en anglais (`language = en` dans le stockage local), la page s'ouvre en français et
+le stockage repasse à `fr` (`LanguageContext` lit le profil). Rien écrit.
+
+### Relecture finale de la démo (15/12)
+
+Paquet `4c3aee49…` `active`, visible ; empreinte du plan vivant = empreinte du paquet (`32a9…048`) ; 3D rendue sur
+« Yuno Reggaeton Party » ; disponibilité `2:paid 8:paid 9:paid 6:blocked` ; 20 fichiers sous `exemple/casanova/`.
+
+### Écrit en base (suite)
+
+| Quoi | Lignes |
+|---|---|
+| `storage.objects` (seau `vip-3d`) | 1 : `exemple/casanova/example.json` |
