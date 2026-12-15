@@ -197,6 +197,24 @@ export interface Vip3dState {
   contact: { name?: string | null; phone?: string | null; email?: string | null };
 }
 
+/**
+ * Réponse de `vip_3d_stats` : ce que la 3D a montré, sur la portée du pro, depuis l'activation de son paquet.
+ * Tout se compte en VISITES (un onglet = une visite), jamais en montants.
+ */
+export interface Vip3dStats {
+  /** Début de la mesure : l'activation du paquet. `null` : pas de paquet, tout est à zéro. */
+  since: string | null;
+  /** Visites qui ont ouvert la salle en 3D. */
+  opened: number;
+  /** Parmi elles, celles qui ont ensuite choisi une table ou une formule. */
+  chosen: number;
+  /** Réservations de table payées ou confirmées nées d'une de ces visites. */
+  reserved: number;
+  /** Soirées sur lesquelles la 3D a été ouverte. */
+  events: number;
+  last_opened_at: string | null;
+}
+
 /** Réponse de `vip_3d_plan_impact` (à blanc) : la décision vient de la base, jamais du navigateur. */
 export interface Vip3dPlanImpact {
   /** Une 3D montrée aujourd'hui ne le serait plus : fenêtre de double validation. */

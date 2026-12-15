@@ -105,8 +105,8 @@ export function funnelRowFor(event: string, props: Record<string, unknown> | und
       return { ...base, step: 'opened', ref: 'video' };
     case 'floor_plan_opened':
       return { ...base, step: 'opened', pillar: 'tables', ref: 'plan' };
-    // La 3D ouverte. La liste blanche serveur (`track_event_funnel` : lineup, plan, video) n'accepte `plan3d` qu'à
-    // partir de la migration du lot « mesure » : d'ici là la base ignore la ligne sans erreur, rien ne casse.
+    // La 3D ouverte. La liste blanche serveur (`track_event_funnel`) accepte `plan3d` depuis la migration
+    // 20270114100000 (lot F, mesure) ; avant elle, la base ignore la ligne sans erreur. Lu par `vip_3d_stats`.
     case 'vip_3d_opened':
       return { ...base, step: 'opened', pillar: 'tables', ref: 'plan3d' };
     case 'ticket_sold_out_seen':

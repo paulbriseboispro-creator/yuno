@@ -11,6 +11,13 @@ describe('funnelRowFor : les événements du plan de marquage → étapes du tun
     expect(funnelRowFor('drink_added_to_cart', { event_id: EV, pillar: 'drinks' })).toBeNull();
   });
 
+  it('la salle ouverte en 3D est une ouverture `plan3d` du pilier tables (ref lue par `vip_3d_stats`)', () => {
+    expect(funnelRowFor('vip_3d_opened', { event_id: EV, source: 'section' })).toMatchObject({
+      eventId: EV, step: 'opened', pillar: 'tables', ref: 'plan3d',
+    });
+    expect(funnelRowFor('vip_3d_table_chosen', { event_id: EV })).toBeNull();
+  });
+
   it('une vue de la page soirée est l’étape `viewed`', () => {
     expect(funnelRowFor('event_viewed', { event_id: EV })).toMatchObject({ eventId: EV, step: 'viewed', pillar: null });
   });
