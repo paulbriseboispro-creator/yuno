@@ -6,6 +6,8 @@ import { lastUserPrompt, logAiUsage, messagesChars, sumUsage, trackOpenAiStream,
 import { isDemoPreviewRequest } from "../_shared/demo-guard.ts";
 import { CONSOLE_HELP_ARTICLES, DRINKS_HELP_ARTICLE_IDS } from "../_shared/console-help-articles.ts";
 import { WRITE_TOOLS, checkWriteConfirmation, withConfirmationParam } from "./write-confirmation.ts";
+import type { RpcClient } from "../_shared/rpc-client.ts";
+import { loadReservationCommitments } from "../_shared/vip-commitments.ts";
 
 // Modèle OpenAI — changer ici suffit (clé : secret Supabase OPENAI_API_KEY)
 const OPENAI_MODEL = "gpt-4o-mini";
@@ -684,7 +686,6 @@ interface LiveTableRow {
   status: string;
   checked_in_at: string | null;
   entry_scanned: boolean | null;
-  minimum_spend: Amount;
 }
 interface NightOpsRow { kind: string; note: string | null; created_at: string }
 interface StaffProfileRow { id: string; first_name: string | null; last_name: string | null; email: string | null }
@@ -1226,7 +1227,7 @@ async function executeTool(
             .eq("venue_id", venueId).gte("created_at", since),
           activeEvt
             ? supabase.from("table_reservations")
-                .select("id, full_name, status, checked_in_at, entry_scanned, minimum_spend")
+                .select("id, full_name, status, checked_in_at, entry_scanned")
                 .eq("event_id", activeEvt.id).neq("status", "cancelled")
             : Promise.resolve({ data: [] }),
           supabase.from("night_ops_events")
@@ -1269,9 +1270,13 @@ async function executeTool(
           }, {});
         }
         const arrivedTables = tables.filter((t) => t.checked_in_at || t.entry_scanned);
+        // Minimum = l'engagement calculé par la base (celui du Service VIP), jamais la colonne minimum_spend,
+        // qui vaut 0 pour une réservation en ligne.
+        const minimums = await loadReservationCommitments(supabase as unknown as RpcClient, arrivedTables.map((t) => t.id));
+        const minOf = (id: string) => minimums.get(id) || 0;
         const atRisk = arrivedTables
-          .filter((t) => Number(t.minimum_spend || 0) > 0 && (vipSpend[t.id] || 0) < Number(t.minimum_spend) * 0.6)
-          .map((t) => ({ name: t.full_name || "VIP", spent: r2(vipSpend[t.id] || 0), minimum: r2(Number(t.minimum_spend)) }));
+          .filter((t) => minOf(t.id) > 0 && (vipSpend[t.id] || 0) < minOf(t.id) * 0.6)
+          .map((t) => ({ name: t.full_name || "VIP", spent: r2(vipSpend[t.id] || 0), minimum: r2(minOf(t.id)) }));
 
         const ops: NightOpsRow[] = opsRes.data || [];
         const cloak: { retrieved: boolean | null }[] = cloakRes.data || [];

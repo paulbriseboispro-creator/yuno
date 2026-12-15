@@ -117,6 +117,7 @@ export default defineConfig({
         globIgnores: [
           'help/**',
           'guide/**',
+          'demo3d/**',
           'icon-1024.png',
           'assets/mapbox-gl-*.js',
           'assets/{fr,es,en}-*.js',
@@ -133,7 +134,7 @@ export default defineConfig({
         // /go/ = liens de partage Yuno CRM : la redirection vers Shotgun (et le
         // comptage du clic) se fait dans le Worker, jamais dans le cache du SW.
         // /guide/ = modes d'emploi statiques (public/guide/), servis tels quels.
-        navigateFallbackDenylist: [/^\/~oauth/, /^\/oauth\//, /^\/mcp(\/|$)/, /^\/\.well-known\//, /^\/go\//, /^\/guide\//],
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/oauth\//, /^\/mcp(\/|$)/, /^\/\.well-known\//, /^\/go\//, /^\/guide\//, /^\/demo3d\//],
         runtimeCaching: [
           {
             // Chunks de build hashés (JS/CSS immuables). CacheFirst : un chunk

@@ -100,7 +100,6 @@ interface TableRow {
   created_at: string;
   entry_scanned: boolean | null;
   checked_in_at?: string | null;
-  minimum_spend?: number | string | null;
   guest_count?: number | null;
   finished_at?: string | null;
 }
@@ -149,7 +148,16 @@ export function computeBarStats(orders: OrderRow[], now: Date = new Date()): Bar
   return { backlogCount: unserved.length, oldestUnservedMinutes, topDrinksLastHour, barRevenueLastHour };
 }
 
-export function computeVipTables(tables: TableRow[], consumptions: ConsumptionRow[]): VipTableLive[] {
+/**
+ * `commitments` = l'engagement de chaque réservation, lu en base (`fetchReservationCommitments`,
+ * src/lib/vipCommitments.ts : le calcul du Service VIP). La colonne `minimum_spend` n'est plus lue : elle
+ * vaut 0 pour une réservation en ligne. Une réservation absente de la table = minimum inconnu (0, pas de jauge).
+ */
+export function computeVipTables(
+  tables: TableRow[],
+  consumptions: ConsumptionRow[],
+  commitments: ReadonlyMap<string, number> = new Map(),
+): VipTableLive[] {
   const spendByTable = new Map<string, number>();
   consumptions.forEach(c => {
     spendByTable.set(c.table_reservation_id, (spendByTable.get(c.table_reservation_id) || 0) + num(c.total_price));
@@ -161,7 +169,7 @@ export function computeVipTables(tables: TableRow[], consumptions: ConsumptionRo
       name: t.full_name || 'VIP',
       status: t.status || '',
       checkedInAt: t.checked_in_at ?? (t.entry_scanned ? t.created_at : null),
-      minimumSpend: num(t.minimum_spend),
+      minimumSpend: num(commitments.get(t.id)),
       guestCount: t.guest_count ?? null,
       consumedTotal: spendByTable.get(t.id) || 0,
       createdAt: t.created_at,
@@ -173,8 +181,9 @@ export function computeVipStats(
   tables: TableRow[],
   consumptions: ConsumptionRow[],
   moments: { id: string; kind: string; label: string | null; scheduled_at: string | null; table_reservation_id: string | null }[],
+  commitments: ReadonlyMap<string, number> = new Map(),
 ): VipStats {
-  const vipTables = computeVipTables(tables, consumptions);
+  const vipTables = computeVipTables(tables, consumptions, commitments);
   const nameByTable = new Map(vipTables.map(t => [t.id, t.name]));
   return {
     tables: vipTables,

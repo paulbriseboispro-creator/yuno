@@ -6,6 +6,7 @@ import { fr, es, enUS } from 'date-fns/locale';
 import { Search, Eye, Crown, Users, ChevronDown, Printer } from 'lucide-react';
 import { RosterExportDialog } from '@/components/roster/RosterExportDialog';
 import { buildTableRoster } from '@/lib/rosterBuilders';
+import { fetchReservationCommitments } from '@/lib/vipCommitments';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { tableRevenue, clubAmount } from '@/utils/fees';
@@ -55,7 +56,6 @@ interface VipOrder {
   feeAbsorbed?: boolean;
   /** Remboursé au client, en euros (partiel ou total) : déduit du revenu affiché. */
   refundAmount: number;
-  minimumSpend: number | null;
   status: string;
   vipStatus: string | null;
   createdAt: string;
@@ -123,6 +123,20 @@ export function OwnerVipOrders({ venueId, eventId, eventIds, focusOrderId }: Own
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [venueId, eventId, eventIds?.join(',')]);
 
+  // Minimum de la réservation ouverte = l'engagement calculé par la base (celui du Service VIP) : la colonne
+  // minimum_spend vaut 0 pour une réservation en ligne. Lu à l'ouverture du détail, pour cette réservation seule.
+  const selectedId = selectedReservation?.id ?? null;
+  const [minimumRead, setMinimumRead] = useState<{ id: string; value: number | null } | null>(null);
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+    fetchReservationCommitments([selectedId]).then((map) => {
+      if (!cancelled) setMinimumRead({ id: selectedId, value: map.get(selectedId) ?? null });
+    });
+    return () => { cancelled = true; };
+  }, [selectedId]);
+  const selectedMinimum = minimumRead && minimumRead.id === selectedId ? minimumRead.value : null;
+
   // Notification deep-link: open the matching reservation's detail dialog once it loads.
   const lastFocusRef = useRef<string | null>(null);
   useEffect(() => {
@@ -161,7 +175,6 @@ export function OwnerVipOrders({ venueId, eventId, eventIds, focusOrderId }: Own
         managementFee: r.management_fee,
         feeAbsorbed: !!r.fee_absorbed,
         refundAmount: Number(r.refund_amount) || 0,
-        minimumSpend: r.minimum_spend,
         status: r.status,
         vipStatus: r.vip_status,
         createdAt: r.created_at,
@@ -423,10 +436,10 @@ export function OwnerVipOrders({ venueId, eventId, eventIds, focusOrderId }: Own
                       <span style={{ color: 'var(--acc-ff5c63)', fontSize: 13 }} className="tabular-nums">-{formatMoneyAuto(selectedReservation.refundAmount)}</span>
                     </div>
                   )}
-                  {selectedReservation.minimumSpend && (
+                  {selectedMinimum != null && selectedMinimum > 0 && (
                     <div className="flex justify-between px-3 py-2.5 rounded-xl" style={{ background: INNER_BG }}>
                       <span style={{ color: T2, fontSize: 13 }}>{t('owner.minimumSpend')}</span>
-                      <span style={{ color: T2, fontSize: 13 }} className="tabular-nums">{formatMoneyAuto(selectedReservation.minimumSpend)}</span>
+                      <span style={{ color: T2, fontSize: 13 }} className="tabular-nums">{formatMoneyAuto(selectedMinimum)}</span>
                     </div>
                   )}
                 </div>
