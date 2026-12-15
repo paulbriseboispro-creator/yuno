@@ -9,6 +9,16 @@ Contrôles sur l'ensemble (15/12, un à la fois) : `npx vitest run` 2 808 tests 
 `crmIsolationMigrations.test.ts` (hors zone) pendant que d'autres sessions chargeaient la machine ; seuls puis en suite
 complète relancée, ils passent. Non reproduit, à surveiller.
 
+## Aperçu interactif de l'onglet 3D, en ligne le 15/12 à 22 h 30 (oui de Paul : « Oui, en ligne »)
+
+Demande de Paul : dans Plan de salle › 3D, le bloc d'aperçu est la 3D du client elle-même (salle entière dans le
+cadre, zoom, zones aux couleurs des catégories, vues de table), sans réservation ni mesure. « Voir comme un client »
+est RETIRÉ (décision de Paul) ; le titre est « Ce que voient vos clients · {date} » (validé). Lot C, branche
+`claude/sleepy-jepsen-ea03b0`, fusionnée avec le main du jour (menu VIP rangé dans Événements) : 2 824 tests, lint,
+compilation au vert ; `owner-assistant` redéployé. Vu sur yunoapp.eu, compte démo du club. Non revu par la session de
+zone : captures téléphone et clic jusqu'à la vue assise (rapportés par le lot C, `journal/console.md`). Apps iPhone :
+pas d'OTA poussée pour ce changement.
+
 ## Ouverture à tous, 15/12 au soir (oui de Paul : « Oui, allume »)
 
 `app_settings.vip_3d_enabled = true` (par `admin_vip_3d_set_enabled`, motif au journal), `VIP_3D_LIVE = true` dans
