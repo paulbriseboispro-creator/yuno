@@ -1,0 +1,10 @@
+{
+  "label": "DÉMO : grille du club démo womber (Cabina 1 000, Pasillo 800, Palco 500, Pista 300). Jamais pour un compte réel.",
+  "demo_only": true,
+  "categories": [
+    { "name": "Cabina", "color": "#F2B23C", "price": 1000, "deposit": 500, "capacity": 10, "tables": [1, 2] },
+    { "name": "Pasillo", "color": "#2E6BFF", "price": 800, "deposit": 400, "capacity": 10, "tables": [3, 4] },
+    { "name": "Palco", "color": "#B388FF", "price": 500, "deposit": 250, "capacity": 8, "tables": [5, 6, 7] },
+    { "name": "Pista", "color": "#2FC4C4", "price": 300, "deposit": 150, "capacity": 10, "tables": [8, 9] }
+  ]
+}

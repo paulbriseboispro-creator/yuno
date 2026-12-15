@@ -12,6 +12,11 @@
 //                  (même règle que manifestToTableIds). Sans lui, les clés restent les numéros : l'écran admin les
 //                  convertit au dépôt (lot D).
 //   --fingerprint  empreinte du plan visé (`vip_plan_geometry_fingerprint`), sinon « sha256:TODO » (refusée au contrôle).
+//   --zoom-labels  nombre d'étiquettes de prix gardées dans la vue rapprochée du Backstage (1 ou 2, défaut 2) : une
+//                  étiquette par catégorie du secteur (la page dessine un cadre par catégorie). Casanova chez les
+//                  organisateurs (lot E2) : 1, un seul prix dans tout le Backstage.
+//   --seat-marks   repères gardés dans la vue assise, séparés par des virgules (`dj`, `bar` ; défaut : les deux).
+//                  Réglage Casanova de Paul (lot E2) : `dj`, « Voir le DJ » seul, pas de bouton du bar.
 //
 // Utilisé par le lot E (démo `womber`) et E2 (OUI.JADORE, Amoris).
 import fs from 'node:fs';
@@ -27,6 +32,10 @@ if (!OUT) { console.error('--out manquant'); process.exit(1); }
 
 const scene = JSON.parse(fs.readFileSync(path.join(SRC, 'scene.json'), 'utf8'));
 const ZOOM = 'zoom:backstage';
+const ZOOM_LABELS = Number(arg('--zoom-labels') ?? 2);
+if (![1, 2].includes(ZOOM_LABELS)) { console.error('--zoom-labels : 1 ou 2'); process.exit(1); }
+const SEAT_MARKS = (arg('--seat-marks') ?? 'dj,bar').split(',').map((k) => k.trim()).filter(Boolean);
+if (!SEAT_MARKS.length || SEAT_MARKS.some((k) => !['dj', 'bar'].includes(k))) { console.error('--seat-marks : dj, bar'); process.exit(1); }
 
 // Ancrages et cadres choisis à la main dans la maquette validée (en fractions de l'image).
 const ANCH = {
@@ -68,7 +77,7 @@ for (const [n, at] of Object.entries(scene.top.tables)) {
       lon: pj.lon ?? 200,
       lat: pj.lat ?? [-65, 40],
       look_u: LOOK_DJ.includes(n) && dj ? dj.u : 0.5,
-      marks: sd.marks.map((m) => ({ kind: m.t === 'DJ' ? 'dj' : 'bar', u: m.u, v: m.v })),
+      marks: sd.marks.map((m) => ({ kind: m.t === 'DJ' ? 'dj' : 'bar', u: m.u, v: m.v })).filter((m) => SEAT_MARKS.includes(m.kind)),
       tags: sd.tags.map((x) => ({ table: x.t, u: x.u, v: x.v })),
     };
   }
@@ -90,7 +99,7 @@ const manifest = {
     [ZOOM]: { image: 'zoom_bs.webp', light: 'zoom_bs_light.webp', size: scene.zoom_bs.res },
   },
   sectors: [
-    { id: 'backstage', name: 'Backstage', zoom: ZOOM, poly: { top: scene.top.areas.backstage, [ZOOM]: scene.zoom_bs.areas.backstage }, frame: { top: rect(FRAMES.backstage) }, label_at: { top: ANCH.top.backstage, land: ANCH.land.backstage, [`${ZOOM}#1`]: ANCH.zoom[0], [`${ZOOM}#2`]: ANCH.zoom[1] } },
+    { id: 'backstage', name: 'Backstage', zoom: ZOOM, poly: { top: scene.top.areas.backstage, [ZOOM]: scene.zoom_bs.areas.backstage }, frame: { top: rect(FRAMES.backstage) }, label_at: { top: ANCH.top.backstage, land: ANCH.land.backstage, ...Object.fromEntries(ANCH.zoom.slice(0, ZOOM_LABELS).map((a, i) => [`${ZOOM}#${i + 1}`, a])) } },
     { id: 'alcova', name: 'Alcova', poly: { top: scene.top.areas.alcova }, frame: { top: rect(FRAMES.alcova) }, label_at: { top: ANCH.top.alcova, land: ANCH.land.alcova } },
     { id: 'pista', name: 'Pista', poly: { top: scene.top.areas.pista }, frame: { top: rect(FRAMES.pista) }, label_at: { top: ANCH.top.pista, land: ANCH.land.pista } },
   ],
