@@ -303,6 +303,10 @@ const dict: Record<string, Triple> = {
     'Vista previa: tu cliente pasaría ahora al pago. No se ha reservado nada.',
   ],
 
+  // ── Aperçu en direct de p3 (mots à valider : la maquette dit « Ce que voient vos clients · ce soir ») ──
+  'vip.plan3d.live.forNight': ['What your clients see · {date}', 'Ce que voient vos clients · {date}', 'Lo que ven tus clientes · {date}'],
+  'vip.plan3d.live.noNight': ['What your clients see', 'Ce que voient vos clients', 'Lo que ven tus clientes'],
+
   // ── Erreurs (mots à valider sauf mention) ──────────────────────────────────────────────────────
   'vip.plan3d.err.support': [
     'Not possible during assisted access: only the account holder can do this.',

@@ -16,12 +16,12 @@ import type { VipScope } from '../../lib/types';
 import { useSavedPlans, useTargetPlan, type PlanTarget } from '../../plan/usePlanData';
 import { cancelVip3dRequest, reactivateVip3d, setVip3dVisible, vip3dErrorCode } from '../api';
 import type { Vip3dPackage, Vip3dPlanTable } from '../types';
-import { packageAsEventVip3d, useInvalidateVip3d, useVip3dExample, useVip3dState, useVip3dStats, type Vip3dConsoleState } from './data';
+import { packageAsEventVip3d, useEventTableSplit, useInvalidateVip3d, useVip3dExample, useVip3dState, useVip3dStats, type Vip3dConsoleState } from './data';
 import { DiffList } from './DiffList';
 import { usePlan3dT } from './i18n';
-import { canRequestWith, firstName, isRequestOpen, statsParts, vip3dErrorKey, vip3dView } from './model';
+import { canRequestWith, firstName, isRequestOpen, previewEventOf, statsParts, vip3dErrorKey, vip3dView } from './model';
 import { AmberBanner, Card, Grid, H3, INK, KeyValues, LINE, Modal, ModalActions, ModalSum, PBtn, Pill, SF, Sub, Sw, Toggle, TopPreview } from './ui3d';
-import { consolePageInput, Vip3dPreviewLauncher } from './Vip3dPreviewLauncher';
+import { consolePageInput, Vip3dLivePreview, Vip3dPreviewLauncher } from './Vip3dPreviewLauncher';
 
 const EMPTY_PAGE = consolePageInput([]);
 import { Vip3dRequestDialog } from './Vip3dRequestDialog';
@@ -74,6 +74,10 @@ export function Vip3dTab(p: Vip3dTabProps) {
   })), [liveTables]);
 
   const consolePage = useMemo(() => consolePageInput(categories.data ?? []), [categories.data]);
+  // L'aperçu en direct montre une soirée : celle de l'en-tête (organisateur), sinon la prochaine qui a des tables (club).
+  const liveEvent = isOrg ? eventOption : previewEventOf(p.events);
+  const tableSplit = useEventTableSplit(view === 'active' ? liveEvent?.id ?? null : null);
+  const livePage = useMemo(() => (tableSplit.data ? { ...consolePage, taken: tableSplit.data.taken, blockedTonight: tableSplit.data.blocked } : consolePage), [consolePage, tableSplit.data]);
 
   const [askOpen, setAskOpen] = useState(!!p.askOnOpen);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -164,7 +168,16 @@ export function Vip3dTab(p: Vip3dTabProps) {
     const seenParts = statsParts(stats.data);
     body = (
       <Grid>
-        <div>{pkg.manifest && <TopPreview prefix={pkg.storage_prefix} manifest={pkg.manifest} tag={t('vip.plan3d.active.previewTag')} />}</div>
+        {/* Le plan entier tient dans le cadre, qui suit la fenêtre : rien à faire défiler pour voir la salle. */}
+        <div className="relative overflow-hidden rounded-[14px]" data-theme-island="dark" style={{ height: 'max(420px, calc(100dvh - 250px))', background: '#000', border: '1px solid rgba(255,255,255,.08)' }}>
+          <Vip3dLivePreview
+            vip3d={asClient}
+            page={livePage}
+            title={liveEvent?.title ?? t('vip.plan3d.preview.title')}
+            subtitle={liveEvent ? t('vip.plan3d.live.forNight', { date: dateLong(liveEvent.startAt) }) : t('vip.plan3d.live.noNight')}
+            fallback={pkg.manifest ? <TopPreview prefix={pkg.storage_prefix} manifest={pkg.manifest} tag={t('vip.plan3d.active.previewTag')} fill /> : null}
+          />
+        </div>
         <Card>
           <div className="flex items-center gap-[10px]"><H3>{t('vip.plan3d.active.title')}</H3><Pill tone="g">{t('vip.plan3d.pill.online')}</Pill></div>
           <KeyValues rows={[

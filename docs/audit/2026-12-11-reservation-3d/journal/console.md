@@ -52,3 +52,33 @@
   Écrit en base par cette preuve : 4 visites et 1 choix de table dans le tunnel (mesure), plan du club enregistré deux
   fois (déplacé puis remis), 1 alerte coupure, 1 alerte demande, 1 notification club, demande `121cc015` créée puis
   annulée par la réactivation.
+
+## Aperçu en direct dans p3 (15/12, demande de Paul : « le plan à la taille de la fenêtre, interactif »)
+
+- **Fait** : le bloc « Ce que voient vos clients » de p3 n'est plus une image fixe recadrée en 4:5. C'est le calque client
+  lui-même (`Vip3dChooser`), en mode intégré `embed` (même rendu, aucun second dessin). Code :
+  - `Vip3dChooser.tsx` + `vip3d.css` : prop `embed`. Le calque se pose dans son cadre (pas de plein écran, pas d'entrée
+    d'historique, pas de verrou de défilement, `role="region"`), suit la taille du cadre (`ResizeObserver`), s'ouvre sur
+    toute la salle sans « Vous serez combien ? », Échap / flèches seulement quand le focus est dans le cadre, « retour »
+    remonte d'une étape au lieu de fermer. Rien de réservable : boutons « Réserver », « Partager » et pastille « Vous
+    serez combien » masqués. Le parcours client n'est pas touché (tout est sous `props.embed`).
+  - `Vip3dPreviewLauncher.tsx` : `Vip3dLivePreview` (même chargement paresseux que « Voir comme un client »).
+  - `Vip3dTab.tsx` : cadre `max(420px, 100dvh − 250px)`, plan entier visible sans défiler. Tables prises / bloquées lues
+    par `get_event_table_availability` (`useEventTableSplit`, même séparation que la page Billets) sur la soirée montrée :
+    organisateur = soirée de l'en-tête, club = prochaine soirée pas finie qui a des tables (`previewEventOf`, testé).
+    En attente de chargement : l'image de haut, cette fois en entier (`TopPreview fill`, `object-contain`).
+  - Mots nouveaux (« mot à valider ») : `vip.plan3d.live.forNight` « Ce que voient vos clients · {date} » (la maquette dit
+    « · ce soir », faux quand la soirée montrée est plus tard) et `vip.plan3d.live.noNight`.
+- **Prouvé à l'écran (démo, ordinateur)** : club `womber` en FR / EN / ES, clair et sombre (ES clair : non capturé,
+  la machine a saturé) — salle entière cadrée, zones aux couleurs des catégories, molette = zoom (la page ne défile
+  pas), clic sur la carte Backstage = vue de la zone, clic sur Cabina = Table 1 en vue assise (« Voir le DJ », « Le bar »,
+  « Recentrer », « Vue assise / Sur le plan »), aucun bouton de réservation ; retour = une étape. Organisateur démo sur
+  « Casanova 3D · démo A » : même aperçu, sa propre 3D. Mesure relue avant / après les essais : `vip_3d_stats` inchangé
+  (5 / 2 / 1) — l'aperçu n'écrit rien. Captures brutes : scratchpad `lotc/live/` (à convertir en WebP au lot).
+- **Non prouvé** : captures téléphone et ES clair (Chrome sans fenêtre ne démarre plus : 64 Chrome orphelins, charge
+  943, en attente de Paul) ; comparaison côte à côte avec la maquette ; tests (test `previewEventOf` écrit, pas lancé),
+  lint, build ; état « table prise » vu sur une soirée qui en a (la soirée montrée côté club, ALL IN AT MIDNIGHT du
+  15/12, n'a aucune résa).
+- **Question pour Paul** : « Voir comme un client » fait-il doublon ? Il reste utile pour une seule chose : voir le
+  parcours ENTIER en plein écran (question du nombre de personnes, boutons « Réserver » qui répondent par un message).
+  L'aperçu en direct couvre déjà la visite. Gardé tel quel en attendant sa décision.

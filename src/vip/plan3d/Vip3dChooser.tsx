@@ -62,6 +62,13 @@ export interface Vip3dChooserProps {
   sharedTakenNumber?: string | null;
   /** Retour du paiement : l'entrée d'historique du calque existe déjà, ne pas en pousser une autre. */
   reuseHistory?: boolean;
+  /**
+   * Intégré dans un cadre de la Console (Plan de salle › 3D, « Ce que voient vos clients ») : le même rendu, mais posé
+   * dans son conteneur (pas de plein écran, pas d'entrée d'historique, pas de verrou de défilement), ouvert d'office sur
+   * toute la salle sans « Vous serez combien ? », et rien de réservable ni de partageable. Le clavier ne répond que
+   * quand le focus est dans le cadre. Le parcours client n'utilise jamais ce mode.
+   */
+  embed?: boolean;
 }
 
 type Mode = 'group' | 'top' | 'zoom' | 'peek' | 'seat' | 'where';
@@ -275,7 +282,11 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   }, []);
   useEffect(() => {
     window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
+    const stage = stageRef.current;
+    const ro = props.embed && stage && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { resize(); if (fittedRef.current && live.current.mode === 'top') setFitted('top'); }) : null;
+    if (ro && stage) ro.observe(stage);
+    return () => { window.removeEventListener('resize', resize); ro?.disconnect(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resize]);
 
   // Le panorama se cadre sur la partie visible au-dessus de la carte (panorama.ts, REF_CENTER).
@@ -318,6 +329,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   // Lu une fois, à l'ouverture : l'entrée d'historique du calque ne se pose qu'une fois.
   const reuseHistoryRef = useRef(props.reuseHistory);
   useEffect(() => {
+    if (props.embed) return undefined;
     const st = (window.history.state ?? {}) as Record<string, unknown>;
     if (!reuseHistoryRef.current || !st.vip3d) window.history.pushState({ ...st, vip3d: true }, '');
     const onPop = () => {
@@ -352,7 +364,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       // Vues rapprochées : préchargées à l'ouverture (SPEC 6).
       for (const s of model.sectors) if (s.zoomKey) loadView(vip3d, s.zoomKey).then((v) => { imgsRef.current[s.zoomKey!] = v; }).catch(() => undefined);
       const start = props.startTable && model.tables.has(props.startTable) ? props.startTable : null;
-      if (props.groupDone || start) { setMode('top'); setGroupDone(props.groupDone || props.initialGroup || DEFAULT_GROUP); setGroup(props.groupDone || props.initialGroup || DEFAULT_GROUP); flashRef.current = performance.now() + 1050; } else setMode('group');
+      if (props.embed) { setMode('top'); setGroupDone(0); } else if (props.groupDone || start) { setMode('top'); setGroupDone(props.groupDone || props.initialGroup || DEFAULT_GROUP); setGroup(props.groupDone || props.initialGroup || DEFAULT_GROUP); flashRef.current = performance.now() + 1050; } else setMode('group');
       setOn(true);
       const fromCv = !reduced && !start ? props.fromCanvas : null;
       const from = fromCv ? cardView(fromCv) : null;
@@ -393,6 +405,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   // ── Fermeture : le chemin inverse, le plan se recouche dans la carte ──
   const closing = useRef(false);
   const close = useCallback(async () => {
+    if (props.embed) { setSeatOn(false); setCompare(null); setListOpen(false); setZoomSector(null); setMode('top'); setFitted('top'); return; }
     if (closing.current) return;
     closing.current = true;
     const cv = props.fromCanvas;
@@ -648,7 +661,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listOpen, compare, groupDone, close]);
   backRefFn.current = back;
-  const goBack = () => window.history.back();
+  const goBack = () => { if (props.embed) back(); else window.history.back(); };
 
   // ── Clavier : Échap = une étape, flèches = table voisine, piège de focus ──
   const ring = useMemo(() => (curT && mode === 'seat' ? ringOf(model, curT, ctx) : []), [model, curT, mode, ctx]);
@@ -660,6 +673,8 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   }, [ring, curT, flying]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Intégré : la page de la Console garde son clavier tant que le focus n'est pas dans le cadre.
+      if (props.embed && !ovRef.current?.contains(document.activeElement)) return;
       if (e.key === 'Escape') { e.preventDefault(); goBack(); return; }
       if (e.key === 'ArrowRight' && live.current.mode === 'seat') stepSeat(1);
       if (e.key === 'ArrowLeft' && live.current.mode === 'seat') stepSeat(-1);
@@ -919,7 +934,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       body = (
         <>
           <div className="note">{t('vip.res3d.t.clubPlaces')}</div>
-          {curInfo.catId && !catFull(model, curInfo.catId, states) ? (
+          {curInfo.catId && !catFull(model, curInfo.catId, states) && !props.embed ? (
             <button type="button" className="btn-red" onClick={() => book(null, curInfo.catId!)}>{t('vip.res3d.t.bookZone', { zone: `${curSector?.multi ? `${curSector.name} · ` : ''}${curCat?.name ?? ''}` })}</button>
           ) : null}
         </>
@@ -947,7 +962,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
           {mode === 'peek' && others.length ? (
             <div className="sibs">{others.map((id) => <button type="button" key={id} disabled={states.get(id)?.state !== 'free'} onClick={() => void goSeat(id)}>{t('vip.res3d.t.title', { n: tableNumber(id) })}</button>)}</div>
           ) : null}
-          <button type="button" className="btn-red" onClick={() => book(curT, curInfo.catId!)}>{t('vip.res3d.t.book', { n: curInfo.number })}</button>
+          {props.embed ? null : <button type="button" className="btn-red" onClick={() => book(curT, curInfo.catId!)}>{t('vip.res3d.t.book', { n: curInfo.number })}</button>}
         </>
       );
     }
@@ -962,7 +977,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         >
           <div className="hd">
             <div>{k}<h3>{model.clientPicks ? t('vip.res3d.t.title', { n: curInfo.number }) : curCat?.name}</h3>{ringEl}</div>
-            {model.clientPicks ? (
+            {model.clientPicks && !props.embed ? (
               <button type="button" className="share" aria-label={t('vip.res3d.t.share')} onClick={() => void share(curT)}>
                 <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 2v10M5.5 5.5 9 2l3.5 3.5M3.5 9.5V15h11V9.5" /></svg>
               </button>
@@ -1111,12 +1126,12 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     </div>
   );
 
-  const ovCls = ['v3d', 'v3d-ov', on && 'on', entering && 'entering', flying && 'flying', swap && 'swap', seatOn && mode === 'seat' && 'seat', flat && 'flatmode', mode === 'where' && 'whereon', compare && 'cmpon', listOpen && 'listing']
+  const ovCls = ['v3d', 'v3d-ov', props.embed && 'embed', on && 'on', entering && 'entering', flying && 'flying', swap && 'swap', seatOn && mode === 'seat' && 'seat', flat && 'flatmode', mode === 'where' && 'whereon', compare && 'cmpon', listOpen && 'listing']
     .filter(Boolean).join(' ');
   const g = groupDone || 0;
 
   return (
-    <div ref={ovRef} className={ovCls} role="dialog" aria-modal="true" aria-label={t('vip.res3d.dialog')}>
+    <div ref={ovRef} className={ovCls} role={props.embed ? 'region' : 'dialog'} aria-modal={props.embed ? undefined : true} aria-label={t('vip.res3d.dialog')}>
       <div ref={stageRef} className="stage">
         <canvas ref={planRef} className="plan" aria-hidden="true" />
         <canvas ref={glRef} className={`gl ${switchCls}`} style={seatHidden ? { opacity: 0 } : undefined} aria-hidden="true" />
@@ -1153,9 +1168,9 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       <div className="obar">
         <button ref={backRef} type="button" className="ib" aria-label={t('vip.res3d.back')} onClick={goBack}>{ARROW_BACK}</button>
         <div className="ottl"><b>{props.title}</b><small>{props.subtitle}</small></div>
-        <button type="button" className={`chip${g ? ' on' : ''}`} aria-label={t('vip.res3d.g.title')} onClick={() => { if (mode === 'top' || mode === 'zoom' || mode === 'group') openGroupStep(); }}>
+        {props.embed ? null : <button type="button" className={`chip${g ? ' on' : ''}`} aria-label={t('vip.res3d.g.title')} onClick={() => { if (mode === 'top' || mode === 'zoom' || mode === 'group') openGroupStep(); }}>
           {USERS}<span>{mode === 'group' || g ? t('vip.res3d.groupN', { n: mode === 'group' ? group : g }) : t('vip.res3d.group')}</span>
-        </button>
+        </button>}
         <button type="button" className="chip" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>{t('vip.res3d.list')}</button>
       </div>
       {mode === 'seat' && seatMarks.some((m) => m.kind) ? (
