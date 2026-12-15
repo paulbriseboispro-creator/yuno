@@ -94,3 +94,30 @@
 - « Ce que voient vos clients · {date} » et « Ce que voient vos clients » sont validés (×3), plus provisoires.
 - Contrôles (tests, lint, build) et captures téléphone : toujours en attente, charge du Mac encore vers 880 après l'arrêt
   des Chrome orphelins.
+
+## Preuves finales de l'aperçu en direct (15/12 au soir)
+
+- **Machine** : les 63 Chrome de test orphelins tournaient toujours (l'arrêt précédent n'avait pas pris : sous zsh, `kill $P`
+  passe la liste en un seul argument). Arrêtés de force sur la demande de Paul (`… | xargs kill -9`), charge 885 → < 20.
+  Chaque série de captures se ferme maintenant (`page.close`) et le décompte des `yuno-demo-chrome` est relu après chaque
+  série : 0 à chaque fois.
+- **Contrôles** : `vitest src/vip` 283/283 (dont `previewEventOf` ; le simulacre de `console/data` de `planPage3d.test.tsx`
+  reçoit `useEventTableSplit`) ; `npm run lint` 0 erreur (352 avertissements, aucun nouveau type ; `src/vip/plan3d` :
+  10 avertissements `only-export-components`) ; `npm run build` passe. Le mode `embed` ajoute un
+  `eslint-disable-next-line react-hooks/exhaustive-deps` dans `Vip3dChooser.tsx`, même forme que les 8 déjà présentes
+  dans ce fichier du lot A.
+- **Table prise / bloquée dans l'aperçu** : la soirée montrée côté club (All In At Midnight, 15/12) n'a aucune résa. La
+  table 3 y a été BLOQUÉE le temps d'une capture (`vip_set_table_block`, démo seule), puis débloquée tout de suite
+  (`get_event_table_availability` relu : vide). À l'écran : table 3 hachurée, Backstage « 3 tables », liste « TABLE 3
+  … INDISPONIBLE ». Une table PRISE (résa) suit le même chemin (`splitAvailability` → `taken`) ; non capturée : la Reggaeton
+  Party (tables 2, 4, 8, 9 prises) n'est pas la soirée que le club montre (la prochaine), et je n'ai pas forcé l'écran.
+- **Téléphone (430 px)** : FR sombre et clair, EN sombre, ES clair : salle entière, zones, vue assise de la Table 1. Le cadre
+  est à la hauteur de l'écran ; les cartes de zones défilent de côté, comme dans le calque client.
+- **Comparaison** : `captures/lot-c/apercu/p3-maquette-vs-apercu-direct.webp` (maquette à gauche, aperçu à droite). Écarts :
+  la maquette montre l'image de haut seule et « ce soir » ; l'aperçu montre le calque (titre de la soirée, « Ce que voient
+  vos clients · date », étiquettes de zones, cartes de prix), sans bouton « Voir comme un client » (retiré par Paul).
+- Captures : `captures/lot-c/apercu/` (16 WebP ≤ 1280 px). Celles d'ordinateur en sombre / clair FR, EN, ES et celle de
+  l'organisateur datent d'AVANT le retrait du bouton (il y figure encore) ; `table-bloquee-fr-sombre`, `salle-es-clair` et les
+  captures téléphone sont d'après.
+- Écrit en base par ces preuves : un blocage de la table 3 sur All In At Midnight, posé puis retiré (démo). Mesure du tunnel
+  inchangée (5 / 2 / 1).
