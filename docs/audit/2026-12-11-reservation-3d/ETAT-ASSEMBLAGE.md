@@ -9,6 +9,16 @@ Contrôles sur l'ensemble (15/12, un à la fois) : `npx vitest run` 2 808 tests 
 `crmIsolationMigrations.test.ts` (hors zone) pendant que d'autres sessions chargeaient la machine ; seuls puis en suite
 complète relancée, ils passent. Non reproduit, à surveiller.
 
+## Ouverture à tous, 15/12 au soir (oui de Paul : « Oui, allume »)
+
+`app_settings.vip_3d_enabled = true` (par `admin_vip_3d_set_enabled`, motif au journal), `VIP_3D_LIVE = true` dans
+l'app et ses deux miroirs ; `owner-assistant` et `yuno-assistant` redéployés (version en ligne comparée à `main` avant :
+seules les lignes 3D différaient). Tests 2 808 verts, lint 0 erreur, compilation verte. L'onglet « 3D » de Plan de
+salle est donc visible de tous les pros. Salle Casanova écrite chez OUI.JADORE le même jour (`journal/orgas.md`) ; sa
+soirée « Après Ski » ne sert pas encore la 3D parce que la vente des tables y est fermée (`get_event_vip_3d` rend
+null), et son Stripe n'est pas actif. La démo provisoire reste donc en place (`b1941e1b` non fusionné) : à retirer
+quand la vraie 3D s'affiche sur « Après Ski ». Apps iPhone : mise à jour OTA à pousser pour qu'elles aient l'onglet.
+
 ## Mise en ligne du 15/12 (feu vert de Paul)
 
 Branche fusionnée dans `main` et déployée sur yunoapp.eu. Les deux interrupteurs restent ÉTEINTS : seuls le périmètre
