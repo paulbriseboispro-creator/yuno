@@ -25,6 +25,7 @@ import { ANON_KEY, DEMO_VENUE_ID, ENV, ROOT, SUPABASE_URL, demoScope, mintSessio
 import { PACKAGE_CACHE_SECONDS, canUpload, preCheck } from '@/admin/pros/plans3d/model';
 import { planGeometryFingerprint } from '@/vip/plan3d/fingerprint';
 import { packageStoragePrefix } from '@/vip/plan3d/urls';
+import { readExampleSide } from '@/vip/plan3d/console/data';
 
 // ── Constantes du périmètre démo ────────────────────────────────────────────────────────────────────────────────────
 const VENUE = DEMO_VENUE_ID; // 'womber'
@@ -250,9 +251,26 @@ async function example() {
   const dir = path.join(WORK, 'exemple');
   buildFolder(fp, dir);
   fs.renameSync(path.join(dir, 'manifest.json'), path.join(dir, 'scene.json'));
+  // example.json : ce que la page Billets d'un club fournirait (catégories, formules, tables), tiré de GRID (grille de
+  // Paul, PLAN-DEMO.md). Aucun prix inventé ; contrôlé par le lecteur de la Console avant l'envoi.
+  const side = exampleSide();
+  if (!readExampleSide(side)) throw new Error('example.json illisible par la Console');
+  fs.writeFileSync(path.join(dir, 'example.json'), JSON.stringify(side, null, 1));
   const names = fs.readdirSync(dir);
   const n = await upload(EXAMPLE_PREFIX, dir, names, { skipExisting: true });
   console.log(`exemple : ${n} fichier(s) envoyé(s), ${names.length - n} déjà présent(s) → vip-3d/${EXAMPLE_PREFIX}`);
+}
+
+function exampleSide() {
+  const zones = Object.entries(GRID).map(([name, g]) => ({ id: `ex-${name.toLowerCase()}`, name, color: g.color }));
+  const packs = Object.entries(GRID).map(([name, g]) => ({
+    id: `ex-${name.toLowerCase()}-pack`, zoneId: `ex-${name.toLowerCase()}`, name, basePrice: g.price,
+    baseCapacity: Math.max(...g.tables.map((n) => CAPACITY[n])), maxExtraPersons: 0,
+    deposit: g.deposit, depositType: 'fixed' as const, paymentMode: 'online' as const, tablesCount: g.tables.length,
+  }));
+  const tables = Object.fromEntries(Object.entries(GRID).flatMap(([name, g]) =>
+    g.tables.map((n) => [String(n), { zone_id: `ex-${name.toLowerCase()}`, number: String(n) }])));
+  return { zones, packs, tables };
 }
 
 // ── 5. États de la maquette sur la soirée démo ──────────────────────────────────────────────────────────────────────
