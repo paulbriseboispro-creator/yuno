@@ -9,6 +9,16 @@ Contrôles sur l'ensemble (15/12, un à la fois) : `npx vitest run` 2 808 tests 
 `crmIsolationMigrations.test.ts` (hors zone) pendant que d'autres sessions chargeaient la machine ; seuls puis en suite
 complète relancée, ils passent. Non reproduit, à surveiller.
 
+## Mise en ligne du 15/12 (feu vert de Paul)
+
+Branche fusionnée dans `main` et déployée sur yunoapp.eu. Les deux interrupteurs restent ÉTEINTS : seuls le périmètre
+démo et le super admin voient la 3D. Les textes 3D des assistants restent éteints (rien à redéployer). La section 3D
+est dans `CLAUDE.md`. Joué sur yunoapp.eu, compte démo du club, taille iPhone : page Billets en 3D → 6 personnes →
+Backstage → table 4 → « Vos infos » (800 / 16 / 816 / 416 / 400 €) → paiement simulé cliqué depuis le navigateur →
+confirmation (acompte 416 €, reste 400 €). L'onglet 3D de la Console dit ensuite « 5 visites · 2 tables choisies ·
+1 réservée ». Le clic de paiement depuis un navigateur et la colonne « réservées » sont donc prouvés ; restent Stripe
+réel, l'écran admin cliqué par Paul, iPhone / Instagram / app.
+
 ## Base
 
 | Migration | État |
