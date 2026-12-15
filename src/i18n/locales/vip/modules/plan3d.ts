@@ -154,7 +154,6 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.stats.reservedZero': ['{n} booked', '{n} réservée', '{n} reservadas'],
   // Mot à valider : la maquette ne dessine que l'interrupteur éteint.
   'vip.plan3d.active.showHintOn': ['On, your clients choose their table in 3D.', 'Allumée, vos clients choisissent leur table en 3D.', 'Encendido, tus clientes eligen su mesa en 3D.'],
-  'vip.plan3d.active.asClient': ['See as a client', 'Voir comme un client', 'Ver como un cliente'],
   'vip.plan3d.active.note': [
     'Indicative view: decoration and lighting may differ on the night. Changing a price, a category or blocking a table does not affect the 3D. Moving, adding or removing a table, a wall or an element turns it off until Yuno updates it.',
     'Vue indicative : la décoration et l\'éclairage peuvent différer le soir même. Changer un prix, une catégorie ou bloquer une table ne touche pas la 3D. Déplacer, ajouter ou retirer une table, un mur ou un élément la désactive jusqu\'à sa mise à jour par Yuno.',
@@ -303,7 +302,7 @@ const dict: Record<string, Triple> = {
     'Vista previa: tu cliente pasaría ahora al pago. No se ha reservado nada.',
   ],
 
-  // ── Aperçu en direct de p3 (mots à valider : la maquette dit « Ce que voient vos clients · ce soir ») ──
+  // ── Aperçu en direct de p3 (validés par Paul le 15/12 ; la maquette disait « · ce soir ») ──
   'vip.plan3d.live.forNight': ['What your clients see · {date}', 'Ce que voient vos clients · {date}', 'Lo que ven tus clientes · {date}'],
   'vip.plan3d.live.noNight': ['What your clients see', 'Ce que voient vos clients', 'Lo que ven tus clientes'],
 

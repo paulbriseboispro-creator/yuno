@@ -82,3 +82,15 @@
 - **Question pour Paul** : « Voir comme un client » fait-il doublon ? Il reste utile pour une seule chose : voir le
   parcours ENTIER en plein écran (question du nombre de personnes, boutons « Réserver » qui répondent par un message).
   L'aperçu en direct couvre déjà la visite. Gardé tel quel en attendant sa décision.
+
+## Décisions de Paul du 15/12 : bouton retiré, titre validé
+
+- « Voir comme un client » est RETIRÉ de l'onglet 3D (club et organisateur) : bouton et clé `vip.plan3d.active.asClient`.
+  `Vip3dPreviewLauncher` et les clés `vip.plan3d.preview.*` restent : ils servent « Voir l'exemple » et l'aperçu de l'admin
+  (`preview/AdminPreview.tsx`). Aide corrigée : `ohelp.v3d.s4b` ×3 et l'article `vip-3d-plan` décrivent maintenant
+  « Ce que voient vos clients » dans l'onglet. CLAUDE.md et `yuno-assistant` ne nommaient pas le bouton. Restent des
+  mentions historiques (non changées) dans `ETAT-ASSEMBLAGE.md` et `SPEC.md`. `onboarding.previewAsClient` (« Voir comme un
+  client ») est une autre fonction, sans rapport.
+- « Ce que voient vos clients · {date} » et « Ce que voient vos clients » sont validés (×3), plus provisoires.
+- Contrôles (tests, lint, build) et captures téléphone : toujours en attente, charge du Mac encore vers 880 après l'arrêt
+  des Chrome orphelins.

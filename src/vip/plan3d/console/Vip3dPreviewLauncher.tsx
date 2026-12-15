@@ -1,6 +1,6 @@
 /**
  * Point d'entrée UNIQUE de la Console vers le calque client de la 3D (lot A, `src/vip/plan3d/Vip3dChooser.tsx`) :
- * « Voir l'exemple » (onglet 3D jamais demandé) et « Voir comme un client » (3D active).
+ * « Voir l'exemple » (onglet 3D jamais demandé) et l'aperçu de l'admin ; la 3D active se montre en direct (`Vip3dLivePreview`).
  *
  * Le calque est chargé à la demande, avec les données de la Console : catégories et formules de la portée
  * (`useVipCategories`), passées par `consolePageInput`. Aucune table n'est prise : c'est un aperçu. Choisir une table

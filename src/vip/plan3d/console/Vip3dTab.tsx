@@ -57,7 +57,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
   const view = vip3dView(state.data);
   const eventOption = isOrg && eventId ? p.events.find((e) => e.id === eventId) ?? null : null;
 
-  // Le plan vivant (pour « Voir comme un client » et les catégories de l'écart).
+  // Le plan vivant (pour l'aperçu en direct et les catégories de l'écart).
   const target: PlanTarget | null = p.scope.venueId ? { kind: 'venue', venueId: p.scope.venueId } : eventId ? { kind: 'event', eventId } : null;
   const plan = useTargetPlan(target);
   const categories = useVipCategories(p.scope, isOrg ? eventId : null);
@@ -190,9 +190,6 @@ export function Vip3dTab(p: Vip3dTabProps) {
               onChange={(v) => void run('visible', () => setVip3dVisible(scope3d, v, isOrg ? pkg.id : null), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
           </Toggle>
           <ErrorLine text={inlineError} />
-          <Vip3dPreviewLauncher vip3d={asClient} page={consolePage} title={t('vip.plan3d.preview.title')} subtitle={t('vip.plan3d.preview.subtitle')} choseText={t('vip.plan3d.preview.chose')}>
-            {(open) => <div className="mt-4 flex gap-2"><PBtn onClick={open}>{t('vip.plan3d.active.asClient')}</PBtn></div>}
-          </Vip3dPreviewLauncher>
           {isRequestOpen(req) && req && (
             // Une demande de mise à jour encore ouverte alors que la 3D est revenue (plan remis à l'identique puis
             // réactivé) : elle reste visible et annulable, jamais oubliée en base.
