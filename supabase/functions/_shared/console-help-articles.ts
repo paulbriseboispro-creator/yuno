@@ -16,6 +16,10 @@ const DRINKS_PILLAR_LIVE = false;
 // redéployer owner-assistant). Les anciens articles « vip-tables » / « vip-service » restent : leurs adresses redirigent.
 const VIP_REFONTE_LIVE = true;
 
+// Réservation de table en 3D (lot G). Miroir manuel de VIP_3D_LIVE (src/vip/lib/flags.ts) ; il s'allume avec lui, avec
+// `app_settings.vip_3d_enabled` et avec le miroir de yuno-assistant (redéployer owner-assistant).
+const VIP_3D_LIVE = false;
+
 export interface ConsoleHelpArticle {
   title: string;
   keywords: string[];
@@ -522,6 +526,14 @@ export const CONSOLE_HELP_ARTICLES: Record<string, ConsoleHelpArticle> = {
       keywords: ["qr de table", "qr table", "qr code table", "imprimer les qr", "imprimer qr", "code à 3 chiffres", "code de table", "commande par qr", "commande depuis la table", "client commande", "demander l'addition", "appeler le serveur", "commande par le qr de la table", "carte client", "qr bloqué"],
       path: "/owner/vip/plan",
       snippet: "Plan de salle → « Imprimer les QR des tables » : un QR fixe par table (feuille A4 à découper, une page par table, ou dossier de PNG). Club : QR permanents. Organisateur sans club : les tables changent d'une soirée à l'autre, les QR valent pour une soirée (dit à l'écran). Sans code, le QR montre la carte des bouteilles. Le serveur installe la table et donne le code à 3 chiffres : le client le tape avec son prénom et peut commander (relue par un serveur, rien n'est payé en ligne), « Appeler le serveur », « Demander l'addition ». Le client voit « Il vous reste X € inclus » jusqu'au minimum, puis plus aucun montant. Le code meurt quand la table est libérée ; trois codes faux bloquent le téléphone ; « Nouveau code » dans la fiche de la table sort tous les téléphones. Commande par le QR coupée par défaut : à allumer dans « Carte des bouteilles » (« Commande par le QR de la table »). Ce n'est pas le bar (pilier boissons en pause) : seulement les bouteilles de la carte VIP.",
+    },
+  } : {}),
+  ...(VIP_3D_LIVE ? {
+    "vip-3d-plan": {
+      title: "Plan 3D : la salle en 3D pour tes clients",
+      keywords: ["3d", "plan 3d", "salle en 3d", "visite 3d", "visite de la salle", "3d plan", "venue in 3d", "demander mon plan 3d", "montrer la 3d", "montrer la 3d à mes clients", "réactiver la 3d", "voir comme un client", "plan de salle 3d", "la 3d a disparu", "3d désactivée", "à mettre à jour", "mes clients ne voient plus la 3d", "table en 3d", "plano 3d"],
+      path: "/owner/vip/plan?tab=3d",
+      snippet: "Si l'onglet « 3D » apparaît dans VIP → « Plan de salle » : tes clients visitent ta salle en 3D et choisissent leur table avant de payer ; Yuno la fabrique à partir de ton plan 2D (qui doit être à jour) et de tes photos, tu continues à tout gérer en 2D. Pour l'avoir : onglet « 3D » → « Demander mon plan 3D » (nom, téléphone ou e-mail, message facultatif) → « Envoyer la demande » ; l'écran dit que Yuno te contacte sous 48 h (photos ou vidéo de la salle vide), puis fabrication de quelques jours, et une notification quand c'est en ligne. Pendant ce temps tes clients voient le plan 2D. Organisateur : la demande se fait pour le plan d'une soirée ou pour un plan enregistré ; une soirée accueillie par un club se demande depuis le compte du club. Une fois active : « Montrer la 3D à mes clients » (éteint = plan 2D), « Voir comme un client ». Ce qui COUPE la 3D : ajouter, retirer, déplacer, tourner ou redimensionner une table, modifier les murs, ajouter / retirer / déplacer un élément (bar, DJ, scène…). Ce qui ne la coupe PAS : prix, catégorie, couleur, places, numéro ou nom d'une table, bloquer une table, étiquettes, photo de fond. L'éditeur ouvre d'abord « Votre plan 3D sera désactivé » (liste du changement, case « Demander la mise à jour à Yuno », « Enregistrer et désactiver la 3D »). Si le plan est remis exactement comme avant : « Réactiver la 3D » en un clic (Yuno vérifie qu'il est identique). Le client voit « Réserver une table », « Vous serez combien ? » (les tables trop petites sont éteintes), une zone puis une table, « Réserver la table N », « Vos infos », paiement ; une table prise est éteinte. Si le club place lui-même ses clients, le client choisit une zone. Sans 3D (ou 3D éteinte, coupée, soirée sans plan interactif), le parcours 2D reste celui d'aujourd'hui.",
     },
   } : {}),
   "vip-service": {
