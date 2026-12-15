@@ -1109,7 +1109,8 @@ export default function TicketSelection() {
           </div>
         ))}
 
-        {demo3dFor(eventId) && (
+        {/* Démo provisoire : jamais en même temps que la vraie 3D (retirée avec le lot E2). */}
+        {demo3dFor(eventId) && !(vip3dSection.active && vip3d) && (
           <div className="space-y-2.5">
             <SectionDivider icon={<Users className="h-2.5 w-2.5" />} label={t('tables.vipTables')} />
             <Demo3dCard lang={language} onOpen={() => setDemo3dOpen(true)} />
