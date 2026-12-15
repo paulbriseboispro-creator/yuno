@@ -149,7 +149,7 @@ async function readEvent(id: string): Promise<EventInfo> {
       ${lit(ORG)}::uuid IN (e.organizer_user_id, e.tables_owner_user_id) mine,
       COALESCE(e.tables_enabled, false) tables_enabled, e.tables_mode, e.is_active, e.status, e.visibility,
       e.id = ANY (public.demo_event_ids()) demo,
-      public.vip_plan_geometry_fingerprint(fp.layout) plan_fp, fp.updated_at plan_updated_at, fp.layout plan_layout,
+      CASE WHEN fp.id IS NOT NULL THEN public.vip_plan_geometry_fingerprint(fp.layout) END plan_fp, fp.updated_at plan_updated_at, fp.layout plan_layout,
       (SELECT json_agg(json_build_object('id', z.id, 'name', z.name)) FROM public.table_zones z WHERE z.event_id = e.id) zones,
       (SELECT count(*) FROM public.table_reservations tr WHERE tr.event_id = e.id AND tr.status IN ('paid','confirmed','pending'))::int live_res,
       EXISTS (SELECT 1 FROM public.vip_3d_event_cuts c WHERE c.event_id = e.id) cut,
