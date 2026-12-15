@@ -53,7 +53,7 @@ describe('ligne « Vue en 3D » (vip_3d_stats)', () => {
       { key: 'vip.plan3d.stats.opened', n: 412 }, { key: 'vip.plan3d.stats.chosen', n: 38 }, { key: 'vip.plan3d.stats.reserved', n: 9 },
     ]);
     expect(statsParts({ ...base, opened: 1, chosen: 1, reserved: 0 })?.map((p) => p.key)).toEqual([
-      'vip.plan3d.stats.openedOne', 'vip.plan3d.stats.chosenOne', 'vip.plan3d.stats.reserved',
+      'vip.plan3d.stats.openedOne', 'vip.plan3d.stats.chosenOne', 'vip.plan3d.stats.reservedZero',
     ]);
   });
   it('un chiffre illisible fait disparaître la ligne', () => {

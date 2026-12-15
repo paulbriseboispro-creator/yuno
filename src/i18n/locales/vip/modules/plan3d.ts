@@ -149,6 +149,9 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.stats.chosenOne': ['{n} table chosen', '{n} table choisie', '{n} mesa elegida'],
   'vip.plan3d.stats.reserved': ['{n} booked', '{n} réservées', '{n} reservadas'],
   'vip.plan3d.stats.reservedOne': ['{n} booked', '{n} réservée', '{n} reservada'],
+  'vip.plan3d.stats.openedZero': ['{n} visits', '{n} visite', '{n} visitas'],
+  'vip.plan3d.stats.chosenZero': ['{n} tables chosen', '{n} table choisie', '{n} mesas elegidas'],
+  'vip.plan3d.stats.reservedZero': ['{n} booked', '{n} réservée', '{n} reservadas'],
   // Mot à valider : la maquette ne dessine que l'interrupteur éteint.
   'vip.plan3d.active.showHintOn': ['On, your clients choose their table in 3D.', 'Allumée, vos clients choisissent leur table en 3D.', 'Encendido, tus clientes eligen su mesa en 3D.'],
   'vip.plan3d.active.asClient': ['See as a client', 'Voir comme un client', 'Ver como un cliente'],
