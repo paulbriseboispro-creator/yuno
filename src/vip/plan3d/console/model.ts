@@ -173,3 +173,12 @@ export function statsParts(stats: Vip3dStats | null | undefined): StatsPart[] | 
   const part = (base: string, v: number): StatsPart => ({ key: `vip.plan3d.stats.${base}${v === 1 ? 'One' : v === 0 ? 'Zero' : ''}`, n: v });
   return [part('opened', opened), part('chosen', chosen), part('reserved', reserved)];
 }
+
+/**
+ * La soirée montrée par l'aperçu en direct (club) : la prochaine soirée pas encore finie qui a des tables ouvertes,
+ * la plus proche d'abord. Fin = `end_at`, sinon début + 8 h (règle des autres écrans). `null` : aucune.
+ */
+export function previewEventOf<E extends { id: string; startAt: string; endAt: string | null; tablesEnabled: boolean }>(events: readonly E[], now = Date.now()): E | null {
+  const end = (e: E) => (e.endAt ? new Date(e.endAt).getTime() : new Date(e.startAt).getTime() + 8 * 3600_000);
+  return [...events].filter((e) => e.tablesEnabled && end(e) > now).sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())[0] ?? null;
+}

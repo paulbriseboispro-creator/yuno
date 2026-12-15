@@ -5,13 +5,14 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { VipRpcError } from '../../lib/rpc';
+import { vipRpc, VipRpcError } from '../../lib/rpc';
 import { fetchVip3dState, fetchVip3dStats, vip3dErrorCode, vip3dStateKey, vip3dStatsKey, type Vip3dScope } from '../api';
 import { NO_SOLD_OUT } from '@/lib/soldOut';
 import { readManifest } from '../manifest';
 import type { Pack3dInput, PageTablesInput, Zone3dInput } from '../model';
 import type { EventVip3d, Manifest3d, Vip3dPackage, Vip3dPlanTable, Vip3dState, Vip3dStats } from '../types';
 import { packageFileUrl, VIP_3D_BUCKET } from '../urls';
+import { splitAvailability, type AvailabilityRow } from '../tableStates';
 import { vip3dErrorKey } from './model';
 
 export const SUPABASE_URL: string = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
@@ -161,4 +162,25 @@ export class Vip3dUiError extends VipRpcError {
 export function toVip3dUiError(e: unknown): Vip3dUiError {
   const raw = e instanceof Error ? e.message : String(e ?? '');
   return new Vip3dUiError(vip3dErrorKey(vip3dErrorCode(e), raw), raw);
+}
+
+/**
+ * Tables prises et bloquées d'une soirée, pour l'aperçu en direct de la Console (même lecture et même séparation que
+ * la page Billets : `get_event_table_availability` → `splitAvailability`). Sans soirée ou en erreur : aucune table
+ * marquée (l'aperçu reste juste sur les catégories et les prix).
+ */
+export function useEventTableSplit(eventId: string | null) {
+  return useQuery({
+    queryKey: ['vip-3d', 'availability', eventId],
+    enabled: !!eventId,
+    staleTime: 30_000,
+    retry: false,
+    queryFn: async () => {
+      try {
+        return splitAvailability(await vipRpc<AvailabilityRow[]>('get_event_table_availability', { p_event_id: eventId }) ?? []);
+      } catch {
+        return null;
+      }
+    },
+  });
 }

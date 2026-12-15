@@ -112,13 +112,15 @@ export function Toggle({ title, hint, children }: { title: string; hint: string;
 }
 
 /** `.prev3d` : la vue de haut d'un paquet (cadre 4:5), étiquette en haut à gauche. Îlot sombre (photo de la salle). */
-export function TopPreview({ prefix, manifest, tag, dim = false }: { prefix: string; manifest: Manifest3d; tag: string; dim?: boolean }) {
+export function TopPreview({ prefix, manifest, tag, dim = false, fill = false }: { prefix: string; manifest: Manifest3d; tag: string; dim?: boolean; fill?: boolean }) {
   const top = manifest.views.top;
   if (!top) return null;
+  // `fill` : remplit le cadre de son parent et montre TOUTE la salle (contain) — l'attente de l'aperçu en direct.
+  const fit = fill ? 'object-contain' : 'object-cover';
   return (
-    <div data-theme-island="dark" className="relative overflow-hidden rounded-[14px]" style={{ aspectRatio: '4 / 5', background: '#000', border: '1px solid rgba(255,255,255,.08)', opacity: dim ? 0.45 : 1, filter: dim ? 'grayscale(.6)' : undefined }}>
-      <img src={fileUrl(prefix, top.image)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" draggable={false} />
-      {top.light && <img src={fileUrl(prefix, top.light)} alt="" className="absolute inset-0 h-full w-full object-cover mix-blend-screen" loading="lazy" decoding="async" draggable={false} />}
+    <div data-theme-island="dark" className={`relative overflow-hidden rounded-[14px]${fill ? ' h-full' : ''}`} style={{ aspectRatio: fill ? undefined : '4 / 5', background: '#000', border: fill ? undefined : '1px solid rgba(255,255,255,.08)', opacity: dim ? 0.45 : 1, filter: dim ? 'grayscale(.6)' : undefined }}>
+      <img src={fileUrl(prefix, top.image)} alt="" className={`absolute inset-0 h-full w-full ${fit}`} loading="lazy" decoding="async" draggable={false} />
+      {top.light && <img src={fileUrl(prefix, top.light)} alt="" className={`absolute inset-0 h-full w-full ${fit} mix-blend-screen`} loading="lazy" decoding="async" draggable={false} />}
       <span className="absolute left-[10px] top-[10px] rounded-full px-[9px] py-[5px] text-[11px] font-semibold text-white" style={{ background: 'rgba(0,0,0,.7)', border: '1px solid rgba(255,255,255,.16)' }}>{tag}</span>
     </div>
   );

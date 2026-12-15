@@ -37,7 +37,7 @@ describe('aperçu de la Console', () => {
   });
 });
 
-import { statsParts } from '../console/model';
+import { previewEventOf, statsParts } from '../console/model';
 
 describe('ligne « Vue en 3D » (vip_3d_stats)', () => {
   const base = { since: '2026-12-14T16:08:15Z', opened: 412, chosen: 38, reserved: 9, events: 3, last_opened_at: null };
@@ -58,5 +58,25 @@ describe('ligne « Vue en 3D » (vip_3d_stats)', () => {
   });
   it('un chiffre illisible fait disparaître la ligne', () => {
     expect(statsParts({ ...base, opened: Number.NaN })).toBeNull();
+  });
+});
+
+describe('previewEventOf', () => {
+  const now = Date.parse('2026-12-15T20:00:00Z');
+  const ev = (id: string, startAt: string, endAt: string | null = null, tablesEnabled = true) => ({ id, startAt, endAt, tablesEnabled });
+  it('prend la prochaine soirée pas finie qui a des tables', () => {
+    const r = previewEventOf([ev('b', '2026-12-20T22:00:00Z'), ev('a', '2026-12-18T22:00:00Z'), ev('c', '2026-12-17T22:00:00Z', null, false)], now);
+    expect(r?.id).toBe('a');
+  });
+  it('garde une soirée commencée pas encore finie (fin = début + 8 h sans end_at)', () => {
+    expect(previewEventOf([ev('x', '2026-12-15T14:00:00Z'), ev('y', '2026-12-16T22:00:00Z')], now)?.id).toBe('x');
+    expect(previewEventOf([ev('x', '2026-12-15T10:00:00Z'), ev('y', '2026-12-16T22:00:00Z')], now)?.id).toBe('y');
+  });
+  it('lit end_at quand il existe', () => {
+    expect(previewEventOf([ev('x', '2026-12-15T10:00:00Z', '2026-12-15T21:00:00Z')], now)?.id).toBe('x');
+  });
+  it('rend null sans soirée', () => {
+    expect(previewEventOf([], now)).toBeNull();
+    expect(previewEventOf([ev('z', '2026-12-01T22:00:00Z')], now)).toBeNull();
   });
 });

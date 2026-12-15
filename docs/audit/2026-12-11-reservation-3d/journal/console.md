@@ -52,3 +52,72 @@
   Écrit en base par cette preuve : 4 visites et 1 choix de table dans le tunnel (mesure), plan du club enregistré deux
   fois (déplacé puis remis), 1 alerte coupure, 1 alerte demande, 1 notification club, demande `121cc015` créée puis
   annulée par la réactivation.
+
+## Aperçu en direct dans p3 (15/12, demande de Paul : « le plan à la taille de la fenêtre, interactif »)
+
+- **Fait** : le bloc « Ce que voient vos clients » de p3 n'est plus une image fixe recadrée en 4:5. C'est le calque client
+  lui-même (`Vip3dChooser`), en mode intégré `embed` (même rendu, aucun second dessin). Code :
+  - `Vip3dChooser.tsx` + `vip3d.css` : prop `embed`. Le calque se pose dans son cadre (pas de plein écran, pas d'entrée
+    d'historique, pas de verrou de défilement, `role="region"`), suit la taille du cadre (`ResizeObserver`), s'ouvre sur
+    toute la salle sans « Vous serez combien ? », Échap / flèches seulement quand le focus est dans le cadre, « retour »
+    remonte d'une étape au lieu de fermer. Rien de réservable : boutons « Réserver », « Partager » et pastille « Vous
+    serez combien » masqués. Le parcours client n'est pas touché (tout est sous `props.embed`).
+  - `Vip3dPreviewLauncher.tsx` : `Vip3dLivePreview` (même chargement paresseux que « Voir comme un client »).
+  - `Vip3dTab.tsx` : cadre `max(420px, 100dvh − 250px)`, plan entier visible sans défiler. Tables prises / bloquées lues
+    par `get_event_table_availability` (`useEventTableSplit`, même séparation que la page Billets) sur la soirée montrée :
+    organisateur = soirée de l'en-tête, club = prochaine soirée pas finie qui a des tables (`previewEventOf`, testé).
+    En attente de chargement : l'image de haut, cette fois en entier (`TopPreview fill`, `object-contain`).
+  - Mots nouveaux (« mot à valider ») : `vip.plan3d.live.forNight` « Ce que voient vos clients · {date} » (la maquette dit
+    « · ce soir », faux quand la soirée montrée est plus tard) et `vip.plan3d.live.noNight`.
+- **Prouvé à l'écran (démo, ordinateur)** : club `womber` en FR / EN / ES, clair et sombre (ES clair : non capturé,
+  la machine a saturé) — salle entière cadrée, zones aux couleurs des catégories, molette = zoom (la page ne défile
+  pas), clic sur la carte Backstage = vue de la zone, clic sur Cabina = Table 1 en vue assise (« Voir le DJ », « Le bar »,
+  « Recentrer », « Vue assise / Sur le plan »), aucun bouton de réservation ; retour = une étape. Organisateur démo sur
+  « Casanova 3D · démo A » : même aperçu, sa propre 3D. Mesure relue avant / après les essais : `vip_3d_stats` inchangé
+  (5 / 2 / 1) — l'aperçu n'écrit rien. Captures brutes : scratchpad `lotc/live/` (à convertir en WebP au lot).
+- **Non prouvé** : captures téléphone et ES clair (Chrome sans fenêtre ne démarre plus : 64 Chrome orphelins, charge
+  943, en attente de Paul) ; comparaison côte à côte avec la maquette ; tests (test `previewEventOf` écrit, pas lancé),
+  lint, build ; état « table prise » vu sur une soirée qui en a (la soirée montrée côté club, ALL IN AT MIDNIGHT du
+  15/12, n'a aucune résa).
+- **Question pour Paul** : « Voir comme un client » fait-il doublon ? Il reste utile pour une seule chose : voir le
+  parcours ENTIER en plein écran (question du nombre de personnes, boutons « Réserver » qui répondent par un message).
+  L'aperçu en direct couvre déjà la visite. Gardé tel quel en attendant sa décision.
+
+## Décisions de Paul du 15/12 : bouton retiré, titre validé
+
+- « Voir comme un client » est RETIRÉ de l'onglet 3D (club et organisateur) : bouton et clé `vip.plan3d.active.asClient`.
+  `Vip3dPreviewLauncher` et les clés `vip.plan3d.preview.*` restent : ils servent « Voir l'exemple » et l'aperçu de l'admin
+  (`preview/AdminPreview.tsx`). Aide corrigée : `ohelp.v3d.s4b` ×3 et l'article `vip-3d-plan` décrivent maintenant
+  « Ce que voient vos clients » dans l'onglet. CLAUDE.md et `yuno-assistant` ne nommaient pas le bouton. Restent des
+  mentions historiques (non changées) dans `ETAT-ASSEMBLAGE.md` et `SPEC.md`. `onboarding.previewAsClient` (« Voir comme un
+  client ») est une autre fonction, sans rapport.
+- « Ce que voient vos clients · {date} » et « Ce que voient vos clients » sont validés (×3), plus provisoires.
+- Contrôles (tests, lint, build) et captures téléphone : toujours en attente, charge du Mac encore vers 880 après l'arrêt
+  des Chrome orphelins.
+
+## Preuves finales de l'aperçu en direct (15/12 au soir)
+
+- **Machine** : les 63 Chrome de test orphelins tournaient toujours (l'arrêt précédent n'avait pas pris : sous zsh, `kill $P`
+  passe la liste en un seul argument). Arrêtés de force sur la demande de Paul (`… | xargs kill -9`), charge 885 → < 20.
+  Chaque série de captures se ferme maintenant (`page.close`) et le décompte des `yuno-demo-chrome` est relu après chaque
+  série : 0 à chaque fois.
+- **Contrôles** : `vitest src/vip` 283/283 (dont `previewEventOf` ; le simulacre de `console/data` de `planPage3d.test.tsx`
+  reçoit `useEventTableSplit`) ; `npm run lint` 0 erreur (352 avertissements, aucun nouveau type ; `src/vip/plan3d` :
+  10 avertissements `only-export-components`) ; `npm run build` passe. Le mode `embed` ajoute un
+  `eslint-disable-next-line react-hooks/exhaustive-deps` dans `Vip3dChooser.tsx`, même forme que les 8 déjà présentes
+  dans ce fichier du lot A.
+- **Table prise / bloquée dans l'aperçu** : la soirée montrée côté club (All In At Midnight, 15/12) n'a aucune résa. La
+  table 3 y a été BLOQUÉE le temps d'une capture (`vip_set_table_block`, démo seule), puis débloquée tout de suite
+  (`get_event_table_availability` relu : vide). À l'écran : table 3 hachurée, Backstage « 3 tables », liste « TABLE 3
+  … INDISPONIBLE ». Une table PRISE (résa) suit le même chemin (`splitAvailability` → `taken`) ; non capturée : la Reggaeton
+  Party (tables 2, 4, 8, 9 prises) n'est pas la soirée que le club montre (la prochaine), et je n'ai pas forcé l'écran.
+- **Téléphone (430 px)** : FR sombre et clair, EN sombre, ES clair : salle entière, zones, vue assise de la Table 1. Le cadre
+  est à la hauteur de l'écran ; les cartes de zones défilent de côté, comme dans le calque client.
+- **Comparaison** : `captures/lot-c/apercu/p3-maquette-vs-apercu-direct.webp` (maquette à gauche, aperçu à droite). Écarts :
+  la maquette montre l'image de haut seule et « ce soir » ; l'aperçu montre le calque (titre de la soirée, « Ce que voient
+  vos clients · date », étiquettes de zones, cartes de prix), sans bouton « Voir comme un client » (retiré par Paul).
+- Captures : `captures/lot-c/apercu/` (16 WebP ≤ 1280 px). Celles d'ordinateur en sombre / clair FR, EN, ES et celle de
+  l'organisateur datent d'AVANT le retrait du bouton (il y figure encore) ; `table-bloquee-fr-sombre`, `salle-es-clair` et les
+  captures téléphone sont d'après.
+- Écrit en base par ces preuves : un blocage de la table 3 sur All In At Midnight, posé puis retiré (démo). Mesure du tunnel
+  inchangée (5 / 2 / 1).
