@@ -37,6 +37,7 @@ vi.mock('../../plan/PlanEditor', () => ({
 vi.mock('../console/data', () => ({
   useVip3dState: () => { h.stateCalls += 1; return { isLoading: false, isError: false, data: null, refetch: async () => ({}) }; },
   useInvalidateVip3d: () => () => {},
+  useVip3dStats: () => ({ data: null }),
   useVip3dExample: () => ({ data: null }),
   packageAsEventVip3d: () => null,
   toVip3dUiError: (e: unknown) => e,

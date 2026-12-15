@@ -140,6 +140,15 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.active.madeForValue': ['your plan of {date} ({n} tables)', 'votre plan du {date} ({n} tables)', 'tu plano del {date} ({n} mesas)'],
   'vip.plan3d.active.show': ['Show the 3D to my clients', 'Montrer la 3D à mes clients', 'Mostrar el 3D a mis clientes'],
   'vip.plan3d.active.showHint': ['Off, your clients see the 2D plan.', 'Éteinte, vos clients voient le plan 2D.', 'Apagado, tus clientes ven el plano 2D.'],
+  // Ligne « Vue en 3D » (lot F). Mots à valider : la maquette dit « Vu par 412 clients · 38 tables choisies », mais la
+  // mesure compte des VISITES (pas des clients), les visites qui ont choisi une table, et les réservations nées d'elles.
+  'vip.plan3d.stats.label': ['Seen in 3D', 'Vue en 3D', 'Vista en 3D'],
+  'vip.plan3d.stats.opened': ['{n} visits', '{n} visites', '{n} visitas'],
+  'vip.plan3d.stats.openedOne': ['{n} visit', '{n} visite', '{n} visita'],
+  'vip.plan3d.stats.chosen': ['{n} tables chosen', '{n} tables choisies', '{n} mesas elegidas'],
+  'vip.plan3d.stats.chosenOne': ['{n} table chosen', '{n} table choisie', '{n} mesa elegida'],
+  'vip.plan3d.stats.reserved': ['{n} booked', '{n} réservées', '{n} reservadas'],
+  'vip.plan3d.stats.reservedOne': ['{n} booked', '{n} réservée', '{n} reservada'],
   // Mot à valider : la maquette ne dessine que l'interrupteur éteint.
   'vip.plan3d.active.showHintOn': ['On, your clients choose their table in 3D.', 'Allumée, vos clients choisissent leur table en 3D.', 'Encendido, tus clientes eligen su mesa en 3D.'],
   'vip.plan3d.active.asClient': ['See as a client', 'Voir comme un client', 'Ver como un cliente'],

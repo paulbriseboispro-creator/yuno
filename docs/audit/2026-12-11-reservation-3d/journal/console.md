@@ -14,3 +14,20 @@
 - **Exemple** : le seau n'a que `exemple/casanova/scene.json` ; `example.json` (catégories et prix de l'exemple) manque (400) : « Voir l'exemple » reste caché en vrai, rien d'inventé. Prouvé seulement sur le banc.
 - **Organisateur** : sans paquet d'organisateur, seuls demande, annulation et « soirée d'un club » sont prouvés en vrai (plus haut) ; salles 3D et coupure d'une soirée restent « banc ».
 - **État final de la démo (relu)** : paquet `4c3aee49…` `active`, visible, empreinte du plan = empreinte du paquet (`sha256:32a9…048`), `get_event_vip_3d` de la soirée rend le paquet ; demandes `0cec6499` et `b4b218e6` annulées, `f49ef057` livrée. Écrit en base par cette preuve : interrupteur éteint puis rallumé, plan du club enregistré deux fois (déplacé puis remis), 1 alerte admin coupure, 1 alerte admin demande, 1 notification club, demande `b4b218e6` créée puis annulée.
+
+## Dernière finition (15/12, après fusion de `claude/resa-3d-mise-en-place-fc3ff6` c22e82ba)
+
+- **Ligne « Vue en 3D » sur p3** (`statsParts`, `useVip3dStats`) : « 412 visites · 38 tables choisies · 9 réservées »,
+  lue par `vip_3d_stats`. Mots à valider : la maquette dit « Vu par N clients », mais la mesure compte des VISITES, des
+  visites qui ont choisi une table, et des réservations. Fonction absente (404) ou en erreur → pas de ligne, ni erreur
+  ni zéro ; `since` NULL → pas de ligne (tests). **Prouvé en vrai** : la fonction rend 404 en prod (migration
+  `20270114100000` non appliquée), p3 s'affiche sans la ligne, sans erreur, dans les 3 langues × 2 thèmes. La ligne
+  remplie n'est vue qu'avec la seule réponse de `vip_3d_stats` simulée sur la vraie page (3 langues × 2 thèmes).
+- **Réactivation** : l'écran relit l'état et les chiffres après chaque réactivation. Avec la migration, la demande de
+  mise à jour disparaît seule ; avant, elle reste affichée sur p3 avec « Annuler la demande » (juste dans les deux cas).
+  Le comportement après migration n'est pas joué (migration non appliquée).
+- **« Voir l'exemple » prouvé en vrai** depuis p1 (organisateur démo, sans 3D) : `scene.json` + `example.json` du seau
+  s'ouvrent dans le vrai calque (« Exemple : Casanova », prix de l'exemple), 3 langues × 2 thèmes.
+- **Corrigé** : en thème clair, la pastille de l'interrupteur et la coche de la case devenaient noires (`bg-white` /
+  `text-white` suivent le thème) : blanc fixe (`#fff`, `text-snow`).
+- Captures : `captures/lot-c/reel/` (`p3-mesure-*`, `p3-sans-mesure-*`, `p1-org-*`, `exemple-*`).

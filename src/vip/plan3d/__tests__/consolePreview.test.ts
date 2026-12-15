@@ -36,3 +36,27 @@ describe('aperçu de la Console', () => {
     expect(ok?.tables['1'].zone_id).toBe('z1');
   });
 });
+
+import { statsParts } from '../console/model';
+
+describe('ligne « Vue en 3D » (vip_3d_stats)', () => {
+  const base = { since: '2026-12-14T16:08:15Z', opened: 412, chosen: 38, reserved: 9, events: 3, last_opened_at: null };
+  it('absente quand la fonction manque ou a échoué (null), jamais un zéro inventé', () => {
+    expect(statsParts(null)).toBeNull();
+    expect(statsParts(undefined)).toBeNull();
+  });
+  it('absente quand la mesure n\'a pas commencé (since NULL)', () => {
+    expect(statsParts({ ...base, since: null, opened: 0, chosen: 0, reserved: 0 })).toBeNull();
+  });
+  it('rend visites, tables choisies et réservations, singulier compris', () => {
+    expect(statsParts(base)).toEqual([
+      { key: 'vip.plan3d.stats.opened', n: 412 }, { key: 'vip.plan3d.stats.chosen', n: 38 }, { key: 'vip.plan3d.stats.reserved', n: 9 },
+    ]);
+    expect(statsParts({ ...base, opened: 1, chosen: 1, reserved: 0 })?.map((p) => p.key)).toEqual([
+      'vip.plan3d.stats.openedOne', 'vip.plan3d.stats.chosenOne', 'vip.plan3d.stats.reserved',
+    ]);
+  });
+  it('un chiffre illisible fait disparaître la ligne', () => {
+    expect(statsParts({ ...base, opened: Number.NaN })).toBeNull();
+  });
+});

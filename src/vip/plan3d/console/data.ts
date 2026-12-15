@@ -6,11 +6,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { VipRpcError } from '../../lib/rpc';
-import { fetchVip3dState, vip3dErrorCode, vip3dStateKey, type Vip3dScope } from '../api';
+import { fetchVip3dState, fetchVip3dStats, vip3dErrorCode, vip3dStateKey, vip3dStatsKey, type Vip3dScope } from '../api';
 import { NO_SOLD_OUT } from '@/lib/soldOut';
 import { readManifest } from '../manifest';
 import type { Pack3dInput, PageTablesInput, Zone3dInput } from '../model';
-import type { EventVip3d, Manifest3d, Vip3dPackage, Vip3dPlanTable, Vip3dState } from '../types';
+import type { EventVip3d, Manifest3d, Vip3dPackage, Vip3dPlanTable, Vip3dState, Vip3dStats } from '../types';
 import { packageFileUrl, VIP_3D_BUCKET } from '../urls';
 import { vip3dErrorKey } from './model';
 
@@ -46,12 +46,31 @@ export function useVip3dState(scope: Vip3dScope, eventId: string | null, enabled
 /** L'état rendu par la base, plus `foreign_event` : la soirée choisie n'est pas celle de cet organisateur. */
 export type Vip3dConsoleState = Vip3dState & { foreign_event?: boolean };
 
-export function useInvalidateVip3d() {
-  const qc = useQueryClient();
-  return useCallback(() => { qc.invalidateQueries({ queryKey: ['vip-3d'] }); }, [qc]);
+/**
+ * Les chiffres de la 3D (`vip_3d_stats`, migration 20270114100000). Fonction absente (404) ou en erreur : `null`, la
+ * ligne ne s'affiche pas, aucune erreur à l'écran.
+ */
+export function useVip3dStats(scope: Vip3dScope, enabled: boolean) {
+  return useQuery({
+    queryKey: vip3dStatsKey(scope),
+    enabled,
+    retry: false,
+    staleTime: 60_000,
+    queryFn: async (): Promise<Vip3dStats | null> => {
+      try {
+        return await fetchVip3dStats(scope);
+      } catch {
+        return null;
+      }
+    },
+  });
 }
 
-/** Paquet de l'exemple : le fichier de scène lu dans le seau. `null` tant qu'il n'est pas déposé. */
+export function useInvalidateVip3d() {
+  const qc = useQueryClient();
+  return useCallback(() => { qc.invalidateQueries({ queryKey: ['vip-3d'] }); qc.invalidateQueries({ queryKey: ['vip-3d-stats'] }); }, [qc]);
+}
+
 /**
  * L'exemple de la Console (« Voir l'exemple ») : la scène du seau `vip-3d` (`exemple/casanova/scene.json`) et, à côté,
  * `example.json` = ce que la page Billets d'un club fournirait ({ zones, packs, tables: { <id>: { zone_id, number } } }).

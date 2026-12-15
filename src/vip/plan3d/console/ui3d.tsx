@@ -93,7 +93,7 @@ export function Sw({ checked, onChange, disabled, label }: { checked: boolean; o
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
       className="relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors disabled:opacity-60"
       style={{ background: checked ? '#22C55E' : 'var(--sf-2a2a2a)' }}>
-      <span aria-hidden className="absolute top-[3px] h-5 w-5 rounded-full bg-white transition-[left]" style={{ left: checked ? 21 : 3, boxShadow: '0 1px 2px rgba(0,0,0,.25)' }} />
+      <span aria-hidden className="absolute top-[3px] h-5 w-5 rounded-full transition-[left]" style={{ left: checked ? 21 : 3, background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.25)' }} />
     </button>
   );
 }
@@ -194,7 +194,7 @@ export function Chk({ checked, onChange, children }: { checked: boolean; onChang
   return (
     <label className="mt-[14px] flex cursor-pointer items-center gap-[9px] text-[13px]" style={{ color: INK(0.8) }}>
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <i aria-hidden className="grid h-[18px] w-[18px] place-items-center rounded-[5px] text-[12px] not-italic text-white peer-focus-visible:ring-2 peer-focus-visible:ring-white/60"
+      <i aria-hidden className="grid h-[18px] w-[18px] place-items-center rounded-[5px] text-[12px] not-italic text-snow peer-focus-visible:ring-2 peer-focus-visible:ring-white/60"
         style={{ background: checked ? RED : 'transparent', border: checked ? `1px solid ${RED}` : `1px solid ${INK(0.3)}` }}>{checked ? '✓' : ''}</i>
       {children}
     </label>

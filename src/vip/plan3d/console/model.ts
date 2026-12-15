@@ -4,7 +4,7 @@
  * comment écrire l'écart de géométrie rendu par la base. La décision de couper la 3D vient toujours de la base
  * (`vip_3d_plan_impact`), jamais d'un calcul du navigateur.
  */
-import type { PlanGeometryDiff, Vip3dRequest, Vip3dState } from '../types';
+import type { PlanGeometryDiff, Vip3dRequest, Vip3dState, Vip3dStats } from '../types';
 
 /**
  * Écran à montrer :
@@ -155,4 +155,20 @@ export function contactReady(c: { name?: string | null; phone?: string | null; e
 /** « Álex García » → « Álex » (ligne « par … » de la demande). */
 export function firstName(name: string | null | undefined): string {
   return (name ?? '').trim().split(/\s+/)[0] ?? '';
+}
+
+/**
+ * La ligne « Vue en 3D » de l'écran p3 (la maquette dit « Vu par N clients · M tables choisies ») : des VISITES, des
+ * tables choisies et des réservations (`vip_3d_stats`, lot F). `null` = pas de ligne : fonction absente ou en erreur
+ * (migration pas appliquée), mesure pas commencée (`since` NULL). Jamais un zéro inventé.
+ */
+export interface StatsPart { key: string; n: number }
+
+export function statsParts(stats: Vip3dStats | null | undefined): StatsPart[] | null {
+  if (!stats || !stats.since) return null;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
+  const opened = n(stats.opened), chosen = n(stats.chosen), reserved = n(stats.reserved);
+  if (opened === null || chosen === null || reserved === null) return null;
+  const part = (base: string, v: number): StatsPart => ({ key: `vip.plan3d.stats.${base}${v === 1 ? 'One' : ''}`, n: v });
+  return [part('opened', opened), part('chosen', chosen), part('reserved', reserved)];
 }

@@ -16,10 +16,10 @@ import type { VipScope } from '../../lib/types';
 import { useSavedPlans, useTargetPlan, type PlanTarget } from '../../plan/usePlanData';
 import { cancelVip3dRequest, reactivateVip3d, setVip3dVisible, vip3dErrorCode } from '../api';
 import type { Vip3dPackage, Vip3dPlanTable } from '../types';
-import { packageAsEventVip3d, useInvalidateVip3d, useVip3dExample, useVip3dState, type Vip3dConsoleState } from './data';
+import { packageAsEventVip3d, useInvalidateVip3d, useVip3dExample, useVip3dState, useVip3dStats, type Vip3dConsoleState } from './data';
 import { DiffList } from './DiffList';
 import { usePlan3dT } from './i18n';
-import { canRequestWith, firstName, isRequestOpen, vip3dErrorKey, vip3dView } from './model';
+import { canRequestWith, firstName, isRequestOpen, statsParts, vip3dErrorKey, vip3dView } from './model';
 import { AmberBanner, Card, Grid, H3, INK, KeyValues, LINE, Modal, ModalActions, ModalSum, PBtn, Pill, SF, Sub, Sw, Toggle, TopPreview } from './ui3d';
 import { consolePageInput, Vip3dPreviewLauncher } from './Vip3dPreviewLauncher';
 
@@ -52,6 +52,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
   const eventId = isOrg ? p.eventId : null;
   const scope3d = { venueId: p.scope.venueId, organizerUserId: p.scope.organizerUserId };
   const state = useVip3dState(scope3d, eventId, true);
+  const stats = useVip3dStats(scope3d, vip3dView(state.data) === 'active');
   const invalidate = useInvalidateVip3d();
   const view = vip3dView(state.data);
   const eventOption = isOrg && eventId ? p.events.find((e) => e.id === eventId) ?? null : null;
@@ -160,6 +161,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
   } else if (view === 'active' && pkg) {
     // p3
     const asClient = packageAsEventVip3d(pkg, s.scope, planTables);
+    const seenParts = statsParts(stats.data);
     body = (
       <Grid>
         <div>{pkg.manifest && <TopPreview prefix={pkg.storage_prefix} manifest={pkg.manifest} tag={t('vip.plan3d.active.previewTag')} />}</div>
@@ -168,6 +170,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
           <KeyValues rows={[
             { label: t('vip.plan3d.active.since'), value: dateLong(pkg.activated_at) },
             { label: t('vip.plan3d.active.madeFor'), value: t('vip.plan3d.active.madeForValue', { date: date(planDateOf(pkg)), n: pkg.plan.tables }) },
+            ...(seenParts ? [{ label: t('vip.plan3d.stats.label'), value: seenParts.map((x) => t(x.key, { n: x.n })).join(' · ') }] : []),
           ]} />
           <Toggle title={t('vip.plan3d.active.show')} hint={t(pkg.owner_visible ? 'vip.plan3d.active.showHintOn' : 'vip.plan3d.active.showHint')}>
             <Sw checked={pkg.owner_visible} disabled={busy === 'visible'} label={t('vip.plan3d.active.show')}
