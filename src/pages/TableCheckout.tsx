@@ -64,10 +64,11 @@ import { PromoCodeField } from '@/components/checkout/PromoCodeField';
 import { bestDiscount, forgetPromoForEvent, normalizePromoCode, promoDiscountAmount, promoReasonKey, recallPromoForEvent, rememberPromoForEvent, type AppliedPromo } from '@/lib/promoCode';
 import { VIP_BOTTLES_LIVE } from '@/lib/drinksPillar';
 import { readTableCheckoutParams } from '@/vip/plan3d/urls';
+import { useEventVip3d } from '@/vip/plan3d/api';
 import { clientTableAction, toPlanV2 } from '@/vip/lib/plan';
 import { Table3dInfos, Table3dInfosSkeleton, Table3dTerms } from '@/vip/plan3d/checkout/Table3dInfos';
 import { Table3dFields, Table3dOptIn } from '@/vip/plan3d/checkout/Table3dFields';
-import { buildTable3dReceipt, decideTable3d, roomReturnHref, tableNumberLabel, type Table3dDecision } from '@/vip/plan3d/checkout/receipt';
+import { buildTable3dReceipt, decideTable3d, roomReturnHref, tableNumberLabel, ticketZoneLabel, type Table3dDecision } from '@/vip/plan3d/checkout/receipt';
 import { optInText, table3dWord } from '@/vip/plan3d/checkout/words';
 
 interface PromoterDiscount {
@@ -619,6 +620,8 @@ export default function TableCheckout() {
   // si elle a été prise entre-temps, sinon l'écran d'aujourd'hui. Elle ne se rejoue jamais : la réservation créée au
   // paiement rend la table indisponible, la page ne doit pas repartir dans la salle pendant l'envoi.
   const params3d = useMemo(() => readTableCheckoutParams(searchParams), [searchParams]);
+  // Paquet 3D de la soirée : seulement pour le nom du secteur sur le billet (déjà en cache quand on vient de la salle).
+  const { vip3d, loading: vip3dLoading } = useEventVip3d(eventId, { enabled: params3d.from3d && !!params3d.tableId });
   const [decision3d, setDecision3d] = useState<Table3dDecision>(() => decideTable3d({ from3d: params3d.from3d, tableId: params3d.tableId, ready: false, action: null }));
   const table3d = useMemo(() => {
     if (!params3d.tableId || !floorPlan) return null;
@@ -1079,7 +1082,7 @@ export default function TableCheckout() {
   // Arrivée de la 3D : la forme de « Vos infos » s'affiche tout de suite (elle porte le fondu depuis la salle), puis la
   // page remplie la remplace. Le squelette d'aujourd'hui ne sert qu'à l'écran d'aujourd'hui.
   const pending3d = params3d.from3d && !!params3d.tableId && decision3d !== 'off';
-  if (pending3d && (authLoading || loading || resolving || (!!user && !profileLoaded) || decision3d !== 'on')) {
+  if (pending3d && (authLoading || loading || resolving || (!!user && !profileLoaded) || decision3d !== 'on' || vip3dLoading)) {
     return <Table3dInfosSkeleton onBack={() => navigate(roomReturnHref(basePath, params3d.tableId!), { state: { eventId } })} />;
   }
   if (authLoading || loading || resolving || (!!user && !profileLoaded) || decision3d === 'pending' || decision3d === 'taken') {
@@ -1147,7 +1150,7 @@ export default function TableCheckout() {
     const start = new Date(event.start_at);
     const receipt = buildTable3dReceipt(pack, pricing, guestCount);
     const zoneColor = (activeZoneId && zoneColors[activeZoneId]) || zone?.color || table3d.zoneColor || null;
-    const zoneLabel = zone?.name ?? table3d.zoneName ?? null;
+    const zoneLabel = ticketZoneLabel(vip3d?.manifest, table3d.id, zone?.name ?? table3d.zoneName ?? null);
     const discountCode = pricing.discountSource === 'promo' ? appliedPromo?.code ?? null
       : pricing.discountSource === 'promoter' ? promoterDiscount?.promoCode ?? null : null;
     const firstName = user ? (fullName.trim().split(/\s+/)[0] || null) : null;
