@@ -171,3 +171,65 @@ Mots à valider en plus (anglais et espagnol, tutoiement en espagnol comme les a
 | En ligne | « Your 3D floor plan is live » / « Your customers can now tour the room and pick their table in 3D. » | « Tu plano 3D ya está en línea » / « Tus clientes ya pueden visitar la sala y elegir su mesa en 3D. » |
 | Désactivé (club) | « Your 3D floor plan is switched off » / « Your 2D floor plan changed: your customers see the 2D plan until the 3D is updated. » | « Tu plano 3D está desactivado » / « Tu plano 2D ha cambiado: tus clientes ven el plano 2D hasta que se actualice el 3D. » |
 | Désactivé pour cette soirée | « Your 3D floor plan is switched off for this event » / « The event's 2D floor plan changed: your customers see the 2D plan. » | « Tu plano 3D está desactivado para este evento » / « El plano 2D del evento ha cambiado: tus clientes ven el plano 2D. » |
+
+## Lot F, mesure (15/12)
+
+Branche fusionnée d'abord avec `claude/resa-3d-mise-en-place-fc3ff6` (9fe87211, lots A à E et G).
+
+**Migration** : `supabase/migrations/20270114100000_vip_3d_measure.sql`, NON appliquée. Le nom demandé
+(`20270113100000`) est pris : `20270113100000_vip_commitment_readers.sql` est sur `origin/main` et en base. Dernière
+migration lue en base : `20270113100000` (`20270112100000`, l'interrupteur du lot D, y est aussi).
+
+Fait :
+1. **`track_event_funnel`** repris de la définition VIVANTE (15/12) : une seule ligne change, la liste blanche des
+   ouvertures accepte `plan3d`. Droits reposés à l'identique (anon, authenticated, service_role).
+2. **`vip_3d_stats(club, organisateur)`**, neuve, mêmes droits que `vip_3d_state` (`_vip_3d_gate`), lecture seule, sans
+   table temporaire. Portée du pro, depuis l'activation de son paquet. Rend, en VISITES :
+   - `opened` : visites qui ont ouvert la salle en 3D ;
+   - `chosen` : parmi elles, celles qui ont ensuite choisi une table ou une formule (étape `selected`, pilier tables) ;
+   - `reserved` : réservations de table payées ou confirmées nées d'une de ces visites ;
+   - `events`, `last_opened_at`, `since`.
+   **Ce que le serveur garde de `from=3d` : rien** (ni `create-table-checkout` ni `table_reservations` ne le lisent).
+   La seule trace est la visite : `table_reservations.tracking_funnel_sid`, posé par le paiement depuis toujours. Le
+   chemin d'argent n'est pas touché. Aucun montant n'est rendu.
+   Aperçus exclus sans rien ajouter : le navigateur n'écrit pas dans le tunnel sur une surface pro
+   (`mirrorFunnelEvent` : Console, admin, accès assisté).
+   Appel typé : `fetchVip3dStats`, `vip3dStatsKey` (`api.ts`), type `Vip3dStats` (`types.ts`). L'écran est au lot C.
+3. **`vip_3d_reactivate`** repris de la définition vivante : une réactivation réussie annule la demande de mise à jour
+   OUVERTE créée après la coupure (club : après `disabled_at` du paquet ; organisateur : après la coupure de la
+   soirée). Une demande plus ancienne ou une première demande n'est pas touchée. La réponse dit combien
+   (`cancelled_requests`, typé facultatif dans `reactivateVip3d`).
+4. **Analyses › Trafic** : oui, `plan3d` y a sa place (« ce que la page voit » : line-up, plan, vidéo, et la salle en
+   3D). Non fait : `tix_ana_visits__core` fait 605 lignes. Voir « Reste à faire ».
+
+Prouvé (base au calme avant chaque essai, transactions annulées, base relue après : aucune fonction neuve, aucune
+ligne de migration, aucune ligne de tunnel du smoke, paquet démo toujours actif) :
+- migration + `scripts/demo/smoke-vip-3d-measure.sql` → `SMOKE_OK vip-3d-measure : tunnel : plan3d accepté une fois,
+  ref inconnue refusée · lecture : 3 visites, 1 table choisie, 1 réservation, 2 soirées, rien d'avant l'activation,
+  droits · réactivation : demande née de la coupure annulée, demande plus ancienne gardée` ;
+- migration + smoke du socle → `SMOKE_OK` ; migration + smoke des notifications → `SMOKE_OK` (pas de régression) ;
+- `npx vitest run src/vip src/lib/__tests__/eventFunnel.test.ts` : 288 tests verts (un test ajouté : `vip_3d_opened`
+  → ouverture `plan3d`) ; `npm run lint` : 0 erreur ; `npm run build` : vert.
+
+Non prouvé :
+- une vraie ouverture de la 3D depuis un navigateur qui arrive dans `vip_3d_stats` (la migration n'est pas appliquée :
+  aujourd'hui la base ignore encore `plan3d`) ;
+- la réactivation côté organisateur avec une demande à annuler (le smoke joue le club ; la branche organisateur suit
+  la même règle mais n'a pas son cas) ;
+- l'aperçu « Voir comme un client » : exclu par la règle du navigateur (surface pro), pas par un essai.
+
+Limites à connaître :
+- `chosen` compte une visite qui a ouvert la 3D PUIS choisi une table, que le choix ait été fait dans la 3D ou sur la
+  page ensuite : le tunnel ne distingue pas les deux (PostHog, lui, a `vip_3d_table_chosen`).
+- Sans accord de mesure d'audience, une visite n'écrit pas dans le tunnel : les chiffres sont un plancher.
+- Rien n'est compté avant l'application de la migration (les ouvertures d'ici là sont perdues).
+
+Reste à faire :
+- Appliquer `20270114100000` (CTO, sur le oui de Paul). Le schéma visible par l'API change (une fonction neuve) :
+  recharger PostgREST après.
+- Lot C : afficher `fetchVip3dStats` dans l'onglet 3D (mots à valider par Paul).
+- Analyses › Trafic : ajouter `plan3d` à `tix_ana_visits__core` par REMPLACEMENT CIBLÉ sur la définition vivante
+  (jamais recopiée) : un `bool_or(step = 'opened' AND ref_id = 'plan3d') AS o_plan3d` (ligne ~271), son
+  `count(*) FILTER (WHERE o_plan3d)` (ligne ~281), la clé `'plan3d'` et la somme `measured` (lignes ~475-476), puis le
+  libellé ×3 dans l'écran Trafic. À faire par la session des Analyses.
+- Cas organisateur de la réactivation à ajouter au smoke quand un paquet d'organisateur existera en démo.

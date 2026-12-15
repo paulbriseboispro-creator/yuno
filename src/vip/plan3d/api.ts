@@ -6,7 +6,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { vipRpc } from '@/vip/lib/rpc';
 import type {
-  AdminVip3dList, AdminVip3dRegisterResult, AdminVip3dRequestDetail, EventVip3d, Manifest3d, Vip3dPlanImpact, Vip3dRequest, Vip3dState,
+  AdminVip3dList, AdminVip3dRegisterResult, AdminVip3dRequestDetail, EventVip3d, Manifest3d, Vip3dPlanImpact, Vip3dRequest, Vip3dState, Vip3dStats,
 } from './types';
 
 export { VIP_3D_ERRORS, vip3dErrorCode, type Vip3dErrorCode } from './errors';
@@ -90,8 +90,22 @@ export function setVip3dVisible(scope: Vip3dScope, visible: boolean, packageId?:
 }
 
 /** « Réactiver la 3D » : la base vérifie que le plan est redevenu celui du paquet. Refusé en accès assisté. */
-export function reactivateVip3d(scope: Vip3dScope, eventId?: string | null): Promise<{ package_id: string; status: 'active'; event_id?: string }> {
+export function reactivateVip3d(scope: Vip3dScope, eventId?: string | null): Promise<{
+  package_id: string; status: 'active'; event_id?: string;
+  /** Demandes de mise à jour nées de la coupure, annulées par la réactivation (migration 20270114100000 ; absent avant). */
+  cancelled_requests?: number;
+}> {
   return vipRpc('vip_3d_reactivate', { ...scopeArgs(scope), p_event_id: scope.venueId ? null : eventId ?? null });
+}
+
+export const vip3dStatsKey = (scope: Vip3dScope) => ['vip-3d-stats', scope.venueId ?? null, scope.venueId ? null : scope.organizerUserId ?? null] as const;
+
+/**
+ * Ce que la 3D a montré depuis l'activation du paquet (onglet 3D de la Console). Mêmes droits que `fetchVip3dState`.
+ * Compté en VISITES du tunnel : les aperçus de la Console et de l'admin n'y sont pas. Migration 20270114100000.
+ */
+export function fetchVip3dStats(scope: Vip3dScope): Promise<Vip3dStats> {
+  return vipRpc('vip_3d_stats', scopeArgs(scope));
 }
 
 /**
