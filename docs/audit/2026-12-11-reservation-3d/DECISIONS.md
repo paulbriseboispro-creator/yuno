@@ -1,5 +1,9 @@
 # Réservation de table en 3D — décisions
 
+> **15/12, Paul : prix de la salle Casanova chez OUI.JADORE confirmés** (« Oui, ces prix ») : Backstage (tables 1 à 4)
+> 400 €, patio (5 à 7) 320 €, piste (8 et 9) 280 €, acompte 50 % (200 / 160 / 140 €), 8 personnes au plus. Les NOMS des
+> trois catégories et le oui pour écrire chez OUI.JADORE ne sont pas encore donnés.
+
 ## Décisions de Paul du 13/12/2026 (elles font foi)
 
 Elles l'emportent sur les recommandations du tableau d'origine, gardé plus bas pour mémoire. Règle générale de Paul :
