@@ -61,3 +61,29 @@ Base (prod, non changée ici) :
   dans le dépôt, non appliquée : attend le oui de Paul. Sans elle, seule une
   ANCIENNE app Pro (ou un vieux rejeu hors ligne) fait encore entrer toute une table.
 - Rien poussé, rien déployé (front + OTA des deux apps à faire après validation).
+
+## Suite (16/12) : une notification au serveur VIP par personne qui arrive
+
+Décisions de Paul : une notification par personne, même si toute la table arrive ensemble ;
+la réservation passe « arrivée » au PREMIER de la table qui passe la porte (déjà vrai en base).
+
+- Migration `20270117100000_vip_arrival_per_person.sql` (écrite, NON appliquée) : trigger
+  `notify_vip_host_on_guest_arrival` sur `table_reservation_guests`, une `vip_entry` par ticket
+  entré (metadata `arrival` holder | guest, `guest_id`, `entered`, `total`), anti-doublon par
+  `guest_id` ; `notify_vip_host_on_arrival` se tait pour une table à tickets d'invités (patch ciblé).
+- Textes ×3 : `_shared/vip-arrival-text.ts` (pur, testé `vipArrival.test.ts`), lus par
+  `send-push-notification` (cas `vip_entry`) et la bulle de l'app hôte (`ServerApp.tsx`).
+  « 🥂 Thomas est arrivé » / « 🚪 Un invité de Thomas est à la porte », corps
+  « Invité 2 · Table de Thomas · 2/5 entrés — Zone ».
+- Porte : un QR d'invité affiche « Table de Thomas · 1 / 5 entrés » (videur, en ligne).
+- Répétition en prod dans une transaction annulée (`scripts/demo/smoke-vip-arrival-per-person.sql`) :
+  Invité 2 avant le titulaire, rescan, Invité 1 en retard = 3 personnes notifiées, aucun doublon,
+  table d'une personne inchangée. Sans la migration, le même smoke échoue. Rien n'est resté en base.
+- Lint 0 erreur, vitest 244 fichiers verts, `deno check` de send-push-notification OK.
+
+Pas fait (limite d'usage atteinte) : « Table de Thomas · x/N » sur un QR d'invité HORS LIGNE et
+sur la porte web de l'organisateur ; scène démo avec captures de la notification (impossible
+avant que la migration soit appliquée).
+
+Ordre de déploiement : 1. migration `20270117100000` ; 2. `send-push-notification` (embarque
+`_shared/vip-arrival-text.ts`) ; 3. front + OTA des deux apps (porte, bulle de l'hôte).

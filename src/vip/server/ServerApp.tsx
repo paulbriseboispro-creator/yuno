@@ -10,6 +10,7 @@ import { useLocaleSection } from '@/contexts/LanguageContext';
 import { useStaffNotifications } from '@/hooks/useStaffNotifications';
 import { VipConfirm } from '../shared/VipConfirm';
 import { reservationStage } from '../lib/states';
+import { vipArrivalCopy } from '@/lib/vipArrival';
 import { Flows } from './Flows';
 import { HomeTab } from './HomeTab';
 import { OrdersTab } from './OrdersTab';
@@ -169,7 +170,10 @@ function useNotifications() {
         s.info(n.title || s.t('vip.server.notif.order'), n.message, orderId ? { label: s.t('vip.server.notif.review'), run: () => { s.setTab('orders'); s.setSheet({ kind: 'review', orderId }); } } : undefined);
       } else {
         const resId = n.referenceId;
-        s.info(n.title || s.t('vip.server.notif.entry'), n.message, resId ? { label: s.t('vip.server.notif.see'), run: () => s.openTable({ reservationId: resId }) } : undefined);
+        // Une bulle par personne qui passe la porte, dans la langue du serveur (16/12).
+        const lang = s.language === 'en' || s.language === 'es' ? s.language : 'fr';
+        const perPerson = vipArrivalCopy(n.metadata as Parameters<typeof vipArrivalCopy>[0], lang);
+        s.info(perPerson?.title ?? (n.title || s.t('vip.server.notif.entry')), perPerson?.body ?? n.message, resId ? { label: s.t('vip.server.notif.see'), run: () => s.openTable({ reservationId: resId }) } : undefined);
       }
     }
   }, [notifications, s]);

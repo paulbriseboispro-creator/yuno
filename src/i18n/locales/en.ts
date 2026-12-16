@@ -5065,6 +5065,7 @@ const en: Record<string, string> = {
   'bouncer.tableQrLeft': 'Table QR · {entered} / {total} in · {n} still to come: one scan per person',
   'bouncer.tableQrLast': 'Table QR · {total} / {total} in: the whole table is in',
   'bouncer.tableQrFull': 'Table full: all {total} people are in',
+  'bouncer.tableGuestIn': '{holder}\'s table · {entered} / {total} in',
   'bouncer.tapToContinue': 'Tap to continue',
   'bouncer.tapToSkip': 'Tap to skip',
   'bouncer.rapidNext': 'Next guest',

@@ -159,6 +159,8 @@ interface ScannedVipReservation {
   entryScannedAt: string | null;
   /** QR de la réservation : personnes de la table entrées sur le total (une par scan). */
   tableProgress?: { entered: number; total: number; full: boolean };
+  /** Ticket d'un invité : à quelle table il appartient (« Table de Thomas · 1 / 5 entrés »). */
+  tableOf?: string;
 }
 
 // ─── Yuno Design Tokens ───────────────────────────────────────────────────────
@@ -957,8 +959,19 @@ export default function Bouncer() {
    * QR de la réservation d'une table : une personne par scan. La porte dit
    * combien sont entrées sur combien, et « table complète » quand c'est fini.
    */
-  const tableProgressText = (p: { entered: number; total: number; full: boolean } | undefined, already: boolean) => {
+  const tableProgressText = (
+    p: { entered: number; total: number; full: boolean } | undefined,
+    already: boolean,
+    tableOf?: string,
+  ) => {
     if (!p || p.total < 2) return null;
+    // Ticket d'une personne : la table à laquelle elle appartient, et où en est son arrivée.
+    if (tableOf !== undefined) {
+      return t('bouncer.tableGuestIn')
+        .replace('{holder}', tableOf)
+        .replace('{entered}', String(p.entered))
+        .replace(/\{total\}/g, String(p.total));
+    }
     if (already) return t('bouncer.tableQrFull').replace(/\{total\}/g, String(p.total));
     if (p.full) return t('bouncer.tableQrLast').replace(/\{total\}/g, String(p.total));
     return t('bouncer.tableQrLeft')
@@ -1711,6 +1724,7 @@ export default function Bouncer() {
         const currentUser = { id: await myUserId() };
         const admitted = tableGuest ? 1 : wholeTable.headcount;
         let enteredGuest: EnteredTableGuest | null = null;
+        let guestProgress: { entered: number; total: number; full: boolean } | null = null;
 
         if (tableGuest) {
           // Une personne entre ; la base marque la table arrivée (et prévient
@@ -1721,6 +1735,9 @@ export default function Bouncer() {
             setScanResult('already');
             return;
           }
+          // À quelle table il appartient, et combien sont déjà entrés (un invité peut passer avant le titulaire).
+          const after = await tableGuestsOf(reservation.id, signal).catch(() => null);
+          if (after) guestProgress = tableDoorProgress(after.total, after.remaining);
         } else if (tableGuests) {
           // UNE personne entre : la prochaine encore dehors (titulaire d'abord).
           enteredGuest = await enterNextTableGuest(reservation.id, currentUser.id, signal, retries + 1);
@@ -1773,6 +1790,7 @@ export default function Bouncer() {
           ...vipCard(admitted, new Date().toISOString()),
           fullName: enteredName || '',
           ...(enteredGuest ? { tableProgress: tableDoorProgress(enteredGuest.total, enteredGuest.left) } : {}),
+          ...(guestProgress ? { tableProgress: guestProgress, tableOf: reservation.full_name || '' } : {}),
         });
         setScanResult('vip_success');
         setOverlayResult('vip_success');
@@ -2638,8 +2656,8 @@ export default function Bouncer() {
                       <>
                         <CheckCircle className="h-16 w-16 text-amber-500 mx-auto mb-3" />
                         <h3 className="text-xl font-bold text-amber-500">VIP - {t('bouncer.entryApproved')}</h3>
-                        {tableProgressText(scannedVipReservation?.tableProgress, false) && (
-                          <p className="text-sm font-semibold text-amber-400 mt-2">{tableProgressText(scannedVipReservation?.tableProgress, false)}</p>
+                        {tableProgressText(scannedVipReservation?.tableProgress, false, scannedVipReservation?.tableOf) && (
+                          <p className="text-sm font-semibold text-amber-400 mt-2">{tableProgressText(scannedVipReservation?.tableProgress, false, scannedVipReservation?.tableOf)}</p>
                         )}
                       </>
                     )}
@@ -2647,8 +2665,8 @@ export default function Bouncer() {
                       <>
                         <XCircle className="h-16 w-16 text-yellow-500 mx-auto mb-3" />
                         <h3 className="text-xl font-bold text-yellow-500">{t('bouncer.alreadyScanned')}</h3>
-                        {tableProgressText(scannedVipReservation?.tableProgress, true) && (
-                          <p className="text-sm font-semibold text-yellow-400 mt-2">{tableProgressText(scannedVipReservation?.tableProgress, true)}</p>
+                        {tableProgressText(scannedVipReservation?.tableProgress, true, scannedVipReservation?.tableOf) && (
+                          <p className="text-sm font-semibold text-yellow-400 mt-2">{tableProgressText(scannedVipReservation?.tableProgress, true, scannedVipReservation?.tableOf)}</p>
                         )}
                       </>
                     )}
@@ -3256,9 +3274,9 @@ export default function Bouncer() {
                     )}
                     {/* QR de la table : une personne par scan, « 2 / 4 entrés » ou « table complète ». */}
                     {(scanResult === 'vip_success' || scanResult === 'already')
-                      && tableProgressText(scannedVipReservation?.tableProgress, scanResult === 'already') && (
+                      && tableProgressText(scannedVipReservation?.tableProgress, scanResult === 'already', scannedVipReservation?.tableOf) && (
                       <p className="mt-2 line-clamp-2 text-sm font-bold" style={{ color: fg }}>
-                        {tableProgressText(scannedVipReservation?.tableProgress, scanResult === 'already')}
+                        {tableProgressText(scannedVipReservation?.tableProgress, scanResult === 'already', scannedVipReservation?.tableOf)}
                       </p>
                     )}
                     {/* Email sous le nom : contrôle d'identité à la porte (pièce
