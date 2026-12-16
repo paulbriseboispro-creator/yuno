@@ -112,3 +112,32 @@ Ordre de déploiement complet :
 3. site (Cloudflare) puis OTA des deux apps (client, Pro) : porte, hors ligne, bulle de l'hôte.
 Les migrations d'abord : sans elles, l'app à jour marche déjà (une personne par scan), mais le
 serveur VIP ne reçoit qu'une notification par table.
+
+## En ligne (16/12) : joué sur la démo, site et base de prod
+
+Mise en ligne par la session « Après paiement » : branche dans main (`026aa0da`), migrations
+`20270117100000` et `20270117110000` appliquées, `send-push-notification` déployée, site à jour,
+OTA client 1.0.106 / Pro 1.0.114.
+
+Scène (périmètre démo, soirée Amore Night du 16/12, club womber) : table « Thomas Démo » de 3,
+videur `bouncer@womber.fr` sur https://yunoapp.eu/bouncer, serveur VIP `viphost@womber.fr` sur
+https://yunoapp.eu/vip-host ouvert à côté, tous deux en iPhone.
+
+| Scan | Videur | Bulle du serveur VIP |
+|---|---|---|
+| QR de l'Invité 2 (avant le titulaire) | « Guest 2 · Thomas Démo », « Thomas Démo's table · 1 / 3 in » | « 🚪 Un invité de Thomas Démo est à la porte » · « Invité 2 · Table de Thomas Démo · 1/3 entrés — Diamond » |
+| QR du titulaire | « Thomas Démo », « 2 / 3 in » | « 🥂 Thomas Démo est arrivé » · « Table de Thomas Démo · 2/3 entrés — Diamond » |
+| QR de l'Invité 1 (en retard) | « Guest 1 · Thomas Démo », « 3 / 3 in » | « 🚪 Un invité de Thomas Démo est à la porte » · « Invité 1 · Table de Thomas Démo · 3/3 entrés — Diamond » |
+
+(Le videur démo a son profil en anglais, d'où les mots anglais de sa carte ; le serveur VIP est en français.)
+
+En base : exactement 3 `vip_entry` pour la réservation (une par personne, guest 2, 0, 1), aucune
+autre notification ; réservation `entry_scanned` et `checked_in_at` posés au premier scan (l'invité),
+`vip_status` reste `waiting` (« installée » = geste du serveur). Captures : `captures/porte-table-*.webp`.
+La table de test est supprimée. Le push sur un vrai téléphone n'a pas été vu (pas d'appareil abonné
+dans ce test) ; le texte du push est le même module que la bulle.
+
+À regarder (pas corrigé, hors de ce chantier) : dès que le premier de la table passe la porte, la
+carte « Réservations sans table » de l'accueil du serveur VIP passe de 1 à 0 (« Tout le monde a sa
+table ») alors que Thomas Démo n'a toujours pas de table. Soit c'est voulu (une table arrivée se
+traite ailleurs), soit une réservation arrivée sans table disparaît de cette liste.
