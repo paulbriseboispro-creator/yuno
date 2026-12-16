@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette Réglages : Mon établissement, Équipe, Assistants IA, Assistance Yuno</title>
+<style>
+:root{--ink:255 255 255;--page:#000;--card:#0a0a0c;--sheen:255 255 255;--red:#E8192C;--pos:#34d399;--neg:#ff5c63;--amber:#f2b23c;--sh:0 18px 40px -28px rgb(0 0 0/.9)}
+html[data-theme=light]{--ink:9 9 11;--page:#f4f4f5;--card:#fff;--pos:#059669;--neg:#dc2626;--amber:#b45309;--sh:0 10px 30px -22px rgb(0 0 0/.25)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:rgb(var(--ink)/.96);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.t2{color:rgb(var(--ink)/.58)}.t3{color:rgb(var(--ink)/.38)}
+.num,td.r{white-space:nowrap}.num{font-variant-numeric:tabular-nums;font-weight:640;letter-spacing:-.02em}
+.lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--ink)/.38)}
+button{font:inherit;color:inherit;cursor:pointer}
+/* barre de maquette */
+.mk{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--page);border-bottom:1px solid rgb(var(--ink)/.085)}
+.mk b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-right:6px}
+.pill{border:1px solid rgb(var(--ink)/.1);background:transparent;border-radius:12px;padding:8px 14px;font-weight:550;white-space:nowrap}
+.pill.on{background:var(--red);border-color:var(--red);color:#fff}
+.pill.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.sp{flex:1}
+.page{padding:22px 28px 80px;display:none}.page.on{display:block}
+h1{font-size:18px;font-weight:650;letter-spacing:-.01em;margin:0}
+.sub{color:rgb(var(--ink)/.58);margin:3px 0 0}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.card{background:linear-gradient(180deg,rgb(var(--sheen)/.045),rgb(var(--sheen)/.008)),var(--card);border:1px solid rgb(var(--ink)/.085);border-radius:18px;box-shadow:var(--sh)}
+html[data-theme=light] .card{background:var(--card)}
+.pad{padding:20px 22px}
+.inner{background:rgb(var(--ink)/.032);border:1px solid rgb(var(--ink)/.06);border-radius:14px}
+.btn{border:1px solid rgb(var(--ink)/.12);background:rgb(var(--ink)/.04);border-radius:12px;padding:9px 15px;font-weight:600}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{padding:16px 18px}.kpi .num{font-size:28px;display:block;margin-top:6px;line-height:1}
+.kpi small{display:block;margin-top:6px;color:rgb(var(--ink)/.58);font-size:12.5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px;border-bottom:1px solid rgb(var(--ink)/.06)}
+.field{border:1px solid rgb(var(--ink)/.1);background:rgb(var(--ink)/.03);border-radius:12px;padding:8px 12px;color:inherit;font:inherit;min-width:0}
+input.field{width:260px}
+select.field{appearance:none;padding-right:26px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--ink)/.38);text-align:left;padding:12px 16px;white-space:nowrap}
+td{padding:15px 16px;border-top:1px solid rgb(var(--ink)/.055);vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgb(var(--ink)/.03)}
+td.r,th.r{text-align:right}
+.who b{display:block;font-weight:600}.who span{font-size:12.5px;color:rgb(var(--ink)/.5)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:rgb(var(--ink)/.06);white-space:nowrap}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.tag.ok{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent)}
+.tag.no{color:rgb(var(--ink)/.55)}
+.tag.rf{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.tag.bad{color:var(--neg);background:color-mix(in srgb,var(--neg) 13%,transparent)}
+.ty{font-weight:600}.ty small{display:block;font-weight:400;font-size:12.5px;color:rgb(var(--ink)/.5)}
+/* tiroir */
+.veil{position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:40;display:none}.veil.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:41;background:var(--card);border-left:1px solid rgb(var(--ink)/.1);transform:translateX(102%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{padding:18px 22px;border-bottom:1px solid rgb(var(--ink)/.07);display:flex;gap:12px;align-items:flex-start}
+.db{padding:18px 22px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.df{padding:14px 22px;border-top:1px solid rgb(var(--ink)/.07);display:flex;gap:10px;align-items:center}
+.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0}
+.row+.row{border-top:1px solid rgb(var(--ink)/.055)}
+.blk{padding:14px 16px}
+.blk h3{margin:0 0 6px;font-size:13px;font-weight:600}
+.steps{display:flex;gap:6px;margin-bottom:4px}
+.steps span{flex:1;height:4px;border-radius:4px;background:rgb(var(--ink)/.1)}.steps span.on{background:var(--red)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid rgb(var(--ink)/.1);border-radius:14px;cursor:pointer}
+.opt.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.opt input{margin-top:3px;accent-color:var(--red)}
+.opt b{display:block}.opt span{font-size:12.5px;color:rgb(var(--ink)/.58)}
+.opt .amt{margin-left:auto;font-weight:640;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgb(var(--ink)/.12);border-radius:999px;padding:6px 12px;background:transparent;font-size:13px}
+.chip.on{border-color:var(--red);color:var(--red)}
+textarea.field{width:100%;min-height:76px;resize:vertical}
+.note{font-size:12.5px;color:rgb(var(--ink)/.58)}
+.warn{border-radius:12px;padding:10px 12px;font-size:13px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:var(--amber)}
+.done{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.done i{color:var(--pos);font-style:normal;font-weight:700}
+/* paiements */
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.frise{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.fr{padding:14px 16px}.fr .st{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.dot.ok{background:var(--pos);color:#04130d}.dot.wait{border:2px solid var(--amber);color:var(--amber)}
+.bar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:14px 0 10px;font-size:12px;font-weight:650}
+.bar div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.bar .you{background:var(--pos);color:#04130d}.bar .stp{background:rgb(var(--ink)/.3)}.bar .yu{background:var(--red);color:#fff}
+.leg{display:flex;justify-content:space-between;gap:12px;padding:10px 0}.leg+.leg{border-top:1px solid rgb(var(--ink)/.055)}
+.sq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+details{border-top:1px solid rgb(var(--ink)/.06);padding:12px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none}summary::after{content:"+";float:right;color:rgb(var(--ink)/.4)}
+details[open] summary::after{content:"−"}
+details p{margin:8px 0 0;color:rgb(var(--ink)/.58)}
+.q{margin-top:18px;padding:14px 16px;border:1px dashed rgb(var(--ink)/.2);border-radius:14px}
+.q b{color:var(--red)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.frise{grid-template-columns:1fr}.page{padding:16px}input.field{width:100%}.hide-s{display:none}}
+
+h2{font-size:15.5px;font-weight:600;margin:0 0 12px;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;border-bottom:1px solid rgb(var(--ink)/.085);margin:-4px 0 18px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font-weight:600;color:rgb(var(--ink)/.55)}
+.tab.on{color:rgb(var(--ink)/.96);border-bottom-color:var(--red)}
+.f{margin-top:12px}.f label,.l{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:rgb(var(--ink)/.7)}
+.field.w{width:100%}
+.drop{display:grid;place-items:center;border:1px dashed rgb(var(--ink)/.2);border-radius:14px;color:rgb(var(--ink)/.4);font-size:12.5px;text-align:center;padding:8px;background:rgb(var(--ink)/.03)}
+.drop.sq{aspect-ratio:1}
+.frise4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 12px}
+.fr.todo{border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
+.btn.sm2{padding:6px 11px;font-size:13px;border-radius:10px;margin-top:10px}
+td .btn.sm2{margin-top:0}
+.sw{width:40px;height:23px;border-radius:99px;background:rgb(var(--ink)/.15);position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff}
+.sw.on{background:var(--red)}.sw.on::after{left:20px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgb(var(--ink)/.08);font-weight:700}
+.step{display:flex;gap:12px;align-items:flex-start;margin-top:16px}.step .n{width:26px;height:26px;border-radius:50%;background:rgb(var(--ink)/.08);display:grid;place-items:center;font-weight:650;font-size:13px;flex:none}
+.jr{display:grid;grid-template-columns:130px 1fr auto;gap:14px;align-items:start;padding:14px 22px;border-top:1px solid rgb(var(--ink)/.055)}
+.jd{color:rgb(var(--ink)/.45);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:2px}
+@media(max-width:900px){.frise4{grid-template-columns:1fr 1fr}.jr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Maquette Réglages</b>
+  <button class="pill sm on" data-p="pub">1 · Profil public</button>
+  <button class="pill sm" data-p="legal">2 · Infos légales</button>
+  <button class="pill sm" data-p="team">3 · Équipe</button>
+  <button class="pill sm" data-p="ai">4 · Assistants IA</button>
+  <button class="pill sm" data-p="sup">5 · Assistance Yuno</button>
+  <span class="sp"></span>
+  <button class="pill sm" id="who">Vue : Club</button>
+  <button class="pill sm" id="th">Thème clair</button>
+</div>
+
+<!-- ============ 1 PROFIL PUBLIC ============ -->
+<section class="page on" id="pub">
+  <div class="head"><div><h1>Mon établissement</h1><p class="sub">Ce que vos clients voient sur votre page Yuno.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost">Voir ma page</button><button class="btn red">Enregistrer</button></div></div>
+  <div class="tabs"><button class="tab on" data-go="pub">Profil public</button><button class="tab" data-go="legal">Adresse et informations légales</button></div>
+
+  <div class="card pad" id="frise" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+      <div><span class="lab">Mise en ligne</span><div style="font-size:17px;font-weight:650;margin-top:5px" id="frT">Encore 2 étapes avant de publier votre page</div><div class="t2" id="frS">Votre page est invisible du public pour l'instant.</div></div>
+      <button class="btn red" id="pubBtn">Publier ma page</button>
+    </div>
+    <div class="frise4">
+      <div class="inner fr"><div class="st"><span class="dot ok">✓</span>Profil public</div><div class="note">Logo, bannière, ville et description sont remplis.</div></div>
+      <div class="inner fr"><div class="st"><span class="dot ok">✓</span>Première soirée</div><div class="note">« House Of Masquerade » est créée.</div></div>
+      <div class="inner fr todo"><div class="st"><span class="dot wait">3</span>Billetterie</div><div class="note">Aucun billet en vente sur votre soirée.</div><button class="btn sm2">Créer mes billets</button></div>
+      <div class="inner fr todo"><div class="st"><span class="dot wait">4</span>Paiements</div><div class="note">Stripe n'est pas encore relié.</div><button class="btn sm2">Relier Stripe</button></div>
+    </div>
+    <div class="note" id="frN">Vous pouvez publier dès maintenant : la page sera visible, la vente s'ouvrira quand les étapes 3 et 4 seront faites.</div>
+  </div>
+
+  <div class="grid2">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card pad"><h2>Identité</h2>
+        <div class="f"><label>Nom du lieu</label><input class="field w" value="Le Casanova"></div>
+        <div style="display:grid;grid-template-columns:150px 1fr;gap:14px;margin-top:14px">
+          <div><label class="l">Logo</label><div class="drop" style="aspect-ratio:1;border-radius:50%">Logo</div></div>
+          <div><label class="l">Bannière</label><div class="drop" style="height:150px">Glissez pour choisir le point à garder visible</div></div>
+        </div>
+      </div>
+      <div class="card pad"><h2>Présentation</h2>
+        <div class="f"><label>Accroche <span class="t3">sous le nom, 160 caractères</span></label><input class="field w" value="Le club du centre, ouvert du jeudi au samedi."></div>
+        <div class="f"><label>Description <span class="t3">500 caractères</span></label><textarea class="field w">Trois salles, une terrasse, une programmation house et disco.</textarea></div>
+        <div class="f"><label>Style musical</label><div class="chips"><button class="chip on">House</button><button class="chip">Techno</button><button class="chip">Hip-hop</button><button class="chip">Reggaeton</button><button class="chip">Disco</button><button class="chip">Autre…</button></div></div>
+        <div class="f clubonly"><label>Âge minimum</label><div class="chips"><button class="chip on">18+</button><button class="chip">20+</button><button class="chip">21+</button><button class="chip">23+</button><button class="chip">25+</button></div></div>
+      </div>
+      <div class="card pad"><h2>Photos <span class="t3" style="font-weight:400">8 au plus</span></h2>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="drop sq">1</div><div class="drop sq">2</div><div class="drop sq">3</div><div class="drop sq">+</div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card pad"><h2>Réseaux et contact</h2>
+        <div class="f"><label>Instagram</label><input class="field w" value="instagram.com/lecasanova"></div>
+        <div class="f"><label>TikTok</label><input class="field w" placeholder="tiktok.com/@…"></div>
+        <div class="f clubonly"><label>Facebook</label><input class="field w" placeholder="facebook.com/…"></div>
+        <div class="f clubonly"><label>X</label><input class="field w" placeholder="x.com/…"></div>
+        <div class="f orgonly"><label>Site web</label><input class="field w" placeholder="https://…"></div>
+        <div class="f clubonly"><label>WhatsApp <span class="t3">facultatif</span></label><input class="field w" placeholder="+33 6 …"></div>
+      </div>
+      <div class="card pad"><h2>Le lien de votre page</h2>
+        <div class="inner blk" style="display:flex;gap:8px;align-items:center"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">yunoapp.eu/club/le-casanova</span><button class="btn sm2">Copier</button></div>
+        <div class="note" style="margin-top:10px">Liens suivis pour Instagram, TikTok, WhatsApp et newsletter : <u>gérer mes liens</u></div>
+      </div>
+      <div class="card pad orgonly"><h2>Visibilité</h2>
+        <div class="row" style="padding:0"><div><b>Profil public</b><div class="note">Visible par tous les utilisateurs de Yuno.</div></div><span class="sw on"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="q"><b>À trancher.</b> 1) La frise remplace le bandeau « Publier ma page » : quatre étapes, chacune avec son bouton, et « Publier » reste possible avant la fin (comme aujourd'hui). Ou préférez-vous que « Publier » soit bloqué tant que les quatre ne sont pas faites ? 2) Un seul bouton « Enregistrer » pour toute la page, au lieu d'un par section. 3) Le nom du lieu devient modifiable ici (il ne l'est nulle part aujourd'hui côté club).</div>
+</section>
+
+<!-- ============ 2 LEGAL ============ -->
+<section class="page" id="legal">
+  <div class="head"><div><h1>Mon établissement</h1><p class="sub">Votre adresse et ce qui figure sur les reçus de vos clients.</p></div>
+    <button class="btn red">Enregistrer</button></div>
+  <div class="tabs"><button class="tab" data-go="pub">Profil public</button><button class="tab on" data-go="legal">Adresse et informations légales</button></div>
+  <div class="grid2">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card pad clubonly"><h2>Adresse du lieu</h2>
+        <div class="f"><label>Adresse complète</label><input class="field w" value="12 rue de la Paix, 80000 Amiens"></div>
+        <div class="f"><label>Ville</label><input class="field w" value="Amiens"></div>
+        <div class="note">La position sur la carte est calculée à partir de l'adresse.</div>
+      </div>
+      <div class="card pad orgonly"><h2>Ville</h2><div class="f"><input class="field w" value="Paris"></div></div>
+      <div class="card pad"><h2>Société</h2>
+        <div class="f"><label>Raison sociale</label><input class="field w" value="SAS Casanova"></div>
+        <div class="f"><label>Adresse du siège</label><input class="field w" value="12 rue de la Paix, 80000 Amiens"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="f"><label>SIRET</label><input class="field w" value="812 345 678 00012"></div>
+          <div class="f orgonly"><label>N° RNA <span class="t3">association</span></label><input class="field w" placeholder="W123456789"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card pad"><h2>TVA et factures</h2>
+        <div class="f"><label>N° TVA intracommunautaire <span class="t3">vide si non assujetti</span></label><input class="field w" value="FR12 812345678"></div>
+        <div class="f orgonly"><label>Régime de TVA</label><select class="field w"><option>Assujetti, TVA 20 %</option><option>Franchise en base (art. 293 B)</option><option>Association exonérée (art. 261-7-1°)</option></select></div>
+        <div class="f clubonly"><label>Préfixe des factures <span class="t3">5 caractères</span></label><input class="field" style="width:120px" value="FAC"><span class="note" style="margin-left:10px">FAC-2026-00001</span></div>
+        <div class="f orgonly"><label>E-mail de facturation</label><input class="field w" value="compta@example.com"></div>
+      </div>
+      <div class="card pad"><h2>À quoi ça sert</h2><div class="note">Ces informations figurent sur les reçus et factures envoyés à vos clients. Elles ne sont jamais affichées sur votre page publique.</div></div>
+    </div>
+  </div>
+  <div class="q"><b>À trancher.</b> Le nom de cette deuxième sous-page : « Adresse et informations légales » (proposé ici), « Informations légales », ou « Société et facturation » ? Les deux consoles ont la même structure ; seuls les champs propres à chacune diffèrent (basculez « Vue : Organisateur »).</div>
+</section>
+
+<!-- ============ 3 EQUIPE ============ -->
+<section class="page" id="team">
+  <div class="head"><div><h1>Équipe</h1><p class="sub">Tout le monde au même endroit : managers, videurs, vestiaire, hôtes VIP.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost">Lien d'invitation</button><button class="btn red" id="inv">Inviter quelqu'un</button></div></div>
+  <div class="tabs"><button class="tab on">Équipe <span class="t3">6</span></button><button class="tab">Activité</button></div>
+  <div class="card">
+    <div class="filters"><button class="pill sm on">Tous</button><button class="pill sm">Managers</button><button class="pill sm">Porte</button><button class="pill sm">Vestiaire</button><button class="pill sm">VIP</button><span class="sp"></span><input class="field" placeholder="Nom ou e-mail"></div>
+    <table><thead><tr><th>Personne</th><th>Rôle</th><th class="hide-s">Accès</th><th class="hide-s">Dernière action</th><th></th></tr></thead><tbody>
+      <tr><td class="who"><b>Julie Morel</b><span>julie@example.com</span></td><td><span class="tag rf">Manager</span></td><td class="hide-s">Soirées, billetterie, guest list, commandes<div class="note">8 droits sur 21</div></td><td class="hide-s t2">hier 23:40</td><td class="r"><button class="btn sm2">Droits</button></td></tr>
+      <tr><td class="who"><b>Karim Diallo</b><span>karim@example.com</span></td><td><span class="tag">Videur</span></td><td class="hide-s t2">Scan à la porte</td><td class="hide-s t2">sam. 02:15</td><td class="r"><button class="btn sm2">Modifier</button></td></tr>
+      <tr><td class="who"><b>Léa Roussel</b><span>lea@example.com</span></td><td><span class="tag">Hôte VIP</span> <span class="tag">Vestiaire</span></td><td class="hide-s t2">Service VIP, vestiaire</td><td class="hide-s t2">sam. 04:02</td><td class="r"><button class="btn sm2">Modifier</button></td></tr>
+      <tr><td class="who"><b>marc@example.com</b><span>Invitation envoyée il y a 2 jours</span></td><td><span class="tag">Videur</span></td><td class="hide-s"><span class="tag no"><i></i>En attente</span></td><td class="hide-s t3">jamais</td><td class="r"><button class="btn sm2">Renvoyer</button></td></tr>
+    </tbody></table>
+  </div>
+  <div class="q"><b>À trancher.</b> Plus de page « Managers » : un manager s'invite ici, comme le reste de l'équipe, et ses droits se règlent par le bouton « Droits ». Cliquez « Inviter quelqu'un » pour voir la fenêtre. Côté organisateur, la même page regroupe « Équipe » (admin, éditeur, scanneur) et « Staff ».</div>
+</section>
+
+<!-- ============ 4 ASSISTANTS IA ============ -->
+<section class="page" id="ai">
+  <div class="head"><div><h1>Assistants IA</h1><p class="sub">Posez vos questions sur vos soirées à votre propre IA.</p></div></div>
+  <div class="grid2">
+    <div class="card pad">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="display:flex;gap:12px;align-items:center"><div class="logo">C</div><div><div style="font-size:17px;font-weight:650">Claude</div><div class="t2">Lit vos chiffres, prépare vos e-mails en brouillon.</div></div></div>
+        <span class="tag ok" id="aiTag" style="display:none"><i></i>Connecté</span>
+      </div>
+      <div id="aiSteps">
+        <div class="step"><span class="n">1</span><div><b>Ouvrez Yuno dans l'annuaire de Claude</b><div class="note">Cliquez sur « Connecter » sur la fiche Yuno.</div></div></div>
+        <div class="step"><span class="n">2</span><div><b>Choisissez ce que Claude peut voir</b><div class="note">Vos chiffres seulement, ou vos chiffres et vos fiches clients.</div></div></div>
+        <div class="step"><span class="n">3</span><div><b>Posez votre question dans Claude</b><div class="note">« Comment s'est passée ma dernière soirée par rapport à la précédente ? »</div></div></div>
+        <button class="btn red" id="aiGo" style="margin-top:16px">Ajouter à Claude</button>
+      </div>
+      <div id="aiOn" style="display:none">
+        <div class="inner blk" style="margin-top:16px"><div class="row"><span class="t2">Accès</span><span>Chiffres seulement · Brouillons d'e-mails</span></div><div class="row"><span class="t2">Connecté le</span><span>16 déc. · par vous</span></div><div class="row"><span class="t2">Utilisation</span><span>12 questions, dernière il y a 2 h</span></div></div>
+        <div style="display:flex;gap:8px;margin-top:14px"><button class="btn">Voir le journal</button><button class="btn ghost" id="aiCut">Couper l'accès</button></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card pad"><h2>Ce que Claude peut faire, et ce qu'il ne fera jamais</h2>
+        <div class="done"><i>✓</i><div>Lire vos chiffres et répondre dans votre langue</div></div>
+        <div class="done"><i>✓</i><div>Préparer un e-mail en brouillon, que vous relisez</div></div>
+        <div class="done"><i style="color:var(--neg)">✕</i><div>Envoyer, publier ou modifier quoi que ce soit sans vous</div></div>
+        <div class="done"><i style="color:var(--neg)">✕</i><div>Toucher à l'argent ou voir plus que votre rôle</div></div>
+      </div>
+      <div class="card pad" style="opacity:.6"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:12px;align-items:center"><div class="logo">G</div><b>ChatGPT</b></div><span class="tag">Bientôt disponible</span></div></div>
+      <div class="card pad" style="opacity:.6"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:12px;align-items:center"><div class="logo">G</div><b>Gemini</b></div><span class="tag">Bientôt disponible</span></div></div>
+    </div>
+  </div>
+  <div class="q"><b>À trancher.</b> Claude seul, en trois étapes, comme dans Yuno CRM. Sortent de la page : les guides ChatGPT, Gemini, Le Chat et Claude Code, l'adresse technique du serveur, les huit questions d'exemple. Restent : la connexion, ce qu'elle peut voir, son journal, « Couper l'accès », et les connexions de votre équipe. Cliquez « Ajouter à Claude » pour voir l'état connecté. ChatGPT et Gemini en « Bientôt disponible », ou on ne les montre pas du tout ?</div>
+</section>
+
+<!-- ============ 5 ASSISTANCE ============ -->
+<section class="page" id="sup">
+  <div class="head"><div><h1>Assistance Yuno</h1><p class="sub">Laissez l'équipe Yuno configurer votre compte avec vous. Vous gardez la main.</p></div></div>
+  <div class="grid2">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card pad">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><span class="lab">Accès</span><div style="font-size:19px;font-weight:650;margin-top:5px" id="suT">Accès accordé à l'équipe Yuno</div><div class="t2" id="suS">Depuis le 14 déc. · valable jusqu'à ce que vous le coupiez</div></div><span class="tag ok" id="suTag"><i></i>Actif</span></div>
+        <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="suBtn">Couper l'accès</button></div>
+      </div>
+      <div class="card pad"><h2>Ce que cet accès couvre</h2>
+        <div class="done"><i>✓</i><div>Créer et modifier vos soirées, billets, guest lists, tables VIP</div></div>
+        <div class="done"><i>✓</i><div>Compléter votre profil public</div></div>
+        <div class="done"><i>✓</i><div>Préparer et envoyer une campagne, à votre demande</div></div>
+        <div class="done"><i style="color:var(--neg)">✕</i><div>Toucher à l'argent : Stripe, banque, virements, remboursements</div></div>
+        <div class="done"><i style="color:var(--neg)">✕</i><div>Changer votre e-mail, votre code ou la double authentification</div></div>
+        <div class="done"><i style="color:var(--neg)">✕</i><div>Supprimer votre compte ou s'accorder plus d'accès</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="pad" style="padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">Journal</h2><div class="note">Tout ce que Yuno a fait dans votre compte, du plus récent au plus ancien.</div></div>
+        <div style="display:flex;gap:6px"><button class="pill sm on">Tout</button><button class="pill sm">Modifications</button><button class="pill sm">Sessions</button></div></div>
+      <div class="jr"><span class="jd">16 déc. · 15:42</span><div><b>Billet « First Release » modifié</b><div class="note">House Of Masquerade · prix 12 € → 15 €</div></div><span class="tag">Yuno</span></div>
+      <div class="jr"><span class="jd">16 déc. · 15:38</span><div><b>Soirée « House Of Masquerade » modifiée</b><div class="note">Heure de fin, description</div></div><span class="tag">Yuno</span></div>
+      <div class="jr"><span class="jd">16 déc. · 15:31</span><div><b>Guest list « Liste principale » créée</b><div class="note">House Of Masquerade · 50 places</div></div><span class="tag">Yuno</span></div>
+      <div class="jr"><span class="jd">16 déc. · 15:30</span><div><b>Session ouverte par Yuno</b><div class="note">Fermée à 15:58 · 28 minutes</div></div><span class="tag no">Session</span></div>
+      <div class="jr"><span class="jd">14 déc. · 10:02</span><div><b>Vous avez accordé l'accès</b></div><span class="tag ok"><i></i>Vous</span></div>
+    </div>
+  </div>
+  <div class="q"><b>À trancher.</b> Le journal de cette maquette dit QUOI a changé (« prix 12 € → 15 € »). Aujourd'hui il dit seulement « Modifié · Soirée », et il ne note pas du tout les billets, le profil du club, les droits d'un manager ni les campagnes. Pour tenir « note vraiment les actions », il faut une migration qui ajoute ces tables au journal et garde le détail de chaque changement. D'accord pour ce chantier côté base ?</div>
+</section>
+
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer"></aside>
+<script>
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function go(p){document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===p));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));scrollTo(0,0)}
+document.getElementById('th').onclick=e=>{const l=document.documentElement.dataset.theme==='light';document.documentElement.dataset.theme=l?'dark':'light';e.target.textContent=l?'Thème clair':'Thème sombre'};
+let org=false;function vue(){document.querySelectorAll('.orgonly').forEach(x=>x.style.display=org?'':'none');document.querySelectorAll('.clubonly').forEach(x=>x.style.display=org?'none':'');document.querySelectorAll('h1').forEach(h=>{if(/établissement|organisation/.test(h.textContent))h.textContent=org?'Mon organisation':'Mon établissement'})}
+document.getElementById('who').onclick=e=>{org=!org;e.target.textContent='Vue : '+(org?'Organisateur':'Club');vue()};vue();
+document.querySelectorAll('.chips').forEach(c=>c.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;c.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+/* frise */
+let live=false;const pb=document.getElementById('pubBtn');
+pb.onclick=()=>{live=!live;frT.textContent=live?'Votre page est en ligne':'Encore 2 étapes avant de publier votre page';frS.textContent=live?'Visible du public. La vente s’ouvrira quand la billetterie et Stripe seront prêts.':'Votre page est invisible du public pour l’instant.';pb.textContent=live?'Retirer ma page':'Publier ma page';pb.className=live?'btn':'btn red';frN.style.display=live?'none':''};
+/* IA */
+aiGo.onclick=()=>{aiSteps.style.display='none';aiOn.style.display='';aiTag.style.display=''};aiCut.onclick=()=>{aiSteps.style.display='';aiOn.style.display='none';aiTag.style.display='none'};
+/* assistance */
+let acc=true;suBtn.onclick=()=>{acc=!acc;suT.textContent=acc?'Accès accordé à l’équipe Yuno':'Aucun accès accordé';suS.textContent=acc?'Depuis le 14 déc. · valable jusqu’à ce que vous le coupiez':'Personne chez Yuno ne peut ouvrir votre compte.';suTag.style.display=acc?'':'none';suBtn.textContent=acc?'Couper l’accès':'Demander à Yuno de configurer mon compte';suBtn.className=acc?'btn':'btn red'};
+/* invitation */
+const dr=document.getElementById('drawer'),veil=document.getElementById('veil');let role='Videur',preset='Soirées';
+const G={'Soirées':['Soirées','Billetterie','Guest list','Tables VIP','Service VIP','Soirée en direct','Rareté'],'Ventes':['Commandes','Remboursements','Factures','Finances'],'Clients':['Clients','E-mails et campagnes','Analyses','Fidélité'],'Équipe et lieu':['Équipe','Promoteurs','DJ','Organisateurs','Réglages du club']};
+const P={'Soirées':['Soirées'],'Tout sauf l’argent':['Soirées','Clients','Équipe et lieu'],'Tout':['Soirées','Ventes','Clients','Équipe et lieu']};
+function inv(){const roles=org?['Admin','Éditeur','Scanneur','Videur','Hôte VIP','Vestiaire']:['Manager','Videur','Hôte VIP','Vestiaire'];
+ dr.innerHTML=`<div class="dh"><div style="flex:1"><div class="lab">Équipe</div><div style="font-size:18px;font-weight:650;margin-top:4px">Inviter quelqu'un</div></div><button class="btn ghost" data-a="x">Fermer</button></div><div class="db">
+ <div class="f"><label>E-mail</label><input class="field w" placeholder="prenom@exemple.com"></div><div class="f"><label>Prénom <span class="t3">facultatif</span></label><input class="field w"></div>
+ <div class="f"><label>Rôle</label><div class="chips" id="rl">${roles.map(r=>`<button class="chip ${r===role?'on':''}" data-r="${r}">${r}</button>`).join('')}</div></div>
+ ${role==='Manager'?`<div class="f"><label>Ses droits</label><div class="chips">${Object.keys(P).map(p=>`<button class="chip ${p===preset?'on':''}" data-ps="${p}">${p}</button>`).join('')}</div></div>
+ ${Object.entries(G).map(([g,l])=>`<div class="inner blk"><h3>${g}</h3><div class="chips">${l.map(x=>`<span class="chip ${P[preset].includes(g)?'on':''}">${x}</span>`).join('')}</div></div>`).join('')}`
+ :`<div class="note">${{Videur:'Scanne les billets et la guest list à la porte, dans l’app Yuno Pro.','Hôte VIP':'Accueille et place les tables, dans l’app Yuno Pro.',Vestiaire:'Dépose et rend les affaires, dans l’app Yuno Pro.',Admin:'Tout, sauf supprimer l’organisation.','Éditeur':'Crée et modifie les soirées.',Scanneur:'Scanne les billets à l’entrée.'}[role]||''}</div>`}
+ <div class="note">Il reçoit un e-mail, crée son compte si besoin et choisit lui-même son code.</div></div><div class="df"><span class="sp"></span><button class="btn red" data-a="x">Envoyer l'invitation</button></div>`}
+document.getElementById('inv').onclick=()=>{role=org?'Éditeur':'Manager';inv();dr.classList.add('on');veil.classList.add('on')};
+const cl=()=>{dr.classList.remove('on');veil.classList.remove('on')};veil.onclick=cl;
+dr.onclick=e=>{const t=e.target;if(t.dataset.a==='x')return cl();if(t.dataset.r){role=t.dataset.r;inv()}if(t.dataset.ps){preset=t.dataset.ps;inv()}};
+</script>
+</body></html>
