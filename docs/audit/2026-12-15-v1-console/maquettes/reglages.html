@@ -115,6 +115,18 @@ td .btn.sm2{margin-top:0}
 .jr{display:grid;grid-template-columns:130px 1fr auto;gap:14px;align-items:start;padding:14px 22px;border-top:1px solid rgb(var(--ink)/.055)}
 .jd{color:rgb(var(--ink)/.45);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:2px}
 @media(max-width:900px){.frise4{grid-template-columns:1fr 1fr}.jr{grid-template-columns:1fr}}
+
+.cover{height:210px;background:linear-gradient(135deg,#3a0d14,#12121a 60%,#1d2540);display:grid;place-items:center;color:rgb(255 255 255/.55);font-size:13px;position:relative}
+.cbtn{position:absolute;right:14px;bottom:14px;margin:0;background:rgb(0 0 0/.55);color:#fff;border-color:rgb(255 255 255/.25)}
+.idrow{display:flex;gap:16px;align-items:flex-start;padding:0 22px}
+.avatar{width:104px;height:104px;border-radius:50%;margin-top:-52px;background:var(--card);border:4px solid var(--card);box-shadow:0 0 0 1px rgb(var(--ink)/.15);display:grid;place-items:center;color:rgb(var(--ink)/.45);font-size:12.5px;position:relative;flex:none;background-image:linear-gradient(rgb(var(--ink)/.07),rgb(var(--ink)/.07))}
+.avatar i{position:absolute;right:0;bottom:2px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+.namef{font-size:19px;font-weight:650;padding:8px 12px}
+.caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cap b{display:block;font-size:15.5px;margin:8px 0 6px}.cap p{margin:0;color:rgb(var(--ink)/.58);font-size:13.5px}
+.cap.soon{opacity:.6;border-style:dashed}
+.n1{width:20px;height:20px;border-radius:50%;background:rgb(var(--ink)/.1);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+@media(max-width:900px){.caps{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -152,18 +164,15 @@ td .btn.sm2{margin-top:0}
 
   <div class="grid2">
     <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="card pad"><h2>Identité</h2>
-        <div class="f"><label>Nom du lieu</label><input class="field w" value="Le Casanova"></div>
-        <div style="display:grid;grid-template-columns:150px 1fr;gap:14px;margin-top:14px">
-          <div><label class="l">Logo</label><div class="drop" style="aspect-ratio:1;border-radius:50%">Logo</div></div>
-          <div><label class="l">Bannière</label><div class="drop" style="height:150px">Glissez pour choisir le point à garder visible</div></div>
+      <div class="card" style="overflow:hidden">
+        <div class="cover"><span>Bannière · cliquez pour changer, glissez pour cadrer</span><button class="btn sm2 cbtn">Changer la bannière</button></div>
+        <div class="idrow"><div class="avatar">Logo<i>✎</i></div>
+          <div style="flex:1;min-width:0;padding-top:10px"><input class="field w namef" value="Le Casanova"><div class="note" style="margin-top:6px">yunoapp.eu/club/le-casanova · <span class="clubonly">House · 18+ · </span>Amiens</div></div></div>
+        <div class="pad" style="padding-top:6px">
+          <div class="f"><label>Description</label><textarea class="field w">Trois salles, une terrasse, une programmation house et disco. Ouvert du jeudi au samedi.</textarea></div>
+          <div class="f"><label>Style musical</label><div class="chips"><button class="chip on">House</button><button class="chip">Techno</button><button class="chip">Hip-hop</button><button class="chip">Reggaeton</button><button class="chip">Disco</button><button class="chip">Autre…</button></div></div>
+          <div class="f clubonly"><label>Âge minimum</label><div class="chips"><button class="chip on">18+</button><button class="chip">20+</button><button class="chip">21+</button><button class="chip">23+</button><button class="chip">25+</button></div></div>
         </div>
-      </div>
-      <div class="card pad"><h2>Présentation</h2>
-        <div class="f"><label>Accroche <span class="t3">sous le nom, 160 caractères</span></label><input class="field w" value="Le club du centre, ouvert du jeudi au samedi."></div>
-        <div class="f"><label>Description <span class="t3">500 caractères</span></label><textarea class="field w">Trois salles, une terrasse, une programmation house et disco.</textarea></div>
-        <div class="f"><label>Style musical</label><div class="chips"><button class="chip on">House</button><button class="chip">Techno</button><button class="chip">Hip-hop</button><button class="chip">Reggaeton</button><button class="chip">Disco</button><button class="chip">Autre…</button></div></div>
-        <div class="f clubonly"><label>Âge minimum</label><div class="chips"><button class="chip on">18+</button><button class="chip">20+</button><button class="chip">21+</button><button class="chip">23+</button><button class="chip">25+</button></div></div>
       </div>
       <div class="card pad"><h2>Photos <span class="t3" style="font-weight:400">8 au plus</span></h2>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="drop sq">1</div><div class="drop sq">2</div><div class="drop sq">3</div><div class="drop sq">+</div></div>
@@ -187,7 +196,7 @@ td .btn.sm2{margin-top:0}
       </div>
     </div>
   </div>
-  <div class="q"><b>À trancher.</b> 1) La frise remplace le bandeau « Publier ma page » : quatre étapes, chacune avec son bouton, et « Publier » reste possible avant la fin (comme aujourd'hui). Ou préférez-vous que « Publier » soit bloqué tant que les quatre ne sont pas faites ? 2) Un seul bouton « Enregistrer » pour toute la page, au lieu d'un par section. 3) Le nom du lieu devient modifiable ici (il ne l'est nulle part aujourd'hui côté club).</div>
+  <div class="q"><b>À trancher.</b> 1) La frise remplace le bandeau « Publier ma page » : quatre étapes, chacune avec son bouton, et « Publier » reste possible avant la fin (comme aujourd'hui). Ou préférez-vous que « Publier » soit bloqué tant que les quatre ne sont pas faites ? 2) Bannière et logo l'un sur l'autre, comme sur la vraie page client et comme chez l'organisateur, avec le nom modifiable dessous. 3) Une seule description : l'accroche courte disparaît. 4) Un seul bouton « Enregistrer » pour toute la page.</div>
 </section>
 
 <!-- ============ 2 LEGAL ============ -->
@@ -244,36 +253,29 @@ td .btn.sm2{margin-top:0}
 
 <!-- ============ 4 ASSISTANTS IA ============ -->
 <section class="page" id="ai">
-  <div class="head"><div><h1>Assistants IA</h1><p class="sub">Posez vos questions sur vos soirées à votre propre IA.</p></div></div>
-  <div class="grid2">
-    <div class="card pad">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-        <div style="display:flex;gap:12px;align-items:center"><div class="logo">C</div><div><div style="font-size:17px;font-weight:650">Claude</div><div class="t2">Lit vos chiffres, prépare vos e-mails en brouillon.</div></div></div>
-        <span class="tag ok" id="aiTag" style="display:none"><i></i>Connecté</span>
-      </div>
-      <div id="aiSteps">
-        <div class="step"><span class="n">1</span><div><b>Ouvrez Yuno dans l'annuaire de Claude</b><div class="note">Cliquez sur « Connecter » sur la fiche Yuno.</div></div></div>
-        <div class="step"><span class="n">2</span><div><b>Choisissez ce que Claude peut voir</b><div class="note">Vos chiffres seulement, ou vos chiffres et vos fiches clients.</div></div></div>
-        <div class="step"><span class="n">3</span><div><b>Posez votre question dans Claude</b><div class="note">« Comment s'est passée ma dernière soirée par rapport à la précédente ? »</div></div></div>
-        <button class="btn red" id="aiGo" style="margin-top:16px">Ajouter à Claude</button>
-      </div>
-      <div id="aiOn" style="display:none">
-        <div class="inner blk" style="margin-top:16px"><div class="row"><span class="t2">Accès</span><span>Chiffres seulement · Brouillons d'e-mails</span></div><div class="row"><span class="t2">Connecté le</span><span>16 déc. · par vous</span></div><div class="row"><span class="t2">Utilisation</span><span>12 questions, dernière il y a 2 h</span></div></div>
-        <div style="display:flex;gap:8px;margin-top:14px"><button class="btn">Voir le journal</button><button class="btn ghost" id="aiCut">Couper l'accès</button></div>
-      </div>
+  <div class="head"><div><h1>Assistants IA</h1><p class="sub">Pilotez Yuno depuis une conversation, avec votre propre abonnement IA.</p></div></div>
+  <div class="card pad" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;gap:14px;align-items:center"><div class="logo" style="width:52px;height:52px;font-size:20px">C</div><div><div style="font-size:19px;font-weight:650">Claude <span class="tag ok" id="aiTag" style="display:none;margin-left:6px"><i></i>Connecté</span></div><div class="t2" id="aiSub">Reliez Yuno à Claude en une minute. Aucune installation.</div></div></div>
+      <div style="display:flex;gap:8px"><button class="btn red" id="aiGo">Connecter Claude</button><button class="btn ghost" id="aiCut" style="display:none">Déconnecter</button></div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="card pad"><h2>Ce que Claude peut faire, et ce qu'il ne fera jamais</h2>
-        <div class="done"><i>✓</i><div>Lire vos chiffres et répondre dans votre langue</div></div>
-        <div class="done"><i>✓</i><div>Préparer un e-mail en brouillon, que vous relisez</div></div>
-        <div class="done"><i style="color:var(--neg)">✕</i><div>Envoyer, publier ou modifier quoi que ce soit sans vous</div></div>
-        <div class="done"><i style="color:var(--neg)">✕</i><div>Toucher à l'argent ou voir plus que votre rôle</div></div>
-      </div>
-      <div class="card pad" style="opacity:.6"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:12px;align-items:center"><div class="logo">G</div><b>ChatGPT</b></div><span class="tag">Bientôt disponible</span></div></div>
-      <div class="card pad" style="opacity:.6"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:12px;align-items:center"><div class="logo">G</div><b>Gemini</b></div><span class="tag">Bientôt disponible</span></div></div>
+    <div class="frise" id="aiSteps" style="margin-bottom:0">
+      <div class="inner fr"><div class="st"><span class="n1">1</span>Cliquez « Connecter Claude »</div><div class="note">La fiche Yuno s'ouvre dans Claude.</div></div>
+      <div class="inner fr"><div class="st"><span class="n1">2</span>Autorisez</div><div class="note">Vous choisissez ce que Claude peut voir et faire.</div></div>
+      <div class="inner fr"><div class="st"><span class="n1">3</span>Demandez</div><div class="note">Écrivez ce que vous voulez, comme à un collègue.</div></div>
     </div>
   </div>
-  <div class="q"><b>À trancher.</b> Claude seul, en trois étapes, comme dans Yuno CRM. Sortent de la page : les guides ChatGPT, Gemini, Le Chat et Claude Code, l'adresse technique du serveur, les huit questions d'exemple. Restent : la connexion, ce qu'elle peut voir, son journal, « Couper l'accès », et les connexions de votre équipe. Cliquez « Ajouter à Claude » pour voir l'état connecté. ChatGPT et Gemini en « Bientôt disponible », ou on ne les montre pas du tout ?</div>
+  <h2 style="margin:22px 0 12px">Ce que vous pouvez lui demander</h2>
+  <div class="caps">
+    <div class="card pad cap"><span class="lab">Comprendre</span><b>Faire l'audit d'une soirée</b><p>« Analyse ma dernière soirée : ce qui a marché, ce qui a coincé, et quoi changer pour la prochaine. »</p></div>
+    <div class="card pad cap"><span class="lab">Comprendre</span><b>Savoir d'où viennent mes ventes</b><p>« Quels liens et quels partenaires m'ont fait vendre ce mois-ci ? »</p></div>
+    <div class="card pad cap"><span class="lab">Préparer</span><b>Monter ma billetterie</b><p>« Crée trois tarifs pour samedi : Early à 10 €, Regular à 15 €, Last à 20 €, chacun s'ouvre quand le précédent est complet. »</p></div>
+    <div class="card pad cap"><span class="lab">Préparer</span><b>Écrire un e-mail à mes clients</b><p>« Prépare l'e-mail d'annonce de samedi, à mes couleurs, pour ceux qui sont déjà venus. »</p></div>
+    <div class="card pad cap soon"><span class="lab">Bientôt</span><b>Créer une soirée</b><p>« Crée ma soirée du 20 décembre, 23 h à 5 h, avec cette affiche et ce line-up. »</p></div>
+    <div class="card pad cap soon"><span class="lab">Bientôt</span><b>Mettre en vente</b><p>« Tout est prêt : ouvre la vente de samedi. »</p></div>
+  </div>
+  <div class="card pad" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>Vous gardez la main</b><div class="note">Claude agit avec vos droits, jamais plus. Il ne touche pas à l'argent, et vous pouvez le déconnecter d'un clic.</div></div><span class="tag">ChatGPT et Gemini : bientôt</span></div>
+  <div class="q"><b>À trancher.</b> 1) La page ne suit plus ce que fait l'IA : plus de journal, plus de compteur de questions. Elle fait deux choses, connecter et montrer ce qu'on peut demander. 2) Les deux cartes « Bientôt » sont des demandes que le connecteur ne sait pas faire aujourd'hui : il lit les chiffres, monte la billetterie et prépare des e-mails en brouillon, mais il ne crée pas de soirée et ne met jamais en vente (c'est une règle posée jusqu'ici : rien ne part sans un clic du pro dans la Console). Les ouvrir est un chantier à part, côté connecteur. On les affiche en « Bientôt », on les construit maintenant, ou on ne les montre pas ?</div>
 </section>
 
 <!-- ============ 5 ASSISTANCE ============ -->
@@ -321,7 +323,7 @@ document.querySelectorAll('.chips').forEach(c=>c.onclick=e=>{const b=e.target.cl
 let live=false;const pb=document.getElementById('pubBtn');
 pb.onclick=()=>{live=!live;frT.textContent=live?'Votre page est en ligne':'Encore 2 étapes avant de publier votre page';frS.textContent=live?'Visible du public. La vente s’ouvrira quand la billetterie et Stripe seront prêts.':'Votre page est invisible du public pour l’instant.';pb.textContent=live?'Retirer ma page':'Publier ma page';pb.className=live?'btn':'btn red';frN.style.display=live?'none':''};
 /* IA */
-aiGo.onclick=()=>{aiSteps.style.display='none';aiOn.style.display='';aiTag.style.display=''};aiCut.onclick=()=>{aiSteps.style.display='';aiOn.style.display='none';aiTag.style.display='none'};
+const aiSet=c=>{aiSteps.style.display=c?'none':'';aiTag.style.display=c?'':'none';aiGo.style.display=c?'none':'';aiCut.style.display=c?'':'none';aiSub.textContent=c?'Ouvrez Claude et posez votre question : Yuno est dans ses outils.':'Reliez Yuno à Claude en une minute. Aucune installation.'};aiGo.onclick=()=>aiSet(1);aiCut.onclick=()=>aiSet(0);
 /* assistance */
 let acc=true;suBtn.onclick=()=>{acc=!acc;suT.textContent=acc?'Accès accordé à l’équipe Yuno':'Aucun accès accordé';suS.textContent=acc?'Depuis le 14 déc. · valable jusqu’à ce que vous le coupiez':'Personne chez Yuno ne peut ouvrir votre compte.';suTag.style.display=acc?'':'none';suBtn.textContent=acc?'Couper l’accès':'Demander à Yuno de configurer mon compte';suBtn.className=acc?'btn':'btn red'};
 /* invitation */
