@@ -149,3 +149,27 @@ deux migrations par `supabase db query --linked -f` + ligne dans `schema_migrati
 `owner-assistant`, `invite-staff`, `accept-staff-invitation`, `invite-org-member`, `delete-employee` après
 `python3 scripts/deno-check-edge.py` ; vérifier en ligne ; compte rendu à Paul avec la liste des droits retirés
 et « Console Manager : ce qui manque encore ». Ensuite PAUSE (Paul a un autre sujet urgent).
+
+## Coupure du 16/12, 18 h 45 (limite d'usage atteinte) : Réglages construits et corrigés, NON commités, NON en ligne
+
+Tous les agents ont rendu : établissement + frise « Vente » + IA, Équipe + Console Manager, Assistance + journal,
+serveur (droits). Contrôles relancés après corrections : voir la sortie du dernier build / lint / vitest
+(à REFAIRE de toute façon, un agent Équipe branchait encore le retrait sur `delete-employee` à la coupure).
+
+Migrations prêtes, NON appliquées :
+- `20270116100000_support_audit_detail.sql` : répétée à blanc OK (SMOKE_OK, 3 lignes).
+- `20270117100000_team_rights_guards.sql` : PAS encore répétée. Le smoke `scripts/demo/smoke-team-rights.sql`
+  avait une faute (`text[] || 'a'`), corrigée en `array_append` ; le relancer :
+  `node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117100000_team_rights_guards.sql`
+  (attendu : SMOKE_OK étapes a,b,f,c,d,e).
+
+Reste, dans l'ordre : vérifier que l'agent Équipe a fini (`rapports/R8b-equipe.md`) ; build + eslint + vitest ;
+répéter la migration des droits ; revue Opus de la partie serveur (migration `…117…`, 4 edge, `OwnerStaff.remove`) ;
+captures club + orga + Console Manager (bannière 4/3, frise « Vente », Équipe, Assistance, IA) ; commit ; push
+`v1/socle:main` ; appliquer les deux migrations (db query + ligne `schema_migrations`, pas `db push`) ; déployer
+`owner-assistant`, `invite-staff`, `accept-staff-invitation`, `invite-org-member`, `delete-employee` ; redéployer
+le Worker se fait par le push ; vérifier en ligne ; compte rendu ; PAUSE demandée par Paul.
+
+À dire à Paul dans le compte rendu : droits retirés de l'éditeur (Hype, Organisateurs ; masqués : E-mails et
+campagnes, Fidélité, Promoteurs, DJ) ; Console Manager : Paiements, Comptabilité, Collaborations, Codes promo sans
+accès ; deux trous serveur de plus fermés (invitation écrite en direct, `venue_id` glissé dans les droits).
