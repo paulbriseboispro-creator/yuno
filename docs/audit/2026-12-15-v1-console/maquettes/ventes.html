@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette Ventes : Commandes, remboursement, Paiements</title>
+<style>
+:root{--ink:255 255 255;--page:#000;--card:#0a0a0c;--sheen:255 255 255;--red:#E8192C;--pos:#34d399;--neg:#ff5c63;--amber:#f2b23c;--sh:0 18px 40px -28px rgb(0 0 0/.9)}
+html[data-theme=light]{--ink:9 9 11;--page:#f4f4f5;--card:#fff;--pos:#059669;--neg:#dc2626;--amber:#b45309;--sh:0 10px 30px -22px rgb(0 0 0/.25)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:rgb(var(--ink)/.96);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.t2{color:rgb(var(--ink)/.58)}.t3{color:rgb(var(--ink)/.38)}
+.num,td.r{white-space:nowrap}.num{font-variant-numeric:tabular-nums;font-weight:640;letter-spacing:-.02em}
+.lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--ink)/.38)}
+button{font:inherit;color:inherit;cursor:pointer}
+/* barre de maquette */
+.mk{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--page);border-bottom:1px solid rgb(var(--ink)/.085)}
+.mk b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-right:6px}
+.pill{border:1px solid rgb(var(--ink)/.1);background:transparent;border-radius:12px;padding:8px 14px;font-weight:550;white-space:nowrap}
+.pill.on{background:var(--red);border-color:var(--red);color:#fff}
+.pill.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.sp{flex:1}
+.page{padding:22px 28px 80px;display:none}.page.on{display:block}
+h1{font-size:18px;font-weight:650;letter-spacing:-.01em;margin:0}
+.sub{color:rgb(var(--ink)/.58);margin:3px 0 0}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.card{background:linear-gradient(180deg,rgb(var(--sheen)/.045),rgb(var(--sheen)/.008)),var(--card);border:1px solid rgb(var(--ink)/.085);border-radius:18px;box-shadow:var(--sh)}
+html[data-theme=light] .card{background:var(--card)}
+.pad{padding:20px 22px}
+.inner{background:rgb(var(--ink)/.032);border:1px solid rgb(var(--ink)/.06);border-radius:14px}
+.btn{border:1px solid rgb(var(--ink)/.12);background:rgb(var(--ink)/.04);border-radius:12px;padding:9px 15px;font-weight:600}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{padding:16px 18px}.kpi .num{font-size:28px;display:block;margin-top:6px;line-height:1}
+.kpi small{display:block;margin-top:6px;color:rgb(var(--ink)/.58);font-size:12.5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px;border-bottom:1px solid rgb(var(--ink)/.06)}
+.field{border:1px solid rgb(var(--ink)/.1);background:rgb(var(--ink)/.03);border-radius:12px;padding:8px 12px;color:inherit;font:inherit;min-width:0}
+input.field{width:260px}
+select.field{appearance:none;padding-right:26px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--ink)/.38);text-align:left;padding:12px 16px;white-space:nowrap}
+td{padding:15px 16px;border-top:1px solid rgb(var(--ink)/.055);vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgb(var(--ink)/.03)}
+td.r,th.r{text-align:right}
+.who b{display:block;font-weight:600}.who span{font-size:12.5px;color:rgb(var(--ink)/.5)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:rgb(var(--ink)/.06);white-space:nowrap}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.tag.ok{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent)}
+.tag.no{color:rgb(var(--ink)/.55)}
+.tag.rf{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.tag.bad{color:var(--neg);background:color-mix(in srgb,var(--neg) 13%,transparent)}
+.ty{font-weight:600}.ty small{display:block;font-weight:400;font-size:12.5px;color:rgb(var(--ink)/.5)}
+/* tiroir */
+.veil{position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:40;display:none}.veil.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:41;background:var(--card);border-left:1px solid rgb(var(--ink)/.1);transform:translateX(102%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{padding:18px 22px;border-bottom:1px solid rgb(var(--ink)/.07);display:flex;gap:12px;align-items:flex-start}
+.db{padding:18px 22px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.df{padding:14px 22px;border-top:1px solid rgb(var(--ink)/.07);display:flex;gap:10px;align-items:center}
+.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0}
+.row+.row{border-top:1px solid rgb(var(--ink)/.055)}
+.blk{padding:14px 16px}
+.blk h3{margin:0 0 6px;font-size:13px;font-weight:600}
+.steps{display:flex;gap:6px;margin-bottom:4px}
+.steps span{flex:1;height:4px;border-radius:4px;background:rgb(var(--ink)/.1)}.steps span.on{background:var(--red)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid rgb(var(--ink)/.1);border-radius:14px;cursor:pointer}
+.opt.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.opt input{margin-top:3px;accent-color:var(--red)}
+.opt b{display:block}.opt span{font-size:12.5px;color:rgb(var(--ink)/.58)}
+.opt .amt{margin-left:auto;font-weight:640;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgb(var(--ink)/.12);border-radius:999px;padding:6px 12px;background:transparent;font-size:13px}
+.chip.on{border-color:var(--red);color:var(--red)}
+textarea.field{width:100%;min-height:76px;resize:vertical}
+.note{font-size:12.5px;color:rgb(var(--ink)/.58)}
+.warn{border-radius:12px;padding:10px 12px;font-size:13px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:var(--amber)}
+.done{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.done i{color:var(--pos);font-style:normal;font-weight:700}
+/* paiements */
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.frise{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.fr{padding:14px 16px}.fr .st{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.dot.ok{background:var(--pos);color:#04130d}.dot.wait{border:2px solid var(--amber);color:var(--amber)}
+.bar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:14px 0 10px;font-size:12px;font-weight:650}
+.bar div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.bar .you{background:var(--pos);color:#04130d}.bar .stp{background:rgb(var(--ink)/.3)}.bar .yu{background:var(--red);color:#fff}
+.leg{display:flex;justify-content:space-between;gap:12px;padding:10px 0}.leg+.leg{border-top:1px solid rgb(var(--ink)/.055)}
+.sq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+details{border-top:1px solid rgb(var(--ink)/.06);padding:12px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none}summary::after{content:"+";float:right;color:rgb(var(--ink)/.4)}
+details[open] summary::after{content:"−"}
+details p{margin:8px 0 0;color:rgb(var(--ink)/.58)}
+.q{margin-top:18px;padding:14px 16px;border:1px dashed rgb(var(--ink)/.2);border-radius:14px}
+.q b{color:var(--red)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.frise{grid-template-columns:1fr}.page{padding:16px}input.field{width:100%}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Maquette Ventes</b>
+  <button class="pill sm on" data-p="orders">1 · Commandes</button>
+  <button class="pill sm" data-p="payA">2 · Paiements, direction A</button>
+  <button class="pill sm" data-p="payB">3 · Paiements, direction B</button>
+  <span class="sp"></span>
+  <button class="pill sm" id="who">Vue : Club</button>
+  <button class="pill sm" id="th">Thème clair</button>
+</div>
+
+<!-- ================= COMMANDES ================= -->
+<section class="page on" id="orders">
+  <div class="head">
+    <div><h1>Commandes</h1><p class="sub">Toutes vos ventes au même endroit. Cliquez une ligne pour voir le détail ou rembourser.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost">Historique des remboursements</button><button class="btn">Imprimer / Exporter</button></div>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><span class="lab">Commandes</span><span class="num" id="k1">7</span><small>sur la sélection</small></div>
+    <div class="card kpi"><span class="lab">Personnes</span><span class="num" id="k2">18</span><small>billets, convives, inscrits</small></div>
+    <div class="card kpi"><span class="lab">Ventes</span><span class="num" id="k3">581,00 €</span><small>hors frais de service Yuno</small></div>
+    <div class="card kpi"><span class="lab">Remboursé</span><span class="num" id="k4">15,00 €</span><small>1 remboursement</small></div>
+  </div>
+  <div class="card">
+    <div class="filters">
+      <button class="pill sm on" data-f="all">Tout</button>
+      <button class="pill sm" data-f="Billet">Billets</button>
+      <button class="pill sm" data-f="Table VIP">Tables VIP</button>
+      <button class="pill sm" data-f="Guest list">Guest List</button>
+      <span class="sp"></span>
+      <select class="field"><option>Toutes les soirées</option><option>House Of Masquerade · 20 déc.</option><option>Goya Thursday · 18 déc.</option></select>
+      <select class="field"><option>Tous les statuts</option><option>Payé</option><option>Confirmé</option><option>Inscrit</option><option>Entré</option><option>Remboursé</option><option>Annulé</option></select>
+      <input class="field" placeholder="Nom, e-mail, téléphone, soirée…">
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Client</th><th>Type</th><th class="hide-s">Soirée</th><th class="hide-s">Provenance</th><th>Statut</th><th class="r">Montant</th><th class="r hide-s">Date</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="q"><b>À trancher.</b> 1) Une seule liste avec le filtre « Tout / Billets / Tables VIP / Guest List », comme ici, à la place des trois onglets ? 2) La page « Remboursements » disparaît du menu : on rembourse depuis la commande, et l'historique s'ouvre par le bouton en haut à droite ?</div>
+</section>
+
+<!-- ================= PAIEMENTS A ================= -->
+<section class="page" id="payA">
+  <div class="head"><div><h1>Paiements</h1><p class="sub">Votre compte Stripe et ce que vous touchez sur chaque vente.</p></div></div>
+  <div class="grid2">
+    <div class="card pad">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+        <div><span class="lab">Compte Stripe</span><div style="font-size:20px;font-weight:650;margin-top:6px">Vous pouvez vendre</div><div class="t2">Pays du compte : France · relié le 30 sept.</div></div>
+        <span class="tag ok"><i></i>Actif</span>
+      </div>
+      <div class="frise">
+        <div class="inner fr"><div class="st"><span class="dot ok">✓</span>Compte créé</div><div class="note">Vos informations sont chez Stripe.</div></div>
+        <div class="inner fr"><div class="st"><span class="dot ok">✓</span>Encaissement</div><div class="note">Vos clients peuvent payer.</div></div>
+        <div class="inner fr"><div class="st"><span class="dot wait">…</span>Virements</div><div class="note">Stripe vérifie votre compte bancaire.</div></div>
+      </div>
+      <div class="warn">Vous pouvez déjà vendre. Les virements partiront dès que Stripe aura vérifié votre compte bancaire.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+        <button class="btn red">Terminer chez Stripe</button><button class="btn">Tableau de bord Stripe</button><button class="btn ghost">Actualiser</button>
+      </div>
+      <div class="orgonly inner blk" style="margin-top:18px">
+        <h3>IBAN pour les règlements entre partenaires</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" style="flex:1;width:auto" value="FR76 3000 4000 0312 3456 7890 143"><input class="field" style="width:130px" placeholder="BIC (facultatif)"><button class="btn">Enregistrer</button></div>
+        <div class="note" style="margin-top:8px">Un changement d'IBAN bloque les règlements pendant 24 h.</div>
+      </div>
+    </div>
+    <div class="card pad">
+      <span class="lab">Ce que vous touchez</span>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+        <span>Sur un billet à</span><input class="field num" id="price" type="number" value="20" min="1" step="1" style="width:88px;text-align:right"><span>€</span>
+      </div>
+      <div class="bar"><div class="you" id="b1">Vous</div><div class="stp" id="b2"></div><div class="yu" id="b3"></div></div>
+      <div class="leg"><span><span class="sq" style="background:var(--pos)"></span>Vous recevez</span><span class="num" id="l1"></span></div>
+      <div class="leg"><span><span class="sq" style="background:rgb(var(--ink)/.3)"></span>Frais Stripe <span class="t3">1,5 % + 0,25 €</span></span><span class="num" id="l2"></span></div>
+      <div class="leg"><span><span class="sq" style="background:var(--red)"></span>Frais de service Yuno <span class="t3">payés par le client, en plus</span></span><span class="num" id="l3"></span></div>
+      <div class="leg"><span class="t2">Le client paie</span><span class="num" id="l4"></span></div>
+      <div style="margin-top:14px">
+        <details><summary>Quand est-ce que je reçois l'argent ?</summary><p>Stripe vire vos ventes sur votre compte bancaire, en général sous quelques jours ouvrés. Le calendrier se règle dans votre tableau de bord Stripe.</p></details>
+        <details><summary>Yuno touche-t-il à mon argent ?</summary><p>Non. Le paiement arrive sur votre compte Stripe. Yuno garde seulement ses frais de service, que le client paie en plus du prix.</p></details>
+        <details><summary>Et en cas de remboursement ?</summary><p>Vous rendez le prix du billet. Les frais Stripe de la vente restent à votre charge, les frais de service Yuno ne sont pas rendus au client.</p></details>
+      </div>
+    </div>
+  </div>
+  <div class="q"><b>Direction A : « ce que je touche ».</b> Deux blocs seulement : l'état du compte en trois étapes, et un calcul sur un prix que le pro saisit. Tout le reste est replié en trois questions. Aucun chiffre du compte : ils restent dans Stripe.</div>
+</section>
+
+<!-- ================= PAIEMENTS B ================= -->
+<section class="page" id="payB">
+  <div class="head"><div><h1>Paiements</h1><p class="sub">Votre compte Stripe et l'argent de vos ventes Yuno.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn">Tableau de bord Stripe</button></div></div>
+  <div class="card pad" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px">
+    <span class="tag ok"><i></i>Actif</span>
+    <div><b>Vous pouvez vendre</b> <span class="t2">· France · Encaissement ouvert · Virements ouverts</span></div>
+    <span class="sp"></span><button class="btn ghost">Actualiser</button>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><span class="lab">Encaissé · 30 jours</span><span class="num">4 812,00 €</span><small>ventes passées par Yuno</small></div>
+    <div class="card kpi"><span class="lab">Frais Stripe</span><span class="num">− 96,43 €</span><small>estimés : 1,5 % + 0,25 € par vente</small></div>
+    <div class="card kpi"><span class="lab">Remboursements</span><span class="num">− 45,00 €</span><small>3 remboursements</small></div>
+    <div class="card kpi"><span class="lab">Net versé</span><span class="num" style="color:var(--pos)">4 670,57 €</span><small>ce qui arrive sur votre banque</small></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="pad" style="padding-bottom:6px"><b>Par soirée</b><div class="note">Le détail de chaque vente est dans Commandes, les factures dans Comptabilité.</div></div>
+      <table><thead><tr><th>Soirée</th><th class="r">Encaissé</th><th class="r hide-s">Stripe</th><th class="r hide-s">Remboursé</th><th class="r">Net</th></tr></thead><tbody>
+        <tr><td><b>House Of Masquerade</b><div class="note">20 déc.</div></td><td class="r num">2 940,00 €</td><td class="r t2 hide-s">− 58,10 €</td><td class="r t2 hide-s">− 30,00 €</td><td class="r num">2 851,90 €</td></tr>
+        <tr><td><b>Goya Thursday</b><div class="note">18 déc.</div></td><td class="r num">1 212,00 €</td><td class="r t2 hide-s">− 25,43 €</td><td class="r t2 hide-s">− 15,00 €</td><td class="r num">1 171,57 €</td></tr>
+        <tr><td><b>Rooftop Session</b><div class="note">11 déc.</div></td><td class="r num">660,00 €</td><td class="r t2 hide-s">− 12,90 €</td><td class="r t2 hide-s">0,00 €</td><td class="r num">647,10 €</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card pad">
+      <span class="lab">Comment c'est calculé</span>
+      <div class="leg" style="margin-top:6px"><span>Prix que vous affichez</span><span class="num">20,00 €</span></div>
+      <div class="leg"><span>Frais Stripe <span class="t3">1,5 % + 0,25 €</span></span><span class="num">− 0,56 €</span></div>
+      <div class="leg"><span><b>Vous recevez</b></span><span class="num" style="color:var(--pos)">19,44 €</span></div>
+      <div class="note" style="margin-top:8px">Les frais de service Yuno (0,99 € ici) sont payés par le client, en plus du prix.</div>
+      <div style="margin-top:12px">
+        <details><summary>Solde et prochain virement</summary><p>Ils se lisent dans votre tableau de bord Stripe. Yuno ne les affiche pas aujourd'hui.</p></details>
+        <details class="orgonly"><summary>IBAN pour les règlements entre partenaires</summary><p>FR76 3000 4000 0312 3456 7890 143 · Modifier</p></details>
+      </div>
+    </div>
+  </div>
+  <div class="q"><b>Direction B : « mes chiffres ».</b> L'état du compte tient en une ligne, la page montre ce que vos ventes Yuno vous ont rapporté et par soirée. Ces chiffres existent déjà dans Yuno (ils sont dans Comptabilité). Limite : les frais Stripe sont estimés, et le solde ou le prochain virement restent dans Stripe.</div>
+</section>
+
+<!-- ================= TIROIR ================= -->
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<script>
+const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const D=[
+ {id:1,n:'Camille Roux',e:'camille.roux@example.com',tel:'+33 6 39 98 12 04',ty:'Billet',d:'2 × First Release',ev:'House Of Masquerade',dt:'20 déc.',src:'Instagram',st:'Payé',cl:'ok',price:15,q:2,fee:1.98,when:'14 déc. 21:42',ppl:['Camille Roux','Inès Martin'],in:[0,0]},
+ {id:2,n:'Hugo Lambert',e:'hugo.l@example.com',tel:'+33 6 39 98 44 71',ty:'Table VIP',d:'Carré Or · 6 convives',ev:'House Of Masquerade',dt:'20 déc.',src:'Promoteur · Léo',st:'Confirmé',cl:'ok',price:300,q:1,fee:12,when:'13 déc. 18:05',ppl:[],in:[],table:1},
+ {id:3,n:'Sarah Benali',e:'sarah.b@example.com',tel:'+33 6 39 98 20 15',ty:'Guest list',d:'Liste principale · Entrée',ev:'Goya Thursday',dt:'18 déc.',src:'DJ · Masza',st:'Inscrit',cl:'no',price:0,q:1,fee:0,when:'15 déc. 10:12',ppl:[],in:[],free:1},
+ {id:4,n:'Thomas Petit',e:'t.petit@example.com',tel:'+33 6 39 98 77 30',ty:'Billet',d:'1 × Regular',ev:'Goya Thursday',dt:'18 déc.',src:'Lien suivi',st:'Remboursé',cl:'rf',price:15,q:1,fee:.99,when:'10 déc. 12:30',ppl:['Thomas Petit'],in:[0],ref:15},
+ {id:5,n:'Léa Moreau',e:'lea.moreau@example.com',tel:'+33 6 39 98 05 62',ty:'Billet',d:'3 × Early Bird',ev:'House Of Masquerade',dt:'20 déc.',src:'E-mail',st:'Payé',cl:'ok',price:12,q:3,fee:2.97,when:'9 déc. 19:58',ppl:['Léa Moreau','Jade Simon','Nina Faure'],in:[1,0,0]},
+ {id:6,n:'Yanis Haddad',e:'yanis.h@example.com',tel:'+33 6 39 98 31 88',ty:'Guest list',d:'Liste Léo · Entrée + conso',ev:'Goya Thursday',dt:'18 déc.',src:'Promoteur · Léo',st:'Entré',cl:'ok',price:0,q:1,fee:0,when:'8 déc. 16:40',ppl:[],in:[],free:1},
+ {id:7,n:'Emma Girard',e:'emma.girard@example.com',tel:'+33 6 39 98 60 09',ty:'Table VIP',d:'Salon · 4 convives',ev:'Goya Thursday',dt:'18 déc.',src:'',st:'Payé',cl:'ok',price:200,q:1,fee:8,when:'7 déc. 22:11',ppl:[],in:[],table:1}
+];
+const rows=document.getElementById('rows');
+function draw(f){rows.innerHTML=D.filter(o=>f==='all'||o.ty===f).map(o=>`<tr data-id="${o.id}"><td class="who"><b>${o.n}</b><span>${o.e}</span></td><td class="ty">${o.ty}<small>${o.d}</small></td><td class="hide-s">${o.ev}<div class="note">${o.dt}</div></td><td class="hide-s">${o.src?`<span class="tag">${o.src}</span>`:'<span class="t3">Inconnue</span>'}</td><td><span class="tag ${o.cl}"><i></i>${o.st}</span></td><td class="r num">${o.free?'<span class="t3">Gratuit</span>':eur(o.price*o.q)}</td><td class="r t2 hide-s">${o.when}</td></tr>`).join('')}
+draw('all');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));draw(b.dataset.f)});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));scrollTo(0,0)});
+document.getElementById('th').onclick=e=>{const l=document.documentElement.dataset.theme==='light';document.documentElement.dataset.theme=l?'dark':'light';e.target.textContent=l?'Thème clair':'Thème sombre'};
+let org=false;document.getElementById('who').onclick=e=>{org=!org;e.target.textContent='Vue : '+(org?'Organisateur':'Club');document.querySelectorAll('.orgonly').forEach(x=>x.style.display=org?'':'none')};
+document.querySelectorAll('.orgonly').forEach(x=>x.style.display='none');
+
+/* ---- tiroir : détail puis remboursement en 3 étapes ---- */
+const dr=document.getElementById('drawer'),veil=document.getElementById('veil');
+let cur=null,S={};
+const close=()=>{dr.classList.remove('on');veil.classList.remove('on')};
+veil.onclick=close;
+rows.onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;cur=D.find(o=>o.id==tr.dataset.id);S={step:0,sel:cur.ppl.map((_,i)=>!cur.in[i]),mode:'full',custom:'',why:'',chip:''};render();dr.classList.add('on');veil.classList.add('on')};
+const stripe=t=>Math.round((t*0.015+0.25)*100)/100;
+function cap(){if(cur.table)return cur.price;const n=cur.ppl.length?S.sel.filter(Boolean).length:cur.q;return n*cur.price}
+function amount(){const c=cap();if(S.mode==='full')return c;if(S.mode==='net')return Math.max(0,Math.round((c-stripe(c+cur.fee))*100)/100);const v=parseFloat(String(S.custom).replace(',','.'));return isNaN(v)?0:v}
+function head(t,s){return `<div class="dh"><div style="flex:1"><div class="lab">${cur.ty} · ${cur.ev}</div><div style="font-size:18px;font-weight:650;margin-top:4px">${t}</div>${s?`<div class="t2">${s}</div>`:''}</div><button class="btn ghost" data-a="close">Fermer</button></div>`}
+function render(){
+ const o=cur,tot=o.price*o.q;
+ if(S.step===0){
+  const canRefund=!o.free&&o.st!=='Remboursé'&&o.st!=='Annulé';
+  dr.innerHTML=head(o.n,o.d)+`<div class="db">
+   <div style="display:flex;justify-content:space-between;align-items:center"><span class="tag ${o.cl}"><i></i>${o.st}</span><span class="num" style="font-size:24px">${o.free?'Gratuit':eur(tot+o.fee)}</span></div>
+   <div class="inner blk"><h3>Client</h3><div class="row"><span class="t2">E-mail</span><span>${o.e}</span></div><div class="row"><span class="t2">Téléphone</span><span>${o.tel}</span></div><div class="row"><span class="t2">Commandé le</span><span>${o.when}</span></div></div>
+   ${o.ppl.length>1?`<div class="inner blk"><h3>Personnes</h3>${o.ppl.map((p,i)=>`<div class="row"><span>${p}</span>${o.in[i]?'<span class="tag ok"><i></i>Entré(e)</span>':'<span class="t3">Pas encore entré(e)</span>'}</div>`).join('')}</div>`:''}
+   ${o.free?'':`<div class="inner blk"><h3>Paiement</h3><div class="row"><span>${o.table?'Acompte':o.d}</span><span class="num">${eur(tot)}</span></div><div class="row"><span class="t2">Frais de service Yuno, payés par le client</span><span class="t2">${eur(o.fee)}</span></div>${o.ref?`<div class="row"><span style="color:var(--neg)">Remboursé au client</span><span class="num" style="color:var(--neg)">− ${eur(o.ref)}</span></div>`:''}</div>`}
+   <div class="inner blk"><h3>Provenance</h3><div>${o.src||'Inconnue (direct)'}</div><div class="note">${o.src?'Canal figé sur la vente au moment de l’achat.':'Aucun lien, promoteur ni campagne reconnu.'}</div></div>
+  </div><div class="df">${canRefund?'<button class="btn red" data-a="go">Rembourser</button>':''}<button class="btn">Renvoyer l’e-mail</button><span class="sp"></span>${o.free?'<span class="note">Rien à rembourser : inscription gratuite.</span>':o.ref?'<span class="note">Déjà remboursé en totalité.</span>':''}</div>`;
+ }
+ else if(S.step<4){
+  const c=cap(),a=amount(),bad=a<=0||a>c+0.001,noSel=o.ppl.length>1&&!S.sel.some(Boolean);
+  const bars=`<div class="steps">${[1,2,3].map(i=>`<span class="${i<=S.step?'on':''}"></span>`).join('')}</div><div class="lab">Étape ${S.step} sur 3</div>`;
+  let body='';
+  if(S.step===1){
+   body=o.ppl.length>1?`<h3 style="margin:0">Qui remboursez-vous ?</h3>${o.ppl.map((p,i)=>`<label class="opt ${S.sel[i]?'on':''}"><input type="checkbox" data-sel="${i}" ${S.sel[i]?'checked':''} ${o.in[i]?'disabled':''}><div><b>${p}</b><span>${o.in[i]?'Déjà entré(e) : sa place ne se rembourse pas ici.':'Sa place sera annulée et remise en vente.'}</span></div><span class="amt">${eur(o.price)}</span></label>`).join('')}`
+   :`<h3 style="margin:0">Ce que vous remboursez</h3><div class="opt on"><div><b>${o.table?'Acompte de la table':o.d}</b><span>${o.table?'La réservation reste valable si vous rendez une partie seulement.':'Le billet sera annulé et la place remise en vente.'}</span></div><span class="amt">${eur(tot)}</span></div>`;
+  }
+  if(S.step===2){
+   const net=Math.max(0,Math.round((c-stripe(c+o.fee))*100)/100);
+   body=`<h3 style="margin:0">Combien rendez-vous ?</h3>
+   <label class="opt ${S.mode==='full'?'on':''}"><input type="radio" name="m" data-mode="full" ${S.mode==='full'?'checked':''}><div><b>Tout le prix</b><span>Le client récupère ce qu’il a payé pour sa place.</span></div><span class="amt">${eur(c)}</span></label>
+   <label class="opt ${S.mode==='net'?'on':''}"><input type="radio" name="m" data-mode="net" ${S.mode==='net'?'checked':''}><div><b>Le prix moins les frais Stripe</b><span>Vous ne perdez pas les frais de paiement de cette vente.</span></div><span class="amt">${eur(net)}</span></label>
+   <label class="opt ${S.mode==='custom'?'on':''}"><input type="radio" name="m" data-mode="custom" ${S.mode==='custom'?'checked':''}><div style="flex:1"><b>Un autre montant</b><span>Au plus ${eur(c)}.</span>${S.mode==='custom'?`<div style="margin-top:8px"><input class="field num" id="cu" value="${S.custom}" placeholder="0,00" style="width:120px"> €</div>`:''}</div></label>
+   ${S.mode==='custom'&&a>c+0.001?`<div class="warn">Remboursement maximum : ${eur(c)}.</div>`:''}
+   <div class="note">Les frais de service Yuno (${eur(o.fee)}) ne sont pas rendus au client. Les frais Stripe de la vente (${eur(stripe(c+o.fee))}, estimés) restent à votre charge.</div>`;
+  }
+  if(S.step===3){
+   const cs=['Soirée annulée','Erreur de commande','Demande du client','Client empêché','Geste commercial'];
+   body=`<h3 style="margin:0">Pourquoi ?</h3><div class="chips">${cs.map(x=>`<button class="chip ${S.chip===x?'on':''}" data-chip="${x}">${x}</button>`).join('')}</div>
+   <textarea class="field" id="why" placeholder="Le motif, tel que le client le lira">${S.why}</textarea><div class="note">Ce motif est envoyé au client par e-mail.</div>
+   <div class="inner blk"><h3>Récapitulatif</h3><div class="row"><span>${o.n}</span><span class="num">${eur(a)}</span></div><div class="row"><span class="t2">Sur sa carte, sous 5 à 10 jours</span><span class="t2">${o.ppl.length>1?S.sel.filter(Boolean).length+' place(s)':o.d}</span></div></div>`;
+  }
+  const dis=(S.step===1&&noSel)||(S.step===2&&bad)||(S.step===3&&!S.why.trim());
+  dr.innerHTML=head('Rembourser '+o.n.split(' ')[0],o.d)+`<div class="db">${bars}${body}</div><div class="df"><button class="btn ghost" data-a="back">Retour</button><span class="sp"></span><button class="btn red" data-a="next" ${dis?'disabled':''}>${S.step===3?'Rembourser '+eur(a):'Continuer'}</button></div>`;
+ }
+ else{
+  const a=amount(),full=Math.abs(a-o.price*o.q)<0.001;
+  dr.innerHTML=head('Remboursement fait',eur(a)+' rendus à '+o.n)+`<div class="db"><div class="inner blk">
+   <div class="done"><i>✓</i><div><b>${eur(a)} repartent sur la carte du client</b><div class="note">Sous 5 à 10 jours selon sa banque.</div></div></div>
+   <div class="done"><i>✓</i><div><b>E-mail envoyé à ${o.e}</b><div class="note">Avec le motif et l’avoir.</div></div></div>
+   <div class="done"><i>✓</i><div><b>${o.table?(full?'Réservation remboursée':'La réservation reste valable'):(full?'Billet annulé, places remises en vente':'Places annulées et remises en vente')}</b><div class="note">Vos chiffres de vente sont à jour.</div></div></div>
+  </div></div><div class="df"><span class="sp"></span><button class="btn" data-a="close">Fermer</button></div>`;
+ }
+}
+dr.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a,ch=e.target.closest('[data-chip]');
+ if(ch){S.chip=ch.dataset.chip;if(!S.why.trim()||S.auto){S.why=S.chip+'.';S.auto=1}return render()}
+ if(a==='close')return close();if(a==='go'){S.step=1;return render()}
+ if(a==='back'){S.step=Math.max(0,S.step-1);return render()}
+ if(a==='next'){S.step++;return render()}});
+dr.addEventListener('change',e=>{const t=e.target;if(t.dataset.sel!==undefined){S.sel[+t.dataset.sel]=t.checked;render()}if(t.dataset.mode){S.mode=t.dataset.mode;render();document.getElementById('cu')?.focus()}});
+dr.addEventListener('input',e=>{if(e.target.id==='why'){S.why=e.target.value;S.auto=0;dr.querySelector('[data-a=next]').disabled=!S.why.trim()}
+ if(e.target.id==='cu'){S.custom=e.target.value;const a=amount();dr.querySelector('[data-a=next]').disabled=a<=0||a>cap()+0.001}});
+
+/* ---- calcul Paiements A ---- */
+const pr=document.getElementById('price');
+function calc(){const p=Math.max(1,parseFloat(pr.value)||0),yu=Math.max(0.99,Math.round(p*4)/100),paid=p+yu,st=stripe(paid),you=p-st;
+ l1.textContent=eur(you);l2.textContent=eur(st);l3.textContent=eur(yu);l4.textContent=eur(paid);
+ b1.style.width=(you/paid*100)+'%';b2.style.width=Math.max(4,st/paid*100)+'%';b3.style.width=Math.max(5,yu/paid*100)+'%'}
+pr.oninput=calc;calc();
+</script>
+</body>
+</html>
