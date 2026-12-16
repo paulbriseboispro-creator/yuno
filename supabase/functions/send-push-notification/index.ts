@@ -4,6 +4,7 @@ import { sendApns, apnsConfigured, APNS_TOPIC, APNS_TOPIC_PRO } from "../_shared
 import { isAutoPushEnabled, autoTrackUrl, renderAutoTpl, resolveUserLang, logAutoPushOutcome } from "../_shared/auto-push.ts";
 import { enqueueLineupAnnouncement } from "../_shared/push-engine.ts";
 import { demoPreviewGuard } from "../_shared/demo-guard.ts";
+import { vipArrivalCopy } from "../_shared/vip-arrival-text.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -749,6 +750,12 @@ type StaffPushMetadata = {
   actor_id?: string;
   event_title?: string;
   start_time?: string;
+  // Arrivée d'une personne d'une table (vip_entry, 16/12).
+  arrival?: string;
+  holder_name?: string;
+  guest_number?: number | string;
+  entered?: number | string;
+  total?: number | string;
 };
 
 function staffPushCopy(type: string, lang: Lang, md: StaffPushMetadata | null): { title: string; body: string } | null {
@@ -757,6 +764,10 @@ function staffPushCopy(type: string, lang: Lang, md: StaffPushMetadata | null): 
 
   switch (type) {
     case 'vip_entry': {
+      // Une notification par personne de la table : « Thomas est arrivé » /
+      // « Un invité de Thomas est à la porte ». Sinon, l'arrivée d'une table d'une personne.
+      const perPerson = vipArrivalCopy(md, lang);
+      if (perPerson) return perPerson;
       const name = md?.guest_name || (lang === 'es' ? 'Cliente VIP' : lang === 'en' ? 'VIP guest' : 'Client VIP');
       if (lang === 'en') return { title: '🥂 VIP arrival', body: `${name} (${guests} ${guests > 1 ? 'guests' : 'guest'}) just arrived${zone}` };
       if (lang === 'es') return { title: '🥂 Llegada VIP', body: `${name} (${guests} pers.) acaba de llegar${zone}` };

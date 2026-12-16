@@ -168,10 +168,12 @@ export function wholeTicketDoorState(
 
 /**
  * QR de la RÉSERVATION d'une table à tickets d'invités (table_reservation_guests) :
- * il fait entrer TOUTES les personnes encore
- * dehors, et n'est « déjà scanné » que quand elles sont toutes entrées. Sans
- * tickets d'invités (table d'une personne, réservation d'avant), la réservation
- * entière entre d'un coup, comme avant.
+ * comme le QR du billet entier (18/11), il fait entrer UNE personne par scan, la
+ * prochaine encore dehors (le titulaire d'abord, puis Invité 1, 2…), et n'est
+ * « déjà scanné » (table complète) que quand tout le monde est entré. Règle de
+ * Paul (16/12) : un ticket = une personne, jamais toute la table d'un coup.
+ * Sans tickets d'invités (table d'une personne, réservation d'avant), la
+ * réservation entière entre d'un coup, comme avant.
  */
 export function wholeTableDoorState(
   reservationScanned: boolean | null | undefined,
@@ -180,7 +182,18 @@ export function wholeTableDoorState(
 ): { scanned: boolean; headcount: number } {
   if (!guests) return { scanned: !!reservationScanned, headcount: entryHeadcount('ticket', guestCount) };
   const remaining = Math.max(0, Math.floor(guests.remaining));
-  return { scanned: remaining === 0, headcount: Math.max(1, remaining) };
+  return { scanned: remaining === 0, headcount: 1 };
+}
+
+/**
+ * Ce que la porte dit après un scan du QR de la réservation : combien de
+ * personnes de la table sont entrées sur combien (« 2 / 4 »), et si la table est
+ * au complet. `left` = personnes encore dehors APRÈS ce scan.
+ */
+export function tableDoorProgress(total: number, left: number): { entered: number; total: number; full: boolean } {
+  const t = Math.max(0, Math.floor(total));
+  const l = Math.min(t, Math.max(0, Math.floor(left)));
+  return { entered: t - l, total: t, full: l === 0 };
 }
 
 export function validateTicketEntry(entity: TicketScanEntity, ctx: ScanContext): ScanVerdict {

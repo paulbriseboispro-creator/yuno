@@ -19,12 +19,12 @@ import { toast } from 'sonner';
 import { retrySupabaseAction } from '@/utils/retryAction';
 import {
   validateTicketEntry, validateTableReservation, validateGuestListEntry,
-  computeLateness, drinkCutoffOf, entryHeadcount, ticketPlaceFromQr, wholeTicketDoorState, wholeTableDoorState,
+  computeLateness, drinkCutoffOf, entryHeadcount, ticketPlaceFromQr, wholeTicketDoorState, wholeTableDoorState, tableDoorProgress,
 } from '@/lib/scan/rules';
 import {
-  enterRemainingTableGuests, enterTableGuest, findTableGuestByQr, tableGuestsEnteredByMeJustNow, tableGuestsOf,
+  enterNextTableGuest, enterTableGuest, findTableGuestByQr, tableGuestsEnteredByMeJustNow, tableGuestsOf,
 } from '@/lib/scan/tableDoor';
-import { tableGuestDoorName } from '@/lib/tableGuests';
+import { tableGuestDoorName, tableGuestName } from '@/lib/tableGuests';
 import type { DoorScope, ScanVerdict } from '@/lib/scan/types';
 import { calcStripeFee } from '@/utils/fees';
 import { toZonedTime } from 'date-fns-tz';
@@ -484,7 +484,8 @@ export default function OrgAppCheckin() {
       }
 
       // Table VIP : le ticket d'UNE personne (titulaire ou Invité k), sinon le QR
-      // de la réservation entière (qui fait entrer les personnes encore dehors).
+      // de la réservation, qui fait entrer UNE personne par scan (la prochaine
+      // encore dehors) : un ticket = une personne (Paul, 16/12).
       const tableGuest = await findTableGuestByQr(qrCode);
       const { data: reservation, error: reservationErr } = await supabase
         .from('table_reservations')
@@ -508,19 +509,42 @@ export default function OrgAppCheckin() {
             ...doorAttrs },
           scanCtx,
         );
+        const tableFull = () => setLastScan({
+          ok: false, name: doorName ?? undefined,
+          reason: t('Table complète : les {total} personnes sont entrées', 'Table full: all {total} people are in', 'Mesa completa: las {total} personas ya han entrado')
+            .replace('{total}', String(tableGuests?.total ?? reservation.guest_count ?? 1)),
+        });
+        if (verdict.status === 'already' && tableGuests) { tableFull(); return; }
         if (verdict.status !== 'success') { denyFromVerdict(verdict, doorName); return; }
 
         const alreadyScanned = () => setLastScan({ ok: false, name: doorName ?? undefined, reason: t('Déjà scanné', 'Already scanned') });
-        let admitted = tableGuest ? 1 : wholeTable.headcount;
+        const admitted = tableGuest ? 1 : wholeTable.headcount;
+        let enteredName = doorName;
+        let progress: string | null = null;
         if (tableGuest) {
           const entered = await retrySupabaseAction(() => enterTableGuest(tableGuest.id));
           if (entered === 0 && (await tableGuestsEnteredByMeJustNow(reservation.id, user!.id, tableGuest.id)) === 0) {
             alreadyScanned(); return;
           }
+          // À quelle table il appartient, et combien sont déjà entrés (il peut passer avant le titulaire).
+          const after = await tableGuestsOf(reservation.id).catch(() => null);
+          if (after && after.total >= 2) {
+            const p = tableDoorProgress(after.total, after.remaining);
+            enteredName = tableGuestName(tableGuest, reservation.full_name, guestWord);
+            progress = t('Table de {holder} · {entered} / {total} entrés', "{holder}'s table · {entered} / {total} in", 'Mesa de {holder} · {entered} / {total} dentro')
+              .replace('{holder}', reservation.full_name || '')
+              .replace('{entered}', String(p.entered)).replace('{total}', String(p.total));
+          }
         } else if (tableGuests) {
-          const entered = await retrySupabaseAction(() => enterRemainingTableGuests(reservation.id));
-          admitted = entered || await tableGuestsEnteredByMeJustNow(reservation.id, user!.id);
-          if (admitted === 0) { alreadyScanned(); return; }
+          // UNE personne entre : la prochaine encore dehors (titulaire d'abord).
+          const guest = await enterNextTableGuest(reservation.id, user!.id);
+          if (!guest) { tableFull(); return; }
+          enteredName = tableGuestDoorName(guest, reservation.full_name, guestWord);
+          const p = tableDoorProgress(guest.total, guest.left);
+          progress = p.full
+            ? t('{total} / {total} entrés : table au complet', '{total} / {total} in: the whole table is in', '{total} / {total} dentro: mesa completa').replace(/\{total\}/g, String(p.total))
+            : t('{entered} / {total} entrés', '{entered} / {total} in', '{entered} / {total} dentro')
+              .replace('{entered}', String(p.entered)).replace('{total}', String(p.total));
         } else {
           const checkInTime = new Date().toISOString();
           const { data: updated } = await retrySupabaseAction(async () => {
@@ -532,12 +556,14 @@ export default function OrgAppCheckin() {
           if (!updated || updated.length === 0) { alreadyScanned(); return; }
         }
 
-        const label = admitted > 1 ? `${doorName ?? ''} · ${admitted} ${t('pers.', 'ppl', 'pers.')}`.trim() : doorName;
+        const label = progress
+          ? `${enteredName ?? ''} · ${progress}`.trim()
+          : admitted > 1 ? `${doorName ?? ''} · ${admitted} ${t('pers.', 'ppl', 'pers.')}`.trim() : doorName;
         setLastScan({ ok: true, name: label ?? undefined });
         // Reste à régler au club : le videur le lit sur sa carte, la porte web aussi.
         const toPay = Math.max(0, Number(reservation.total_price ?? 0) - Number(reservation.deposit ?? 0));
         setDoorTicket({
-          name: doorName ?? null, roundName: t('Table VIP', 'VIP table', 'Mesa VIP'), headcount: admitted,
+          name: enteredName ?? null, roundName: t('Table VIP', 'VIP table', 'Mesa VIP'), headcount: admitted,
           orderSize: 1, placeOf: null, buyer: null,
           entryDeadline: null, includesDrink: false, drinkCutoff: null, pendingLate: null,
           ...(toPay > 0 ? { toPayOnSite: toPay } : {}),
