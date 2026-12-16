@@ -26,7 +26,7 @@ const CARD_SHADOW = '0 1px 0 rgb(var(--sheen)/.05) inset,0 18px 40px -28px rgb(0
 // Entête et lignes partagent la même grille : un `gap` réel (les colonnes se
 // touchaient) et des colonnes assez larges pour que le titre d'une soirée
 // s'écrête proprement au lieu de mordre sur la colonne voisine.
-const GRID_COLS = 'minmax(0,1fr) minmax(0,150px) minmax(0,120px) 92px 32px';
+const GRID_COLS = 'minmax(0,1.6fr) minmax(0,1.4fr) minmax(0,1.2fr) 112px 40px';
 
 /**
  * Une inscription guest list n'a pas de statut « payé » : elle vaut une place à
@@ -349,7 +349,7 @@ export function OwnerGuestListOrders({ venueId, eventIds, focusOrderId }: OwnerG
           </div>
         ) : (
           <div>
-            <div className="grid items-center gap-3 px-5 py-3" style={{ gridTemplateColumns: GRID_COLS, borderBottom: `1px solid ${F_BORDER}` }}>
+            <div className="grid items-center gap-2 sm:gap-4 px-5 py-3" style={{ gridTemplateColumns: GRID_COLS, borderBottom: `1px solid ${F_BORDER}` }}>
               {[t('owner.th.client'), t('owner.th.event'), t('owner.gl.th.list'), t('owner.th.status'), ''].map((h, idx) => (
                 <span key={idx} className="truncate" style={{ color: T3, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase' }}>{h}</span>
               ))}
@@ -362,7 +362,7 @@ export function OwnerGuestListOrders({ venueId, eventIds, focusOrderId }: OwnerG
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: Math.min(i, 20) * 0.025 }}
-                  className="grid items-center gap-3 px-5 py-3.5 cursor-pointer transition-colors duration-150"
+                  className="grid items-center gap-2 sm:gap-4 px-5 py-3.5 cursor-pointer transition-colors duration-150"
                   style={{ gridTemplateColumns: GRID_COLS, borderBottom: i < filtered.length - 1 ? `1px solid ${F_BORDER}` : 'none' }}
                   onClick={() => setSelected(entry)}
                 >

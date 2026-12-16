@@ -112,19 +112,9 @@ export function PresetDialog({
                     placeholder="200"
                   />
                 </div>
-                <div>
-                  <Label htmlFor="lastTicketsThreshold">{t('tickets.urgencyThreshold')}</Label>
-                  <p style={{ ...HINT, marginBottom: 4 }}>{t('tickets.urgencyThresholdDesc')}</p>
-                  <Input
-                    id="lastTicketsThreshold"
-                    type="number"
-                    min="1"
-                    max="50"
-                    value={presetFormData.lastTicketsThreshold}
-                    onChange={(e) => setPresetFormData({ ...presetFormData, lastTicketsThreshold: e.target.value })}
-                    placeholder="20"
-                  />
-                </div>
+                {/* « Alerte dernières places » retirée (V1 Console, E6a) : aucun
+                    écran public ne lit last_tickets_threshold ; la valeur du
+                    modèle (chargée, sinon 20) est toujours écrite telle quelle. */}
               </div>
 
               {presetFormData.totalCapacity && (

@@ -66,14 +66,13 @@ export type SidebarNavItem = {
 	subItems?: SidebarNavItem[];
 };
 
-/** L'entrée « Analyses » (nouvelle) : Ventes, Trafic, Partenaires, Communauté, Gratuits, Parcours client. */
+/** L'entrée « Analyses » (nouvelle) : Ventes, Trafic, Partenaires, Communauté, Gratuits. */
 export function tixAnalysesItem(t: (key: string) => string, base: string): SidebarNavItem {
 	const a = `${base}/analyses`;
 	return {
 		title: t('nav.analyses'),
 		path: `${a}/sales`,
 		icon: <BarChart3Icon />,
-		badge: t('nav.analysesBadge'),
 		subItems: [
 			{ title: t('anf.family.sales'), path: `${a}/sales`, icon: <BarChart3Icon />, isDefault: true },
 			{ title: t('anf.family.traffic'), path: `${a}/traffic`, icon: <GlobeIcon /> },
@@ -81,7 +80,6 @@ export function tixAnalysesItem(t: (key: string) => string, base: string): Sideb
 			{ title: t('anf.family.community'), path: `${a}/community`, icon: <UsersIcon /> },
 			{ title: t('nav.analysesFree'), path: `${a}/guestlist`, icon: <UsersIcon /> },
 			{ title: t('anf.family.live'), path: `${a}/live`, icon: <RadioIcon /> },
-			{ title: t('nav.analysesJourney'), path: `${a}/journey`, icon: <GlobeIcon /> },
 		],
 	};
 }
@@ -99,7 +97,6 @@ export function tixClientsItem(t: (key: string) => string, base: string, opts: {
 		title: t('nav.tixClients'),
 		path: c,
 		icon: <UsersIcon />,
-		badge: t('nav.analysesBadge'),
 		subItems: [
 			{ title: t('nav.tixClientsAll'), path: c, icon: <UsersIcon />, isDefault: true, exact: true },
 			{ title: t('nav.tixSegments'), path: `${c}/segments`, icon: <SparklesIcon /> },
@@ -230,8 +227,8 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 						// Boissons en tête tant que le bar vit ; sinon la billetterie ouvre la page.
 						...(DRINKS_PILLAR_LIVE ? [{ title: t('owner.drinks'), path: "/owner/orders?tab=drinks", icon: <Martini />, isDefault: true }] : []),
 						{ title: t('sidebar.tickets'), path: "/owner/orders?tab=tickets", icon: <TicketIcon />, isDefault: !DRINKS_PILLAR_LIVE },
-						{ title: t('owner.gl.tab'), path: "/owner/orders?tab=guestlist", icon: <UsersIcon /> },
 						{ title: t('owner.tablesVIP'), path: "/owner/orders?tab=vip", icon: <Wine /> },
+						{ title: t('owner.gl.tab'), path: "/owner/orders?tab=guestlist", icon: <UsersIcon /> },
 						{ title: t('sidebar.refunds'), path: "/owner/refunds", icon: <RotateCcwIcon /> },
 					],
 				},

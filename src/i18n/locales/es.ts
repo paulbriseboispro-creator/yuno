@@ -2932,7 +2932,6 @@ const es: Record<string, string> = {
   'nav.analyses': 'Análisis',
   'nav.analysesBadge': 'Nuevo',
   'nav.analysesFree': 'Gratis',
-  'nav.analysesJourney': 'Recorrido del cliente',
   'nav.analysesPartners': 'Socios',
   'nav.tixClients': 'Clientes',
   'nav.tixClientsAll': 'Todos los clientes',

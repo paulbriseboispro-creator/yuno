@@ -21,11 +21,12 @@ const BORDER = 'rgb(var(--ink)/0.085)';
 
 const ALL_TABS = [
   { key: 'drinks',  labelKey: 'owner.drinks', fallback: 'Drinks',     Icon: Wine   },
-  { key: 'tickets', labelKey: null,           fallback: 'Tickets',    Icon: Ticket },
+  { key: 'tickets', labelKey: 'sidebar.tickets', fallback: 'Tickets',    Icon: Ticket },
+  // Même ordre et mêmes libellés que la barre latérale : Billets, Tables VIP, Guest list.
+  { key: 'vip',     labelKey: 'owner.tablesVIP', fallback: 'VIP Tables', Icon: Crown  },
   // La guest list est un pilier de la soirée, pas une annexe de la billetterie :
   // elle a sa colonne d'entrées comme les billets ont la leur.
   { key: 'guestlist', labelKey: 'owner.gl.tab', fallback: 'Guest list', Icon: ClipboardList },
-  { key: 'vip',     labelKey: null,           fallback: 'VIP Tables', Icon: Crown  },
 ] as const;
 
 type TabKey = typeof ALL_TABS[number]['key'];

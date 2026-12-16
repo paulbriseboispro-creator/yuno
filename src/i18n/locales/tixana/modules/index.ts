@@ -8,7 +8,6 @@ import partners from './partners';
 import traffic from './traffic';
 import trafficVisits from './trafficVisits';
 import free from './free';
-import journey from './journey';
 import switchover from './switchover';
 import ticketsClients from './ticketsClients';
 
@@ -16,7 +15,7 @@ import ticketsClients from './ticketsClients';
  * Toutes les clés des Analyses et des écrans Clients de Yuno Tickets (`ya.*`) :
  * les textes de Yuno CRM, puis ce qui diffère pour Yuno Tickets (qui l'emporte).
  */
-export const TIXANA_DICT: Record<string, Triple> = { ...fromCrm, ...fromCrmClients, ...tickets, ...ticketsClients, ...salesPillars, ...night, ...partners, ...traffic, ...trafficVisits, ...free, ...journey, ...switchover };
+export const TIXANA_DICT: Record<string, Triple> = { ...fromCrm, ...fromCrmClients, ...tickets, ...ticketsClients, ...salesPillars, ...night, ...partners, ...traffic, ...trafficVisits, ...free, ...switchover };
 
 export function pickLanguage(index: 0 | 1 | 2): Record<string, string> {
   const out: Record<string, string> = {};

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Crop, Loader2, Pencil, Plus, Trash2, UserPlus, X } from 'lucide-react';
 // lucide a retiré ses icônes de marque : l'Instagram du projet vit ici.
 import { Instagram } from '@/components/icons/Instagram';
@@ -21,6 +21,8 @@ import {
 interface Props {
   artists: GuestArtist[];
   onChange: (artists: GuestArtist[]) => void;
+  /** Rendu sous la phrase d'aide, avant la liste (DJ Yuno déjà à l'affiche). */
+  before?: ReactNode;
 }
 
 const EMPTY: GuestArtist = { name: '', photoUrl: null, instagram: null };
@@ -30,15 +32,16 @@ const EMPTY: GuestArtist = { name: '', photoUrl: null, instagram: null };
  *
  * Un nom, une photo, un lien Instagram : c'est tout ce qu'un club a besoin de
  * dire d'un artiste de passage, et c'est tout ce qu'on stocke. Rien ici ne crée
- * de profil DJ, de demande de booking ni de cachet — le sélecteur du dessus
- * s'en charge pour les artistes qui, eux, peuvent répondre.
+ * de profil DJ, de demande de booking ni de cachet. Depuis la V1 de la
+ * Console (point E5), c'est la seule façon de composer un line-up dans le
+ * formulaire de soirée.
  *
  * Rien n'y est figé : la ligne, la vignette et le crayon ouvrent tous la même
  * modification, et la photo d'un artiste se change à tout moment. Le carnet
  * (`get_guest_artist_book`) sert la version la PLUS RÉCENTE de chaque artiste,
  * donc corriger une photo ici la corrige pour toutes les soirées à venir.
  */
-export function GuestArtistsEditor({ artists, onChange }: Props) {
+export function GuestArtistsEditor({ artists, onChange, before }: Props) {
   const { language } = useLanguage();
   const tt = makeDjT(language);
 
@@ -164,13 +167,15 @@ export function GuestArtistsEditor({ artists, onChange }: Props) {
     <div className="space-y-2">
       <Label className="text-sm flex items-center gap-1">
         <UserPlus className="h-3 w-3" />
-        {tt('Artistes sans compte Yuno', 'Artists without a Yuno account', 'Artistas sin cuenta Yuno')}
+        {tt('Line-up', 'Line-up', 'Line-up')}
       </Label>
       <p className="text-[11px] text-muted-foreground leading-snug">
-        {tt("Ils apparaissent sur l'affiche publique à la suite des DJ Yuno. Leur photo ouvre leur Instagram, et Yuno compte les clics. Touche un artiste pour le modifier.",
-            'They appear on the public line-up after the Yuno DJs. Their photo opens their Instagram, and Yuno counts the clicks. Tap an artist to edit them.',
-            'Aparecen en el cartel público después de los DJ Yuno. Su foto abre su Instagram, y Yuno cuenta los clics. Toca un artista para editarlo.')}
+        {tt("Ils apparaissent sur l'affiche publique. Leur photo ouvre leur Instagram, et Yuno compte les clics. Touche un artiste pour le modifier.",
+            'They appear on the public line-up. Their photo opens their Instagram, and Yuno counts the clicks. Tap an artist to edit them.',
+            'Aparecen en el cartel público. Su foto abre su Instagram, y Yuno cuenta los clics. Toca un artista para editarlo.')}
       </p>
+
+      {before}
 
       {artists.length > 0 && (
         <div className="rounded-lg border border-border divide-y divide-border overflow-hidden">

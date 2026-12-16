@@ -2391,7 +2391,6 @@ const en: Record<string, string> = {
   'nav.analyses': 'Analytics',
   'nav.analysesBadge': 'New',
   'nav.analysesFree': 'Free',
-  'nav.analysesJourney': 'Customer journey',
   'nav.analysesPartners': 'Partners',
   'nav.tixClients': 'Clients',
   'nav.tixClientsAll': 'All clients',

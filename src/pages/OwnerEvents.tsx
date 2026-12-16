@@ -12,8 +12,8 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { fr, es, enUS } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { PARIS_TIMEZONE, toParisTime, fromParisTime, nowInParis, getEventTimezone, fromWallClockInTz, toWallClockInputInTz, cityToTimezone, SUPPORTED_TIMEZONES, tzOffsetLabel } from '@/lib/timezone';
-import { notifyDjLineup } from '@/lib/djNotify';
-import { loadLineupEntries, saveLineup, type LineupEntry } from '@/lib/djLineup';
+import { loadLineupEntries, type LineupEntry } from '@/lib/djLineup';
+import { saveLineupRemovals } from '@/lib/lineupRemovals';
 import { loadGuestArtists, saveGuestArtists, type GuestArtist } from '@/lib/guestArtists';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useVenueContext } from '@/hooks/useVenueContext';
@@ -472,10 +472,11 @@ export default function OwnerEvents() {
 
 
   /**
-   * Persiste le line-up via le handshake booking : ajouts directs (profils sans
-   * compte) écrits dans event_djs, DJs avec compte notifiés par une demande de
-   * booking qu'ils valident depuis leur app — l'acceptation les inscrit à
-   * l'affiche. Retourne le résultat pour le diff send-event-update.
+   * Persiste le line-up. V1 Console (E5) : le formulaire n'ajoute plus de DJ
+   * Yuno ni de demande de booking ; il ne fait que RETIRER, ligne par ligne,
+   * ceux que le pro a enlevés (`saveLineupRemovals`, jamais de delete de toute
+   * la soirée ni de réinsertion). Retourne le résultat pour le diff
+   * send-event-update.
    */
   const persistLineup = async (eventId: string) => {
     // Les deux moitiés du line-up écrivent dans des tables différentes
@@ -487,33 +488,19 @@ export default function OwnerEvents() {
     // ligne porte son compteur de clics Instagram, qu'un réenregistrement de la
     // soirée ne doit pas remettre à zéro.
     const [res, guestRes] = await Promise.all([
-      saveLineup({
+      saveLineupRemovals({
         eventId,
-        eventLocalDate: formData.startAt.slice(0, 10),
-        scope: isOrganizerScope ? { organizerUserId } : { venueId },
         entries: lineupEntries,
         initialEntries: initialLineupEntries,
-        eventGenres: formData.musicGenres,
       }),
       saveGuestArtists(eventId, guestArtists),
     ]);
     for (const e of guestRes.errors) toast.error(`${e.name} : ${e.message}`);
-    if (res.addedDirectIds.length > 0) notifyDjLineup(eventId, res.addedDirectIds);
-    if (res.requestsSent > 0) {
-      toast.success(
-        tl('Demande de booking envoyée', 'Booking request sent', 'Solicitud de booking enviada'),
-        { description: tl(
-          `${res.requestsSent} DJ rejoindront l'affiche dès qu'ils auront accepté.`,
-          `${res.requestsSent} DJ(s) will join the line-up once they accept.`,
-          `${res.requestsSent} DJ(s) se unirán al cartel cuando acepten.`,
-        ) },
-      );
-    }
     for (const err of res.errors) {
       toast.error(tl(
-        `Demande impossible pour ${err.name}`,
-        `Could not send the request for ${err.name}`,
-        `No se pudo enviar la solicitud para ${err.name}`,
+        `Retrait impossible pour ${err.name}`,
+        `Could not remove ${err.name}`,
+        `No se pudo quitar a ${err.name}`,
       ), { description: err.message });
     }
     return res;
@@ -1627,9 +1614,6 @@ export default function OwnerEvents() {
               eventId={editingEvent?.id}
               entries={lineupEntries}
               onChange={setLineupEntries}
-              defaultStart={formData.startAt ? formData.startAt.slice(11, 16) : undefined}
-              defaultEnd={formData.endAt ? formData.endAt.slice(11, 16) : undefined}
-              eventLocalDate={formData.startAt ? formData.startAt.slice(0, 10) : undefined}
               guestArtists={guestArtists}
               onGuestArtistsChange={setGuestArtists}
             />

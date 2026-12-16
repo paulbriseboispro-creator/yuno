@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { notifyDjLineup } from '@/lib/djNotify';
-import { loadLineupEntries, saveLineup, type LineupEntry } from '@/lib/djLineup';
+import { loadLineupEntries, type LineupEntry } from '@/lib/djLineup';
+import { saveLineupRemovals } from '@/lib/lineupRemovals';
 import { loadGuestArtists, saveGuestArtists, type GuestArtist } from '@/lib/guestArtists';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -564,21 +564,19 @@ export function OrgEventFormDialog({
       poster.commit(); locationLogo.commit(); video.commit(); wideFlyer.commit();
       bump(3); // la ligne `events` existe
 
-      // Sync DJ lineup — handshake booking : ajouts directs écrits dans
-      // event_djs, DJs avec compte notifiés par une demande qu'ils valident.
+      // Line-up — V1 Console (E5) : le formulaire n'ajoute plus de DJ Yuno ni
+      // de demande de booking ; il ne fait que retirer, ligne par ligne, ceux
+      // que le pro a enlevés (`saveLineupRemovals`).
       if (savedId) {
         // Les deux moitiés du line-up écrivent dans des tables différentes :
         // les enchaîner n'ajoutait qu'un aller-retour au temps d'attente.
         // Line-up invité : diff, jamais delete+insert — chaque ligne porte son
         // compteur de clics Instagram.
         const [res, guestRes] = await Promise.all([
-          saveLineup({
+          saveLineupRemovals({
             eventId: savedId,
-            eventLocalDate: startAt.slice(0, 10),
-            scope: { organizerUserId },
             entries: lineupEntries,
             initialEntries: initialLineupEntries,
-            eventGenres: musicGenres,
           }),
           saveGuestArtists(savedId, guestArtists),
         ]);
@@ -587,17 +585,8 @@ export function OrgEventFormDialog({
             description: err.message,
           });
         }
-        if (res.addedDirectIds.length > 0) notifyDjLineup(savedId, res.addedDirectIds);
-        if (res.requestsSent > 0) {
-          toast.success(t('Demande de booking envoyée', 'Booking request sent'), {
-            description: t(
-              `${res.requestsSent} DJ rejoindront l'affiche dès qu'ils auront accepté.`,
-              `${res.requestsSent} DJ(s) will join the line-up once they accept.`,
-            ),
-          });
-        }
         for (const err of res.errors) {
-          toast.error(t(`Demande impossible pour ${err.name}`, `Could not send the request for ${err.name}`), {
+          toast.error(t(`Retrait impossible pour ${err.name}`, `Could not remove ${err.name}`, `No se pudo quitar a ${err.name}`), {
             description: err.message,
           });
         }
@@ -791,9 +780,6 @@ export function OrgEventFormDialog({
               eventId={eventId || undefined}
               entries={lineupEntries}
               onChange={setLineupEntries}
-              defaultStart={startAt ? startAt.slice(11, 16) : undefined}
-              defaultEnd={endAt ? endAt.slice(11, 16) : undefined}
-              eventLocalDate={startAt ? startAt.slice(0, 10) : undefined}
               guestArtists={guestArtists}
               onGuestArtistsChange={setGuestArtists}
             />

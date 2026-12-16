@@ -1,6 +1,6 @@
 /**
  * Yuno Tickets › Analyses — les Analyses de Yuno CRM (Ventes, Trafic,
- * Communauté, Guest list, Parcours client) dans la Console Club, Manager et
+ * Communauté, Guest list) dans la Console Club, Manager et
  * Organisateur, sur les ventes Yuno (src/tickets/analytics, migration
  * 20261109300000). Demande de Paul du 22/10 : « tout doit être pareil, ajuste
  * juste les couleurs et les polices à Yuno Tickets ».
@@ -15,7 +15,6 @@ import { OwnerHeader } from '@/components/OwnerHeader';
 import { useLanguage, useLocaleSection } from '@/contexts/LanguageContext';
 import { useDashboardMode } from '@/contexts/DashboardModeContext';
 import { AnalyticsPage } from '@/tickets/analytics/AnalyticsPage';
-import { JourneyPage } from '@/tickets/analytics/journey/JourneyPage';
 import '@/tickets/analytics/theme.css';
 
 function Shell({ children }: { children: ReactNode }) {
@@ -44,8 +43,4 @@ function ShellSkeleton() {
 
 export default function TicketsAnalyses() {
   return <Shell><AnalyticsPage /></Shell>;
-}
-
-export function TicketsJourney() {
-  return <Shell><JourneyPage /></Shell>;
 }

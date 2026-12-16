@@ -12,17 +12,17 @@ Un point = une ligne. L'état n'avance que si la pièce de l'étape est dans ce 
 | T3 | Squelettes animés, pleine taille | S2 | Opus | Prouvé | `rapports/S2.md`, `rapports/S2-captures/` |
 | S3 | Kit de style Tickets pour Analyses et Clients | S3 | Opus | Prouvé | `rapports/S3.md`, `GUIDE-STYLE-TICKETS.md` |
 | T1 | « Owner » devient « Club » (texte) | S4 | Sonnet | Revu | `rapports/S4.md` ; reste les textes des fonctions serveur (Z1) |
-| R1 | Retirer « Aperçu de la page client » | X1 | Sonnet | À faire | |
+| R1 | Retirer « Aperçu de la page client » | X1 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
 | R4 | Tri de « Mon établissement » | X1 | Sonnet | À faire | |
-| R5 | Retirer « Documents d'accès » | X1 | Sonnet | À faire | |
+| R5 | Retirer « Documents d'accès » | X1 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
 | R6 | Retirer marque blanche et commission (club + orga) | X1 | Sonnet | Décision 6 | |
 | R8a | Retirer le Briefing | X2 | Sonnet | Décision 5 | |
 | E7a | Retirer radio staff et appels de poste | X2 | Opus | Décision 4 | |
-| E5 | Line-up sans DJ Yuno | X3 | Opus | À faire | |
+| E5 | Line-up sans DJ Yuno | X3 | Opus | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
 | E3 | Retirer la Liste privée | X3 | Sonnet | Décision 7 | |
-| E6a | Retirer le seuil mort du billet | X3 | Sonnet | À faire | |
-| A2 | Supprimer « Parcours client » | X4 | Sonnet | À faire | |
-| V3 | Ordre des onglets, ligne billets aérée | X4 | Sonnet | À faire | |
+| E6a | Retirer le seuil mort du billet | X3 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
+| A2 | Supprimer « Parcours client » | X4 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
+| V3 | Ordre des onglets, ligne billets aérée | X4 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
 | A1 | Analyses au style Tickets | Y1 | Sonnet + revue Opus | À faire | |
 | C1 | Tous les clients au style Tickets | Y2 | Sonnet + revue Opus | À faire | |
 | C2 | Fiche client au style Tickets | Y2 | Sonnet + revue Opus | À faire | |
@@ -72,3 +72,21 @@ Un point = une ligne. L'état n'avance que si la pièce de l'étape est dans ce 
 
 Contrôles de la vague 0 (16/12) : build OK, lint 0 erreur sur les fichiers touchés, 2 851 tests passent.
 Revue indépendante : `revues/vague-0.md`, 7 points importants corrigés le jour même.
+
+## Vague 1, retraits sans décision (16/12)
+
+Contrôles : build OK, lint 0 erreur sur les fichiers touchés, 2 859 tests passent. Revue indépendante :
+`revues/vague-1.md`, aucun point refusé ; le constat important (mode d'emploi du line-up) et le défaut mineur
+(retrait de DJ refusé par la base compté comme réussi) sont corrigés.
+
+Ajout de Paul en cours de vague : plus aucun badge « Nouveau » dans le menu (Analyses, Clients), club et
+organisateur. Les badges « Bientôt » (SMS) et « En construction » (Meta) restent : ils disent autre chose.
+
+| Reste | Où | Lot |
+|---|---|---|
+| Clés de texte devenues inutiles (aperçu, documents d'accès, DJ du line-up, seuil, Parcours client) | `src/i18n/locales` | Z1 |
+| Code inutile : `saveLineup`, statuts `draft_*` | `src/lib/djLineup.ts` | Z1 |
+| `CLAUDE.md` : sections line-up et Parcours client à réécrire | `CLAUDE.md` | Z1 |
+| `owner-assistant` à redéployer (aide du line-up, Parcours client retiré) | `supabase/functions` | Z2, avec l'accord de Paul |
+| Annuler une demande de booking DJ en attente : le × du formulaire est le seul endroit | `DJLineupSelector` | À trancher avec les DJ (en pause) |
+| Aide : 96 clés présentes en français seulement (écart ancien) | `help/fr.ts` | Z1 |

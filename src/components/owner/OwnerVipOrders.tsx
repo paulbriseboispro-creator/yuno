@@ -305,7 +305,7 @@ export function OwnerVipOrders({ venueId, eventId, eventIds, focusOrderId }: Own
           </div>
         ) : (
           <div>
-            <div className="grid items-center px-5 py-3" style={{ gridTemplateColumns: '1fr 100px 80px 60px 100px 40px', borderBottom: `1px solid ${F_BORDER}` }}>
+            <div className="grid items-center gap-2 sm:gap-4 px-5 py-3" style={{ gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr) minmax(72px,0.6fr) 64px 112px 40px', borderBottom: `1px solid ${F_BORDER}` }}>
               {[t('owner.th.client'), t('owner.th.zone'), t('owner.th.total'), t('owner.th.guests'), t('owner.th.status'), ''].map((h, idx) => (
                 <span key={idx} style={{ color: T3, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase' }}>{h}</span>
               ))}
@@ -318,8 +318,8 @@ export function OwnerVipOrders({ venueId, eventId, eventIds, focusOrderId }: Own
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.025 }}
-                  className="grid items-center px-5 py-3.5 cursor-pointer transition-colors duration-150"
-                  style={{ gridTemplateColumns: '1fr 100px 80px 60px 100px 40px', borderBottom: i < filteredReservations.length - 1 ? `1px solid ${F_BORDER}` : 'none' }}
+                  className="grid items-center gap-2 sm:gap-4 px-5 py-3.5 cursor-pointer transition-colors duration-150"
+                  style={{ gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr) minmax(72px,0.6fr) 64px 112px 40px', borderBottom: i < filteredReservations.length - 1 ? `1px solid ${F_BORDER}` : 'none' }}
                   onClick={() => setSelectedReservation(res)}
                 >
                   <div className="min-w-0">
@@ -338,7 +338,7 @@ export function OwnerVipOrders({ venueId, eventId, eventIds, focusOrderId }: Own
                   <span style={{ color: T2, fontSize: 13 }} className="tabular-nums flex items-center gap-1">
                     {res.guestCount ? <><Users className="w-3 h-3" />{res.guestCount}</> : '—'}
                   </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold" style={{ background: st.bg, color: st.color }}>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold w-fit justify-self-start" style={{ background: st.bg, color: st.color }}>
                     {statusLabel(res.status)}
                   </span>
                   <button

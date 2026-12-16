@@ -111,7 +111,6 @@ export const organizerHelpCategories: OwnerHelpCategory[] = [
           { headingKey: 'ohelp.org.analytics.s6h', bodyKey: 'ohelp.org.analytics.s6b' },
           { headingKey: 'ohelp.org.analytics.s7h', bodyKey: 'ohelp.org.analytics.s7b' },
           { headingKey: 'ohelp.org.analytics.s8h', bodyKey: 'ohelp.org.analytics.s8b' },
-          { headingKey: 'ohelp.org.analytics.s9h', bodyKey: 'ohelp.org.analytics.s9b' },
           { headingKey: 'ohelp.org.analytics.s10h', bodyKey: 'ohelp.org.analytics.s10b', type: 'tip' },
           { headingKey: 'ohelp.org.analytics.s11h', bodyKey: 'ohelp.org.analytics.s11b' },
         ],

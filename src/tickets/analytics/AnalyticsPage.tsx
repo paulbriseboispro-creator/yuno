@@ -12,7 +12,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast as sonner } from 'sonner';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Hv } from '@/crm/ui/Hv';
 import { Icon } from '@/crm/ui/Icon';
 import { Segmented } from '@/tickets/analytics/kit';
@@ -201,14 +201,6 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
             </Hv>
           );
         })}
-        <Hv
-          as={Link}
-          to={R.journey}
-          style={{ height: 40, padding: '0 18px 0 16px', borderRadius: 12, border: '1px dashed var(--ya-sand-300)', background: 'transparent', color: 'var(--ya-sand-600)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', transition: `color 160ms,border-color 160ms` }}
-          hover={{ color: 'var(--ya-ink)', borderColor: 'var(--ya-sand-400)', textDecoration: 'none' }}
-        >
-          {t('ya.ana.tab.journey')}<Icon name="arrowRight" size={15} stroke={2.2} />
-        </Hv>
       </div>
 
       {/* Filtres */}

@@ -5,13 +5,12 @@ import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { transitions, useReducedMotion } from '@/lib/motion';
 import { haptics } from '@/lib/haptics';
-import { Check, Clock, MapPin, Ticket, ArrowLeft, FileText, Download, CalendarPlus, Navigation, Share2, Mail, QrCode, Bell } from 'lucide-react';
+import { Check, Clock, MapPin, Ticket, ArrowLeft, FileText, CalendarPlus, Navigation, Share2, Mail, QrCode, Bell } from 'lucide-react';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useAuth } from '@/hooks/useAuth';
 import { downloadICS } from '@/lib/calendar';
 import { supabase } from '@/integrations/supabase/client';
-import type { Tables } from '@/integrations/supabase/types';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatInTimeZone } from 'date-fns-tz';
 import { fr, enUS, es } from 'date-fns/locale';
@@ -173,7 +172,6 @@ interface ConfirmationData {
   packName?: string;
   packPrice?: number;
   upsellSelections?: UpsellSelection[];
-  accessDocs?: Array<{ id: string; label: string; fileUrl: string; fileName: string }>;
   /** Table : ce que dit le reçu serveur (placement, montants, adresse différée). */
   tableInfo?: {
     status: string;
@@ -531,15 +529,6 @@ export default function OrderConfirmation() {
         const upsellTotal = upsellSelections.reduce((sum, u) => sum + u.price, 0);
         const displayTotal = (ticket.total_price || 0) + upsellTotal;
 
-        // Venue access documents (to download + fill before entry)
-        const { data: docs } = ticket.events.venue_id ? await supabase
-          .from('venue_access_documents')
-          .select('id, label, file_url, file_name')
-          .eq('venue_id', ticket.events.venue_id)
-          .eq('is_active', true)
-          .order('position', { ascending: true }) : { data: [] as Pick<Tables<'venue_access_documents'>, 'id' | 'label' | 'file_url' | 'file_name'>[] };
-        const accessDocs = (docs || []).map((d) => ({ id: d.id, label: d.label, fileUrl: d.file_url, fileName: d.file_name }));
-
         const ticketOrganizers = await fetchEventOrganizers([
           ticketEvent.organizer_user_id,
           ticketEvent.partner_organizer_id,
@@ -549,7 +538,6 @@ export default function OrderConfirmation() {
           type: 'ticket',
           organizers: ticketOrganizers.length > 0 ? ticketOrganizers : undefined,
           organizerLed: !!ticketEvent.organizer_user_id,
-          accessDocs: accessDocs.length > 0 ? accessDocs : undefined,
           id: ticket.id,
           qrCode: ticket.qr_code,
           eventId: ticket.events.id,
@@ -1442,27 +1430,6 @@ export default function OrderConfirmation() {
                 <span className="truncate">{data.venueAddress || data.venueName}</span>
               </div>
             )}
-          </motion.section>
-        )}
-
-        {/* Access documents to download & fill before entry */}
-        {data.type === 'ticket' && data.accessDocs && data.accessDocs.length > 0 && (
-          <motion.section {...rise(0.25)} className="py-7" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-            <p className="section-label-ruled mb-2">{t('confirmation.accessDocsTitle')}</p>
-            <p className="font-sans mb-5" style={{ fontSize: '13.5px', lineHeight: 1.5, color: '#9A9A9A' }}>{t('confirmation.accessDocsDesc')}</p>
-            <div className="space-y-2.5">
-              {data.accessDocs.map(doc => (
-                <a key={doc.id} href={doc.fileUrl} target="_blank" rel="noopener noreferrer" download
-                  className="flex items-center justify-between gap-3 active:scale-[0.99]"
-                  style={{ ...surface, padding: '14px 16px', transition: 'transform 160ms cubic-bezier(0.16,1,0.3,1)' }}>
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <FileText className="h-4 w-4 flex-none" style={{ color: '#9A9A9A' }} />
-                    <span className="truncate font-sans font-medium text-white" style={{ fontSize: '14px' }}>{doc.label}</span>
-                  </span>
-                  <Download className="h-4 w-4 flex-none" style={{ color: '#E8192C' }} />
-                </a>
-              ))}
-            </div>
           </motion.section>
         )}
 

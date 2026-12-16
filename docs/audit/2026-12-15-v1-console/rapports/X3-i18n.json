@@ -1,0 +1,22 @@
+{
+  "lineup.title": {
+    "fr": "Line-up",
+    "en": "Line-up",
+    "es": "Line-up"
+  },
+  "lineup.helper": {
+    "fr": "Ils apparaissent sur l'affiche publique. Leur photo ouvre leur Instagram, et Yuno compte les clics. Touche un artiste pour le modifier.",
+    "en": "They appear on the public line-up. Their photo opens their Instagram, and Yuno counts the clicks. Tap an artist to edit them.",
+    "es": "Aparecen en el cartel público. Su foto abre su Instagram, y Yuno cuenta los clics. Toca un artista para editarlo."
+  },
+  "lineup.existing": {
+    "fr": "Déjà au line-up",
+    "en": "Already on the line-up",
+    "es": "Ya en el cartel"
+  },
+  "lineup.removeFailed": {
+    "fr": "Retrait impossible pour {name}",
+    "en": "Could not remove {name}",
+    "es": "No se pudo quitar a {name}"
+  }
+}

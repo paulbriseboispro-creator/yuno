@@ -1,13 +1,12 @@
 /**
  * Données des Analyses de Yuno Tickets — les mêmes formes que les Analyses de
- * Yuno CRM (src/crm/data/analytics.ts, guestlist.ts, journey.ts), lues par les
+ * Yuno CRM (src/crm/data/analytics.ts, guestlist.ts), lues par les
  * RPC `tix_*` (migration 20261109300000) sur les ventes Yuno de la portée :
  * billets, tables VIP, guest list. Les montants arrivent à null pour un rôle
  * sans accès au chiffre d'affaires.
  */
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { rpc } from '@/crm/lib/rpc';
-import type { Lifecycle } from '@/crm/data/clients';
 import { useTixScope } from './scope';
 
 export interface TixNights {
@@ -606,57 +605,6 @@ export function useAnaGuestList(period: AnaPeriod, enabled = true) {
   });
 }
 
-// ── Parcours client ──
-
-export type JrPeriod = '7d' | '30d' | '90d' | '12m';
-/** Yuno Tickets : e-mail et push (lot 7, 20261109360000) ; le SMS marketing n'est pas encore ouvert. */
-export type JrChannel = 'all' | 'email' | 'push' | 'sms';
-export type JrSeg = 'all' | Lifecycle;
-
-export const JR_PERIODS: JrPeriod[] = ['7d', '30d', '90d', '12m'];
-export const JR_CHANNELS: JrChannel[] = ['all', 'email', 'push', 'sms'];
-export const JR_SEGS: JrSeg[] = ['all', 'nou', 'occ', 'hab', 'end', 'none'];
-
-export interface JrFilters {
-  period: JrPeriod;
-  event: string | null;
-  campaign: string | null;
-  channel: JrChannel;
-  seg: JrSeg;
-  cmp: boolean;
-}
-
-export type SegCounts = Record<Lifecycle, number>;
-
-export interface JrStep {
-  k: 0 | 1 | 2 | 3;
-  lost: number;
-  reach: number;
-  by_campaign: { id: string; name: string; n: number }[];
-  by_seg: SegCounts;
-  /** Audience exacte de « Relancer » (rôle qui écrit, 2 000 au plus). */
-  emails: string[] | null;
-}
-
-export type JrPathKey = 'm_click' | 'mm_click' | 'm_noclick' | `src_${SourceKey}`;
-
-export interface JrCampaign {
-  id: string; name: string; sent_at: string; event_id: string | null; event_title: string | null;
-  channel: 'email' | 'push';
-  received: number; opened: number; clicked: number; ticket_clicks: number; buyers: number; back: number;
-  revenue: number | null; within2d: number; buyers_seg: SegCounts;
-}
-
-/** `push` = push reçu, `tap` = push touché (il ouvre la page de la soirée). */
-export type JrEventKind = 'mail' | 'auto' | 'push' | 'open' | 'click' | 'tap' | 'buy';
-
-export interface JrPerson {
-  kind: 'bought' | 'clicked' | 'opened' | 'direct';
-  email: string; first_name: string | null; last_name: string | null;
-  lifecycle: Lifecycle; nights: number; email_ok: boolean; phone_ok: boolean;
-  events: { at: string; t: JrEventKind; s: string | null; amount: number | null; qty: number | null; ev_at: string | null }[];
-}
-
 /** Une visite = une soirée dans un onglet, comptée à son étape la plus avancée et à toutes celles d'avant. */
 export interface FunnelSteps { viewed: number; selected: number; checkout: number; details: number; payment: number; purchased: number }
 export type FunnelPillar = 'tickets' | 'tables' | 'guest_list';
@@ -680,41 +628,6 @@ export interface FunnelFlow {
   prev_kind: 'event' | 'period';
   by_pillar: Partial<Record<FunnelPillar, Omit<FunnelSteps, 'viewed'>>>;
   choices: FunnelChoice[];
-}
-
-export interface Journey {
-  period: JrPeriod; from: string; to: string; days: number; seg: JrSeg; channel: JrChannel;
-  campaign: { id: string; sent_at: string } | null;
-  /** Reçu, ouvert, clic, achat, retour — par personne. */
-  funnel: [number, number, number, number, number];
-  prev: [number, number, number, number, number] | null;
-  /** Personnes touchées sur 14 cases ; null quand une campagne est choisie. */
-  spark: number[] | null;
-  /** Acheteurs sur 6 cases ; null quand une campagne est choisie. */
-  bars: number[] | null;
-  steps: JrStep[];
-  delays: { n: number; b: [number, number, number, number]; median_h: number | null; prev_median_h: number | null; touches: number | null };
-  paths: { total: number; with_msg: number; without_msg: number; list: { key: JrPathKey; n: number }[] } | null;
-  cover: { buyers: number; attributed: number } | null;
-  campaigns: JrCampaign[];
-  examples: JrPerson[];
-  options: { campaigns: { id: string; name: string; sent_at: string; event_id: string | null; channel: 'email' | 'push' }[] };
-  thanks_auto: boolean;
-  has_campaigns: boolean;
-  has_connection: boolean;
-}
-
-export function useJourney(f: JrFilters) {
-  const { rpc: a, qk, ready } = useTixScope();
-  return useQuery({
-    queryKey: ['tix-ana', qk, 'journey', f.period, f.event, f.campaign, f.channel, f.seg],
-    queryFn: () => rpc<Journey>('tix_journey', {
-      ...a, p_period: f.period, p_event: f.event, p_campaign: f.campaign, p_channel: f.channel, p_seg: f.seg,
-    }),
-    placeholderData: keepPreviousData,
-    staleTime: 60_000,
-    enabled: ready,
-  });
 }
 
 // ── La porte d'une soirée (lot 2, migration 20261109320000) ──

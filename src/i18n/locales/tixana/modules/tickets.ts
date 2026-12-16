@@ -197,23 +197,6 @@ const dict: Record<string, Triple> = {
   ],
   'ya.ni.openGuestList': ['Manage the guest list', 'Gérer la guest list', 'Gestionar la guest list'],
 
-  // Parcours client
-  'ya.jr.none.connect': [
-    'Send an email from Campaigns: tracking starts at the first click.',
-    'Envoyez un e-mail depuis Campagnes : le suivi démarre au premier clic.',
-    'Envíe un e-mail desde Campañas: el seguimiento empieza con el primer clic.',
-  ],
-  'ya.jr.none.ctaConnect': ['Create a campaign', 'Créer une campagne', 'Crear una campaña'],
-  'ya.jr.pn.tooMany': [
-    'Too many people to follow up from here: create a campaign from Campaigns.',
-    'Trop de monde pour relancer d’ici : créez une campagne depuis Campagnes.',
-    'Demasiada gente para recordar desde aquí: cree una campaña desde Campañas.',
-  ],
-  'ya.jr.s3.soonIg': [
-    'Instagram replies are not tracked here yet.',
-    'Les réponses Instagram ne sont pas encore suivies ici.',
-    'Las respuestas de Instagram todavía no se siguen aquí.',
-  ],
 
 };
 

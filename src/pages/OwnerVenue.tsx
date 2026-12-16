@@ -4,8 +4,8 @@ import { parseGalleryCrops, parseGalleryImages, galleryCropsToJson, type Gallery
 import { PhoneInputWithCountry } from '@/components/PhoneInputWithCountry';
 import { useSearchParams } from 'react-router-dom';
 import {
-  Upload, X, MapPin, Loader2, Trash2, MessageCircle,
-  EyeOff, Wine, Bell, Coins, Image, Settings, Building2, Share2, FileText, Receipt,
+  Upload, X, MapPin, Loader2, MessageCircle,
+  EyeOff, Wine, Bell, Coins, Image, Settings, Building2, Share2, Receipt,
   Copy, Check, ExternalLink, Globe,
 } from 'lucide-react';
 
@@ -232,11 +232,6 @@ export default function OwnerVenue() {
   // Fee absorption: when true the club absorbs the Yuno commission (fan pays item price only).
   const [absorbFees, setAbsorbFees] = useState(false);
 
-  // Access documents (venue-level, attached to every ticket confirmation)
-  type AccessDoc = { id: string; label: string; fileUrl: string; fileName: string };
-  const [accessDocs, setAccessDocs] = useState<AccessDoc[]>([]);
-  const [uploadingDoc, setUploadingDoc] = useState(false);
-
   // Legal
   const [legalName, setLegalName] = useState('');
   const [siret, setSiret] = useState('');
@@ -245,18 +240,7 @@ export default function OwnerVenue() {
   const [invoicePrefix, setInvoicePrefix] = useState('');
   const [savingLegal, setSavingLegal] = useState(false);
 
-  useEffect(() => { if (venueId) { fetchVenue(); fetchAccessDocs(); } }, [venueId]);
-
-  const fetchAccessDocs = async () => {
-    if (!venueId) return;
-    const { data } = await supabase
-      .from('venue_access_documents')
-      .select('id, label, file_url, file_name')
-      .eq('venue_id', venueId)
-      .eq('is_active', true)
-      .order('position', { ascending: true });
-    if (data) setAccessDocs(data.map(d => ({ id: d.id, label: d.label, fileUrl: d.file_url, fileName: d.file_name })));
-  };
+  useEffect(() => { if (venueId) { fetchVenue(); } }, [venueId]);
 
   const fetchVenue = async () => {
     if (!venueId) return;
@@ -488,44 +472,6 @@ export default function OwnerVenue() {
     return true;
   };
 
-  const handleAccessDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !venueId) return;
-    if (file.type !== 'application/pdf') { toast.error(t('owner.accessDocsPdfOnly')); return; }
-    if (file.size > 10 * 1024 * 1024) { toast.error(t('owner.accessDocsTooLarge')); return; }
-    if (accessDocs.length >= 5) { toast.error(t('owner.accessDocsMax')); return; }
-    setUploadingDoc(true);
-    try {
-      const filePath = `access-docs/${venueId}/doc-${Date.now()}.pdf`;
-      const { error: uploadError } = await supabase.storage.from('venue-assets').upload(filePath, file, { contentType: 'application/pdf' });
-      if (uploadError) throw uploadError;
-      const { data: { publicUrl } } = supabase.storage.from('venue-assets').getPublicUrl(filePath);
-      const label = file.name.replace(/\.pdf$/i, '').slice(0, 80) || t('owner.accessDocsDefaultLabel');
-      const { data: inserted, error } = await supabase.from('venue_access_documents').insert({
-        venue_id: venueId, label, file_url: publicUrl, file_name: file.name, position: accessDocs.length,
-      }).select('id, label, file_url, file_name').single();
-      if (error) throw error;
-      setAccessDocs([...accessDocs, { id: inserted.id, label: inserted.label, fileUrl: inserted.file_url, fileName: inserted.file_name }]);
-      toast.success(t('owner.accessDocsAdded'));
-    } catch { toast.error(t('owner.errorSaving')); }
-    finally { setUploadingDoc(false); }
-  };
-
-  const handleRenameAccessDoc = async (id: string, label: string) => {
-    setAccessDocs(docs => docs.map(d => d.id === id ? { ...d, label } : d));
-    await supabase.from('venue_access_documents').update({ label: label || t('owner.accessDocsDefaultLabel') }).eq('id', id);
-  };
-
-  const handleRemoveAccessDoc = async (id: string) => {
-    try {
-      const { error } = await supabase.from('venue_access_documents').delete().eq('id', id);
-      if (error) throw error;
-      setAccessDocs(docs => docs.filter(d => d.id !== id));
-      toast.success(t('owner.accessDocsRemoved'));
-    } catch { toast.error(t('owner.errorSaving')); }
-  };
-
   const handlePublish = async () => {
     if (!venueId || publishing) return;
     if (isPreviewActive()) { toast.error(t('owner.publishReadOnly')); return; }
@@ -588,28 +534,6 @@ export default function OwnerVenue() {
             1. APPARENCE — Identité visuelle côté client
         ════════════════════════════════════════════════════════════ */}
         <GroupHeader icon={Image} title={t('owner.sectionAppearance')} description={t('owner.sectionAppearanceDesc')} />
-
-        {/* Aperçu de la page client */}
-        <SectionCard title={t('owner.clientPagePreview')}>
-          <div className="relative h-52 rounded-xl overflow-hidden" style={{ border: `1px solid ${BORDER}` }} data-theme-island="dark">
-            <div className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url(${coverPreview || 'https://images.unsplash.com/photo-1514933651103-005eec06c04b'})`, backgroundPosition: `${coverPosition.x}% ${coverPosition.y}%` }} />
-            <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 30%, rgba(0,0,0,0.7) 100%)' }} />
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-              {logoPreview ? (
-                <img src={logoPreview} alt={venueName} className="h-16 w-16 rounded-full object-cover" style={{ border: '2px solid rgb(var(--ink)/var(--ink-a20,0.2))' }} />
-              ) : (
-                <div className="h-16 w-16 rounded-full flex items-center justify-center" style={{ background: RED }}>
-                  <span style={{ color: 'rgb(var(--ink))', fontSize: 24, fontWeight: 800 }}>{venueName.charAt(0) || 'C'}</span>
-                </div>
-              )}
-              <h2 style={{ color: 'rgb(var(--ink)/var(--ink-a96,0.96))', fontSize: 20, fontWeight: 700 }}>{venueName}</h2>
-              <p className="flex items-center gap-1" style={{ color: 'rgb(var(--ink)/var(--ink-a58,0.58))', fontSize: 12 }}>
-                <MapPin className="h-3.5 w-3.5" />{city || 'Paris'}
-              </p>
-            </div>
-          </div>
-        </SectionCard>
 
         {/* Lien général vers la page club — pour la bio (Insta/TikTok) */}
         {venueId && (
@@ -946,44 +870,6 @@ export default function OwnerVenue() {
           </SectionCard>
         </div>
         </>)}
-
-        {/* ═══════════════════════════════════════════════════════════
-            DOCUMENTS D'ACCÈS — joints à chaque confirmation de billet
-        ════════════════════════════════════════════════════════════ */}
-        <GroupHeader icon={FileText} title={t('owner.sectionAccessDocs')} description={t('owner.sectionAccessDocsDesc')} />
-
-        <SectionCard title={t('owner.accessDocsTitle')} description={t('owner.accessDocsDescription')}>
-          {accessDocs.length > 0 && (
-            <div className="space-y-2">
-              {accessDocs.map(doc => (
-                <div key={doc.id} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
-                  <FileText className="h-5 w-5 flex-none" style={{ color: RED }} />
-                  <div className="flex-1 min-w-0">
-                    <DarkInput value={doc.label} onChange={(v) => handleRenameAccessDoc(doc.id, v)} placeholder={t('owner.accessDocsLabelPlaceholder')} />
-                    <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer"
-                      className="block truncate mt-1" style={{ color: T3, fontSize: 11 }}>{doc.fileName}</a>
-                  </div>
-                  <button type="button" onClick={() => handleRemoveAccessDoc(doc.id)}
-                    className="flex-none p-2 rounded-lg transition-colors" style={{ color: T2 }}
-                    onMouseEnter={e => (e.currentTarget.style.color = RED)} onMouseLeave={e => (e.currentTarget.style.color = T2)}>
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {accessDocs.length < 5 && (
-            <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl cursor-pointer transition-all duration-150"
-              style={{ background: INNER_BG, border: `1px dashed ${BORDER}`, color: uploadingDoc ? T3 : T1, fontSize: 13, fontWeight: 560 }}>
-              {uploadingDoc
-                ? <><Loader2 className="h-4 w-4 animate-spin" />{t('owner.uploading')}...</>
-                : <><Upload className="h-4 w-4" />{t('owner.accessDocsUpload')}</>}
-              <input type="file" accept="application/pdf,.pdf" className="hidden" disabled={uploadingDoc} onChange={handleAccessDocUpload} />
-            </label>
-          )}
-          <p style={{ color: T3, fontSize: 11 }}>{t('owner.accessDocsHint')}</p>
-        </SectionCard>
 
         {/* ═══════════════════════════════════════════════════════════
             6. INFORMATIONS LÉGALES

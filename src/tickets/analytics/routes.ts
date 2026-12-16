@@ -18,7 +18,6 @@ export function tixRoutes(base: string) {
     community: `${a}/community`,
     guestlist: `${a}/guestlist`,
     live: `${a}/live`,
-    journey: `${a}/journey`,
     /** Analyses › Guest list d'une soirée. */
     nightGuestList: (id: string) => `${a}/guestlist?e=${id}`,
     clients: `${base}/clients`,

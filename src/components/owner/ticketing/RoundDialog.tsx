@@ -190,20 +190,9 @@ export function RoundDialog({
                 )}
               </div>
 
-              <div>
-                <Label htmlFor="lastTicketsThreshold">{t('tickets.lastTicketsThreshold')}</Label>
-                <p style={{ ...HINT, marginBottom: 8 }}>{t('tickets.lastTicketsThresholdDesc')}</p>
-                <Input
-                  id="lastTicketsThreshold"
-                  type="number"
-                  min="1"
-                  max="50"
-                  value={roundFormData.lastTicketsThreshold}
-                  onChange={(e) => setRoundFormData({ ...roundFormData, lastTicketsThreshold: e.target.value })}
-                  placeholder="20"
-                />
-              </div>
-
+              {/* « Seuil Dernières Entrées » retiré (V1 Console, E6a) : aucun écran
+                  public ne lit last_tickets_threshold. La valeur du formulaire
+                  (chargée, sinon 20) est toujours écrite telle quelle. */}
               <DrinkOptionsFields
                 value={roundFormData}
                 onChange={(patch) => setRoundFormData({ ...roundFormData, ...patch })}
