@@ -81,9 +81,34 @@ la réservation passe « arrivée » au PREMIER de la table qui passe la porte (
   table d'une personne inchangée. Sans la migration, le même smoke échoue. Rien n'est resté en base.
 - Lint 0 erreur, vitest 244 fichiers verts, `deno check` de send-push-notification OK.
 
-Pas fait (limite d'usage atteinte) : « Table de Thomas · x/N » sur un QR d'invité HORS LIGNE et
-sur la porte web de l'organisateur ; scène démo avec captures de la notification (impossible
-avant que la migration soit appliquée).
+## Suite (16/12, soir) : les restes
 
-Ordre de déploiement : 1. migration `20270117100000` ; 2. `send-push-notification` (embarque
-`_shared/vip-arrival-text.ts`) ; 3. front + OTA des deux apps (porte, bulle de l'hôte).
+- Hors ligne : scanner le QR d'un invité affiche « Table de Thomas · x / N entrés »
+  (`useOfflineScanning` rend `tableGuestProgress`, la carte du videur l'affiche).
+- Porte web de l'organisateur : même affichage (« Invité 2 · Table de Thomas · 1 / 5 entrés »).
+- Migration `20270117110000_door_table_one_guest_per_scan.sql` (écrite, NON appliquée) : les
+  apps Pro déjà installées passent aussi à une personne par scan.
+  1. Ancienne app (elle marque la réservation) : `door_table_scan_consumes_guests` ne fait plus
+     entrer que la prochaine personne dehors.
+  2. App de novembre (un UPDATE sur tous les tickets) : trigger `guard_table_guest_one_per_scan`
+     (SECURITY INVOKER, ne vise que `current_user = authenticated`) : un ticket par réservation et
+     par requête, les autres lignes laissées telles quelles. L'ordre n'est pas garanti sur ce
+     vieux chemin, le compte si.
+  3. `sync_offline_scans`, QR de la réservation : une personne (patch ciblé de la définition vivante).
+  Remplace la « PROPOSITION » du dossier de notes (qui ne couvrait pas le chemin 2).
+- Répétition en prod, transaction annulée, en tant que videur démo
+  (`scripts/demo/smoke-door-table-one-guest.sql`) : ancienne app 2 scans = 1 entrée ; app de
+  novembre 4 scans = 1, 1, 1, 0 ; file hors ligne 2 scans = 2 entrées ; un lot hors ligne de 2 QR
+  d'invités d'une même table fait bien entrer les deux ; 8 personnes notifiées, aucun doublon.
+  Sans la migration, le smoke échoue (« 3 personnes entrées, attendu 1 »). Rien n'est resté en base.
+- Lint 0 erreur, vitest 244 fichiers / 2 895 tests verts.
+
+Captures démo de la notification et du « x / N » d'un invité : elles attendent que les deux
+migrations soient appliquées en prod.
+
+Ordre de déploiement complet :
+1. migrations `20270117100000` puis `20270117110000` (dans cet ordre, ensemble) ;
+2. fonction `send-push-notification` (embarque `_shared/vip-arrival-text.ts`) ;
+3. site (Cloudflare) puis OTA des deux apps (client, Pro) : porte, hors ligne, bulle de l'hôte.
+Les migrations d'abord : sans elles, l'app à jour marche déjà (une personne par scan), mais le
+serveur VIP ne reçoit qu'une notification par table.

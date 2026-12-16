@@ -23,6 +23,8 @@ export interface OfflineScanResult {
   wholePlace?: { name: string | null; left: number };
   /** QR de la réservation d'une table : la personne qui vient d'entrer (une par scan). */
   wholeTableGuest?: { entry: ManifestEntry; left: number; total: number };
+  /** Ticket d'un invité de table : personnes de sa table encore dehors après ce scan, sur le total. */
+  tableGuestProgress?: { left: number; total: number };
   offline: true;
 }
 
@@ -364,8 +366,15 @@ export function useOfflineScanning(eventId: string | null, scope: DoorScope) {
       if (navigator.onLine) replay();
     }
 
+    // Ticket d'un invité : où en est l'arrivée de sa table (il peut passer avant le titulaire).
+    const ownTable = entity.type === 'table_guest' && hit.entry.reservation_id
+      && (verdict.status === 'success' || verdict.status === 'already')
+      ? await tableGuestsOfOffline(hit.entry.reservation_id)
+      : null;
+
     return {
       verdict, kind: hit.kind, name: hit.entry.name, entry: hit.entry, offline: true,
+      ...(ownTable ? { tableGuestProgress: { left: ownTable.free.length, total: ownTable.total } } : {}),
       ...(nextPlace && verdict.status === 'success'
         ? { headcount: 1, wholePlace: { name: nextPlace.name ?? null, left: (freePlaces?.length ?? 1) - 1 } }
         : {}),

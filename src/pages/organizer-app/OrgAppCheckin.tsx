@@ -24,7 +24,7 @@ import {
 import {
   enterNextTableGuest, enterTableGuest, findTableGuestByQr, tableGuestsEnteredByMeJustNow, tableGuestsOf,
 } from '@/lib/scan/tableDoor';
-import { tableGuestDoorName } from '@/lib/tableGuests';
+import { tableGuestDoorName, tableGuestName } from '@/lib/tableGuests';
 import type { DoorScope, ScanVerdict } from '@/lib/scan/types';
 import { calcStripeFee } from '@/utils/fees';
 import { toZonedTime } from 'date-fns-tz';
@@ -525,6 +525,15 @@ export default function OrgAppCheckin() {
           const entered = await retrySupabaseAction(() => enterTableGuest(tableGuest.id));
           if (entered === 0 && (await tableGuestsEnteredByMeJustNow(reservation.id, user!.id, tableGuest.id)) === 0) {
             alreadyScanned(); return;
+          }
+          // À quelle table il appartient, et combien sont déjà entrés (il peut passer avant le titulaire).
+          const after = await tableGuestsOf(reservation.id).catch(() => null);
+          if (after && after.total >= 2) {
+            const p = tableDoorProgress(after.total, after.remaining);
+            enteredName = tableGuestName(tableGuest, reservation.full_name, guestWord);
+            progress = t('Table de {holder} · {entered} / {total} entrés', "{holder}'s table · {entered} / {total} in", 'Mesa de {holder} · {entered} / {total} dentro')
+              .replace('{holder}', reservation.full_name || '')
+              .replace('{entered}', String(p.entered)).replace('{total}', String(p.total));
           }
         } else if (tableGuests) {
           // UNE personne entre : la prochaine encore dehors (titulaire d'abord).

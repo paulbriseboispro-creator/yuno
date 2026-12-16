@@ -1036,6 +1036,12 @@ export default function Bouncer() {
         ...(result.wholeTableGuest
           ? { tableProgress: tableDoorProgress(result.wholeTableGuest.total, result.wholeTableGuest.left) }
           : {}),
+        ...(isTableGuest && result.tableGuestProgress
+          ? {
+              tableProgress: tableDoorProgress(result.tableGuestProgress.total, result.tableGuestProgress.left),
+              tableOf: entry.holder || '',
+            }
+          : {}),
       });
     }
 
