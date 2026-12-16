@@ -306,9 +306,9 @@ export default function StaffOnboarding() {
               <h1 style={{ color: T1, fontSize: 26, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
                 {t('staffwelcome.readyTitle')}
               </h1>
-              {/* « staffwelcome.readyDesc » annonçait « trois choses à savoir » :
-                  consigne et appels de poste retirés (16/12), il n'en reste qu'une.
-                  Texte à réécrire à la passe i18n avant de le réafficher. */}
+              <p style={{ color: T2, fontSize: 13.5, marginTop: 6, lineHeight: 1.5 }}>
+                {t('staffwelcome.readyDesc')}
+              </p>
 
               <div className="mt-7 space-y-3">
                 {[

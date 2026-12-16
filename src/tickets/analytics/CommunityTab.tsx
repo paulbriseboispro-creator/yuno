@@ -24,7 +24,7 @@ import { jLabelFor } from './SalesTab';
 type T = ReturnType<typeof useTixT>;
 
 const LIFE: { k: Life; c: string }[] = [
-  { k: 'hab', c: 'var(--ya-red-500)' }, { k: 'occ', c: 'var(--ya-red-400)' }, { k: 'nou', c: 'var(--ya-red-200)' },
+  { k: 'hab', c: 'var(--ya-red-500)' }, { k: 'occ', c: 'var(--ya-tangerine-500)' }, { k: 'nou', c: 'var(--ya-red-200)' },
   { k: 'end', c: 'var(--ya-sand-300)' }, { k: 'none', c: 'var(--ya-sand-100)' },
 ];
 

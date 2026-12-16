@@ -13,21 +13,21 @@ Un point = une ligne. L'état n'avance que si la pièce de l'étape est dans ce 
 | S3 | Kit de style Tickets pour Analyses et Clients | S3 | Opus | Prouvé | `rapports/S3.md`, `GUIDE-STYLE-TICKETS.md` |
 | T1 | « Owner » devient « Club » (texte) | S4 | Sonnet | Revu | `rapports/S4.md` ; reste les textes des fonctions serveur (Z1) |
 | R1 | Retirer « Aperçu de la page client » | X1 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
-| R4 | Tri de « Mon établissement » | X1 | Sonnet | À faire | |
+| R4 | Tri de « Mon établissement » | X1 | Sonnet | Revu | `rapports/Xa.md`, `Xb.md`, `aide-1b.md`, `revues/vague-1b.md` |
 | R5 | Retirer « Documents d'accès » | X1 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
-| R6 | Retirer marque blanche et commission (club + orga) | X1 | Sonnet | Décision 6 | |
-| R8a | Retirer le Briefing | X2 | Sonnet | Décision 5 | |
-| E7a | Retirer radio staff et appels de poste | X2 | Opus | Décision 4 | |
+| R6 | Retirer marque blanche et commission (club + orga) | X1 | Sonnet | Revu | `rapports/Xa.md`, `Xb.md`, `aide-1b.md`, `revues/vague-1b.md` |
+| R8a | Retirer le Briefing | X2 | Sonnet | Revu | `rapports/Xa.md`, `Xb.md`, `aide-1b.md`, `revues/vague-1b.md` |
+| E7a | Retirer radio staff et appels de poste | X2 | Opus | Revu | `rapports/Xa.md`, `Xb.md`, `aide-1b.md`, `revues/vague-1b.md` |
 | E5 | Line-up sans DJ Yuno | X3 | Opus | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
-| E3 | Retirer la Liste privée | X3 | Sonnet | Décision 7 | |
+| E3 | Retirer la Liste privée | X3 | Sonnet | Revu | `rapports/Xa.md`, `Xb.md`, `aide-1b.md`, `revues/vague-1b.md` |
 | E6a | Retirer le seuil mort du billet | X3 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
 | A2 | Supprimer « Parcours client » | X4 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
 | V3 | Ordre des onglets, ligne billets aérée | X4 | Sonnet | Prouvé | `rapports/X*.md`, `revues/vague-1.md`, `captures/vague-1/` |
-| A1 | Analyses au style Tickets | Y1 | Sonnet + revue Opus | À faire | |
-| C1 | Tous les clients au style Tickets | Y2 | Sonnet + revue Opus | À faire | |
-| C2 | Fiche client au style Tickets | Y2 | Sonnet + revue Opus | À faire | |
-| C3 | Segments au style Tickets, vide du haut corrigé | Y2 | Sonnet + revue Opus | À faire | |
-| C5 | Carte Joignables inchangée dans ses éléments | Y2 | revue Opus | À faire | |
+| A1 | Analyses au style Tickets | Y1 | Sonnet + revue Opus | Revu | `rapports/Y*.md`, `revues/vague-2.md`, `captures/vague-2/` |
+| C1 | Tous les clients au style Tickets | Y2 | Sonnet + revue Opus | Revu | `rapports/Y*.md`, `revues/vague-2.md`, `captures/vague-2/` |
+| C2 | Fiche client au style Tickets | Y2 | Sonnet + revue Opus | Revu | `rapports/Y*.md`, `revues/vague-2.md`, `captures/vague-2/` |
+| C3 | Segments au style Tickets, vide du haut corrigé | Y2 | Sonnet + revue Opus | Revu | `rapports/Y*.md`, `revues/vague-2.md`, `captures/vague-2/` |
+| C5 | Carte Joignables inchangée dans ses éléments | Y2 | revue Opus | Revu | `rapports/Y*.md`, `revues/vague-2.md`, `captures/vague-2/` |
 | R2 | Frise des étapes avant la vente | Réglages | Opus | À faire | |
 | R3 | Établissement / organisation : une page, deux sous-pages | Réglages | Opus | Décision 2 | |
 | R7 | Assistants IA repris de zéro | Réglages | Opus | À faire | |
@@ -90,3 +90,26 @@ organisateur. Les badges « Bientôt » (SMS) et « En construction » (Meta) re
 | `owner-assistant` à redéployer (aide du line-up, Parcours client retiré) | `supabase/functions` | Z2, avec l'accord de Paul |
 | Annuler une demande de booking DJ en attente : le × du formulaire est le seul endroit | `DJLineupSelector` | À trancher avec les DJ (en pause) |
 | Aide : 96 clés présentes en français seulement (écart ancien) | `help/fr.ts` | Z1 |
+
+## Vagues 1b et 2 (16/12)
+
+Contrôles : build OK, lint 0 erreur sur les fichiers touchés, 2 862 tests passent.
+Revues indépendantes : `revues/vague-1b.md` et `revues/vague-2.md`, aucun bloquant.
+La revue du restyle a comparé 36 fichiers avant / après (clés de texte, gestionnaires, liens, appels de
+données, balises) : seuls des styles ont changé. Corrigé après revue : l'orange des séries de graphique
+rétabli à quatre endroits, une clé React perdue, le texte admin du masquage d'un club.
+
+État « Revu » et non « Prouvé » : les captures couvrent le thème sombre et surtout la Console Club. Restent à
+capturer : thème clair, Console Organisateur, téléphone, fiche client ouverte, onglets Partenaires et Gratuits.
+
+| Reste | Où | Lot |
+|---|---|---|
+| Migration du masquage admin à appliquer (`20270115100000`) | `supabase/migrations` | Z2, avec l'accord de Paul |
+| `owner-assistant` à redéployer (consigne, radio, Liste privée, line-up, Parcours client) | `supabase/functions` | Z2, avec l'accord de Paul |
+| Bloc du haut de Segments : bande vide en hauteur au-dessus du chiffre | `segments/MessagesCard.tsx` | Y2, retouche |
+| Une taille de texte en dur | `SalesTab.tsx:684` | Y1, retouche |
+| Vert de la coche « Zéro doublon » trop foncé sur fond nuit en thème clair | `imports/` | Y2, retouche |
+| Petites étiquettes d'heures à 11 px : risque de débordement à 375 px | Trafic, Ventes | À voir à la capture téléphone |
+| Calculs devenus inutiles (`feed`, `isPaused`) | `useLiveNightData` | E7b, avec la refonte |
+| Un organisateur masqué voit « Profil public activé » jusqu'au rechargement | `OrgAppProfile` | R3, avec la refonte |
+| Capture d'aide qui montre peut-être encore la radio | `public/help/owner-live.webp` | Z1 |

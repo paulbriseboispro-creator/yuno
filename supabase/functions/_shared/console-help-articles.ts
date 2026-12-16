@@ -136,12 +136,6 @@ export const CONSOLE_HELP_ARTICLES: Record<string, ConsoleHelpArticle> = {
     path: "/owner/staff",
     snippet: `Chaque membre du staff a un vrai compte personnel. Depuis son dashboard il tape sur son nom en haut à gauche pour ouvrir « Mon compte » : il y choisit son nom d'affichage et sa photo de service, et y consulte son relevé de travail — scans, ${DRINKS_PILLAR_LIVE ? "commandes servies, " : ""}dépôts au vestiaire, consos VIP, nuits travaillées sur 30 jours — et la liste de l'équipe. L'intitulé de poste (« Responsable porte », « Chef de rang ») est défini par TOI depuis la page Staff, sur la carte de chaque membre ; sans intitulé, l'écran affiche le nom du rôle. À la première connexion, chaque nouveau membre passe par un accueil d'une minute (poste, photo, nom). Chaque action est attribuée à la personne qui l'a faite : le centre de commandement montre qui a scanné, qui a servi, qui tient le vestiaire.`,
   },
-  "staff-briefing": {
-    title: "Consigne du soir et pouls de la nuit",
-    keywords: ["consigne", "brief", "briefing", "consigne du soir", "équipe connectée", "en poste", "appel de poste", "radio staff", "qui est en poste", "fin de service", "récap staff", "prise de poste"],
-    path: "/owner/staff",
-    snippet: "La page Staff a trois onglets. ÉQUIPE : gestion des comptes, rôles, PIN et intitulés de poste. BRIEFING : tu écris la consigne du soir (dress code, tarifs, priorités, interdits) — elle s'affiche en haut de l'écran de chaque staff avec un push, et tu vois qui l'a lue (« Vu par 4/6 ») et qui est en poste en ce moment. ACTIVITÉ : le relevé de travail de chaque membre sur 30 jours (nuits, actions par domaine, dernière action), trié par ancienneté — jamais un classement. Côté staff, chaque écran porte un panneau « Ce soir » avec les chiffres de son poste en direct, la prise de poste à l'ouverture, le récap en fin de service, et un bouton pour appeler un autre poste (renfort, sécurité, arrivée VIP, stock).",
-  },
   "vip-tables": {
     title: "Tables VIP",
     keywords: ["table", "VIP", "réservation", "zone", "minimum", "consommation", "acompte", "deposit", "heure d'arrivée", "arrivée limite", "arrival cutoff", "retard", "arriver tard", "late", "formule", "pack", "formule fixée", "nombre de tables", "tables par formule", "tables max", "une formule par table", "package per table", "limit tables", "carte bouteilles", "bouteille", "précommande", "précommander", "bottle menu", "montrer la carte aux clients"],
@@ -288,9 +282,9 @@ export const CONSOLE_HELP_ARTICLES: Record<string, ConsoleHelpArticle> = {
   },
   "live-night": {
     title: "Centre de commandement soirée (Live)",
-    keywords: ["live", "direct", "ce soir", "tonight", "scans", "entrées", "temps réel", "real time", "monitoring", "commandement", "command center", "jauge", "capacité", "incidents", "radio staff", "alertes", "briefing"],
+    keywords: ["live", "direct", "ce soir", "tonight", "scans", "entrées", "temps réel", "real time", "monitoring", "commandement", "command center", "jauge", "capacité", "incidents", "alertes"],
     path: "/owner/live",
-    snippet: `Le centre de commandement suit ta soirée comme si tu étais partout à la fois : jauge de remplissage vs capacité, comparaison avec ta dernière soirée comparable, stations Porte / ${DRINKS_PILLAR_LIVE ? "Bar / " : ""}Tables VIP / Vestiaire / Staff, fil « radio staff » narratif, incidents signalés en 1 tap par ton bouncer${DRINKS_PILLAR_LIVE ? " et ruptures produit du bar" : ""}. Les alertes critiques (${DRINKS_PILLAR_LIVE ? "bar débordé, " : ""}minimum conso à risque, jauge 95 %) arrivent dans ta cloche et en push sur ton téléphone. Le bouton Briefing me demande un point de situation à tout moment.`,
+    snippet: `Le centre de commandement suit ta soirée comme si tu étais partout à la fois : jauge de remplissage vs capacité, comparaison avec ta dernière soirée comparable, stations Porte / ${DRINKS_PILLAR_LIVE ? "Bar / " : ""}Tables VIP / Vestiaire / Staff, incidents signalés en 1 tap par ton bouncer${DRINKS_PILLAR_LIVE ? " et ruptures produit du bar" : ""}. Les alertes critiques (${DRINKS_PILLAR_LIVE ? "bar débordé, " : ""}minimum conso à risque, jauge 95 %) arrivent dans ta cloche et en push sur ton téléphone.`,
   },
   "email-campaigns": {
     title: "Campagnes email",
@@ -381,12 +375,6 @@ export const CONSOLE_HELP_ARTICLES: Record<string, ConsoleHelpArticle> = {
     keywords: ["comptabilité", "accounting", "facture", "invoice", "avoir", "credit note", "remboursement facture", "TVA", "export", "rapport", "bilan", "chiffres"],
     path: "/owner/accounting",
     snippet: `L'onglet Comptabilité produit un rapport par soirée : CA par source (billets, ${DRINKS_PILLAR_LIVE ? "boissons, " : ""}tables), TVA, frais, et exports téléchargeables pour ton comptable. Les factures Yuno sont disponibles dans [Factures](/owner/invoices). Chaque remboursement, total ou partiel, d'un billet ou d'une table qui a une facture émet automatiquement un AVOIR : document numéroté dans une suite d'avoirs séparée de la structure (par exemple FAC-AV-2026-00001), qui renvoie à la facture d'origine avec la même TVA ; visible sous la liste des factures (net = factures moins avoirs, export CSV et PDF), et le client reçoit le lien de son avoir en PDF dans l'e-mail de remboursement. Une table réglée sur place n'a ni facture ni avoir.`,
-  },
-  "waitlist": {
-    title: "Liste d'attente",
-    keywords: ["waitlist", "liste d'attente", "attente", "complet", "sold out", "places libérées"],
-    path: "/owner/waitlist",
-    snippet: "Quand une soirée est complète, les clients peuvent rejoindre la liste d'attente. Si des places se libèrent (remboursement, nouveau round), les inscrits sont notifiés dans l'ordre. Consulte et gère les listes d'attente par événement.",
   },
   "promoter-teams": {
     title: "Équipes de promoteurs",
@@ -511,9 +499,9 @@ export const CONSOLE_HELP_ARTICLES: Record<string, ConsoleHelpArticle> = {
     },
     "vip-tonight-server": {
       title: "Ce soir et l'app du serveur VIP",
-      keywords: ["ce soir", "tonight", "en direct", "service vip", "serveur vip", "hôte vip", "vip host", "yuno pro", "installer", "code de table", "commande à relire", "à livrer", "livrée", "addition", "réglé libérer", "appel", "appeler le serveur", "consigne du soir", "brief", "serveurs actifs", "trop longtemps", "sans réservation", "walk-in", "encaisser", "moment", "gâteau", "feux"],
+      keywords: ["ce soir", "tonight", "en direct", "service vip", "serveur vip", "hôte vip", "vip host", "yuno pro", "installer", "code de table", "commande à relire", "à livrer", "livrée", "addition", "réglé libérer", "appel", "appeler le serveur", "serveurs actifs", "trop longtemps", "sans réservation", "walk-in", "encaisser", "moment", "gâteau", "feux"],
       path: "/owner/vip/tonight",
-      snippet: "« Ce soir » suit la salle en direct : tables installées, personnes entrées, commandes en cours, consommé (si tu vois l'argent), « À traiter maintenant » (ce qui attend trop longtemps), le plan vivant (libre = contour couleur de catégorie, réservée blanc, arrivé bleu qui pulse, installée vert, bloquée hachurée, pastille rouge = quelque chose attend), le fil d'activité filtrable par serveur et par table, les serveurs « en direct » (actif = un geste dans les 20 dernières minutes), « Inviter un serveur » et la consigne du soir (club ET organisateur sans club). Les serveurs travaillent dans l'app Yuno Pro (/vip-host) : Accueil (« Maintenant » puis « Aussi à faire »), Salle, « + » (ouvrir une table sans réservation, prendre une commande, déplacer, encaisser, scanner, chercher), Commandes (à relire, à livrer, précommandes), Tables. Installer un groupe crée un CODE DE TABLE À 3 CHIFFRES que le serveur donne au client. Une commande (du client par le QR ou prise par le serveur) se relit avant d'être acceptée, puis « Livrée » l'entre au compte de la table. « Préparer l'addition » donne le reste à payer, acompte en ligne déduit ; « Réglé, libérer » clôt la table et le code meurt. Chaque geste important passe par une double validation avec résumé, et l'app garde les gestes hors réseau pour les envoyer au retour. Un serveur qui ne voit pas l'argent de la soirée ne voit ni CA ni acompte ni consommé total : seulement « Il reste X € inclus », « Minimum atteint » et le reste à payer.",
+      snippet: "« Ce soir » suit la salle en direct : tables installées, personnes entrées, commandes en cours, consommé (si tu vois l'argent), « À traiter maintenant » (ce qui attend trop longtemps), le plan vivant (libre = contour couleur de catégorie, réservée blanc, arrivé bleu qui pulse, installée vert, bloquée hachurée, pastille rouge = quelque chose attend), le fil d'activité filtrable par serveur et par table, les serveurs « en direct » (actif = un geste dans les 20 dernières minutes) et « Inviter un serveur » (club ET organisateur sans club). Les serveurs travaillent dans l'app Yuno Pro (/vip-host) : Accueil (« Maintenant » puis « Aussi à faire »), Salle, « + » (ouvrir une table sans réservation, prendre une commande, déplacer, encaisser, scanner, chercher), Commandes (à relire, à livrer, précommandes), Tables. Installer un groupe crée un CODE DE TABLE À 3 CHIFFRES que le serveur donne au client. Une commande (du client par le QR ou prise par le serveur) se relit avant d'être acceptée, puis « Livrée » l'entre au compte de la table. « Préparer l'addition » donne le reste à payer, acompte en ligne déduit ; « Réglé, libérer » clôt la table et le code meurt. Chaque geste important passe par une double validation avec résumé, et l'app garde les gestes hors réseau pour les envoyer au retour. Un serveur qui ne voit pas l'argent de la soirée ne voit ni CA ni acompte ni consommé total : seulement « Il reste X € inclus », « Minimum atteint » et le reste à payer.",
     },
     "vip-table-qr": {
       title: "QR de table : imprimer, code à 3 chiffres, commande du client",

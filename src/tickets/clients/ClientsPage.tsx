@@ -380,7 +380,7 @@ function OverviewSkeleton() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 12 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={62} r={12} />)}</div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 16 }}>
-        {[0, 1, 2].map((i) => <Skel h={176} r={18} />)}
+        {[0, 1, 2].map((i) => <Skel key={i} h={176} r={18} />)}
       </div>
       <Skel h={420} r={18} />
     </div>

@@ -7,7 +7,7 @@
 export const WRITE_TOOLS = new Set([
   "activate_ticket_round", "toggle_drink", "update_drink_price", "toggle_post_checkout_upsell",
   "toggle_event_ticketing", "update_event", "toggle_guest_list", "toggle_event_tables",
-  "set_night_brief", "set_email_automation",
+  "set_email_automation",
 ]);
 
 const CONFIRMED_PARAM = {

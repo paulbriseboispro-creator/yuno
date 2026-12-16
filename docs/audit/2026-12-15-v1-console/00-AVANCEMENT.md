@@ -63,3 +63,10 @@ masquage admin si Xa en a écrit une, mettre `CLAUDE.md` à jour.
   vue à la capture après le restyle Y2a. La page n'a pas pu être capturée.
 - Captures prises : `captures/vague-2/` (8 écrans sur 10, non regardées).
 - Étapes 3, 5, 6, 7 de la liste ci-dessus restent à faire.
+
+## Mise à jour 16/12, 14 h 50 : vagues 1b et 2 terminées
+
+Passe aide faite, deux revues Opus faites et corrigées, contrôles au vert, tout commité sur `v1/socle`.
+L'alerte « erreur React sur Clients » était un simple avertissement de clé, corrigé.
+Reste de ces vagues : captures en thème clair, Console Organisateur et téléphone ; retouches listées dans
+`REGISTRE.md`. Prochaine étape : vague 3, les refontes, une maquette validée par Paul avant tout code.

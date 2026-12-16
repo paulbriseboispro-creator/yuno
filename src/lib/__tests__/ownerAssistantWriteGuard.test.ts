@@ -19,7 +19,7 @@ describe('withConfirmationParam', () => {
     const [write, read, bare] = withConfirmationParam([
       tool('toggle_guest_list', ['event_id']),
       tool('list_events', ['event_id']),
-      tool('set_night_brief'),
+      tool('set_email_automation'),
     ]);
     expect(write.function.parameters.properties).toHaveProperty('confirmed');
     expect(write.function.parameters.required).toEqual(['event_id', 'confirmed']);
@@ -28,8 +28,8 @@ describe('withConfirmationParam', () => {
     expect(bare.function.parameters.required).toEqual(['confirmed']);
   });
 
-  it('couvre les dix outils d’écriture', () => {
-    expect(WRITE_TOOLS.size).toBe(10);
+  it('couvre les neuf outils d’écriture', () => {
+    expect(WRITE_TOOLS.size).toBe(9);
   });
 });
 

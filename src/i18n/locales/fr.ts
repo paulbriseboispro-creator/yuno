@@ -11610,10 +11610,8 @@ const fr: Record<string, string> = {
   'staffwelcome.photoTitle': 'Comment on te reconnaît',
   'staffwelcome.photoDesc': "Ta photo et ton nom apparaissent pour tes collègues et le club — jamais pour les clients.",
   'staffwelcome.readyTitle': 'Prêt pour ta première soirée',
-  'staffwelcome.readyDesc': "Ton écran de travail t'attend. Trois choses à savoir :",
-  'staffwelcome.point.brief': 'La consigne du soir du club apparaît en haut de ton écran chaque nuit.',
+  'staffwelcome.readyDesc': "Ton écran de travail t'attend. Une chose à savoir :",
   'staffwelcome.point.night': "À l'ouverture tu vois ce qui t'attend : préventes, guest list, tables. À la fin, ton récap de service.",
-  'staffwelcome.point.calls': "Besoin d'un collègue ? Le bouton Appeler joint chaque poste en un tap.",
 
   // ── Hub équipe (page Staff owner) ────────────────────────────────────────
   'ownerteam.tabTeam': 'Équipe',

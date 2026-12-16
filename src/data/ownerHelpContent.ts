@@ -271,12 +271,11 @@ export const ownerHelpCategories: OwnerHelpCategory[] = [
         icon: 'Radio',
         actionLink: { labelKey: 'ohelp.action.goToLive', path: '/owner/live' },
         relatedArticleIds: ['dashboard-overview', 'understand-analytics'],
-        keywords: ['live', 'temps réel', 'real-time', 'tonight', 'ce soir', 'monitoring', 'attendance', 'throughput', 'activity feed', 'entrées', 'vivo', 'commandement', 'command center', 'jauge', 'capacité', 'incidents', 'radio', 'alertes', 'briefing', 'rupture', 'stock'],
+        keywords: ['live', 'temps réel', 'real-time', 'tonight', 'ce soir', 'monitoring', 'attendance', 'throughput', 'activity feed', 'entrées', 'vivo', 'commandement', 'command center', 'jauge', 'capacité', 'incidents', 'alertes', 'rupture', 'stock'],
         sections: [
           { headingKey: 'ohelp.pg.live.s1h', bodyKey: 'ohelp.pg.live.s1b' },
           { headingKey: 'ohelp.pg.live.s2h', bodyKey: 'ohelp.pg.live.s2b', screenshotUrl: '/help/owner-live.webp' },
           { headingKey: 'ohelp.pg.live.s3h', bodyKey: 'ohelp.pg.live.s3b' },
-          { headingKey: 'ohelp.pg.live.s4h', bodyKey: 'ohelp.pg.live.s4b' },
           { headingKey: 'ohelp.pg.live.s5h', bodyKey: 'ohelp.pg.live.s5b' },
           { headingKey: 'ohelp.pg.live.s6h', bodyKey: 'ohelp.pg.live.s6b', type: 'tip' },
           { headingKey: 'ohelp.pg.live.s7h', bodyKey: 'ohelp.pg.live.s7b', type: 'warning' },
@@ -817,7 +816,7 @@ export const ownerHelpCategories: OwnerHelpCategory[] = [
         icon: 'UserCheck',
         actionLink: { labelKey: 'ohelp.action.goToStaff', path: '/staff' },
         relatedArticleIds: ['menu-setup', 'orders', 'vip-service-mgmt'],
-        keywords: ['staff', 'employé', 'employee', 'empleado', 'ajouter', 'add', 'añadir', 'barman', 'bouncer', 'videur', 'portero', 'vestiaire', 'cloakroom', 'guardarropa', 'vip host', 'manager', 'PIN', 'équipe', 'team', 'equipo', 'personnel', 'briefing', 'consigne', 'consigna', 'notification', 'push', 'alerte', 'alert'],
+        keywords: ['staff', 'employé', 'employee', 'empleado', 'ajouter', 'add', 'añadir', 'barman', 'bouncer', 'videur', 'portero', 'vestiaire', 'cloakroom', 'guardarropa', 'vip host', 'manager', 'PIN', 'équipe', 'team', 'equipo', 'personnel', 'notification', 'push', 'alerte', 'alert'],
         sections: [
           { headingKey: 'ohelp.pg.staff.s1h', bodyKey: 'ohelp.pg.staff.s1b' },
           { headingKey: 'ohelp.pg.staff.s2h', bodyKey: 'ohelp.pg.staff.s2b', screenshotUrl: '/help/owner-staff.webp' },

@@ -33,7 +33,7 @@ import { tzShort, tzTime } from '@/crm/pages/nights/nightsFormat';
 
 type T = ReturnType<typeof useTixT>;
 
-export const GL_COLORS = { inv: 'var(--ya-ink)', free: 'var(--ya-red-500)', paid: 'var(--ya-sand-300)', first: 'var(--ya-red-500)', gl: 'var(--ya-red-400)', buyers: 'var(--ya-ink)' } as const;
+export const GL_COLORS = { inv: 'var(--ya-ink)', free: 'var(--ya-red-500)', paid: 'var(--ya-sand-300)', first: 'var(--ya-red-500)', gl: 'var(--ya-tangerine-500)', buyers: 'var(--ya-ink)' } as const;
 
 const card = (delay: number, extra?: CSSProperties): CSSProperties => ({
   display: 'flex', flexDirection: 'column', gap: 14, padding: 'var(--ya-pad-card)', borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card-bg)',

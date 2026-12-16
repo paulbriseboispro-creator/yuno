@@ -253,7 +253,7 @@ const TOOLS_ALL = [
     type: "function",
     function: {
       name: "get_live_ops",
-      description: "MUST use for any question about the night currently in progress ('comment se passe ma soirée', 'briefing', 'point de situation', 'que se passe-t-il en ce moment'). Returns the full command-center state: door (entries, pace, VIP no-shows), bar (backlog, oldest waiting order, out-of-stock products), VIP tables (arrived, min-spend at risk), cloakroom, staff on duty, tonight's incidents and active alerts. Complements get_tonight_stats (which is revenue-focused).",
+      description: "MUST use for any question about the night currently in progress ('comment se passe ma soirée', 'point de situation', 'que se passe-t-il en ce moment'). Returns the full command-center state: door (entries, pace, VIP no-shows), bar (backlog, oldest waiting order, out-of-stock products), VIP tables (arrived, min-spend at risk), cloakroom, staff on duty, tonight's incidents and active alerts. Complements get_tonight_stats (which is revenue-focused).",
       parameters: { type: "object", properties: {}, required: [] },
     },
   },
@@ -540,20 +540,6 @@ const TOOLS_ALL = [
       name: "get_promoter_stats",
       description: "Get promoter performance stats for the venue. Requires Pro plan.",
       parameters: { type: "object", properties: {}, required: [] },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "set_night_brief",
-      description: "Write (or clear) tonight's staff brief. It shows on top of every staff screen (door, bar, cloakroom, VIP) with a push notification, and the owner sees who read it. Use when the owner wants to brief the team: dress code, pricing changes, priorities, banned guests. Empty body clears the brief.",
-      parameters: {
-        type: "object",
-        properties: {
-          body: { type: "string", description: "The brief text (max 800 chars). Empty string clears tonight's brief." },
-        },
-        required: ["body"],
-      },
     },
   },
 ];
@@ -1594,46 +1580,6 @@ async function executeTool(
         const { error } = await supabase.from("guest_lists").update({ is_active: args.active }).eq("id", gl.id);
         if (error) return JSON.stringify({ error: error.message });
         return JSON.stringify({ success: true, event_id: args.event_id, guest_list_active: args.active });
-      }
-
-      // ─── ÉQUIPE ───
-      case "set_night_brief": {
-        // Réplique d'upsert_staff_brief pour le client service-role (auth.uid()
-        // absent) : le périmètre venue est déjà garanti par l'appelant.
-        const body = (args.body || "").trim();
-        const { data: nightDate } = await supabase.rpc("paris_night_date");
-        if (!nightDate) return JSON.stringify({ error: "could not resolve night date" });
-
-        if (!body) {
-          await supabase.from("staff_briefs").delete().eq("venue_id", venueId).eq("night_date", nightDate);
-          return JSON.stringify({ success: true, cleared: true });
-        }
-        if (body.length > 800) return JSON.stringify({ error: "Brief too long (800 chars max)" });
-
-        const { data: venue } = await supabase.from("venues").select("owner_id").eq("id", venueId).maybeSingle();
-        if (!venue) return JSON.stringify({ error: "Venue not found" });
-
-        const { error: upErr } = await supabase.from("staff_briefs").upsert(
-          { venue_id: venueId, night_date: nightDate, body, updated_by: venue.owner_id, updated_at: new Date().toISOString() },
-          { onConflict: "venue_id,night_date" },
-        );
-        if (upErr) return JSON.stringify({ error: upErr.message });
-
-        // Réveil du staff terrain, throttlé à 15 min (même règle que la RPC).
-        const { data: lastNotif } = await supabase
-          .from("staff_notifications").select("created_at")
-          .eq("venue_id", venueId).eq("notification_type", "night_brief")
-          .gte("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString())
-          .limit(1);
-        if (!lastNotif?.length) {
-          const rows = ["bouncer", "barman", "cloakroom", "vip_host"].map((role) => ({
-            venue_id: venueId, target_role: role, notification_type: "night_brief",
-            title: "Consigne du soir", message: body.slice(0, 180), priority: "high",
-            metadata: { body_preview: body.slice(0, 140) },
-          }));
-          await supabase.from("staff_notifications").insert(rows);
-        }
-        return JSON.stringify({ success: true, night_date: nightDate, body_length: body.length });
       }
 
       // ─── ONBOARDING ───

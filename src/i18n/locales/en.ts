@@ -11637,10 +11637,8 @@ const en: Record<string, string> = {
   'staffwelcome.photoTitle': 'How people recognize you',
   'staffwelcome.photoDesc': 'Your photo and name are shown to your teammates and the venue — never to customers.',
   'staffwelcome.readyTitle': 'Ready for your first night',
-  'staffwelcome.readyDesc': 'Your work screen is waiting. Three things to know:',
-  'staffwelcome.point.brief': "The venue's nightly brief shows at the top of your screen every night.",
+  'staffwelcome.readyDesc': 'Your work screen is waiting. One thing to know:',
   'staffwelcome.point.night': 'At opening you see what awaits: presold tickets, guest list, tables. At close, your shift recap.',
-  'staffwelcome.point.calls': 'Need a teammate? The Call button reaches every station in one tap.',
 
   // ── Team hub (owner Staff page) ──────────────────────────────────────────
   'ownerteam.tabTeam': 'Team',

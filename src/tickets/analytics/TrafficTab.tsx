@@ -32,7 +32,7 @@ type T = ReturnType<typeof useTixT>;
 export const MIN_SAMPLE = 10;
 
 export const FAM_COLOR: Record<VisitFam, string> = {
-  so: '#B05BE0', lk: 'var(--ya-red-500)', di: 'var(--ya-sand-300)', yu: 'var(--ya-red-400)',
+  so: '#B05BE0', lk: 'var(--ya-red-500)', di: 'var(--ya-sand-300)', yu: 'var(--ya-tangerine-500)',
   se: '#38BDF8', ms: 'var(--ya-amber-500)', ot: '#22C55E',
 };
 
@@ -375,7 +375,7 @@ export function EngagementCard({ d, rv, go }: { d: AnaVisits; rv: boolean; go: b
   const e = d.engagement;
   const enough = e.measured >= MIN_SAMPLE;
   const durMax = Math.max(1, ...e.dur);
-  const durC = ['var(--ya-sand-300)', 'var(--ya-red-200)', 'var(--ya-red-500)', 'var(--ya-red-500)', 'var(--ya-red-400)'];
+  const durC = ['var(--ya-sand-300)', 'var(--ya-red-200)', 'var(--ya-red-500)', 'var(--ya-red-500)', 'var(--ya-tangerine-500)'];
   const scrollL = ['top', 'q1', 'half', 'q3', 'end'];
   const op = e.opened;
   return (
