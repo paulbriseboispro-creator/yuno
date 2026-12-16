@@ -13,9 +13,10 @@ import { StaffNightPanel } from '@/components/staff/StaffNightPanel';
 import { QrCode, CheckCircle, XCircle, User, Ticket, Wine, Camera, RefreshCw, Users, Ban, AlertTriangle, Clock, Search, ShieldAlert, UserX, X, Crown, ClipboardList, Loader2 } from 'lucide-react';
 import { DoorSearchPanel } from '@/components/bouncer/DoorSearchPanel';
 import { nowInParis } from '@/lib/timezone';
-import { validateTicketEntry, validateTableReservation, validateGuestListEntry, computeLateness, drinkCutoffOf, entryHeadcount, ticketPlaceFromQr, wholeTicketDoorState, wholeTableDoorState } from '@/lib/scan/rules';
+import { validateTicketEntry, validateTableReservation, validateGuestListEntry, computeLateness, drinkCutoffOf, entryHeadcount, ticketPlaceFromQr, wholeTicketDoorState, wholeTableDoorState, tableDoorProgress } from '@/lib/scan/rules';
 import {
-  enterRemainingTableGuests, enterTableGuest, findTableGuestByQr, tableGuestsEnteredByMeJustNow, tableGuestsOf,
+  enterNextTableGuest, enterTableGuest, findTableGuestByQr, tableGuestsEnteredByMeJustNow, tableGuestsOf,
+  type EnteredTableGuest,
 } from '@/lib/scan/tableDoor';
 import { tableGuestDoorName } from '@/lib/tableGuests';
 import { resolveDoorEventIds } from '@/lib/scan/doorEvents';
@@ -156,6 +157,8 @@ interface ScannedVipReservation {
   totalPrice: number;
   entryScanned: boolean;
   entryScannedAt: string | null;
+  /** QR de la réservation : personnes de la table entrées sur le total (une par scan). */
+  tableProgress?: { entered: number; total: number; full: boolean };
 }
 
 // ─── Yuno Design Tokens ───────────────────────────────────────────────────────
@@ -950,6 +953,20 @@ export default function Bouncer() {
    * carte sous le viseur, invisible dans un sas sombre et bruyant. Tout nouveau
    * motif de refus doit appeler cette fonction.
    */
+  /**
+   * QR de la réservation d'une table : une personne par scan. La porte dit
+   * combien sont entrées sur combien, et « table complète » quand c'est fini.
+   */
+  const tableProgressText = (p: { entered: number; total: number; full: boolean } | undefined, already: boolean) => {
+    if (!p || p.total < 2) return null;
+    if (already) return t('bouncer.tableQrFull').replace(/\{total\}/g, String(p.total));
+    if (p.full) return t('bouncer.tableQrLast').replace(/\{total\}/g, String(p.total));
+    return t('bouncer.tableQrLeft')
+      .replace('{entered}', String(p.entered))
+      .replace(/\{total\}/g, String(p.total))
+      .replace('{n}', String(p.total - p.entered));
+  };
+
   const denyScan = (message: string, context?: DeniedContext) => {
     setScanResult('error');
     setErrorMessage(message);
@@ -975,13 +992,14 @@ export default function Bouncer() {
     const { verdict, kind, entry } = result;
     // Ticket d'une personne d'une table : « Invité k · <titulaire> », comme en ligne.
     const isTableGuest = kind === 'table' && entry?.reservation_id != null;
+    // QR de la réservation : la personne qui vient d'entrer (une par scan).
+    const enteredGuest = verdict.status === 'success' ? result.wholeTableGuest?.entry : undefined;
+    const guestWord = (k: number) => t('tableGuest.label').replace('{n}', String(k));
     const name = isTableGuest && entry
-      ? tableGuestDoorName(
-          { guest_number: entry.number ?? 0, full_name: entry.name },
-          entry.holder ?? null,
-          (k) => t('tableGuest.label').replace('{n}', String(k)),
-        )
-      : (result.wholePlace?.name || result.name);
+      ? tableGuestDoorName({ guest_number: entry.number ?? 0, full_name: entry.name }, entry.holder ?? null, guestWord)
+      : enteredGuest
+        ? tableGuestDoorName({ guest_number: enteredGuest.number ?? 0, full_name: enteredGuest.name }, entry?.name ?? null, guestWord)
+        : (result.wholePlace?.name || result.name);
 
     // VIP hors-ligne : reconstruire la même carte de détail qu'en online depuis
     // le manifeste local — le videur voit zone, pack, personnes, reste à payer et
@@ -992,7 +1010,7 @@ export default function Bouncer() {
         id: entry.reservation_id || entry.id,
         userEmail: '',
         fullName: name || '',
-        guestCount: isTableGuest ? 1 : entry.guests || 1,
+        guestCount: isTableGuest || enteredGuest ? 1 : entry.guests || 1,
         eventTitle: '',
         zoneName: entry.zone || '',
         packName: entry.pack || '',
@@ -1002,6 +1020,9 @@ export default function Bouncer() {
         totalPrice: Number(entry.total || 0),
         entryScanned: true,
         entryScannedAt: entry.scanned_at,
+        ...(result.wholeTableGuest
+          ? { tableProgress: tableDoorProgress(result.wholeTableGuest.total, result.wholeTableGuest.left) }
+          : {}),
       });
     }
 
@@ -1608,8 +1629,9 @@ export default function Bouncer() {
 
       if (reservation) {
         const guestWord = (k: number) => t('tableGuest.label').replace('{n}', String(k));
-        // Table à tickets d'invités : le QR de la réservation fait entrer les
-        // personnes encore dehors, « déjà scanné » quand il n'en reste aucune.
+        // Table à tickets d'invités : le QR de la réservation fait entrer UNE
+        // personne par scan ; « déjà scanné » (table complète) quand il n'en
+        // reste aucune.
         const tableGuests = tableGuest ? null : await tableGuestsOf(reservation.id, signal);
         const wholeTable = wholeTableDoorState(reservation.entry_scanned, reservation.guest_count, tableGuests);
         const doorName = tableGuest
@@ -1675,15 +1697,20 @@ export default function Bouncer() {
 
         if (tableVerdict.status === 'already') {
           setScanResult('already');
-          setScannedVipReservation(vipCard(
-            tableGuest ? 1 : reservation.guest_count || 1,
-            tableGuest ? tableGuest.entry_scanned_at : reservation.entry_scanned_at,
-          ));
+          setScannedVipReservation({
+            ...vipCard(
+              tableGuest ? 1 : reservation.guest_count || 1,
+              tableGuest ? tableGuest.entry_scanned_at : reservation.entry_scanned_at,
+            ),
+            // QR de la réservation d'une table dont tout le monde est entré : « table complète ».
+            ...(tableGuests ? { tableProgress: tableDoorProgress(tableGuests.total, 0) } : {}),
+          });
           return;
         }
 
         const currentUser = { id: await myUserId() };
-        let admitted = tableGuest ? 1 : wholeTable.headcount;
+        const admitted = tableGuest ? 1 : wholeTable.headcount;
+        let enteredGuest: EnteredTableGuest | null = null;
 
         if (tableGuest) {
           // Une personne entre ; la base marque la table arrivée (et prévient
@@ -1695,11 +1722,14 @@ export default function Bouncer() {
             return;
           }
         } else if (tableGuests) {
-          // Les personnes encore dehors entrent d'un coup (premier scan gagne).
-          const entered = await retrySupabaseAction(() => enterRemainingTableGuests(reservation.id, signal), retries);
-          admitted = entered || await tableGuestsEnteredByMeJustNow(reservation.id, currentUser.id);
-          if (admitted === 0) {
+          // UNE personne entre : la prochaine encore dehors (titulaire d'abord).
+          enteredGuest = await enterNextTableGuest(reservation.id, currentUser.id, signal, retries + 1);
+          if (!enteredGuest) {
             setScanResult('already');
+            setScannedVipReservation({
+              ...vipCard(reservation.guest_count || 1, reservation.entry_scanned_at),
+              tableProgress: tableDoorProgress(tableGuests.total, 0),
+            });
             return;
           }
         } else {
@@ -1731,12 +1761,22 @@ export default function Bouncer() {
         }
         // L'hôte VIP est prévenu par la base (trigger notify_vip_host_on_arrival,
         // club de la ZONE, une seule fois — hors ligne compris).
-        void offline.markScannedOnline(qrCode, tableGuest ? 'table_guest' : 'table_reservation', tableGuest?.id ?? reservation.id);
+        // QR de la réservation : c'est la PERSONNE qui entre qui se note (jamais
+        // la réservation, qui resterait « déjà scannée » hors ligne).
+        if (enteredGuest) void offline.markScannedOnline(enteredGuest.qr, 'table_guest', enteredGuest.id);
+        else void offline.markScannedOnline(qrCode, tableGuest ? 'table_guest' : 'table_reservation', tableGuest?.id ?? reservation.id);
+        const enteredName = enteredGuest
+          ? tableGuestDoorName(enteredGuest, reservation.full_name, guestWord)
+          : doorName;
 
-        setScannedVipReservation(vipCard(admitted, new Date().toISOString()));
+        setScannedVipReservation({
+          ...vipCard(admitted, new Date().toISOString()),
+          fullName: enteredName || '',
+          ...(enteredGuest ? { tableProgress: tableDoorProgress(enteredGuest.total, enteredGuest.left) } : {}),
+        });
         setScanResult('vip_success');
         setOverlayResult('vip_success');
-        setOverlayName(doorName || undefined);
+        setOverlayName(enteredName || undefined);
         
         // Check if this is a top 100 client for VIP reservations too
         const topClient = await checkTopClient(reservation.user_id);
@@ -2598,12 +2638,18 @@ export default function Bouncer() {
                       <>
                         <CheckCircle className="h-16 w-16 text-amber-500 mx-auto mb-3" />
                         <h3 className="text-xl font-bold text-amber-500">VIP - {t('bouncer.entryApproved')}</h3>
+                        {tableProgressText(scannedVipReservation?.tableProgress, false) && (
+                          <p className="text-sm font-semibold text-amber-400 mt-2">{tableProgressText(scannedVipReservation?.tableProgress, false)}</p>
+                        )}
                       </>
                     )}
                     {scanResult === 'already' && (
                       <>
                         <XCircle className="h-16 w-16 text-yellow-500 mx-auto mb-3" />
                         <h3 className="text-xl font-bold text-yellow-500">{t('bouncer.alreadyScanned')}</h3>
+                        {tableProgressText(scannedVipReservation?.tableProgress, true) && (
+                          <p className="text-sm font-semibold text-yellow-400 mt-2">{tableProgressText(scannedVipReservation?.tableProgress, true)}</p>
+                        )}
                       </>
                     )}
                     {scanResult === 'cancel_ready' && (
@@ -3207,6 +3253,13 @@ export default function Bouncer() {
                     </p>
                     {holder && scanResult !== 'error' && (
                       <p className="mt-1 truncate text-lg font-semibold" style={{ color: fg }}>{holder}</p>
+                    )}
+                    {/* QR de la table : une personne par scan, « 2 / 4 entrés » ou « table complète ». */}
+                    {(scanResult === 'vip_success' || scanResult === 'already')
+                      && tableProgressText(scannedVipReservation?.tableProgress, scanResult === 'already') && (
+                      <p className="mt-2 line-clamp-2 text-sm font-bold" style={{ color: fg }}>
+                        {tableProgressText(scannedVipReservation?.tableProgress, scanResult === 'already')}
+                      </p>
                     )}
                     {/* Email sous le nom : contrôle d'identité à la porte (pièce
                         vs billet). Masqué quand le nom affiché EST déjà l'email. */}

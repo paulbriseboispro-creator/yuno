@@ -21,6 +21,8 @@ export interface OfflineScanResult {
   headcount?: number;
   /** QR du billet entier : la place qui vient d'entrer et celles encore dehors après elle. */
   wholePlace?: { name: string | null; left: number };
+  /** QR de la réservation d'une table : la personne qui vient d'entrer (une par scan). */
+  wholeTableGuest?: { entry: ManifestEntry; left: number; total: number };
   offline: true;
 }
 
@@ -135,6 +137,8 @@ export function useOfflineScanning(eventId: string | null, scope: DoorScope) {
   const indexRef = useRef<Map<string, IndexedEntry> | null>(null);
   /** Places nominatives par billet : le QR entier et ceux des amis se répondent hors ligne. */
   const placesRef = useRef<Map<string, ManifestEntry[]>>(new Map());
+  /** Tickets d'une table par réservation : le QR de la réservation fait entrer une personne par scan. */
+  const tableGuestsRef = useRef<Map<string, ManifestEntry[]>>(new Map());
 
   const index = useMemo(() => {
     if (!stored) return null;
@@ -146,6 +150,12 @@ export function useOfflineScanning(eventId: string | null, scope: DoorScope) {
       places.set(a.ticket_id, [...(places.get(a.ticket_id) ?? []), a]);
     }
     placesRef.current = places;
+    const tableGuests = new Map<string, ManifestEntry[]>();
+    for (const g of stored.manifest.table_guests ?? []) {
+      if (!g.reservation_id) continue;
+      tableGuests.set(g.reservation_id, [...(tableGuests.get(g.reservation_id) ?? []), g]);
+    }
+    tableGuestsRef.current = tableGuests;
     return map;
   }, [stored]);
 
@@ -168,6 +178,24 @@ export function useOfflineScanning(eventId: string | null, scope: DoorScope) {
     // L'acheteur d'abord (suffixe « -1 »), comme en ligne.
     const rank = (qr: string) => { const m = /-(\d{1,3})$/.exec(qr); return m ? Number(m[1]) : 9999; };
     return free.sort((a, b) => rank(a.qr) - rank(b.qr));
+  }, []);
+
+  /**
+   * Tickets d'une table encore dehors sur CE téléphone (ni entrés au dernier
+   * manifeste, ni scannés ici depuis), titulaire d'abord. Le QR de la réservation
+   * en fait entrer UN par scan, comme en ligne (Paul, 16/12).
+   */
+  const tableGuestsOfOffline = useCallback(async (reservationId: string): Promise<{ free: ManifestEntry[]; total: number } | null> => {
+    const guests = tableGuestsRef.current.get(reservationId);
+    if (!guests || guests.length === 0) return null;
+    const db = await getOfflineDb();
+    const free: ManifestEntry[] = [];
+    for (const g of guests) {
+      if (g.scanned) continue;
+      if (await db.get('local_scans', g.qr)) continue;
+      free.push(g);
+    }
+    return { free: free.sort((a, b) => (a.number ?? 0) - (b.number ?? 0)), total: guests.length };
   }, []);
 
   const refreshPending = useCallback(async () => {
@@ -277,6 +305,15 @@ export function useOfflineScanning(eventId: string | null, scope: DoorScope) {
         : ({ ...entity, scanned: false, scannedAt: null } as ScanEntity);
     }
     const nextPlace = freePlaces && freePlaces.length > 0 ? freePlaces[0] : null;
+    // QR de la réservation d'une table à tickets d'invités : même règle, une
+    // personne par scan ; « déjà scanné » (table complète) quand tout le monde est entré.
+    const tableGuests = entity.type === 'table_reservation' ? await tableGuestsOfOffline(entity.id) : null;
+    if (tableGuests) {
+      entity = tableGuests.free.length === 0
+        ? ({ ...entity, scanned: true, scannedAt: entity.scannedAt ?? null } as ScanEntity)
+        : ({ ...entity, scanned: false, scannedAt: null } as ScanEntity);
+    }
+    const nextGuest = tableGuests && tableGuests.free.length > 0 ? tableGuests.free[0] : null;
 
     const ctx = {
       scope: { venueId: scopeVenueId, organizerUserId: scopeOrganizerUserId, eventIds: scopeEventIds },
@@ -304,9 +341,12 @@ export function useOfflineScanning(eventId: string | null, scope: DoorScope) {
     if (verdict.status === 'success') {
       const scannedAt = new Date().toISOString();
       // QR entier : c'est la PLACE qui entre (et se rejoue), pas le billet.
+      // QR de la table : c'est la PERSONNE qui entre (et se rejoue), pas la réservation.
       const target = nextPlace
         ? { qr: nextPlace.qr, type: 'ticket_attendee' as const, id: nextPlace.id }
-        : { qr: qr.trim(), type: entity.type, id: entity.id };
+        : nextGuest
+          ? { qr: nextGuest.qr, type: 'table_guest' as const, id: nextGuest.id }
+          : { qr: qr.trim(), type: entity.type, id: entity.id };
       await db.put('local_scans', {
         qr: target.qr, eventId, entityType: target.type, entityId: target.id, scannedAt, synced: false,
       });
@@ -329,8 +369,14 @@ export function useOfflineScanning(eventId: string | null, scope: DoorScope) {
       ...(nextPlace && verdict.status === 'success'
         ? { headcount: 1, wholePlace: { name: nextPlace.name ?? null, left: (freePlaces?.length ?? 1) - 1 } }
         : {}),
+      ...(tableGuests && nextGuest && verdict.status === 'success'
+        ? { headcount: 1, wholeTableGuest: { entry: nextGuest, left: tableGuests.free.length - 1, total: tableGuests.total } }
+        : {}),
+      ...(tableGuests && verdict.status === 'already'
+        ? { wholeTableGuest: { entry: hit.entry, left: 0, total: tableGuests.total } }
+        : {}),
     };
-  }, [eventId, scopeVenueId, scopeOrganizerUserId, scopeEventKey, refreshPending, replay, freePlacesOf]);
+  }, [eventId, scopeVenueId, scopeOrganizerUserId, scopeEventKey, refreshPending, replay, freePlacesOf, tableGuestsOfOffline]);
 
   /**
    * Un scan validé EN LIGNE est aussi noté dans le set local : si le réseau

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sortTableGuests, tableGuestDoorName, tableGuestName, tableGuestTicketCount } from '@/lib/tableGuests';
-import { validateTableReservation, wholeTableDoorState } from '@/lib/scan/rules';
+import { tableDoorProgress, validateTableReservation, wholeTableDoorState } from '@/lib/scan/rules';
 
 const guest = (k: number) => `Invité ${k}`;
 
@@ -56,13 +56,40 @@ describe('wholeTableDoorState (QR de la réservation)', () => {
     expect(wholeTableDoorState(false, 4, null)).toEqual({ scanned: false, headcount: 4 });
     expect(wholeTableDoorState(true, 4, null)).toEqual({ scanned: true, headcount: 4 });
   });
-  it('avec tickets : il fait entrer les personnes encore dehors', () => {
+  it('avec tickets : UNE personne par scan, jamais toute la table (un ticket = une personne)', () => {
+    expect(wholeTableDoorState(false, 4, { remaining: 4 })).toEqual({ scanned: false, headcount: 1 });
     // Un invité est déjà entré avec son QR : la réservation est marquée, mais
     // il reste 3 personnes, le QR principal n'est pas « déjà scanné ».
-    expect(wholeTableDoorState(true, 4, { remaining: 3 })).toEqual({ scanned: false, headcount: 3 });
+    expect(wholeTableDoorState(true, 4, { remaining: 3 })).toEqual({ scanned: false, headcount: 1 });
   });
-  it('« déjà scanné » seulement quand tout le monde est entré', () => {
+  it('« déjà scanné » (table complète) seulement quand tout le monde est entré', () => {
     expect(wholeTableDoorState(true, 4, { remaining: 0 })).toEqual({ scanned: true, headcount: 1 });
+  });
+  it('une table de 3 : trois scans du QR de réservation = trois entrées, le 4e dit complet', () => {
+    let remaining = 3;
+    const entered: number[] = [];
+    for (let scan = 1; scan <= 4; scan++) {
+      const state = wholeTableDoorState(scan > 1, 3, { remaining });
+      if (state.scanned) break;
+      entered.push(state.headcount);
+      remaining -= state.headcount;
+    }
+    expect(entered).toEqual([1, 1, 1]);
+    expect(wholeTableDoorState(true, 3, { remaining })).toEqual({ scanned: true, headcount: 1 });
+  });
+});
+
+describe('tableDoorProgress (ce que dit la porte après un scan du QR de table)', () => {
+  it('compte les personnes entrées sur le total', () => {
+    expect(tableDoorProgress(3, 2)).toEqual({ entered: 1, total: 3, full: false });
+    expect(tableDoorProgress(3, 1)).toEqual({ entered: 2, total: 3, full: false });
+  });
+  it('table complète quand plus personne n’est dehors', () => {
+    expect(tableDoorProgress(3, 0)).toEqual({ entered: 3, total: 3, full: true });
+  });
+  it('borne les valeurs hors limites', () => {
+    expect(tableDoorProgress(3, 9)).toEqual({ entered: 0, total: 3, full: false });
+    expect(tableDoorProgress(3, -1)).toEqual({ entered: 3, total: 3, full: true });
   });
 });
 
