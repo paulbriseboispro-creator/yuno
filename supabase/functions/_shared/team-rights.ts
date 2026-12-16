@@ -1,7 +1,7 @@
 // Droits d'un manager de club : qui peut donner quoi (revue V1 Console, I3 / I4).
 //
 // Règle unique, miroir de la garde SQL `guard_manager_rights_grant`
-// (migration 20270117100000) : un manager ne donne JAMAIS un droit qu'il n'a
+// (migration 20270117120000) : un manager ne donne JAMAIS un droit qu'il n'a
 // pas lui-même sur CE club, et ne touche jamais à sa propre ligne. Le
 // propriétaire du club et le super admin ne sont pas bornés.
 //

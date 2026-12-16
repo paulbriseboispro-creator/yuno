@@ -44,7 +44,7 @@
 -- policy) sans se désactiver, comme les gardes de l'accès assisté.
 -- Échappatoire pour un écrivain interne de confiance : SET LOCAL yuno.team_rights_internal = 'on'.
 --
--- Smoke : node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117100000_team_rights_guards.sql
+-- Smoke : node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117120000_team_rights_guards.sql
 
 -- ─── Aides ─────────────────────────────────────────────────────────────────────
 

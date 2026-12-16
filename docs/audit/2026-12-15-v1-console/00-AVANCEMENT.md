@@ -136,7 +136,7 @@ Contrôles AVANT les corrections de revue : build OK, lint 0, 2 929 tests. À RE
 **Quatre agents Opus en cours au moment de la coupure (peuvent être à moitié écrits)** :
 - établissement (a682…) : corrections de revue (I6, description, nom propriétaire seul, orphelins) + étape « Vente ».
 - équipe (aa5b…) : corrections de revue (CRM = manager seul, Barman masqué) + décisions 1, 4, 5 côté écran.
-- serveur (ae23…) : migration NON appliquée `20270117100000_team_rights_guards.sql`, edge `invite-staff`,
+- serveur (ae23…) : migration NON appliquée `20270117120000_team_rights_guards.sql`, edge `invite-staff`,
   `accept-staff-invitation`, `invite-org-member`, `delete-employee`, smoke `scripts/demo/smoke-team-rights.sql`,
   rapport `rapports/R-equipe-serveur.md`.
 Les relancer par SendMessage (« reprends là où tu t'es arrêté, relis git status ») si un rapport manque.
@@ -158,9 +158,9 @@ serveur (droits). Contrôles relancés après corrections : voir la sortie du de
 
 Migrations prêtes, NON appliquées :
 - `20270116100000_support_audit_detail.sql` : répétée à blanc OK (SMOKE_OK, 3 lignes).
-- `20270117100000_team_rights_guards.sql` : PAS encore répétée. Le smoke `scripts/demo/smoke-team-rights.sql`
+- `20270117120000_team_rights_guards.sql` : PAS encore répétée. Le smoke `scripts/demo/smoke-team-rights.sql`
   avait une faute (`text[] || 'a'`), corrigée en `array_append` ; le relancer :
-  `node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117100000_team_rights_guards.sql`
+  `node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117120000_team_rights_guards.sql`
   (attendu : SMOKE_OK étapes a,b,f,c,d,e).
 
 Reste, dans l'ordre : vérifier que l'agent Équipe a fini (`rapports/R8b-equipe.md`) ; build + eslint + vitest ;

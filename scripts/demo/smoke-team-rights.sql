@@ -1,9 +1,9 @@
--- Smoke des gardes de droits d'équipe (migration 20270117100000_team_rights_guards).
+-- Smoke des gardes de droits d'équipe (migration 20270117120000_team_rights_guards).
 -- Rejouable, ANNULÉ : tout part avec RAISE EXCEPTION 'SMOKE_OK …'.
 -- Périmètre démo seul : club `womber`, son propriétaire, manager@ / bouncer@womber.fr,
 -- l'organisation organizer@womber.fr.
 --
---   node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117100000_team_rights_guards.sql
+--   node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117120000_team_rights_guards.sql
 --
 -- Ce qu'il prouve :
 --   a. un manager sans « Finances » qui donne les finances → refusé (UPDATE et UPSERT),

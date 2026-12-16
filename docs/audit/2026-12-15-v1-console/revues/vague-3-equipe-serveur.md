@@ -18,7 +18,7 @@ Aucun.
 ## Importants
 
 ### I1. Rouvrir une invitation du propriétaire rend ses droits (contournement de la règle 1)
-- `supabase/migrations/20270117100000_team_rights_guards.sql:214-222` : `invited_by` n'est réécrit que si
+- `supabase/migrations/20270117120000_team_rights_guards.sql:214-222` : `invited_by` n'est réécrit que si
   `role / email / venue_id / organizer_user_id / manager_permissions / invited_by` changent. `status`,
   `expires_at`, `accepted_at`, `token` n'y sont pas. Puis `:239-241` : la borne compare aux droits de
   l'ANCIENNE invitation (`v_prev = OLD.manager_permissions`), donc rien n'est « nouveau ».

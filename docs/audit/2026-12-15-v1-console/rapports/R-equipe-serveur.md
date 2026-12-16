@@ -24,7 +24,7 @@ Rien n'est appliqué ni déployé. Lecture seule de la prod (définitions, polic
 
 ## Ce qui est fermé, et comment
 
-**Migration `supabase/migrations/20270117100000_team_rights_guards.sql`** (idempotente : `CREATE OR REPLACE`, `DROP TRIGGER IF EXISTS`) :
+**Migration `supabase/migrations/20270117120000_team_rights_guards.sql`** (idempotente : `CREATE OR REPLACE`, `DROP TRIGGER IF EXISTS`) :
 - `guard_manager_rights_grant` (BEFORE INSERT/UPDATE/DELETE sur `manager_permissions`) : si l'auteur est un utilisateur connecté (claim `role = authenticated`) non propriétaire et non super admin → il doit avoir « Gérer le staff » sur ce club, chaque `can_…` qui passe à vrai doit être vrai sur SA ligne, jamais sa propre ligne, aucune suppression. UPSERT : la ligne existante sert d'« avant ». Générique sur toute colonne `can_…` (un droit ajouté demain est couvert).
 - `guard_staff_invitation_rights` (BEFORE INSERT/UPDATE/DELETE sur `staff_invitations`) : `invited_by` forcé à l'auteur réel dès que le contenu change, droits réduits aux `can_…` booléens, même borne, pas d'auto-invitation ; en assistance, une invitation de manager ne se crée / modifie / supprime pas (statut fermé seulement).
 - `trg_support_block_manager_permissions` → `block_support_session_write` existant.
@@ -42,7 +42,7 @@ Rien n'est appliqué ni déployé. Lecture seule de la prod (définitions, polic
 
 ## Ce qui reste ouvert
 
-- **Smoke non lancé** : `node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117100000_team_rights_guards.sql` (étapes a à f ; un seul test lourd à la fois sur la prod).
+- **Smoke non lancé** : `node scripts/crm-bench/rehearse.mjs scripts/demo/smoke-team-rights.sql 20270117120000_team_rights_guards.sql` (étapes a à f ; un seul test lourd à la fois sur la prod).
 - **Écran** (autre agent) : la Console Manager ne propose plus « Retirer » ; avec ce correctif elle peut le rouvrir pour le staff de porte. Le retrait d'un manager « externe » (`OwnerStaff.tsx` `remove()`) écrit encore `manager_permissions` puis supprime le rôle GLOBAL `manager` directement : à remplacer par `delete-employee` avec `venueId` (qui garde le rôle s'il sert ailleurs). En assistance, les écritures directes de la page Équipe sur `manager_permissions` / `org_members` lèveront `support_session_forbidden` (message PostgREST, ERRCODE P0403).
 - Invitations de manager en attente déjà émises par un manager avec trop de droits : refusées et révoquées à l'acceptation (pas de nettoyage préalable).
 - Organisations : la borne « ne donne que ce qu'on a » n'est posée que pour les managers de club. Côté orga, seul le fondateur écrit `org_members` par la RLS ; `crm_team_set_role` (Yuno CRM, admin d'équipe) n'est pas borné ici — hors périmètre (`src/crm`), à décider.
