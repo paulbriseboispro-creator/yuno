@@ -70,3 +70,9 @@ Passe aide faite, deux revues Opus faites et corrigées, contrôles au vert, tou
 L'alerte « erreur React sur Clients » était un simple avertissement de clé, corrigé.
 Reste de ces vagues : captures en thème clair, Console Organisateur et téléphone ; retouches listées dans
 `REGISTRE.md`. Prochaine étape : vague 3, les refontes, une maquette validée par Paul avant tout code.
+
+## Mise à jour 16/12, 16 h 40 : vague 3, équipe Ventes construite et relue
+
+Commandes (liste unique, tiroir, remboursement en 3 étapes) et Paiements (direction B) sont commités sur
+`v1/socle`. Détail et restes : section « Vague 3, équipe Ventes » de `REGISTRE.md`.
+Équipes suivantes de la vague 3 : Réglages, Soirées, Suivi (une maquette validée par Paul avant tout code).

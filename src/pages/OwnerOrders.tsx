@@ -1,7 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Wine, Ticket, Crown, ClipboardList } from 'lucide-react';
+import { Wine, ShoppingCart } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { OwnerHeader } from '@/components/OwnerHeader';
 import { OwnerPageSkeleton } from '@/components/DashboardSkeleton';
@@ -9,9 +8,7 @@ import { useVenueContext } from '@/hooks/useVenueContext';
 import { DRINKS_PILLAR_LIVE } from '@/lib/drinksPillar';
 import { supabase } from '@/integrations/supabase/client';
 import { OwnerDrinkOrders } from '@/components/owner/OwnerDrinkOrders';
-import { OwnerTicketOrders } from '@/components/owner/OwnerTicketOrders';
-import { OwnerVipOrders } from '@/components/owner/OwnerVipOrders';
-import { OwnerGuestListOrders } from '@/components/owner/OwnerGuestListOrders';
+import { UnifiedOrders } from '@/components/orders/unified/UnifiedOrders';
 
 // ─── Yuno Design Tokens ───────────────────────────────────────────────────────
 const RED  = '#E8192C';
@@ -19,45 +16,25 @@ const T1   = 'rgb(var(--ink)/var(--ink-a96,0.96))';
 const T3   = 'rgb(var(--ink)/var(--ink-a36,0.36))';
 const BORDER = 'rgb(var(--ink)/0.085)';
 
-const ALL_TABS = [
-  { key: 'drinks',  labelKey: 'owner.drinks', fallback: 'Drinks',     Icon: Wine   },
-  { key: 'tickets', labelKey: 'sidebar.tickets', fallback: 'Tickets',    Icon: Ticket },
-  // Même ordre et mêmes libellés que la barre latérale : Billets, Tables VIP, Guest list.
-  { key: 'vip',     labelKey: 'owner.tablesVIP', fallback: 'VIP Tables', Icon: Crown  },
-  // La guest list est un pilier de la soirée, pas une annexe de la billetterie :
-  // elle a sa colonne d'entrées comme les billets ont la leur.
-  { key: 'guestlist', labelKey: 'owner.gl.tab', fallback: 'Guest list', Icon: ClipboardList },
-] as const;
-
-type TabKey = typeof ALL_TABS[number]['key'];
-
+/**
+ * Commandes : billets, tables VIP et guest list dans UNE liste
+ * (`UnifiedOrders`, filtre de type ; `?tab=tickets|vip|guestlist` le choisit,
+ * `?focus=<id>` ouvre le tiroir d'une commande). Les boissons gardent leur
+ * onglet à part, et seulement quand le pilier vit (`DRINKS_PILLAR_LIVE`).
+ */
 export default function OwnerOrders() {
   const { t } = useLanguage();
   const { venueId, organizerUserId, scope, loading: venueLoading } = useVenueContext();
   const isOrganizerScope = scope === 'organizer';
-  const [searchParams] = useSearchParams();
-  // Notification deep-link: jump to a tab and auto-open a specific order's detail.
+  const [searchParams, setSearchParams] = useSearchParams();
   const focusOrderId = searchParams.get('focus') ?? undefined;
 
-  // Organizers don't run a bar — no drinks tab. They sell tickets + VIP tables.
-  // Et tant que le pilier boissons est en pause (src/lib/drinksPillar.ts),
-  // le club non plus : la page ouvre sur la billetterie.
+  // Organizers don't run a bar — no drinks tab. Et tant que le pilier boissons
+  // est en pause (src/lib/drinksPillar.ts), le club non plus.
   const showDrinks = DRINKS_PILLAR_LIVE && !isOrganizerScope;
-  const tabs = useMemo(
-    () => (showDrinks ? ALL_TABS : ALL_TABS.filter((tb) => tb.key !== 'drinks')),
-    [showDrinks],
-  );
-
-  const defaultTab: TabKey = showDrinks ? 'drinks' : 'tickets';
-  const requestedTab = searchParams.get('tab') as TabKey | null;
-  const validRequestedTab = requestedTab && tabs.some((tb) => tb.key === requestedTab) ? requestedTab : null;
-  const [activeTab, setActiveTab] = useState<TabKey>(validRequestedTab ?? defaultTab);
-
-  // Keep the tab in sync when the URL changes (e.g. clicking another notification
-  // while this page is already open).
-  useEffect(() => {
-    if (validRequestedTab) setActiveTab(validRequestedTab);
-  }, [validRequestedTab]);
+  const requestedTab = searchParams.get('tab');
+  // Pilier vivant : la page ouvre sur les boissons, comme avant.
+  const drinksOpen = showDrinks && (requestedTab === 'drinks' || !requestedTab);
 
   // Organizer scope: gather the event ids this organizer can see sales for —
   // events they lead, plus club-led co-events they partner on (except org_hosted,
@@ -78,33 +55,16 @@ export default function OwnerOrders() {
   }, [isOrganizerScope, organizerUserId]);
 
   if (isOrganizerScope) {
-    if (!organizerUserId) return <OwnerPageSkeleton />;
+    if (!organizerUserId || orgEventIds === null) return <OwnerPageSkeleton variant="list" />;
   } else if (venueLoading || !venueId) {
-    return <OwnerPageSkeleton />;
+    return <OwnerPageSkeleton variant="list" />;
   }
 
-  const orgReady = !isOrganizerScope || orgEventIds !== null;
-
-  const tabContent = (
-    <>
-      {activeTab === 'drinks' && venueId && <OwnerDrinkOrders venueId={venueId} focusOrderId={focusOrderId} />}
-      {activeTab === 'tickets' && (
-        isOrganizerScope
-          ? <OwnerTicketOrders eventIds={orgEventIds ?? []} focusOrderId={focusOrderId} />
-          : <OwnerTicketOrders venueId={venueId} focusOrderId={focusOrderId} />
-      )}
-      {activeTab === 'guestlist' && (
-        isOrganizerScope
-          ? <OwnerGuestListOrders eventIds={orgEventIds ?? []} focusOrderId={focusOrderId} />
-          : <OwnerGuestListOrders venueId={venueId} focusOrderId={focusOrderId} />
-      )}
-      {activeTab === 'vip' && (
-        isOrganizerScope
-          ? <OwnerVipOrders eventIds={orgEventIds ?? []} focusOrderId={focusOrderId} />
-          : <OwnerVipOrders venueId={venueId} focusOrderId={focusOrderId} />
-      )}
-    </>
-  );
+  const switchTo = (tab: 'drinks' | 'sales') => setSearchParams((prev) => {
+    const next = new URLSearchParams(prev);
+    next.set('tab', tab === 'drinks' ? 'drinks' : 'all');
+    return next;
+  }, { replace: true });
 
   return (
     <div className={isOrganizerScope ? '' : 'min-h-screen pb-28'} style={isOrganizerScope ? undefined : { background: 'var(--sf-000000)' }}>
@@ -117,51 +77,33 @@ export default function OwnerOrders() {
       {!isOrganizerScope && <OwnerHeader title={t('owner.ordersManagement')} />}
 
       <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-2">
-        {/* Org scope has no OwnerHeader — give the page its own title. */}
-        {isOrganizerScope && (
-          <h1 className="mb-5 text-[20px] font-semibold tracking-[-0.01em]" style={{ color: T1 }}>
-            {t('owner.ordersManagement')}
-          </h1>
+        {/* Boissons : l'onglet d'avant, à part, seulement quand le pilier vit. */}
+        {showDrinks && (
+          <div className="flex gap-0.5 mb-5" style={{ borderBottom: `1px solid ${BORDER}` }}>
+            {([['drinks', t('owner.drinks'), Wine], ['sales', t('ord.tab.sales'), ShoppingCart]] as const).map(([key, label, Icon]) => {
+              const on = key === 'drinks' ? drinksOpen : !drinksOpen;
+              return (
+                <button
+                  key={key}
+                  onClick={() => switchTo(key)}
+                  className="relative inline-flex items-center gap-2 px-4 py-3 text-[13.5px] font-[560] transition-colors duration-150 cursor-pointer"
+                  style={{ color: on ? T1 : T3 }}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{label}</span>
+                  {on && <span className="absolute left-3 right-3 rounded-full" style={{ bottom: -1, height: 2, background: RED }} />}
+                </button>
+              );
+            })}
+          </div>
         )}
 
-        {/* Tab bar */}
-        <div className="flex gap-0.5 mb-5" style={{ borderBottom: `1px solid ${BORDER}` }}>
-          {tabs.map(({ key, labelKey, fallback, Icon }) => (
-            <button
-              key={key}
-              onClick={() => setActiveTab(key)}
-              className="relative inline-flex items-center gap-2 px-4 py-3 text-[13.5px] font-[560] transition-colors duration-150 cursor-pointer"
-              style={{ color: activeTab === key ? T1 : T3 }}
-            >
-              <Icon className="w-4 h-4" />
-              <span className="hidden sm:inline">{labelKey ? t(labelKey) : fallback}</span>
-              {activeTab === key && (
-                <span
-                  className="absolute left-3 right-3 rounded-full"
-                  style={{ bottom: -1, height: 2, background: RED, boxShadow: `0 0 10px rgba(232,25,44,0.6)` }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab content */}
-        {!orgReady ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-2" style={{ borderColor: `${BORDER} ${BORDER} ${BORDER} ${RED}` }} />
-          </div>
+        {drinksOpen && venueId ? (
+          <OwnerDrinkOrders venueId={venueId} focusOrderId={focusOrderId} />
+        ) : isOrganizerScope ? (
+          <UnifiedOrders eventIds={orgEventIds ?? []} showTitle />
         ) : (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2 }}
-            >
-              {tabContent}
-            </motion.div>
-          </AnimatePresence>
+          <UnifiedOrders venueId={venueId} showTitle={false} />
         )}
       </div>
     </div>

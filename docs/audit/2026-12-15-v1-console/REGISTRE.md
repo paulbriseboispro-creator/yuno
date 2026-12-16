@@ -33,9 +33,9 @@ Un point = une ligne. L'état n'avance que si la pièce de l'étape est dans ce 
 | R7 | Assistants IA repris de zéro | Réglages | Opus | À faire | |
 | R8b | Manager ajouté depuis Équipe | Réglages | Opus | À faire | |
 | R9 | Assistance Yuno : largeur, style, journal complet | Réglages | Opus | Décision 3 | |
-| V1 | Paiements repris de zéro, page commune | Ventes | Opus | Décision 9 | |
-| V4 | Une liste de commandes avec filtres | Ventes | Opus | Décision 8 | |
-| V5 | Remboursement guidé depuis la commande | Ventes | Opus | Décision 8 | |
+| V1 | Paiements repris de zéro, page commune | Ventes | Opus | Revu | `maquettes/ventes.html`, `rapports/V1-paiements.md`, `V4-V5-commandes.md`, `V-ventes-corrections.md`, `revues/vague-3-ventes.md`, `captures/vague-3/` |
+| V4 | Une liste de commandes avec filtres | Ventes | Opus | Revu | `maquettes/ventes.html`, `rapports/V1-paiements.md`, `V4-V5-commandes.md`, `V-ventes-corrections.md`, `revues/vague-3-ventes.md`, `captures/vague-3/` |
+| V5 | Remboursement guidé depuis la commande | Ventes | Opus | Revu | `maquettes/ventes.html`, `rapports/V1-paiements.md`, `V4-V5-commandes.md`, `V-ventes-corrections.md`, `revues/vague-3-ventes.md`, `captures/vague-3/` |
 | E2 | Billetterie simplifiée, guide amélioré | Soirées | Opus | À faire | |
 | E1 | Guest list organisée, pleine largeur | Soirées | Opus | À faire | |
 | E6b | Rareté & FOMO repris de zéro, seul endroit | Soirées | Opus | À faire | |
@@ -113,3 +113,27 @@ capturer : thème clair, Console Organisateur, téléphone, fiche client ouverte
 | Calculs devenus inutiles (`feed`, `isPaused`) | `useLiveNightData` | E7b, avec la refonte |
 | Un organisateur masqué voit « Profil public activé » jusqu'au rechargement | `OrgAppProfile` | R3, avec la refonte |
 | Capture d'aide qui montre peut-être encore la radio | `public/help/owner-live.webp` | Z1 |
+
+## Vague 3, équipe Ventes (16/12)
+
+Maquette validée par Paul : Commandes en liste unique, remboursement depuis la commande, Paiements direction B.
+Contrôles : build OK, lint 0 erreur, 2 887 tests. Revue Opus : 1 bloquant (menu d'export), 4 importants,
+15 mineurs ; tout corrigé sauf 2 mineurs (voir `rapports/V-ventes-corrections.md`).
+Mesuré à l'écran sur la démo (15 586 commandes) : premier affichage 4,7 s, historique complet 26 s.
+
+État « Revu » et non « Prouvé », parce que deux choses n'ont pas pu être vues :
+- le parcours de remboursement (en local le serveur refuse la vérification des droits : il n'accepte que yunoapp.eu) ;
+- les quatre chiffres et le tableau « Par soirée » de Paiements (aucune facture en décembre sur la démo).
+
+| Reste | Lot |
+|---|---|
+| Voir le remboursement en trois étapes sur une version déployée, avec un vrai remboursement de test | Z2, avec Paul |
+| Semer des factures récentes sur la démo pour voir les chiffres de Paiements | Z2 |
+| Remboursement d'UNE personne d'un billet à plusieurs : n'existe pas côté Console (seulement à la porte) | Décision de Paul |
+| « Renvoyer l'e-mail » depuis une commande : aucune action serveur hors e-mail rebondi | Décision de Paul |
+| Lecture des billets lente (3 s par 1 000) : pagination par curseur ou RPC dédiée | Hors V1, à planifier |
+| Export pendant le chargement : seulement les soirées déjà chargées | À voir |
+| Captures d'aide à refaire (Commandes, Remboursements, Paiements club et orga) | Z1 |
+| Thème clair et téléphone non capturés pour ces deux pages | Avant « Prouvé » |
+| Quatre formulations de Paiements hors maquette à valider | Paul |
+| `owner-assistant` à redéployer (articles Commandes, Remboursements, Stripe) | Z2, avec Paul |

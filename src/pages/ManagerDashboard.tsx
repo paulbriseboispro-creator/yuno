@@ -271,13 +271,16 @@ export default function ManagerDashboard() {
       permission: permissions.canManageVenue,
       color: 'from-neutral-500/20 to-neutral-600/10',
     },
+    // Remboursements : on rembourse depuis la commande et l'historique s'ouvre
+    // depuis le haut de Commandes. La tuile ne reste que pour qui rembourse SANS
+    // voir Commandes : sans elle, ce manager n'aurait plus aucun chemin.
     {
       id: 'refunds',
       title: t('manager.refunds'),
       description: t('manager.manageRefunds'),
       icon: <RotateCcw className="h-6 w-6" />,
       path: '/manager/refunds',
-      permission: permissions.canManageRefunds,
+      permission: permissions.canManageRefunds && !permissions.canViewOrders,
       color: 'from-orange-500/20 to-orange-600/10',
     },
     {

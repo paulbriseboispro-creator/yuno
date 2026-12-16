@@ -1,0 +1,472 @@
+{
+  "ord.sub": {
+    "fr": "Toutes vos ventes au même endroit. Cliquez une ligne pour voir le détail ou rembourser.",
+    "en": "All your sales in one place. Click a row to see the details or refund.",
+    "es": "Todas tus ventas en un solo lugar. Haz clic en una fila para ver el detalle o reembolsar."
+  },
+  "ord.refundHistory": {
+    "fr": "Historique des remboursements",
+    "en": "Refund history",
+    "es": "Historial de reembolsos"
+  },
+  "ord.export": {
+    "fr": "Imprimer / Exporter",
+    "en": "Print / Export",
+    "es": "Imprimir / Exportar"
+  },
+  "ord.tab.sales": {
+    "fr": "Billets, tables et guest list",
+    "en": "Tickets, tables and guest list",
+    "es": "Entradas, mesas y guest list"
+  },
+  "ord.k.orders": {
+    "fr": "Commandes",
+    "en": "Orders",
+    "es": "Pedidos"
+  },
+  "ord.k.people": {
+    "fr": "Personnes",
+    "en": "People",
+    "es": "Personas"
+  },
+  "ord.k.sales": {
+    "fr": "Ventes",
+    "en": "Sales",
+    "es": "Ventas"
+  },
+  "ord.k.refunded": {
+    "fr": "Remboursé",
+    "en": "Refunded",
+    "es": "Reembolsado"
+  },
+  "ord.k.cancelled": {
+    "fr": "Annulés",
+    "en": "Cancelled",
+    "es": "Cancelados"
+  },
+  "ord.k.onSelection": {
+    "fr": "sur la sélection",
+    "en": "in this selection",
+    "es": "en la selección"
+  },
+  "ord.k.peopleSmall": {
+    "fr": "billets, convives, inscrits",
+    "en": "tickets, table guests, sign-ups",
+    "es": "entradas, invitados de mesa, inscritos"
+  },
+  "ord.k.salesSmall": {
+    "fr": "hors frais de service Yuno",
+    "en": "excluding Yuno service fees",
+    "es": "sin las comisiones de servicio de Yuno"
+  },
+  "ord.k.refundOne": {
+    "fr": "{n} remboursement",
+    "en": "{n} refund",
+    "es": "{n} reembolso"
+  },
+  "ord.k.refundMany": {
+    "fr": "{n} remboursements",
+    "en": "{n} refunds",
+    "es": "{n} reembolsos"
+  },
+  "ord.k.enteredSmall": {
+    "fr": "scannés à la porte",
+    "en": "scanned at the door",
+    "es": "escaneados en la puerta"
+  },
+  "ord.k.showRateSmall": {
+    "fr": "entrés sur inscrits",
+    "en": "entered out of signed up",
+    "es": "entrados sobre inscritos"
+  },
+  "ord.loadPartial": {
+    "fr": "Une partie des commandes n'a pas pu être chargée. Rechargez la page pour réessayer.",
+    "en": "Some orders could not be loaded. Reload the page to try again.",
+    "es": "No se han podido cargar algunos pedidos. Recarga la página para volver a intentarlo."
+  },
+  "ord.filter.all": {
+    "fr": "Tout",
+    "en": "All",
+    "es": "Todo"
+  },
+  "ord.filter.type": {
+    "fr": "Type de commande",
+    "en": "Order type",
+    "es": "Tipo de pedido"
+  },
+  "ord.filter.event": {
+    "fr": "Soirée",
+    "en": "Event",
+    "es": "Evento"
+  },
+  "ord.filter.allEvents": {
+    "fr": "Toutes les soirées",
+    "en": "All events",
+    "es": "Todos los eventos"
+  },
+  "ord.filter.status": {
+    "fr": "Statut",
+    "en": "Status",
+    "es": "Estado"
+  },
+  "ord.filter.entryType": {
+    "fr": "Type d'entrée",
+    "en": "Entry type",
+    "es": "Tipo de entrada"
+  },
+  "ord.filter.sort": {
+    "fr": "Trier",
+    "en": "Sort",
+    "es": "Ordenar"
+  },
+  "ord.searchPlaceholder": {
+    "fr": "Nom, e-mail, téléphone, soirée, liste…",
+    "en": "Name, email, phone, event, list…",
+    "es": "Nombre, email, teléfono, evento, lista…"
+  },
+  "ord.th.type": {
+    "fr": "Type",
+    "en": "Type",
+    "es": "Tipo"
+  },
+  "ord.th.source": {
+    "fr": "Provenance",
+    "en": "Source",
+    "es": "Procedencia"
+  },
+  "ord.th.amount": {
+    "fr": "Montant",
+    "en": "Amount",
+    "es": "Importe"
+  },
+  "ord.th.date": {
+    "fr": "Date",
+    "en": "Date",
+    "es": "Fecha"
+  },
+  "ord.kind.ticket": {
+    "fr": "Billet",
+    "en": "Ticket",
+    "es": "Entrada"
+  },
+  "ord.kind.table": {
+    "fr": "Table VIP",
+    "en": "VIP table",
+    "es": "Mesa VIP"
+  },
+  "ord.kind.guestlist": {
+    "fr": "Guest list",
+    "en": "Guest list",
+    "es": "Guest list"
+  },
+  "ord.free": {
+    "fr": "Gratuit",
+    "en": "Free",
+    "es": "Gratis"
+  },
+  "ord.sourceUnknown": {
+    "fr": "Inconnue",
+    "en": "Unknown",
+    "es": "Desconocida"
+  },
+  "ord.partialRefund": {
+    "fr": "{amount} remboursés",
+    "en": "{amount} refunded",
+    "es": "{amount} reembolsados"
+  },
+  "ord.empty": {
+    "fr": "Aucune commande pour l'instant.",
+    "en": "No orders yet.",
+    "es": "Todavía no hay pedidos."
+  },
+  "ord.emptyFiltered": {
+    "fr": "Aucune commande ne correspond à ces filtres.",
+    "en": "No orders match these filters.",
+    "es": "Ningún pedido coincide con estos filtros."
+  },
+  "ord.showMore": {
+    "fr": "Afficher plus ({n} restantes)",
+    "en": "Show more ({n} left)",
+    "es": "Mostrar más (quedan {n})"
+  },
+  "ord.close": {
+    "fr": "Fermer",
+    "en": "Close",
+    "es": "Cerrar"
+  },
+  "ord.back": {
+    "fr": "Retour",
+    "en": "Back",
+    "es": "Volver"
+  },
+  "ord.continue": {
+    "fr": "Continuer",
+    "en": "Continue",
+    "es": "Continuar"
+  },
+  "ord.refund": {
+    "fr": "Rembourser",
+    "en": "Refund",
+    "es": "Reembolsar"
+  },
+  "ord.name": {
+    "fr": "Nom",
+    "en": "Name",
+    "es": "Nombre"
+  },
+  "ord.email": {
+    "fr": "E-mail",
+    "en": "Email",
+    "es": "Email"
+  },
+  "ord.phone": {
+    "fr": "Téléphone",
+    "en": "Phone",
+    "es": "Teléfono"
+  },
+  "ord.gender": {
+    "fr": "Genre",
+    "en": "Gender",
+    "es": "Género"
+  },
+  "ord.entryType": {
+    "fr": "Type d'entrée",
+    "en": "Entry type",
+    "es": "Tipo de entrada"
+  },
+  "ord.people": {
+    "fr": "Personnes du billet",
+    "en": "People on this ticket",
+    "es": "Personas de la entrada"
+  },
+  "ord.notEntered": {
+    "fr": "Pas encore entré(e)",
+    "en": "Not in yet",
+    "es": "Aún no ha entrado"
+  },
+  "ord.fullyRefunded": {
+    "fr": "Cette commande a été remboursée en totalité.",
+    "en": "This order has been fully refunded.",
+    "es": "Este pedido se ha reembolsado por completo."
+  },
+  "ord.why.free": {
+    "fr": "Rien à rembourser : inscription gratuite.",
+    "en": "Nothing to refund: free sign-up.",
+    "es": "Nada que reembolsar: inscripción gratuita."
+  },
+  "ord.why.refunded": {
+    "fr": "Déjà remboursé en totalité.",
+    "en": "Already fully refunded.",
+    "es": "Ya reembolsado por completo."
+  },
+  "ord.why.entered": {
+    "fr": "Billet déjà scanné à la porte : il ne se rembourse pas d'ici.",
+    "en": "Ticket already scanned at the door: it can't be refunded from here.",
+    "es": "Entrada ya escaneada en la puerta: no se puede reembolsar desde aquí."
+  },
+  "ord.why.cancelled": {
+    "fr": "Commande annulée : rien à rembourser d'ici.",
+    "en": "Cancelled order: nothing to refund from here.",
+    "es": "Pedido cancelado: nada que reembolsar desde aquí."
+  },
+  "ord.why.status": {
+    "fr": "Cette commande ne se rembourse pas d'ici.",
+    "en": "This order can't be refunded from here.",
+    "es": "Este pedido no se puede reembolsar desde aquí."
+  },
+  "ord.why.collectedBy": {
+    "fr": "Vente encaissée par {name} : l'argent est arrivé sur son compte Stripe, elle seule peut la rembourser.",
+    "en": "Sale collected by {name}: the money went to their Stripe account, so only they can refund it.",
+    "es": "Venta cobrada por {name}: el dinero llegó a su cuenta de Stripe, solo ella puede reembolsarla."
+  },
+  "ord.why.collectedByOther": {
+    "fr": "Vente encaissée par une autre partie : elle seule peut la rembourser.",
+    "en": "Sale collected by another party: only they can refund it.",
+    "es": "Venta cobrada por otra parte: solo ella puede reembolsarla."
+  },
+  "ord.rf.title": {
+    "fr": "Rembourser {name}",
+    "en": "Refund {name}",
+    "es": "Reembolsar a {name}"
+  },
+  "ord.rf.step": {
+    "fr": "Étape {n} sur 3",
+    "en": "Step {n} of 3",
+    "es": "Paso {n} de 3"
+  },
+  "ord.rf.whatTitle": {
+    "fr": "Ce que vous remboursez",
+    "en": "What you refund",
+    "es": "Lo que reembolsas"
+  },
+  "ord.rf.ticketHint": {
+    "fr": "Si vous rendez tout, le billet est annulé et ses places remises en vente.",
+    "en": "If you refund it all, the ticket is cancelled and its places go back on sale.",
+    "es": "Si lo devuelves todo, la entrada se cancela y sus plazas vuelven a la venta."
+  },
+  "ord.rf.tableDeposit": {
+    "fr": "Acompte de la table",
+    "en": "Table deposit",
+    "es": "Anticipo de la mesa"
+  },
+  "ord.rf.tableHint": {
+    "fr": "La réservation reste valable si vous rendez une partie seulement.",
+    "en": "The booking stays valid if you refund only part of it.",
+    "es": "La reserva sigue siendo válida si solo devuelves una parte."
+  },
+  "ord.rf.wholeTicket": {
+    "fr": "Le billet entier : {n} personnes",
+    "en": "The whole ticket: {n} people",
+    "es": "La entrada completa: {n} personas"
+  },
+  "ord.rf.already": {
+    "fr": "Déjà rendu à ce client : {amount}.",
+    "en": "Already refunded to this customer: {amount}.",
+    "es": "Ya devuelto a este cliente: {amount}."
+  },
+  "ord.rf.onBehalf": {
+    "fr": "Table encaissée par {name} : vous la remboursez depuis son compte Stripe, et {name} est prévenu.",
+    "en": "Table collected by {name}: you refund it from their Stripe account, and {name} is notified.",
+    "es": "Mesa cobrada por {name}: la reembolsas desde su cuenta de Stripe y {name} recibe un aviso."
+  },
+  "ord.rf.howMuch": {
+    "fr": "Combien rendez-vous ?",
+    "en": "How much do you refund?",
+    "es": "¿Cuánto devuelves?"
+  },
+  "ord.rf.full": {
+    "fr": "Tout le prix",
+    "en": "The full price",
+    "es": "El precio completo"
+  },
+  "ord.rf.fullHint": {
+    "fr": "Le client récupère ce qu'il a payé pour sa place.",
+    "en": "The customer gets back what they paid for their place.",
+    "es": "El cliente recupera lo que pagó por su plaza."
+  },
+  "ord.rf.net": {
+    "fr": "Le prix moins les frais Stripe",
+    "en": "The price minus Stripe fees",
+    "es": "El precio menos las comisiones de Stripe"
+  },
+  "ord.rf.netHint": {
+    "fr": "Vous ne perdez pas les frais de paiement de cette vente.",
+    "en": "You don't lose the payment fees of this sale.",
+    "es": "No pierdes las comisiones de pago de esta venta."
+  },
+  "ord.rf.custom": {
+    "fr": "Un autre montant",
+    "en": "Another amount",
+    "es": "Otro importe"
+  },
+  "ord.rf.customHint": {
+    "fr": "Au plus {amount}.",
+    "en": "Up to {amount}.",
+    "es": "Como máximo {amount}."
+  },
+  "ord.rf.feesNote": {
+    "fr": "Les frais de service Yuno ({yuno}) ne sont pas rendus au client. Les frais Stripe de la vente ({stripe}, estimés) restent à votre charge.",
+    "en": "Yuno service fees ({yuno}) are not returned to the customer. The Stripe fees of the sale ({stripe}, estimated) stay with you.",
+    "es": "Las comisiones de servicio de Yuno ({yuno}) no se devuelven al cliente. Las comisiones de Stripe de la venta ({stripe}, estimadas) corren de tu cuenta."
+  },
+  "ord.rf.why": {
+    "fr": "Pourquoi ?",
+    "en": "Why?",
+    "es": "¿Por qué?"
+  },
+  "ord.rf.reasonPlaceholder": {
+    "fr": "Le motif, tel que le client le lira",
+    "en": "The reason, as the customer will read it",
+    "es": "El motivo, tal como lo leerá el cliente"
+  },
+  "ord.rf.recap": {
+    "fr": "Récapitulatif",
+    "en": "Summary",
+    "es": "Resumen"
+  },
+  "ord.rf.recapCard": {
+    "fr": "Sur sa carte, sous 5 à 10 jours",
+    "en": "On their card, within 5 to 10 days",
+    "es": "En su tarjeta, en 5 a 10 días"
+  },
+  "ord.rf.submit": {
+    "fr": "Rembourser {amount}",
+    "en": "Refund {amount}",
+    "es": "Reembolsar {amount}"
+  },
+  "ord.reason.cancelledNight": {
+    "fr": "Soirée annulée",
+    "en": "Event cancelled",
+    "es": "Evento cancelado"
+  },
+  "ord.reason.orderError": {
+    "fr": "Erreur de commande",
+    "en": "Order mistake",
+    "es": "Error en el pedido"
+  },
+  "ord.reason.customerRequest": {
+    "fr": "Demande du client",
+    "en": "Customer request",
+    "es": "Petición del cliente"
+  },
+  "ord.reason.customerUnable": {
+    "fr": "Client empêché",
+    "en": "Customer can't come",
+    "es": "El cliente no puede venir"
+  },
+  "ord.reason.goodwill": {
+    "fr": "Geste commercial",
+    "en": "Goodwill gesture",
+    "es": "Gesto comercial"
+  },
+  "ord.done.card": {
+    "fr": "{amount} repartent sur la carte du client",
+    "en": "{amount} go back to the customer's card",
+    "es": "{amount} vuelven a la tarjeta del cliente"
+  },
+  "ord.done.cardNote": {
+    "fr": "Sous 5 à 10 jours selon sa banque.",
+    "en": "Within 5 to 10 days depending on their bank.",
+    "es": "En 5 a 10 días según su banco."
+  },
+  "ord.done.email": {
+    "fr": "Un e-mail part à {email}",
+    "en": "An email goes to {email}",
+    "es": "Se envía un email a {email}"
+  },
+  "ord.done.emailNote": {
+    "fr": "Avec le motif du remboursement.",
+    "en": "With the reason for the refund.",
+    "es": "Con el motivo del reembolso."
+  },
+  "ord.done.ticketFull": {
+    "fr": "Billet annulé, places remises en vente",
+    "en": "Ticket cancelled, places back on sale",
+    "es": "Entrada cancelada, plazas de nuevo a la venta"
+  },
+  "ord.done.ticketPartial": {
+    "fr": "Le billet reste valable",
+    "en": "The ticket stays valid",
+    "es": "La entrada sigue siendo válida"
+  },
+  "ord.done.tableFull": {
+    "fr": "Réservation remboursée",
+    "en": "Booking refunded",
+    "es": "Reserva reembolsada"
+  },
+  "ord.done.tablePartial": {
+    "fr": "La réservation reste valable",
+    "en": "The booking stays valid",
+    "es": "La reserva sigue siendo válida"
+  },
+  "ord.done.figures": {
+    "fr": "Vos chiffres de vente sont à jour.",
+    "en": "Your sales figures are up to date.",
+    "es": "Tus cifras de venta están al día."
+  },
+  "ord.done.creditNote": {
+    "fr": "Avoir",
+    "en": "Credit note",
+    "es": "Factura rectificativa"
+  }
+}

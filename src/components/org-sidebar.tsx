@@ -75,6 +75,14 @@ import { pruneTicketsMarketingNav } from "@/lib/ticketsMarketing";
 
 type TT = (fr: string, en: string, es?: string) => string;
 
+/**
+ * L'entrée « Remboursements » de la barre : on rembourse depuis la commande et
+ * l'historique s'ouvre depuis le haut de Commandes. Elle ne reste donc que pour
+ * un membre d'équipe qui peut rembourser mais pas voir les finances (donc pas
+ * Commandes) : sans elle, il n'aurait plus aucun chemin vers les remboursements.
+ */
+const REFUNDS_FALLBACK_PATH = "/organizer-app/refunds";
+
 // `metaLive` vient de useMetaIntegrationLive() : la pastille « Bientôt » suit ce
 // que le compte voit vraiment (super admin, démo, bêta), pas la constante seule.
 export function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: boolean, tixAnalyses = false, tixClients = false, vip = false): SidebarNavGroup[] {
@@ -164,14 +172,12 @@ export function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: 
 				{
 					title: tt("Commandes", "Orders"),
 					path: "/organizer-app/orders",
+					// Une seule liste filtrée dans la page ; l'historique des remboursements
+					// s'ouvre depuis le haut de Commandes.
 					icon: <ShoppingCartIcon />,
-					subItems: [
-						{ title: t('sidebar.tickets'), path: "/organizer-app/orders?tab=tickets", icon: <TicketIcon />, isDefault: true },
-						{ title: t('owner.tablesVIP'), path: "/organizer-app/orders?tab=vip", icon: <CrownIcon /> },
-						{ title: t('owner.gl.tab'), path: "/organizer-app/orders?tab=guestlist", icon: <UsersIcon /> },
-						{ title: tt("Remboursements", "Refunds"), path: "/organizer-app/refunds", icon: <RotateCcwIcon /> },
-					],
 				},
+				// Seulement pour qui rembourse SANS voir Commandes (voir filterNavGroups).
+				{ title: tt("Remboursements", "Refunds", "Reembolsos"), path: REFUNDS_FALLBACK_PATH, icon: <RotateCcwIcon /> },
 				{
 					title: tt("Facturation", "Invoicing", "Facturación"),
 					path: "/organizer-app/invoices",
@@ -325,6 +331,7 @@ export function filterNavGroups(groups: SidebarNavGroup[], can: OrgCapabilities)
 			...group,
 			items: group.items
 				.filter((item) => pathAllowed(item.path, can))
+				.filter((item) => item.path !== REFUNDS_FALLBACK_PATH || !can.viewFinance)
 				.map((item) => ({
 					...item,
 					subItems: item.subItems?.filter((sub) => pathAllowed(sub.path, can)),

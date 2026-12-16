@@ -8,7 +8,6 @@ import {
 	UsersIcon,
 	ShoppingCartIcon,
 	FileTextIcon,
-	RotateCcwIcon,
 	UserCheckIcon,
 	MegaphoneIcon,
 	HeartIcon,
@@ -220,15 +219,10 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 				{
 					title: t('sidebar.orders'),
 					path: "/owner/orders",
+					// Une seule liste (billets, tables VIP, guest list) filtrée dans la page :
+					// les filtres ne sont pas des sous-entrées, et l'historique des
+					// remboursements s'ouvre depuis le haut de Commandes.
 					icon: <ShoppingCartIcon />,
-					subItems: [
-						// Boissons en tête tant que le bar vit ; sinon la billetterie ouvre la page.
-						...(DRINKS_PILLAR_LIVE ? [{ title: t('owner.drinks'), path: "/owner/orders?tab=drinks", icon: <Martini />, isDefault: true }] : []),
-						{ title: t('sidebar.tickets'), path: "/owner/orders?tab=tickets", icon: <TicketIcon />, isDefault: !DRINKS_PILLAR_LIVE },
-						{ title: t('owner.tablesVIP'), path: "/owner/orders?tab=vip", icon: <Wine /> },
-						{ title: t('owner.gl.tab'), path: "/owner/orders?tab=guestlist", icon: <UsersIcon /> },
-						{ title: t('sidebar.refunds'), path: "/owner/refunds", icon: <RotateCcwIcon /> },
-					],
 				},
 				{
 					title: t('sidebar.invoicing'),

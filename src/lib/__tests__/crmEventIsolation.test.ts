@@ -54,8 +54,8 @@ const ALLOWED: Record<string, string> = {
     "Identifiants des soirées récentes du club pour filtrer le temps réel : un miroir n'a ni vente ni commande.",
   'src/hooks/useOwnerVipData.ts':
     "Filtre `tables_enabled = true` : un miroir est toujours à false (trigger force_external_event_private).",
-  'src/components/owner/OwnerGuestListOrders.tsx':
-    "Soirées du périmètre pour lire leurs parts de guest list : un miroir n'a aucune part.",
+  'src/components/orders/unified/useUnifiedOrders.ts':
+    "Soirées du périmètre pour lire leurs parts de guest list (Commandes) : un miroir n'a aucune part.",
   'supabase/functions/send-push-campaign/index.ts':
     "Audience « tous les clients » = acheteurs des soirées de l'organisation : un miroir n'a aucun acheteur Yuno.",
 };

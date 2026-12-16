@@ -245,7 +245,7 @@ export function CommunityTab({ q, f, setF }: { q: UseQueryResult<AnaCommunity>; 
                       const al = Math.max(0, Math.min(1, (Number(x) - 5) / 40));
                       const key = `${i}-${k}`;
                       return (
-                        <span key={key} onMouseEnter={() => setCoh(key)} style={{ height: 44, borderRadius: 9, display: 'grid', placeItems: 'center', fontWeight: 600, fontVariantNumeric: 'tabular-nums', background: `color-mix(in srgb, var(--ya-red-500) ${((0.08 + al * 0.85).toFixed(2))*100}%, transparent)`, color: al > 0.5 ? 'var(--ya-on-fill)' : 'var(--ya-red-800)', transform: `scale(${go ? 1 : 0.85})`, opacity: go ? 1 : 0, transition: go ? `transform 500ms ease-out ${(i + k) * 70}ms,opacity 500ms ${(i + k) * 70}ms,box-shadow 120ms` : 'none', boxShadow: coh === key ? '0 0 0 2px var(--ya-ink)' : 'none', cursor: 'crosshair' }}>
+                        <span key={key} onMouseEnter={() => setCoh(key)} style={{ height: 44, borderRadius: 9, display: 'grid', placeItems: 'center', fontWeight: 600, fontVariantNumeric: 'tabular-nums', background: `color-mix(in srgb, var(--ya-red-500) ${Math.round((0.08 + al * 0.85) * 100)}%, transparent)`, color: al > 0.5 ? 'var(--ya-on-fill)' : 'var(--ya-red-800)', transform: `scale(${go ? 1 : 0.85})`, opacity: go ? 1 : 0, transition: go ? `transform 500ms ease-out ${(i + k) * 70}ms,opacity 500ms ${(i + k) * 70}ms,box-shadow 120ms` : 'none', boxShadow: coh === key ? '0 0 0 2px var(--ya-ink)' : 'none', cursor: 'crosshair' }}>
                           {pct(Number(x))}
                         </span>
                       );
