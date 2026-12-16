@@ -22,7 +22,7 @@ const STATS_PAGES = new Set([
 ]);
 const FORM_PAGES = new Set([
   "venue", "profile", "settings", "account", "billing", "payments", "integrations", "security",
-  "support-access", "support", "theme", "legal", "subscription",
+  "support-access", "support", "theme", "legal", "subscription", "organization", "ai-assistants",
 ]);
 
 /** Forme du squelette pour une adresse de la Console (pure, testée). */

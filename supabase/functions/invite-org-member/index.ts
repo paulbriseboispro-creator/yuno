@@ -3,6 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildInvitation } from "../_shared/email-templates.ts";
 import { demoPreviewGuard } from "../_shared/demo-guard.ts";
 import { isDemoEmail } from "../_shared/demo-scope.ts";
+import { isSupportSessionToken } from "../_shared/support-session.ts";
+import { TEAM_RIGHTS_CODES } from "../_shared/team-rights.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,6 +49,15 @@ serve(async (req) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+
+    // Accès assisté : Yuno peut inviter un scanneur (porte), jamais un admin, un
+    // éditeur ni un lecteur (droits de l'équipe = décision du titulaire).
+    const inSupport = await isSupportSessionToken(supabaseAdmin, (authHeader ?? "").replace("Bearer ", ""));
+    if (inSupport && role !== "scanner") {
+      return new Response(JSON.stringify({ error: "support_session_forbidden", code: TEAM_RIGHTS_CODES.supportForbidden }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // L'organisation où l'on invite : la sienne, ou — Yuno CRM — celle d'un
     // espace où l'on gère l'équipe (fondateur ou admin, crm_user_manages_team).
@@ -109,6 +120,11 @@ serve(async (req) => {
       if (!pending) {
         return new Response(JSON.stringify({ error: "not_found" }), {
           status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (inSupport && pending.role !== "scanner") {
+        return new Response(JSON.stringify({ error: "support_session_forbidden", code: TEAM_RIGHTS_CODES.supportForbidden }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       await supabaseAdmin.from("org_members")

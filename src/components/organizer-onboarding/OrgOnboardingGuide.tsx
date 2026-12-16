@@ -33,7 +33,7 @@ interface StepDef {
 const STEPS: StepDef[] = [
   {
     key: '1',
-    page: '/organizer-app/profile',
+    page: '/organizer-app/organization?tab=public',
     completeOnCta: true,
     title: { fr: 'Bienvenue & votre organisation', en: 'Welcome & your organization', es: 'Bienvenida y tu organización' },
     desc: {
@@ -49,7 +49,7 @@ const STEPS: StepDef[] = [
   },
   {
     key: '2',
-    page: '/organizer-app/profile',
+    page: '/organizer-app/organization?tab=public',
     optional: true,
     title: { fr: 'Profil public', en: 'Public profile', es: 'Perfil público' },
     desc: {

@@ -1,0 +1,682 @@
+{
+  "team.title": {
+    "fr": "Équipe",
+    "en": "Team",
+    "es": "Equipo"
+  },
+  "team.sub.venue": {
+    "fr": "Tout le monde au même endroit : managers, videurs, vestiaire, hôtes VIP.",
+    "en": "Everyone in one place: managers, bouncers, cloakroom, VIP hosts.",
+    "es": "Todo el equipo en un solo lugar: managers, porteros, guardarropa, anfitriones VIP."
+  },
+  "team.sub.org": {
+    "fr": "Tout le monde au même endroit : admins, éditeurs, scanneurs, videurs, vestiaire, hôtes VIP.",
+    "en": "Everyone in one place: admins, editors, scanners, bouncers, cloakroom, VIP hosts.",
+    "es": "Todo el equipo en un solo lugar: admins, editores, escáneres, porteros, guardarropa, anfitriones VIP."
+  },
+  "team.sub.orgStaff": {
+    "fr": "Votre staff de nuit : videurs, vestiaire, hôtes VIP.",
+    "en": "Your night staff: bouncers, cloakroom, VIP hosts.",
+    "es": "Tu personal de noche: porteros, guardarropa, anfitriones VIP."
+  },
+  "team.inviteLink": {
+    "fr": "Lien d'invitation",
+    "en": "Invitation link",
+    "es": "Enlace de invitación"
+  },
+  "team.invite.open": {
+    "fr": "Inviter quelqu'un",
+    "en": "Invite someone",
+    "es": "Invitar a alguien"
+  },
+  "team.invite.title": {
+    "fr": "Inviter quelqu'un",
+    "en": "Invite someone",
+    "es": "Invitar a alguien"
+  },
+  "team.invite.email": {
+    "fr": "E-mail",
+    "en": "Email",
+    "es": "Correo electrónico"
+  },
+  "team.invite.emailPh": {
+    "fr": "prenom@exemple.com",
+    "en": "name@example.com",
+    "es": "nombre@ejemplo.com"
+  },
+  "team.invite.firstName": {
+    "fr": "Prénom",
+    "en": "First name",
+    "es": "Nombre"
+  },
+  "team.invite.fullName": {
+    "fr": "Nom complet",
+    "en": "Full name",
+    "es": "Nombre completo"
+  },
+  "team.invite.optional": {
+    "fr": "facultatif",
+    "en": "optional",
+    "es": "opcional"
+  },
+  "team.invite.role": {
+    "fr": "Rôle",
+    "en": "Role",
+    "es": "Rol"
+  },
+  "team.invite.rolesHint": {
+    "fr": "plusieurs possibles",
+    "en": "you can pick several",
+    "es": "puedes elegir varios"
+  },
+  "team.invite.lang": {
+    "fr": "Langue de l'e-mail",
+    "en": "Email language",
+    "es": "Idioma del correo"
+  },
+  "team.invite.note": {
+    "fr": "Il reçoit un e-mail, crée son compte si besoin et choisit lui-même son code.",
+    "en": "They get an email, create their account if needed and choose their own code.",
+    "es": "Recibe un correo, crea su cuenta si hace falta y elige su propio código."
+  },
+  "team.invite.send": {
+    "fr": "Envoyer l'invitation",
+    "en": "Send invitation",
+    "es": "Enviar invitación"
+  },
+  "team.close": {
+    "fr": "Fermer",
+    "en": "Close",
+    "es": "Cerrar"
+  },
+  "team.save": {
+    "fr": "Enregistrer",
+    "en": "Save",
+    "es": "Guardar"
+  },
+  "team.search": {
+    "fr": "Nom ou e-mail",
+    "en": "Name or email",
+    "es": "Nombre o correo"
+  },
+  "team.emptyFiltered": {
+    "fr": "Personne ne correspond à ce filtre.",
+    "en": "No one matches this filter.",
+    "es": "Nadie coincide con este filtro."
+  },
+  "team.empty.org": {
+    "fr": "Personne dans votre équipe pour l'instant.",
+    "en": "No one on your team yet.",
+    "es": "Todavía no hay nadie en tu equipo."
+  },
+  "team.filter.label": {
+    "fr": "Filtrer par rôle",
+    "en": "Filter by role",
+    "es": "Filtrar por rol"
+  },
+  "team.filter.all": {
+    "fr": "Tous",
+    "en": "All",
+    "es": "Todos"
+  },
+  "team.filter.manager": {
+    "fr": "Managers",
+    "en": "Managers",
+    "es": "Managers"
+  },
+  "team.filter.door": {
+    "fr": "Porte",
+    "en": "Door",
+    "es": "Puerta"
+  },
+  "team.filter.cloakroom": {
+    "fr": "Vestiaire",
+    "en": "Cloakroom",
+    "es": "Guardarropa"
+  },
+  "team.filter.vip": {
+    "fr": "VIP",
+    "en": "VIP",
+    "es": "VIP"
+  },
+  "team.filter.team": {
+    "fr": "Équipe",
+    "en": "Team",
+    "es": "Equipo"
+  },
+  "team.filter.staff": {
+    "fr": "Staff",
+    "en": "Staff",
+    "es": "Staff"
+  },
+  "team.th.person": {
+    "fr": "Personne",
+    "en": "Person",
+    "es": "Persona"
+  },
+  "team.th.role": {
+    "fr": "Rôle",
+    "en": "Role",
+    "es": "Rol"
+  },
+  "team.th.access": {
+    "fr": "Accès",
+    "en": "Access",
+    "es": "Acceso"
+  },
+  "team.th.lastAction": {
+    "fr": "Dernière action",
+    "en": "Last action",
+    "es": "Última acción"
+  },
+  "team.th.actions": {
+    "fr": "Actions",
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "team.action.rights": {
+    "fr": "Droits",
+    "en": "Rights",
+    "es": "Permisos"
+  },
+  "team.action.edit": {
+    "fr": "Modifier",
+    "en": "Edit",
+    "es": "Editar"
+  },
+  "team.action.resend": {
+    "fr": "Renvoyer",
+    "en": "Resend",
+    "es": "Reenviar"
+  },
+  "team.active": {
+    "fr": "Actif",
+    "en": "Active",
+    "es": "Activo"
+  },
+  "team.yesterday": {
+    "fr": "hier",
+    "en": "yesterday",
+    "es": "ayer"
+  },
+  "team.sentToday": {
+    "fr": "Invitation envoyée aujourd'hui",
+    "en": "Invitation sent today",
+    "es": "Invitación enviada hoy"
+  },
+  "team.sentDay": {
+    "fr": "Invitation envoyée il y a {n} jour",
+    "en": "Invitation sent {n} day ago",
+    "es": "Invitación enviada hace {n} día"
+  },
+  "team.sentDays": {
+    "fr": "Invitation envoyée il y a {n} jours",
+    "en": "Invitation sent {n} days ago",
+    "es": "Invitación enviada hace {n} días"
+  },
+  "team.role.admin": {
+    "fr": "Admin",
+    "en": "Admin",
+    "es": "Admin"
+  },
+  "team.role.editor": {
+    "fr": "Éditeur",
+    "en": "Editor",
+    "es": "Editor"
+  },
+  "team.role.scanner": {
+    "fr": "Scanneur",
+    "en": "Scanner",
+    "es": "Escáner"
+  },
+  "team.roleDesc.manager": {
+    "fr": "Gère le club avec vous, selon les droits que vous lui donnez.",
+    "en": "Runs the club with you, with the rights you give them.",
+    "es": "Gestiona el club contigo, según los permisos que le des."
+  },
+  "team.roleDesc.bouncer": {
+    "fr": "Scanne les billets et la guest list à la porte, dans l'app Yuno Pro.",
+    "en": "Scans tickets and the guest list at the door, in the Yuno Pro app.",
+    "es": "Escanea las entradas y la guest list en la puerta, en la app Yuno Pro."
+  },
+  "team.roleDesc.vipHost": {
+    "fr": "Accueille et place les tables, dans l'app Yuno Pro.",
+    "en": "Welcomes guests and seats the tables, in the Yuno Pro app.",
+    "es": "Recibe a los clientes y ubica las mesas, en la app Yuno Pro."
+  },
+  "team.roleDesc.cloakroom": {
+    "fr": "Dépose et rend les affaires, dans l'app Yuno Pro.",
+    "en": "Checks in and returns belongings, in the Yuno Pro app.",
+    "es": "Guarda y devuelve las pertenencias, en la app Yuno Pro."
+  },
+  "team.roleDesc.barman": {
+    "fr": "Sert au bar, dans l'app Yuno Pro.",
+    "en": "Serves at the bar, in the Yuno Pro app.",
+    "es": "Sirve en la barra, en la app Yuno Pro."
+  },
+  "team.roleDesc.admin": {
+    "fr": "Tout, sauf supprimer l'organisation.",
+    "en": "Everything, except deleting the organization.",
+    "es": "Todo, salvo eliminar la organización."
+  },
+  "team.roleDesc.editor": {
+    "fr": "Crée et modifie les soirées.",
+    "en": "Creates and edits events.",
+    "es": "Crea y edita los eventos."
+  },
+  "team.roleDesc.scanner": {
+    "fr": "Scanne les billets à l'entrée.",
+    "en": "Scans tickets at the entrance.",
+    "es": "Escanea las entradas en la puerta."
+  },
+  "team.access.bouncer": {
+    "fr": "Scan à la porte",
+    "en": "Door scanning",
+    "es": "Escaneo en la puerta"
+  },
+  "team.access.vipHost": {
+    "fr": "Service VIP",
+    "en": "VIP service",
+    "es": "Servicio VIP"
+  },
+  "team.access.cloakroom": {
+    "fr": "Vestiaire",
+    "en": "Cloakroom",
+    "es": "Guardarropa"
+  },
+  "team.access.barman": {
+    "fr": "Bar",
+    "en": "Bar",
+    "es": "Barra"
+  },
+  "team.access.scanner": {
+    "fr": "Scan des billets",
+    "en": "Ticket scanning",
+    "es": "Escaneo de entradas"
+  },
+  "team.access.admin": {
+    "fr": "Tout, sauf supprimer l'organisation",
+    "en": "Everything except deleting the organization",
+    "es": "Todo salvo eliminar la organización"
+  },
+  "team.access.noRights": {
+    "fr": "Aucun droit pour l'instant",
+    "en": "No rights yet",
+    "es": "Sin permisos por ahora"
+  },
+  "team.rights.title": {
+    "fr": "Ses droits",
+    "en": "Their rights",
+    "es": "Sus permisos"
+  },
+  "team.rights.count": {
+    "fr": "{n} droits sur {total}",
+    "en": "{n} of {total} rights",
+    "es": "{n} de {total} permisos"
+  },
+  "team.rights.presets": {
+    "fr": "Préréglages",
+    "en": "Presets",
+    "es": "Ajustes rápidos"
+  },
+  "team.rights.hint": {
+    "fr": "Un préréglage coche les cases ; vous pouvez ensuite ajuster chaque droit.",
+    "en": "A preset ticks the boxes; you can then adjust each right.",
+    "es": "Un ajuste rápido marca las casillas; luego puedes ajustar cada permiso."
+  },
+  "team.preset.nights": {
+    "fr": "Soirées",
+    "en": "Events",
+    "es": "Eventos"
+  },
+  "team.preset.allButMoney": {
+    "fr": "Tout sauf l'argent",
+    "en": "Everything but money",
+    "es": "Todo menos el dinero"
+  },
+  "team.preset.all": {
+    "fr": "Tout",
+    "en": "Everything",
+    "es": "Todo"
+  },
+  "team.group.nights": {
+    "fr": "Soirées",
+    "en": "Events",
+    "es": "Eventos"
+  },
+  "team.group.sales": {
+    "fr": "Ventes",
+    "en": "Sales",
+    "es": "Ventas"
+  },
+  "team.group.clients": {
+    "fr": "Clients",
+    "en": "Customers",
+    "es": "Clientes"
+  },
+  "team.group.teamVenue": {
+    "fr": "Équipe et lieu",
+    "en": "Team and venue",
+    "es": "Equipo y local"
+  },
+  "team.right.events": {
+    "fr": "Soirées",
+    "en": "Events",
+    "es": "Eventos"
+  },
+  "team.right.tickets": {
+    "fr": "Billetterie",
+    "en": "Ticketing",
+    "es": "Venta de entradas"
+  },
+  "team.right.guest_list": {
+    "fr": "Guest list",
+    "en": "Guest list",
+    "es": "Guest list"
+  },
+  "team.right.tables": {
+    "fr": "Tables VIP",
+    "en": "VIP tables",
+    "es": "Mesas VIP"
+  },
+  "team.right.vip_service": {
+    "fr": "Service VIP",
+    "en": "VIP service",
+    "es": "Servicio VIP"
+  },
+  "team.right.live": {
+    "fr": "Soirée en direct",
+    "en": "Live night",
+    "es": "Noche en directo"
+  },
+  "team.right.scarcity": {
+    "fr": "Rareté",
+    "en": "Scarcity",
+    "es": "Escasez"
+  },
+  "team.right.orders": {
+    "fr": "Commandes",
+    "en": "Orders",
+    "es": "Pedidos"
+  },
+  "team.right.refunds": {
+    "fr": "Remboursements",
+    "en": "Refunds",
+    "es": "Reembolsos"
+  },
+  "team.right.invoices": {
+    "fr": "Factures",
+    "en": "Invoices",
+    "es": "Facturas"
+  },
+  "team.right.finance": {
+    "fr": "Finances",
+    "en": "Finances",
+    "es": "Finanzas"
+  },
+  "team.right.menu": {
+    "fr": "Carte du bar",
+    "en": "Bar menu",
+    "es": "Carta del bar"
+  },
+  "team.right.upsell": {
+    "fr": "Upsells",
+    "en": "Upsells",
+    "es": "Upsells"
+  },
+  "team.right.customers": {
+    "fr": "Clients",
+    "en": "Customers",
+    "es": "Clientes"
+  },
+  "team.right.crm": {
+    "fr": "E-mails et campagnes",
+    "en": "Emails and campaigns",
+    "es": "Correos y campañas"
+  },
+  "team.right.analytics": {
+    "fr": "Analyses",
+    "en": "Analytics",
+    "es": "Análisis"
+  },
+  "team.right.hype": {
+    "fr": "Prévision Hype",
+    "en": "Hype forecast",
+    "es": "Previsión Hype"
+  },
+  "team.right.loyalty": {
+    "fr": "Fidélité",
+    "en": "Loyalty",
+    "es": "Fidelización"
+  },
+  "team.right.staff": {
+    "fr": "Équipe",
+    "en": "Team",
+    "es": "Equipo"
+  },
+  "team.right.promoters": {
+    "fr": "Promoteurs",
+    "en": "Promoters",
+    "es": "Promotores"
+  },
+  "team.right.djs": {
+    "fr": "DJ",
+    "en": "DJs",
+    "es": "DJ"
+  },
+  "team.right.organizations": {
+    "fr": "Organisateurs",
+    "en": "Organizers",
+    "es": "Organizadores"
+  },
+  "team.right.venue": {
+    "fr": "Réglages du club",
+    "en": "Club settings",
+    "es": "Ajustes del club"
+  },
+  "team.edit.addRoleHint": {
+    "fr": "Un rôle ajouté part en invitation par e-mail ; un rôle retiré l'est tout de suite.",
+    "en": "An added role is sent as an email invitation; a removed role is removed right away.",
+    "es": "Un rol añadido se envía como invitación por correo; un rol quitado se quita de inmediato."
+  },
+  "team.edit.externalManager": {
+    "fr": "Ce manager a été ajouté avant l'invitation par e-mail : son compte n'est pas rattaché à votre club, il n'a que ses droits de manager ici.",
+    "en": "This manager was added before email invitations: their account isn't linked to your club, they only have their manager rights here.",
+    "es": "Este manager se añadió antes de las invitaciones por correo: su cuenta no está vinculada a tu club, solo tiene aquí sus permisos de manager."
+  },
+  "team.remove.action": {
+    "fr": "Retirer de l'équipe",
+    "en": "Remove from team",
+    "es": "Quitar del equipo"
+  },
+  "team.remove.confirm": {
+    "fr": "Retirer {name} de l'équipe ?",
+    "en": "Remove {name} from the team?",
+    "es": "¿Quitar a {name} del equipo?"
+  },
+  "team.remove.confirmStaff": {
+    "fr": "Retirer {name} ? Son accès est coupé tout de suite.",
+    "en": "Remove {name}? Their access is cut right away.",
+    "es": "¿Quitar a {name}? Su acceso se corta de inmediato."
+  },
+  "team.remove.yes": {
+    "fr": "Retirer",
+    "en": "Remove",
+    "es": "Quitar"
+  },
+  "team.orgPerm.title": {
+    "fr": "Permissions",
+    "en": "Permissions",
+    "es": "Permisos"
+  },
+  "team.orgPerm.can_view_finance": {
+    "fr": "Voir les analyses et les factures",
+    "en": "View analytics and invoices",
+    "es": "Ver análisis y facturas"
+  },
+  "team.orgPerm.can_refund": {
+    "fr": "Effectuer des remboursements",
+    "en": "Issue refunds",
+    "es": "Hacer reembolsos"
+  },
+  "team.orgPerm.can_export": {
+    "fr": "Exporter les données (CSV, PDF)",
+    "en": "Export data (CSV, PDF)",
+    "es": "Exportar los datos (CSV, PDF)"
+  },
+  "team.orgPerm.can_manage_team": {
+    "fr": "Gérer l'équipe",
+    "en": "Manage the team",
+    "es": "Gestionar el equipo"
+  },
+  "team.orgPerm.adminAll": {
+    "fr": "Les admins ont toutes les permissions.",
+    "en": "Admins have every permission.",
+    "es": "Los admins tienen todos los permisos."
+  },
+  "team.cloak.title": {
+    "fr": "Prix du vestiaire",
+    "en": "Cloakroom price",
+    "es": "Precio del guardarropa"
+  },
+  "team.cloak.hint": {
+    "fr": "Par emplacement, pour vos soirées sans club. 0 € = vestiaire gratuit.",
+    "en": "Per item, for your events without a club. €0 = free cloakroom.",
+    "es": "Por prenda, para tus eventos sin club. 0 € = guardarropa gratis."
+  },
+  "team.cloak.invalid": {
+    "fr": "Prix invalide",
+    "en": "Invalid price",
+    "es": "Precio no válido"
+  },
+  "team.cloak.saveError": {
+    "fr": "Enregistrement impossible",
+    "en": "Could not save",
+    "es": "No se pudo guardar"
+  },
+  "team.cloak.saved": {
+    "fr": "Prix du vestiaire enregistré",
+    "en": "Cloakroom price saved",
+    "es": "Precio del guardarropa guardado"
+  },
+  "team.toast.sent": {
+    "fr": "Invitation envoyée",
+    "en": "Invitation sent",
+    "es": "Invitación enviada"
+  },
+  "team.toast.resent": {
+    "fr": "Invitation renvoyée",
+    "en": "Invitation resent",
+    "es": "Invitación reenviada"
+  },
+  "team.toast.inviteCancelled": {
+    "fr": "Invitation annulée",
+    "en": "Invitation cancelled",
+    "es": "Invitación cancelada"
+  },
+  "team.toast.removed": {
+    "fr": "Retiré de l'équipe",
+    "en": "Removed from the team",
+    "es": "Quitado del equipo"
+  },
+  "team.toast.updated": {
+    "fr": "Mis à jour",
+    "en": "Updated",
+    "es": "Actualizado"
+  },
+  "team.toast.alreadyLinked": {
+    "fr": "Cette personne a déjà ce rôle dans votre équipe : rien n'a été envoyé.",
+    "en": "This person already has this role on your team: nothing was sent.",
+    "es": "Esta persona ya tiene este rol en tu equipo: no se ha enviado nada."
+  },
+  "team.err.pending": {
+    "fr": "Une invitation est déjà en attente pour ce rôle.",
+    "en": "An invitation is already pending for this role.",
+    "es": "Ya hay una invitación pendiente para este rol."
+  },
+  "team.err.alreadyMember": {
+    "fr": "Cette personne fait déjà partie de l'équipe.",
+    "en": "This person is already on the team.",
+    "es": "Esta persona ya forma parte del equipo."
+  },
+  "team.err.coreCap": {
+    "fr": "L'offre Core est limitée à 5 membres. Passez à une offre supérieure pour une équipe illimitée.",
+    "en": "The Core plan is limited to 5 members. Upgrade for an unlimited team.",
+    "es": "El plan Core está limitado a 5 miembros. Mejora tu plan para un equipo ilimitado."
+  },
+  "team.err.demo": {
+    "fr": "Un compte de démonstration n'invite que des adresses de démonstration.",
+    "en": "A demo account can only invite demo addresses.",
+    "es": "Una cuenta de demostración solo invita direcciones de demostración."
+  },
+  "team.err.generic": {
+    "fr": "L'invitation n'a pas pu partir. Réessayez.",
+    "en": "The invitation could not be sent. Try again.",
+    "es": "No se pudo enviar la invitación. Inténtalo de nuevo."
+  },
+  "team.sub.crm": {
+    "fr": "Les managers qui pilotent Yuno CRM avec vous, et leurs droits.",
+    "en": "The managers who run Yuno CRM with you, and their rights.",
+    "es": "Los managers que gestionan Yuno CRM contigo, y sus permisos."
+  },
+  "team.rights.countOne": {
+    "fr": "{n} droit sur {total}",
+    "en": "{n} of {total} rights",
+    "es": "{n} de {total} permisos"
+  },
+  "team.err.cannotGrant": {
+    "fr": "Vous ne pouvez donner que les droits que vous avez vous-même.",
+    "en": "You can only give rights you have yourself.",
+    "es": "Solo puedes dar los permisos que tú mismo tienes."
+  },
+  "team.err.supportSession": {
+    "fr": "En accès assisté, Yuno ne peut pas créer ni modifier un manager, un admin ou un éditeur. Le staff de porte reste possible.",
+    "en": "During assisted access, Yuno can't create or change a manager, an admin or an editor. Door staff is still possible.",
+    "es": "Durante un acceso asistido, Yuno no puede crear ni modificar un manager, un admin ni un editor. El personal de puerta sigue siendo posible."
+  },
+  "team.rights.limitedHint": {
+    "fr": "Vous ne pouvez donner que les droits que vous avez vous-même : les autres sont grisés.",
+    "en": "You can only give the rights you have yourself: the others are greyed out.",
+    "es": "Solo puedes dar los permisos que tú tienes: los demás aparecen en gris."
+  },
+  "team.rights.notYours": {
+    "fr": "Vous n'avez pas ce droit, vous ne pouvez pas le donner.",
+    "en": "You don't have this right, so you can't give it.",
+    "es": "No tienes este permiso, así que no puedes darlo."
+  },
+  "team.err.cannotRemove": {
+    "fr": "Vous ne pouvez pas retirer cette personne de l'équipe.",
+    "en": "You can't remove this person from the team.",
+    "es": "No puedes quitar a esta persona del equipo."
+  },
+  "team.err.detail.selfGrant": {
+    "fr": "Vous ne pouvez pas modifier vos propres droits.",
+    "en": "You can't change your own rights.",
+    "es": "No puedes cambiar tus propios permisos."
+  },
+  "team.err.detail.selfRemove": {
+    "fr": "Vous ne pouvez pas vous retirer vous-même.",
+    "en": "You can't remove yourself.",
+    "es": "No puedes quitarte a ti mismo."
+  },
+  "team.err.detail.notManager": {
+    "fr": "Il faut le droit « Équipe » sur ce club, et seul le propriétaire gère les managers.",
+    "en": "You need the « Team » right on this club, and only the owner manages managers.",
+    "es": "Hace falta el permiso « Equipo » en este club, y solo el propietario gestiona a los managers."
+  },
+  "team.err.detail.scope": {
+    "fr": "Cette personne ne fait pas partie de ce club.",
+    "en": "This person isn't part of this club.",
+    "es": "Esta persona no forma parte de este club."
+  },
+  "team.err.detail.rights": {
+    "fr": "Droits que vous n'avez pas : {list}.",
+    "en": "Rights you don't have: {list}.",
+    "es": "Permisos que no tienes: {list}."
+  },
+  "team.err.nothingUpdated": {
+    "fr": "Rien n'a été enregistré : la base a refusé la modification. Rechargez la page et réessayez.",
+    "en": "Nothing was saved: the database refused the change. Reload the page and try again.",
+    "es": "No se ha guardado nada: la base de datos rechazó el cambio. Recarga la página y vuelve a intentarlo."
+  }
+}

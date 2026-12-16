@@ -31,7 +31,7 @@
 // supabase-js typer les lignes colonne par colonne — une faute de frappe ou une
 // colonne retirée devient une erreur de compilation au lieu d'un `any` silencieux.
 
-export const PUBLIC_VENUE_COLUMNS = `id, name, address, city, description, short_description, music_genre,
+export const PUBLIC_VENUE_COLUMNS = `id, name, address, city, description, music_genre,
 cover_url, cover_position, logo_url, gallery_images, floor_plan_url,
 latitude, longitude, min_age,
 menu_enabled, free_drink_mode, click_collect_mode, cloakroom_price,

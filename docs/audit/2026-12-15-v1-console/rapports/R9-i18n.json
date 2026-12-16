@@ -1,0 +1,1742 @@
+{
+ "supj.sub": {
+  "fr": "Laissez l'équipe Yuno configurer votre compte avec vous. Vous gardez la main.",
+  "en": "Let the Yuno team set up your account with you. You stay in control.",
+  "es": "Deja que el equipo de Yuno configure tu cuenta contigo. Tú mantienes el control."
+ },
+ "supj.accessLab": {
+  "fr": "Accès",
+  "en": "Access",
+  "es": "Acceso"
+ },
+ "supj.activeSince": {
+  "fr": "Depuis le {date} · valable jusqu'à ce que vous le coupiez",
+  "en": "Since {date} · valid until you turn it off",
+  "es": "Desde el {date} · válido hasta que lo desactives"
+ },
+ "supj.activeUntil": {
+  "fr": "Depuis le {date} · jusqu'au {end}",
+  "en": "Since {date} · until {end}",
+  "es": "Desde el {date} · hasta el {end}"
+ },
+ "supj.tag.live": {
+  "fr": "Session en cours",
+  "en": "Session in progress",
+  "es": "Sesión en curso"
+ },
+ "supj.offDesc": {
+  "fr": "Personne chez Yuno ne peut ouvrir votre compte.",
+  "en": "Nobody at Yuno can open your account.",
+  "es": "Nadie en Yuno puede abrir tu cuenta."
+ },
+ "supj.ask": {
+  "fr": "Demander à Yuno de configurer mon compte",
+  "en": "Ask Yuno to set up my account",
+  "es": "Pedir a Yuno que configure mi cuenta"
+ },
+ "supj.askHint": {
+  "fr": "Ce clic vaut accord : l'équipe Yuno pourra entrer dans votre compte jusqu'à ce que vous coupiez l'accès.",
+  "en": "This click is your consent: the Yuno team can enter your account until you turn access off.",
+  "es": "Este clic vale como consentimiento: el equipo de Yuno podrá entrar en tu cuenta hasta que desactives el acceso."
+ },
+ "supj.refuseConfirmTitle": {
+  "fr": "Refuser la demande de Yuno ?",
+  "en": "Decline Yuno's request?",
+  "es": "¿Rechazar la solicitud de Yuno?"
+ },
+ "supj.refuseConfirmDesc": {
+  "fr": "Personne chez Yuno ne pourra ouvrir votre compte. Vous pourrez demander de l'aide plus tard.",
+  "en": "Nobody at Yuno will be able to open your account. You can ask for help later.",
+  "es": "Nadie en Yuno podrá abrir tu cuenta. Podrás pedir ayuda más tarde."
+ },
+ "supj.can1": {
+  "fr": "Créer et modifier vos soirées, billets, guest lists, tables VIP et plan de salle",
+  "en": "Create and edit your events, tickets, guest lists, VIP tables and floor plan",
+  "es": "Crear y modificar tus fiestas, entradas, guest lists, mesas VIP y plano de sala"
+ },
+ "supj.can2": {
+  "fr": "Compléter votre profil public",
+  "en": "Complete your public profile",
+  "es": "Completar tu perfil público"
+ },
+ "supj.can3": {
+  "fr": "Importer vos listes de contacts",
+  "en": "Import your contact lists",
+  "es": "Importar tus listas de contactos"
+ },
+ "supj.can4": {
+  "fr": "Préparer et envoyer une campagne e-mail, à votre demande (jamais un SMS)",
+  "en": "Prepare and send an email campaign at your request (never a text message)",
+  "es": "Preparar y enviar una campaña de email, a petición tuya (nunca un SMS)"
+ },
+ "supj.cant1": {
+  "fr": "Toucher à l'argent : Stripe, banque, virements, remboursements",
+  "en": "Touch your money: Stripe, bank details, transfers, refunds",
+  "es": "Tocar el dinero: Stripe, banco, transferencias, reembolsos"
+ },
+ "supj.cant2": {
+  "fr": "Changer votre e-mail, votre code ou la double authentification",
+  "en": "Change your email, your code or two-factor authentication",
+  "es": "Cambiar tu email, tu código o la autenticación en dos pasos"
+ },
+ "supj.cant3": {
+  "fr": "Supprimer votre compte ou s'accorder plus d'accès",
+  "en": "Delete your account or grant itself more access",
+  "es": "Eliminar tu cuenta o darse más acceso"
+ },
+ "supj.logTitle": {
+  "fr": "Journal",
+  "en": "Log",
+  "es": "Registro"
+ },
+ "supj.logSub": {
+  "fr": "Tout ce que Yuno a fait dans votre compte, du plus récent au plus ancien.",
+  "en": "Everything Yuno did in your account, newest first.",
+  "es": "Todo lo que Yuno ha hecho en tu cuenta, del más reciente al más antiguo."
+ },
+ "supj.f.all": {
+  "fr": "Tout",
+  "en": "All",
+  "es": "Todo"
+ },
+ "supj.f.changes": {
+  "fr": "Modifications",
+  "en": "Changes",
+  "es": "Cambios"
+ },
+ "supj.f.sessions": {
+  "fr": "Accès et sessions",
+  "en": "Access and sessions",
+  "es": "Acceso y sesiones"
+ },
+ "supj.empty": {
+  "fr": "Rien pour le moment.",
+  "en": "Nothing yet.",
+  "es": "Nada por ahora."
+ },
+ "supj.emptyFilter": {
+  "fr": "Rien dans ce filtre.",
+  "en": "Nothing in this filter.",
+  "es": "Nada en este filtro."
+ },
+ "supj.more": {
+  "fr": "Voir {n} lignes de plus",
+  "en": "Show {n} more",
+  "es": "Ver {n} líneas más"
+ },
+ "supj.tag.yuno": {
+  "fr": "Yuno",
+  "en": "Yuno",
+  "es": "Yuno"
+ },
+ "supj.tag.you": {
+  "fr": "Vous",
+  "en": "You",
+  "es": "Tú"
+ },
+ "supj.tag.session": {
+  "fr": "Session",
+  "en": "Session",
+  "es": "Sesión"
+ },
+ "supj.q": {
+  "fr": " « {name} »",
+  "en": " “{name}”",
+  "es": " «{name}»"
+ },
+ "supj.a.granted": {
+  "fr": "Vous avez accordé l'accès",
+  "en": "You granted access",
+  "es": "Has concedido el acceso"
+ },
+ "supj.a.revokedYou": {
+  "fr": "Vous avez coupé l'accès",
+  "en": "You turned access off",
+  "es": "Has desactivado el acceso"
+ },
+ "supj.a.revokedYuno": {
+  "fr": "Yuno a refermé l'accès",
+  "en": "Yuno closed the access",
+  "es": "Yuno ha cerrado el acceso"
+ },
+ "supj.a.helpRequested": {
+  "fr": "Vous avez demandé l'aide de Yuno",
+  "en": "You asked Yuno for help",
+  "es": "Has pedido ayuda a Yuno"
+ },
+ "supj.a.helpAtSignup": {
+  "fr": "Vous avez accepté l'aide de Yuno à l'ouverture du compte",
+  "en": "You accepted Yuno's help when opening your account",
+  "es": "Aceptaste la ayuda de Yuno al abrir tu cuenta"
+ },
+ "supj.a.session": {
+  "fr": "Session ouverte par Yuno",
+  "en": "Session opened by Yuno",
+  "es": "Sesión abierta por Yuno"
+ },
+ "supj.a.sessionAgent": {
+  "fr": "Session ouverte par l'assistant de Yuno",
+  "en": "Session opened by Yuno's assistant",
+  "es": "Sesión abierta por el asistente de Yuno"
+ },
+ "supj.a.sessionEnded": {
+  "fr": "Yuno a fermé la session",
+  "en": "Yuno closed the session",
+  "es": "Yuno ha cerrado la sesión"
+ },
+ "supj.a.campaignSend": {
+  "fr": "Campagne e-mail{q} envoyée à votre demande",
+  "en": "Email campaign{q} sent at your request",
+  "es": "Campaña de email{q} enviada a petición tuya"
+ },
+ "supj.a.read": {
+  "fr": "Yuno a consulté : {obj}",
+  "en": "Yuno looked at: {obj}",
+  "es": "Yuno ha consultado: {obj}"
+ },
+ "supj.a.rpc": {
+  "fr": "Yuno a lancé une action",
+  "en": "Yuno ran an action",
+  "es": "Yuno ha lanzado una acción"
+ },
+ "supj.a.edgeEmail": {
+  "fr": "Yuno a lancé un envoi d'e-mail",
+  "en": "Yuno started an email send",
+  "es": "Yuno ha lanzado un envío de email"
+ },
+ "supj.a.edgeSms": {
+  "fr": "Yuno a lancé un envoi de SMS",
+  "en": "Yuno started a text message send",
+  "es": "Yuno ha lanzado un envío de SMS"
+ },
+ "supj.a.refused": {
+  "fr": "Geste refusé",
+  "en": "Action refused",
+  "es": "Acción rechazada"
+ },
+ "supj.s.closed": {
+  "fr": "Fermée à {time} · {min} minutes",
+  "en": "Closed at {time} · {min} minutes",
+  "es": "Cerrada a las {time} · {min} minutos"
+ },
+ "supj.s.live": {
+  "fr": "En cours",
+  "en": "In progress",
+  "es": "En curso"
+ },
+ "supj.s.reverted": {
+  "fr": "Modifié puis remis comme avant",
+  "en": "Changed, then put back as before",
+  "es": "Modificado y luego devuelto a como estaba"
+ },
+ "supj.s.places": {
+  "fr": "{n} places",
+  "en": "{n} spots",
+  "es": "{n} plazas"
+ },
+ "supj.s.tables": {
+  "fr": "{n} tables",
+  "en": "{n} tables",
+  "es": "{n} mesas"
+ },
+ "supj.s.more": {
+  "fr": "et le contenu",
+  "en": "and the content",
+  "es": "y el contenido"
+ },
+ "supj.v.on": {
+  "fr": "oui",
+  "en": "yes",
+  "es": "sí"
+ },
+ "supj.v.off": {
+  "fr": "non",
+  "en": "no",
+  "es": "no"
+ },
+ "supj.v.empty": {
+  "fr": "vide",
+  "en": "empty",
+  "es": "vacío"
+ },
+ "supj.st.draft": {
+  "fr": "brouillon",
+  "en": "draft",
+  "es": "borrador"
+ },
+ "supj.st.scheduled": {
+  "fr": "programmée",
+  "en": "scheduled",
+  "es": "programada"
+ },
+ "supj.st.sending": {
+  "fr": "en cours d'envoi",
+  "en": "sending",
+  "es": "enviándose"
+ },
+ "supj.st.sent": {
+  "fr": "envoyée",
+  "en": "sent",
+  "es": "enviada"
+ },
+ "supj.st.paused": {
+  "fr": "en pause",
+  "en": "paused",
+  "es": "en pausa"
+ },
+ "supj.st.failed": {
+  "fr": "échouée",
+  "en": "failed",
+  "es": "fallida"
+ },
+ "supj.st.cancelled": {
+  "fr": "annulée",
+  "en": "cancelled",
+  "es": "cancelada"
+ },
+ "supj.st.active": {
+  "fr": "active",
+  "en": "active",
+  "es": "activa"
+ },
+ "supj.st.postponed": {
+  "fr": "reportée",
+  "en": "postponed",
+  "es": "aplazada"
+ },
+ "supj.st.pending": {
+  "fr": "en attente",
+  "en": "pending",
+  "es": "pendiente"
+ },
+ "supj.st.accepted": {
+  "fr": "acceptée",
+  "en": "accepted",
+  "es": "aceptada"
+ },
+ "supj.st.expired": {
+  "fr": "expirée",
+  "en": "expired",
+  "es": "caducada"
+ },
+ "supj.st.revoked": {
+  "fr": "révoquée",
+  "en": "revoked",
+  "es": "revocada"
+ },
+ "supj.st.approved": {
+  "fr": "acceptée",
+  "en": "approved",
+  "es": "aceptada"
+ },
+ "supj.st.rejected": {
+  "fr": "refusée",
+  "en": "rejected",
+  "es": "rechazada"
+ },
+ "supj.st.confirmed": {
+  "fr": "confirmée",
+  "en": "confirmed",
+  "es": "confirmada"
+ },
+ "supj.st.public": {
+  "fr": "publique",
+  "en": "public",
+  "es": "pública"
+ },
+ "supj.st.private": {
+  "fr": "privée",
+  "en": "private",
+  "es": "privada"
+ },
+ "supj.st.admin": {
+  "fr": "admin",
+  "en": "admin",
+  "es": "admin"
+ },
+ "supj.st.editor": {
+  "fr": "éditeur",
+  "en": "editor",
+  "es": "editor"
+ },
+ "supj.st.scanner": {
+  "fr": "scanneur",
+  "en": "scanner",
+  "es": "escáner"
+ },
+ "supj.st.manager": {
+  "fr": "manager",
+  "en": "manager",
+  "es": "mánager"
+ },
+ "supj.st.bouncer": {
+  "fr": "videur",
+  "en": "bouncer",
+  "es": "portero"
+ },
+ "supj.st.vip_host": {
+  "fr": "hôte VIP",
+  "en": "VIP host",
+  "es": "anfitrión VIP"
+ },
+ "supj.st.cloakroom": {
+  "fr": "vestiaire",
+  "en": "cloakroom",
+  "es": "guardarropa"
+ },
+ "supj.n.events": {
+  "fr": "Soirée",
+  "en": "Event",
+  "es": "Fiesta"
+ },
+ "supj.n.ticket_rounds": {
+  "fr": "Billets",
+  "en": "Tickets",
+  "es": "Entradas"
+ },
+ "supj.n.ticket_groups": {
+  "fr": "Packs de billets",
+  "en": "Ticket packs",
+  "es": "Packs de entradas"
+ },
+ "supj.n.guest_lists": {
+  "fr": "Guest list",
+  "en": "Guest list",
+  "es": "Guest list"
+ },
+ "supj.n.guest_list_entries": {
+  "fr": "Invités",
+  "en": "Guests",
+  "es": "Invitados"
+ },
+ "supj.n.guest_list_invites": {
+  "fr": "Liens d'invitation",
+  "en": "Invite links",
+  "es": "Enlaces de invitación"
+ },
+ "supj.n.guest_list_templates": {
+  "fr": "Modèles de guest list",
+  "en": "Guest list templates",
+  "es": "Plantillas de guest list"
+ },
+ "supj.n.table_packs": {
+  "fr": "Formules VIP",
+  "en": "VIP packages",
+  "es": "Fórmulas VIP"
+ },
+ "supj.n.table_zones": {
+  "fr": "Zones VIP",
+  "en": "VIP areas",
+  "es": "Zonas VIP"
+ },
+ "supj.n.venue_floor_plans": {
+  "fr": "Plan de salle",
+  "en": "Floor plan",
+  "es": "Plano de sala"
+ },
+ "supj.n.organizer_profiles": {
+  "fr": "Profil public",
+  "en": "Public profile",
+  "es": "Perfil público"
+ },
+ "supj.n.venues": {
+  "fr": "Profil du club",
+  "en": "Club profile",
+  "es": "Perfil del club"
+ },
+ "supj.n.tracked_links": {
+  "fr": "Liens suivis",
+  "en": "Tracked links",
+  "es": "Enlaces con seguimiento"
+ },
+ "supj.n.promo_codes": {
+  "fr": "Codes promo",
+  "en": "Promo codes",
+  "es": "Códigos promocionales"
+ },
+ "supj.n.email_list_imports": {
+  "fr": "Imports de contacts",
+  "en": "Contact imports",
+  "es": "Importaciones de contactos"
+ },
+ "supj.n.sms_list_imports": {
+  "fr": "Imports de contacts",
+  "en": "Contact imports",
+  "es": "Importaciones de contactos"
+ },
+ "supj.n.contact_list_imports": {
+  "fr": "Imports de contacts",
+  "en": "Contact imports",
+  "es": "Importaciones de contactos"
+ },
+ "supj.n.event_guest_artists": {
+  "fr": "Line-up",
+  "en": "Line-up",
+  "es": "Line-up"
+ },
+ "supj.n.event_djs": {
+  "fr": "Line-up",
+  "en": "Line-up",
+  "es": "Line-up"
+ },
+ "supj.n.email_campaign_templates": {
+  "fr": "Modèles d'e-mail",
+  "en": "Email templates",
+  "es": "Plantillas de email"
+ },
+ "supj.n.email_campaigns": {
+  "fr": "Campagnes e-mail",
+  "en": "Email campaigns",
+  "es": "Campañas de email"
+ },
+ "supj.n.sms_campaigns": {
+  "fr": "Campagnes SMS",
+  "en": "Text campaigns",
+  "es": "Campañas de SMS"
+ },
+ "supj.n.manager_permissions": {
+  "fr": "Droits d'un manager",
+  "en": "Manager permissions",
+  "es": "Permisos de un mánager"
+ },
+ "supj.n.staff_invitations": {
+  "fr": "Invitations d'équipe",
+  "en": "Team invitations",
+  "es": "Invitaciones de equipo"
+ },
+ "supj.n.org_members": {
+  "fr": "Équipe",
+  "en": "Team",
+  "es": "Equipo"
+ },
+ "supj.n.crm_segments": {
+  "fr": "Segments",
+  "en": "Segments",
+  "es": "Segmentos"
+ },
+ "supj.n.tix_segments": {
+  "fr": "Segments",
+  "en": "Segments",
+  "es": "Segmentos"
+ },
+ "supj.n.contact_segments": {
+  "fr": "Segments",
+  "en": "Segments",
+  "es": "Segmentos"
+ },
+ "supj.n._other": {
+  "fr": "Réglage",
+  "en": "Setting",
+  "es": "Ajuste"
+ },
+ "supj.t.events.insert": {
+  "fr": "Soirée{q} créée",
+  "en": "Event{q} created",
+  "es": "Fiesta{q} creada"
+ },
+ "supj.t.events.update": {
+  "fr": "Soirée{q} modifiée",
+  "en": "Event{q} updated",
+  "es": "Fiesta{q} modificada"
+ },
+ "supj.t.events.delete": {
+  "fr": "Soirée{q} supprimée",
+  "en": "Event{q} deleted",
+  "es": "Fiesta{q} eliminada"
+ },
+ "supj.t.ticket_rounds.insert": {
+  "fr": "Billet{q} créé",
+  "en": "Ticket{q} created",
+  "es": "Entrada{q} creada"
+ },
+ "supj.t.ticket_rounds.update": {
+  "fr": "Billet{q} modifié",
+  "en": "Ticket{q} updated",
+  "es": "Entrada{q} modificada"
+ },
+ "supj.t.ticket_rounds.delete": {
+  "fr": "Billet{q} supprimé",
+  "en": "Ticket{q} deleted",
+  "es": "Entrada{q} eliminada"
+ },
+ "supj.t.ticket_groups.insert": {
+  "fr": "Pack de billets{q} créé",
+  "en": "Ticket pack{q} created",
+  "es": "Pack de entradas{q} creado"
+ },
+ "supj.t.ticket_groups.update": {
+  "fr": "Pack de billets{q} modifié",
+  "en": "Ticket pack{q} updated",
+  "es": "Pack de entradas{q} modificado"
+ },
+ "supj.t.ticket_groups.delete": {
+  "fr": "Pack de billets{q} supprimé",
+  "en": "Ticket pack{q} deleted",
+  "es": "Pack de entradas{q} eliminado"
+ },
+ "supj.t.guest_lists.insert": {
+  "fr": "Guest list{q} créée",
+  "en": "Guest list{q} created",
+  "es": "Guest list{q} creada"
+ },
+ "supj.t.guest_lists.update": {
+  "fr": "Guest list{q} modifiée",
+  "en": "Guest list{q} updated",
+  "es": "Guest list{q} modificada"
+ },
+ "supj.t.guest_lists.delete": {
+  "fr": "Guest list{q} supprimée",
+  "en": "Guest list{q} deleted",
+  "es": "Guest list{q} eliminada"
+ },
+ "supj.t.guest_list_entries.insert": {
+  "fr": "Invité ajouté à la liste{q}",
+  "en": "Guest added to the list{q}",
+  "es": "Invitado añadido a la lista{q}"
+ },
+ "supj.t.guest_list_entries.update": {
+  "fr": "Invité modifié dans la liste{q}",
+  "en": "Guest updated in the list{q}",
+  "es": "Invitado modificado en la lista{q}"
+ },
+ "supj.t.guest_list_entries.delete": {
+  "fr": "Invité retiré de la liste{q}",
+  "en": "Guest removed from the list{q}",
+  "es": "Invitado retirado de la lista{q}"
+ },
+ "supj.t.guest_list_invites.insert": {
+  "fr": "Lien d'invitation créé pour la liste{q}",
+  "en": "Invite link created for the list{q}",
+  "es": "Enlace de invitación creado para la lista{q}"
+ },
+ "supj.t.guest_list_invites.update": {
+  "fr": "Lien d'invitation modifié pour la liste{q}",
+  "en": "Invite link updated for the list{q}",
+  "es": "Enlace de invitación modificado para la lista{q}"
+ },
+ "supj.t.guest_list_invites.delete": {
+  "fr": "Lien d'invitation supprimé de la liste{q}",
+  "en": "Invite link deleted from the list{q}",
+  "es": "Enlace de invitación eliminado de la lista{q}"
+ },
+ "supj.t.guest_list_templates.insert": {
+  "fr": "Modèle de guest list{q} créé",
+  "en": "Guest list template{q} created",
+  "es": "Plantilla de guest list{q} creada"
+ },
+ "supj.t.guest_list_templates.update": {
+  "fr": "Modèle de guest list{q} modifié",
+  "en": "Guest list template{q} updated",
+  "es": "Plantilla de guest list{q} modificada"
+ },
+ "supj.t.guest_list_templates.delete": {
+  "fr": "Modèle de guest list{q} supprimé",
+  "en": "Guest list template{q} deleted",
+  "es": "Plantilla de guest list{q} eliminada"
+ },
+ "supj.t.table_packs.insert": {
+  "fr": "Formule VIP{q} créée",
+  "en": "VIP package{q} created",
+  "es": "Fórmula VIP{q} creada"
+ },
+ "supj.t.table_packs.update": {
+  "fr": "Formule VIP{q} modifiée",
+  "en": "VIP package{q} updated",
+  "es": "Fórmula VIP{q} modificada"
+ },
+ "supj.t.table_packs.delete": {
+  "fr": "Formule VIP{q} supprimée",
+  "en": "VIP package{q} deleted",
+  "es": "Fórmula VIP{q} eliminada"
+ },
+ "supj.t.table_zones.insert": {
+  "fr": "Zone VIP{q} créée",
+  "en": "VIP area{q} created",
+  "es": "Zona VIP{q} creada"
+ },
+ "supj.t.table_zones.update": {
+  "fr": "Zone VIP{q} modifiée",
+  "en": "VIP area{q} updated",
+  "es": "Zona VIP{q} modificada"
+ },
+ "supj.t.table_zones.delete": {
+  "fr": "Zone VIP{q} supprimée",
+  "en": "VIP area{q} deleted",
+  "es": "Zona VIP{q} eliminada"
+ },
+ "supj.t.venue_floor_plans.insert": {
+  "fr": "Plan de salle créé",
+  "en": "Floor plan created",
+  "es": "Plano de sala creado"
+ },
+ "supj.t.venue_floor_plans.update": {
+  "fr": "Plan de salle modifié",
+  "en": "Floor plan updated",
+  "es": "Plano de sala modificado"
+ },
+ "supj.t.venue_floor_plans.delete": {
+  "fr": "Plan de salle supprimé",
+  "en": "Floor plan deleted",
+  "es": "Plano de sala eliminado"
+ },
+ "supj.t.organizer_profiles.insert": {
+  "fr": "Profil public{q} créé",
+  "en": "Public profile{q} created",
+  "es": "Perfil público{q} creado"
+ },
+ "supj.t.organizer_profiles.update": {
+  "fr": "Profil public{q} modifié",
+  "en": "Public profile{q} updated",
+  "es": "Perfil público{q} modificado"
+ },
+ "supj.t.organizer_profiles.delete": {
+  "fr": "Profil public{q} supprimé",
+  "en": "Public profile{q} deleted",
+  "es": "Perfil público{q} eliminado"
+ },
+ "supj.t.venues.insert": {
+  "fr": "Club{q} créé",
+  "en": "Club{q} created",
+  "es": "Club{q} creado"
+ },
+ "supj.t.venues.update": {
+  "fr": "Profil du club{q} modifié",
+  "en": "Club profile{q} updated",
+  "es": "Perfil del club{q} modificado"
+ },
+ "supj.t.venues.delete": {
+  "fr": "Club{q} supprimé",
+  "en": "Club{q} deleted",
+  "es": "Club{q} eliminado"
+ },
+ "supj.t.tracked_links.insert": {
+  "fr": "Lien suivi{q} créé",
+  "en": "Tracked link{q} created",
+  "es": "Enlace con seguimiento{q} creado"
+ },
+ "supj.t.tracked_links.update": {
+  "fr": "Lien suivi{q} modifié",
+  "en": "Tracked link{q} updated",
+  "es": "Enlace con seguimiento{q} modificado"
+ },
+ "supj.t.tracked_links.delete": {
+  "fr": "Lien suivi{q} supprimé",
+  "en": "Tracked link{q} deleted",
+  "es": "Enlace con seguimiento{q} eliminado"
+ },
+ "supj.t.promo_codes.insert": {
+  "fr": "Code promo{q} créé",
+  "en": "Promo code{q} created",
+  "es": "Código promocional{q} creado"
+ },
+ "supj.t.promo_codes.update": {
+  "fr": "Code promo{q} modifié",
+  "en": "Promo code{q} updated",
+  "es": "Código promocional{q} modificado"
+ },
+ "supj.t.promo_codes.delete": {
+  "fr": "Code promo{q} supprimé",
+  "en": "Promo code{q} deleted",
+  "es": "Código promocional{q} eliminado"
+ },
+ "supj.t.email_list_imports.insert": {
+  "fr": "Liste de contacts{q} importée",
+  "en": "Contact list{q} imported",
+  "es": "Lista de contactos{q} importada"
+ },
+ "supj.t.email_list_imports.update": {
+  "fr": "Liste de contacts{q} modifiée",
+  "en": "Contact list{q} updated",
+  "es": "Lista de contactos{q} modificada"
+ },
+ "supj.t.email_list_imports.delete": {
+  "fr": "Liste de contacts{q} supprimée",
+  "en": "Contact list{q} deleted",
+  "es": "Lista de contactos{q} eliminada"
+ },
+ "supj.t.event_guest_artists.insert": {
+  "fr": "Artiste{q} ajouté au line-up",
+  "en": "Artist{q} added to the line-up",
+  "es": "Artista{q} añadido al line-up"
+ },
+ "supj.t.event_guest_artists.update": {
+  "fr": "Artiste{q} modifié dans le line-up",
+  "en": "Artist{q} updated in the line-up",
+  "es": "Artista{q} modificado en el line-up"
+ },
+ "supj.t.event_guest_artists.delete": {
+  "fr": "Artiste{q} retiré du line-up",
+  "en": "Artist{q} removed from the line-up",
+  "es": "Artista{q} retirado del line-up"
+ },
+ "supj.t.event_djs.insert": {
+  "fr": "DJ{q} ajouté au line-up",
+  "en": "DJ{q} added to the line-up",
+  "es": "DJ{q} añadido al line-up"
+ },
+ "supj.t.event_djs.update": {
+  "fr": "DJ{q} modifié dans le line-up",
+  "en": "DJ{q} updated in the line-up",
+  "es": "DJ{q} modificado en el line-up"
+ },
+ "supj.t.event_djs.delete": {
+  "fr": "DJ{q} retiré du line-up",
+  "en": "DJ{q} removed from the line-up",
+  "es": "DJ{q} retirado del line-up"
+ },
+ "supj.t.email_campaign_templates.insert": {
+  "fr": "Modèle d'e-mail{q} créé",
+  "en": "Email template{q} created",
+  "es": "Plantilla de email{q} creada"
+ },
+ "supj.t.email_campaign_templates.update": {
+  "fr": "Modèle d'e-mail{q} modifié",
+  "en": "Email template{q} updated",
+  "es": "Plantilla de email{q} modificada"
+ },
+ "supj.t.email_campaign_templates.delete": {
+  "fr": "Modèle d'e-mail{q} supprimé",
+  "en": "Email template{q} deleted",
+  "es": "Plantilla de email{q} eliminada"
+ },
+ "supj.t.email_campaigns.insert": {
+  "fr": "Campagne e-mail{q} créée",
+  "en": "Email campaign{q} created",
+  "es": "Campaña de email{q} creada"
+ },
+ "supj.t.email_campaigns.update": {
+  "fr": "Campagne e-mail{q} modifiée",
+  "en": "Email campaign{q} updated",
+  "es": "Campaña de email{q} modificada"
+ },
+ "supj.t.email_campaigns.delete": {
+  "fr": "Campagne e-mail{q} supprimée",
+  "en": "Email campaign{q} deleted",
+  "es": "Campaña de email{q} eliminada"
+ },
+ "supj.t.sms_campaigns.insert": {
+  "fr": "Campagne SMS{q} créée",
+  "en": "Text campaign{q} created",
+  "es": "Campaña de SMS{q} creada"
+ },
+ "supj.t.sms_campaigns.update": {
+  "fr": "Campagne SMS{q} modifiée",
+  "en": "Text campaign{q} updated",
+  "es": "Campaña de SMS{q} modificada"
+ },
+ "supj.t.sms_campaigns.delete": {
+  "fr": "Campagne SMS{q} supprimée",
+  "en": "Text campaign{q} deleted",
+  "es": "Campaña de SMS{q} eliminada"
+ },
+ "supj.t.manager_permissions.insert": {
+  "fr": "Droits du manager{q} créés",
+  "en": "Manager{q} permissions created",
+  "es": "Permisos del mánager{q} creados"
+ },
+ "supj.t.manager_permissions.update": {
+  "fr": "Droits du manager{q} modifiés",
+  "en": "Manager{q} permissions updated",
+  "es": "Permisos del mánager{q} modificados"
+ },
+ "supj.t.manager_permissions.delete": {
+  "fr": "Droits du manager{q} retirés",
+  "en": "Manager{q} permissions removed",
+  "es": "Permisos del mánager{q} retirados"
+ },
+ "supj.t.staff_invitations.insert": {
+  "fr": "Invitation d'équipe{q} envoyée",
+  "en": "Team invitation{q} sent",
+  "es": "Invitación de equipo{q} enviada"
+ },
+ "supj.t.staff_invitations.update": {
+  "fr": "Invitation d'équipe{q} modifiée",
+  "en": "Team invitation{q} updated",
+  "es": "Invitación de equipo{q} modificada"
+ },
+ "supj.t.staff_invitations.delete": {
+  "fr": "Invitation d'équipe{q} supprimée",
+  "en": "Team invitation{q} deleted",
+  "es": "Invitación de equipo{q} eliminada"
+ },
+ "supj.t.org_members.insert": {
+  "fr": "Membre de l'équipe{q} ajouté",
+  "en": "Team member{q} added",
+  "es": "Miembro del equipo{q} añadido"
+ },
+ "supj.t.org_members.update": {
+  "fr": "Membre de l'équipe{q} modifié",
+  "en": "Team member{q} updated",
+  "es": "Miembro del equipo{q} modificado"
+ },
+ "supj.t.org_members.delete": {
+  "fr": "Membre de l'équipe{q} retiré",
+  "en": "Team member{q} removed",
+  "es": "Miembro del equipo{q} retirado"
+ },
+ "supj.t.crm_segments.insert": {
+  "fr": "Segment{q} créé",
+  "en": "Segment{q} created",
+  "es": "Segmento{q} creado"
+ },
+ "supj.t.crm_segments.update": {
+  "fr": "Segment{q} modifié",
+  "en": "Segment{q} updated",
+  "es": "Segmento{q} modificado"
+ },
+ "supj.t.crm_segments.delete": {
+  "fr": "Segment{q} supprimé",
+  "en": "Segment{q} deleted",
+  "es": "Segmento{q} eliminado"
+ },
+ "supj.t.sms_list_imports.insert": {
+  "fr": "Liste de contacts{q} importée",
+  "en": "Contact list{q} imported",
+  "es": "Lista de contactos{q} importada"
+ },
+ "supj.t.sms_list_imports.update": {
+  "fr": "Liste de contacts{q} modifiée",
+  "en": "Contact list{q} updated",
+  "es": "Lista de contactos{q} modificada"
+ },
+ "supj.t.sms_list_imports.delete": {
+  "fr": "Liste de contacts{q} supprimée",
+  "en": "Contact list{q} deleted",
+  "es": "Lista de contactos{q} eliminada"
+ },
+ "supj.t.contact_list_imports.insert": {
+  "fr": "Liste de contacts{q} importée",
+  "en": "Contact list{q} imported",
+  "es": "Lista de contactos{q} importada"
+ },
+ "supj.t.contact_list_imports.update": {
+  "fr": "Liste de contacts{q} modifiée",
+  "en": "Contact list{q} updated",
+  "es": "Lista de contactos{q} modificada"
+ },
+ "supj.t.contact_list_imports.delete": {
+  "fr": "Liste de contacts{q} supprimée",
+  "en": "Contact list{q} deleted",
+  "es": "Lista de contactos{q} eliminada"
+ },
+ "supj.t.tix_segments.insert": {
+  "fr": "Segment{q} créé",
+  "en": "Segment{q} created",
+  "es": "Segmento{q} creado"
+ },
+ "supj.t.tix_segments.update": {
+  "fr": "Segment{q} modifié",
+  "en": "Segment{q} updated",
+  "es": "Segmento{q} modificado"
+ },
+ "supj.t.tix_segments.delete": {
+  "fr": "Segment{q} supprimé",
+  "en": "Segment{q} deleted",
+  "es": "Segmento{q} eliminado"
+ },
+ "supj.t.contact_segments.insert": {
+  "fr": "Segment{q} créé",
+  "en": "Segment{q} created",
+  "es": "Segmento{q} creado"
+ },
+ "supj.t.contact_segments.update": {
+  "fr": "Segment{q} modifié",
+  "en": "Segment{q} updated",
+  "es": "Segmento{q} modificado"
+ },
+ "supj.t.contact_segments.delete": {
+  "fr": "Segment{q} supprimé",
+  "en": "Segment{q} deleted",
+  "es": "Segmento{q} eliminado"
+ },
+ "supj.col.title": {
+  "fr": "titre",
+  "en": "title",
+  "es": "título"
+ },
+ "supj.col.description": {
+  "fr": "description",
+  "en": "description",
+  "es": "descripción"
+ },
+ "supj.col.start_at": {
+  "fr": "début",
+  "en": "start",
+  "es": "inicio"
+ },
+ "supj.col.end_at": {
+  "fr": "heure de fin",
+  "en": "end time",
+  "es": "hora de fin"
+ },
+ "supj.col.timezone": {
+  "fr": "fuseau horaire",
+  "en": "time zone",
+  "es": "zona horaria"
+ },
+ "supj.col.is_active": {
+  "fr": "en ligne",
+  "en": "live",
+  "es": "activa"
+ },
+ "supj.col.status": {
+  "fr": "statut",
+  "en": "status",
+  "es": "estado"
+ },
+ "supj.col.cancelled_at": {
+  "fr": "annulation",
+  "en": "cancellation",
+  "es": "cancelación"
+ },
+ "supj.col.visibility": {
+  "fr": "visibilité",
+  "en": "visibility",
+  "es": "visibilidad"
+ },
+ "supj.col.published_at": {
+  "fr": "publication",
+  "en": "publication",
+  "es": "publicación"
+ },
+ "supj.col.event_type": {
+  "fr": "type de soirée",
+  "en": "event type",
+  "es": "tipo de fiesta"
+ },
+ "supj.col.music_genres": {
+  "fr": "styles de musique",
+  "en": "music genres",
+  "es": "estilos de música"
+ },
+ "supj.col.poster_url": {
+  "fr": "affiche",
+  "en": "poster",
+  "es": "cartel"
+ },
+ "supj.col.image_url": {
+  "fr": "image",
+  "en": "image",
+  "es": "imagen"
+ },
+ "supj.col.video_url": {
+  "fr": "vidéo",
+  "en": "video",
+  "es": "vídeo"
+ },
+ "supj.col.location_name": {
+  "fr": "lieu",
+  "en": "venue",
+  "es": "lugar"
+ },
+ "supj.col.location_address": {
+  "fr": "adresse",
+  "en": "address",
+  "es": "dirección"
+ },
+ "supj.col.location_city": {
+  "fr": "ville",
+  "en": "city",
+  "es": "ciudad"
+ },
+ "supj.col.location_is_secret": {
+  "fr": "adresse secrète",
+  "en": "secret address",
+  "es": "dirección secreta"
+ },
+ "supj.col.reveal_address_in_email": {
+  "fr": "adresse dans l'e-mail",
+  "en": "address in the email",
+  "es": "dirección en el email"
+ },
+ "supj.col.ticketing_enabled": {
+  "fr": "billetterie",
+  "en": "ticketing",
+  "es": "venta de entradas"
+ },
+ "supj.col.ticket_selling_mode": {
+  "fr": "mode de vente",
+  "en": "selling mode",
+  "es": "modo de venta"
+ },
+ "supj.col.max_tickets": {
+  "fr": "nombre de places",
+  "en": "number of spots",
+  "es": "número de plazas"
+ },
+ "supj.col.max_tickets_per_person": {
+  "fr": "limite par personne",
+  "en": "limit per person",
+  "es": "límite por persona"
+ },
+ "supj.col.presale_start_at": {
+  "fr": "ouverture de la prévente",
+  "en": "presale opening",
+  "es": "apertura de la preventa"
+ },
+ "supj.col.public_sale_start_at": {
+  "fr": "ouverture de la vente",
+  "en": "sale opening",
+  "es": "apertura de la venta"
+ },
+ "supj.col.rounds_visibility": {
+  "fr": "affichage des tarifs",
+  "en": "price display",
+  "es": "visualización de tarifas"
+ },
+ "supj.col.free_chain_visibility": {
+  "fr": "billets à venir",
+  "en": "upcoming tickets",
+  "es": "entradas próximas"
+ },
+ "supj.col.requires_access_code": {
+  "fr": "code d'accès",
+  "en": "access code",
+  "es": "código de acceso"
+ },
+ "supj.col.sale_password_enabled": {
+  "fr": "mot de passe de vente",
+  "en": "sale password",
+  "es": "contraseña de venta"
+ },
+ "supj.col.waitlist_enabled": {
+  "fr": "liste d'attente",
+  "en": "waiting list",
+  "es": "lista de espera"
+ },
+ "supj.col.tables_enabled": {
+  "fr": "tables VIP",
+  "en": "VIP tables",
+  "es": "mesas VIP"
+ },
+ "supj.col.tables_mode": {
+  "fr": "mode des tables",
+  "en": "tables mode",
+  "es": "modo de mesas"
+ },
+ "supj.col.tickets_sold_out": {
+  "fr": "billets complets",
+  "en": "tickets sold out",
+  "es": "entradas agotadas"
+ },
+ "supj.col.tables_sold_out": {
+  "fr": "tables complètes",
+  "en": "tables sold out",
+  "es": "mesas agotadas"
+ },
+ "supj.col.guest_list_sold_out": {
+  "fr": "guest list complète",
+  "en": "guest list full",
+  "es": "guest list completa"
+ },
+ "supj.col.entry_target": {
+  "fr": "objectif d'entrées",
+  "en": "entry target",
+  "es": "objetivo de entradas"
+ },
+ "supj.col.name": {
+  "fr": "nom",
+  "en": "name",
+  "es": "nombre"
+ },
+ "supj.col.price": {
+  "fr": "prix",
+  "en": "price",
+  "es": "precio"
+ },
+ "supj.col.hidden": {
+  "fr": "masqué",
+  "en": "hidden",
+  "es": "oculto"
+ },
+ "supj.col.visible_from": {
+  "fr": "visible à partir de",
+  "en": "visible from",
+  "es": "visible desde"
+ },
+ "supj.col.sale_starts_at": {
+  "fr": "début de vente",
+  "en": "sale start",
+  "es": "inicio de venta"
+ },
+ "supj.col.sale_ends_at": {
+  "fr": "fin de vente",
+  "en": "sale end",
+  "es": "fin de venta"
+ },
+ "supj.col.includes_drink": {
+  "fr": "boisson offerte",
+  "en": "free drink",
+  "es": "bebida incluida"
+ },
+ "supj.col.drink_cutoff_time": {
+  "fr": "heure limite de la boisson",
+  "en": "drink cutoff",
+  "es": "hora límite de la bebida"
+ },
+ "supj.col.entry_deadline": {
+  "fr": "heure limite d'entrée",
+  "en": "entry deadline",
+  "es": "hora límite de entrada"
+ },
+ "supj.col.manually_sold_out": {
+  "fr": "marqué complet",
+  "en": "marked sold out",
+  "es": "marcado agotado"
+ },
+ "supj.col.ticket_type": {
+  "fr": "type de billet",
+  "en": "ticket type",
+  "es": "tipo de entrada"
+ },
+ "supj.col.is_group": {
+  "fr": "billet de groupe",
+  "en": "group ticket",
+  "es": "entrada de grupo"
+ },
+ "supj.col.group_size": {
+  "fr": "taille du groupe",
+  "en": "group size",
+  "es": "tamaño del grupo"
+ },
+ "supj.col.opens_after_round_id": {
+  "fr": "ouverture après un autre billet",
+  "en": "opens after another ticket",
+  "es": "apertura tras otra entrada"
+ },
+ "supj.col.group_id": {
+  "fr": "pack",
+  "en": "pack",
+  "es": "pack"
+ },
+ "supj.col.holder_label": {
+  "fr": "nom de la liste",
+  "en": "list name",
+  "es": "nombre de la lista"
+ },
+ "supj.col.quota": {
+  "fr": "places",
+  "en": "spots",
+  "es": "plazas"
+ },
+ "supj.col.quota_female": {
+  "fr": "places femmes",
+  "en": "spots for women",
+  "es": "plazas mujeres"
+ },
+ "supj.col.quota_male": {
+  "fr": "places hommes",
+  "en": "spots for men",
+  "es": "plazas hombres"
+ },
+ "supj.col.quota_normal": {
+  "fr": "places entrée",
+  "en": "entry spots",
+  "es": "plazas de entrada"
+ },
+ "supj.col.quota_drink": {
+  "fr": "places avec boisson",
+  "en": "spots with drink",
+  "es": "plazas con bebida"
+ },
+ "supj.col.quota_table": {
+  "fr": "places table",
+  "en": "table spots",
+  "es": "plazas de mesa"
+ },
+ "supj.col.free_before_time": {
+  "fr": "gratuit avant",
+  "en": "free before",
+  "es": "gratis antes de"
+ },
+ "supj.col.visible_on_club_page": {
+  "fr": "visible sur la page",
+  "en": "shown on the page",
+  "es": "visible en la página"
+ },
+ "supj.col.show_remaining": {
+  "fr": "places restantes affichées",
+  "en": "remaining spots shown",
+  "es": "plazas restantes visibles"
+ },
+ "supj.col.entry_kind": {
+  "fr": "type d'entrée",
+  "en": "entry type",
+  "es": "tipo de entrada"
+ },
+ "supj.col.entry_type": {
+  "fr": "type d'entrée",
+  "en": "entry type",
+  "es": "tipo de entrada"
+ },
+ "supj.col.entry_scanned": {
+  "fr": "entrée scannée",
+  "en": "entry scanned",
+  "es": "entrada escaneada"
+ },
+ "supj.col.label": {
+  "fr": "nom",
+  "en": "name",
+  "es": "nombre"
+ },
+ "supj.col.max_uses": {
+  "fr": "utilisations max.",
+  "en": "max uses",
+  "es": "usos máx."
+ },
+ "supj.col.revoked_at": {
+  "fr": "désactivation",
+  "en": "deactivation",
+  "es": "desactivación"
+ },
+ "supj.col.is_default": {
+  "fr": "par défaut",
+  "en": "default",
+  "es": "por defecto"
+ },
+ "supj.col.base_price": {
+  "fr": "prix",
+  "en": "price",
+  "es": "precio"
+ },
+ "supj.col.base_capacity": {
+  "fr": "personnes incluses",
+  "en": "people included",
+  "es": "personas incluidas"
+ },
+ "supj.col.extra_person_price": {
+  "fr": "prix par personne en plus",
+  "en": "price per extra person",
+  "es": "precio por persona adicional"
+ },
+ "supj.col.max_extra_persons": {
+  "fr": "personnes en plus max.",
+  "en": "max extra people",
+  "es": "personas adicionales máx."
+ },
+ "supj.col.deposit": {
+  "fr": "acompte",
+  "en": "deposit",
+  "es": "depósito"
+ },
+ "supj.col.deposit_type": {
+  "fr": "type d'acompte",
+  "en": "deposit type",
+  "es": "tipo de depósito"
+ },
+ "supj.col.minimum_spend": {
+  "fr": "minimum de consommation",
+  "en": "minimum spend",
+  "es": "consumo mínimo"
+ },
+ "supj.col.included_items": {
+  "fr": "inclus",
+  "en": "included",
+  "es": "incluido"
+ },
+ "supj.col.tables_count": {
+  "fr": "nombre de tables",
+  "en": "number of tables",
+  "es": "número de mesas"
+ },
+ "supj.col.payment_mode": {
+  "fr": "paiement",
+  "en": "payment",
+  "es": "pago"
+ },
+ "supj.col.arrival_deadline": {
+  "fr": "heure limite d'arrivée",
+  "en": "arrival deadline",
+  "es": "hora límite de llegada"
+ },
+ "supj.col.color": {
+  "fr": "couleur",
+  "en": "colour",
+  "es": "color"
+ },
+ "supj.col.layout": {
+  "fr": "plan",
+  "en": "layout",
+  "es": "plano"
+ },
+ "supj.col.background_image_url": {
+  "fr": "image de fond",
+  "en": "background image",
+  "es": "imagen de fondo"
+ },
+ "supj.col.display_name": {
+  "fr": "nom affiché",
+  "en": "display name",
+  "es": "nombre visible"
+ },
+ "supj.col.bio": {
+  "fr": "bio",
+  "en": "bio",
+  "es": "bio"
+ },
+ "supj.col.city": {
+  "fr": "ville",
+  "en": "city",
+  "es": "ciudad"
+ },
+ "supj.col.avatar_url": {
+  "fr": "photo",
+  "en": "photo",
+  "es": "foto"
+ },
+ "supj.col.cover_url": {
+  "fr": "couverture",
+  "en": "cover",
+  "es": "portada"
+ },
+ "supj.col.logo_url": {
+  "fr": "logo",
+  "en": "logo",
+  "es": "logo"
+ },
+ "supj.col.instagram_url": {
+  "fr": "Instagram",
+  "en": "Instagram",
+  "es": "Instagram"
+ },
+ "supj.col.website_url": {
+  "fr": "site web",
+  "en": "website",
+  "es": "sitio web"
+ },
+ "supj.col.facebook_url": {
+  "fr": "Facebook",
+  "en": "Facebook",
+  "es": "Facebook"
+ },
+ "supj.col.tiktok_url": {
+  "fr": "TikTok",
+  "en": "TikTok",
+  "es": "TikTok"
+ },
+ "supj.col.twitter_url": {
+  "fr": "X",
+  "en": "X",
+  "es": "X"
+ },
+ "supj.col.is_public": {
+  "fr": "page publique",
+  "en": "public page",
+  "es": "página pública"
+ },
+ "supj.col.home_banner": {
+  "fr": "bannière d'accueil",
+  "en": "home banner",
+  "es": "banner de inicio"
+ },
+ "supj.col.gallery_images": {
+  "fr": "galerie",
+  "en": "gallery",
+  "es": "galería"
+ },
+ "supj.col.address": {
+  "fr": "adresse",
+  "en": "address",
+  "es": "dirección"
+ },
+ "supj.col.short_description": {
+  "fr": "description courte",
+  "en": "short description",
+  "es": "descripción corta"
+ },
+ "supj.col.music_genre": {
+  "fr": "style de musique",
+  "en": "music genre",
+  "es": "estilo de música"
+ },
+ "supj.col.min_age": {
+  "fr": "âge minimum",
+  "en": "minimum age",
+  "es": "edad mínima"
+ },
+ "supj.col.is_hidden": {
+  "fr": "club masqué",
+  "en": "club hidden",
+  "es": "club oculto"
+ },
+ "supj.col.utm_source": {
+  "fr": "source",
+  "en": "source",
+  "es": "fuente"
+ },
+ "supj.col.utm_medium": {
+  "fr": "emplacement",
+  "en": "placement",
+  "es": "ubicación"
+ },
+ "supj.col.archived_at": {
+  "fr": "masqué",
+  "en": "hidden",
+  "es": "oculto"
+ },
+ "supj.col.partner_name": {
+  "fr": "partenaire",
+  "en": "partner",
+  "es": "socio"
+ },
+ "supj.col.partner_role": {
+  "fr": "rôle du partenaire",
+  "en": "partner role",
+  "es": "rol del socio"
+ },
+ "supj.col.partner_shows_revenue": {
+  "fr": "chiffre affiché au partenaire",
+  "en": "revenue shown to partner",
+  "es": "ingresos visibles para el socio"
+ },
+ "supj.col.code": {
+  "fr": "code",
+  "en": "code",
+  "es": "código"
+ },
+ "supj.col.discount_type": {
+  "fr": "type de remise",
+  "en": "discount type",
+  "es": "tipo de descuento"
+ },
+ "supj.col.discount_value": {
+  "fr": "remise",
+  "en": "discount",
+  "es": "descuento"
+ },
+ "supj.col.applies_to": {
+  "fr": "s'applique à",
+  "en": "applies to",
+  "es": "se aplica a"
+ },
+ "supj.col.starts_at": {
+  "fr": "début",
+  "en": "start",
+  "es": "inicio"
+ },
+ "supj.col.ends_at": {
+  "fr": "fin",
+  "en": "end",
+  "es": "fin"
+ },
+ "supj.col.list_name": {
+  "fr": "nom de la liste",
+  "en": "list name",
+  "es": "nombre de la lista"
+ },
+ "supj.col.superseded_at": {
+  "fr": "remplacée",
+  "en": "replaced",
+  "es": "sustituida"
+ },
+ "supj.col.photo_url": {
+  "fr": "photo",
+  "en": "photo",
+  "es": "foto"
+ },
+ "supj.col.instagram_handle": {
+  "fr": "Instagram",
+  "en": "Instagram",
+  "es": "Instagram"
+ },
+ "supj.col.subject": {
+  "fr": "objet",
+  "en": "subject",
+  "es": "asunto"
+ },
+ "supj.col.scheduled_at": {
+  "fr": "programmation",
+  "en": "schedule",
+  "es": "programación"
+ },
+ "supj.col.role": {
+  "fr": "rôle",
+  "en": "role",
+  "es": "rol"
+ },
+ "supj.col.invitation_status": {
+  "fr": "invitation",
+  "en": "invitation",
+  "es": "invitación"
+ },
+ "supj.col.manager_permissions": {
+  "fr": "droits",
+  "en": "permissions",
+  "es": "permisos"
+ },
+ "supj.col.can_view_finance": {
+  "fr": "voir l'argent",
+  "en": "see finances",
+  "es": "ver las finanzas"
+ },
+ "supj.col.can_refund": {
+  "fr": "rembourser",
+  "en": "refund",
+  "es": "reembolsar"
+ },
+ "supj.col.can_export": {
+  "fr": "exporter",
+  "en": "export",
+  "es": "exportar"
+ },
+ "supj.col.can_manage_team": {
+  "fr": "gérer l'équipe",
+  "en": "manage the team",
+  "es": "gestionar el equipo"
+ },
+ "supj.col.can_manage_events": {
+  "fr": "soirées",
+  "en": "events",
+  "es": "fiestas"
+ },
+ "supj.col.can_manage_tickets": {
+  "fr": "billetterie",
+  "en": "ticketing",
+  "es": "venta de entradas"
+ },
+ "supj.col.can_manage_guest_list": {
+  "fr": "guest list",
+  "en": "guest list",
+  "es": "guest list"
+ },
+ "supj.col.can_manage_tables": {
+  "fr": "tables VIP",
+  "en": "VIP tables",
+  "es": "mesas VIP"
+ },
+ "supj.col.can_manage_vip_service": {
+  "fr": "service VIP",
+  "en": "VIP service",
+  "es": "servicio VIP"
+ },
+ "supj.col.can_manage_staff": {
+  "fr": "équipe",
+  "en": "team",
+  "es": "equipo"
+ },
+ "supj.col.can_manage_promoters": {
+  "fr": "promoteurs",
+  "en": "promoters",
+  "es": "promotores"
+ },
+ "supj.col.can_manage_djs": {
+  "fr": "DJ",
+  "en": "DJs",
+  "es": "DJ"
+ },
+ "supj.col.can_manage_organizations": {
+  "fr": "organisateurs",
+  "en": "organizers",
+  "es": "organizadores"
+ },
+ "supj.col.can_manage_venue": {
+  "fr": "réglages du club",
+  "en": "club settings",
+  "es": "ajustes del club"
+ },
+ "supj.col.can_manage_menu": {
+  "fr": "carte",
+  "en": "menu",
+  "es": "carta"
+ },
+ "supj.col.can_manage_upsell": {
+  "fr": "ventes additionnelles",
+  "en": "upsells",
+  "es": "ventas adicionales"
+ },
+ "supj.col.can_manage_loyalty": {
+  "fr": "fidélité",
+  "en": "loyalty",
+  "es": "fidelidad"
+ },
+ "supj.col.can_manage_scarcity": {
+  "fr": "rareté",
+  "en": "scarcity",
+  "es": "escasez"
+ },
+ "supj.col.can_manage_crm": {
+  "fr": "e-mails et campagnes",
+  "en": "emails and campaigns",
+  "es": "emails y campañas"
+ },
+ "supj.col.can_view_customers": {
+  "fr": "clients",
+  "en": "customers",
+  "es": "clientes"
+ },
+ "supj.col.can_view_orders": {
+  "fr": "commandes",
+  "en": "orders",
+  "es": "pedidos"
+ },
+ "supj.col.can_view_analytics": {
+  "fr": "analyses",
+  "en": "analytics",
+  "es": "análisis"
+ },
+ "supj.col.can_view_live": {
+  "fr": "soirée en direct",
+  "en": "live night",
+  "es": "fiesta en directo"
+ },
+ "supj.col.can_view_hype": {
+  "fr": "prévisions",
+  "en": "forecasts",
+  "es": "previsiones"
+ },
+ "supj.col.can_manage_invoices": {
+  "fr": "factures",
+  "en": "invoices",
+  "es": "facturas"
+ },
+ "supj.col.can_manage_refunds": {
+  "fr": "remboursements",
+  "en": "refunds",
+  "es": "reembolsos"
+ },
+ "supj.col._other": {
+  "fr": "un réglage",
+  "en": "a setting",
+  "es": "un ajuste"
+ },
+ "supj.more.one": {
+  "fr": "Voir {n} ligne de plus",
+  "en": "Show {n} more",
+  "es": "Ver {n} línea más"
+ },
+ "supj.s.closed.one": {
+  "fr": "Fermée à {time} · {min} minute",
+  "en": "Closed at {time} · {min} minute",
+  "es": "Cerrada a las {time} · {min} minuto"
+ },
+ "supj.s.places.one": {
+  "fr": "{n} place",
+  "en": "{n} spot",
+  "es": "{n} plaza"
+ },
+ "supj.s.tables.one": {
+  "fr": "{n} table",
+  "en": "{n} table",
+  "es": "{n} mesa"
+ },
+ "supj.s.revertedTo": {
+  "fr": "{col} : changé puis remis à {v}",
+  "en": "{col}: changed, then set back to {v}",
+  "es": "{col}: cambiado y luego devuelto a {v}"
+ },
+ "supj.s.revertedName": {
+  "fr": "{col} : changé puis remis comme avant",
+  "en": "{col}: changed, then put back as before",
+  "es": "{col}: cambiado y luego devuelto a como estaba"
+ },
+ "supj.s.confirm": {
+  "fr": "Fait à votre demande : « {words} »",
+  "en": "Done at your request: “{words}”",
+  "es": "Hecho a petición tuya: «{words}»"
+ },
+ "supj.times": {
+  "fr": "Modifié {n} fois",
+  "en": "Changed {n} times",
+  "es": "Modificado {n} veces"
+ }
+}

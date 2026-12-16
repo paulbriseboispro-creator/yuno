@@ -134,7 +134,6 @@ const OwnerPromoterTeams = lazyWithRetry(() => import("./pages/OwnerPromoterTeam
 const OwnerPromoterEventView = lazyWithRetry(() => import("./pages/OwnerPromoterEventView"));
 const OwnerDJs = lazyWithRetry(() => import("./pages/OwnerDJs"));
 const OwnerDJDetail = lazyWithRetry(() => import("./pages/OwnerDJDetail"));
-const OwnerManagers = lazyWithRetry(() => import("./pages/OwnerManagers"));
 const OwnerCustomers = lazyWithRetry(() => import("./pages/OwnerCustomers"));
 const OwnerInvoices = lazyWithRetry(() => import("./pages/OwnerInvoices"));
 const OwnerAccounting = lazyWithRetry(() => import("./pages/OwnerAccounting"));
@@ -224,7 +223,6 @@ const TicketsAnalyses = lazyWithRetry(() => import("./pages/TicketsAnalyses"));
 const TicketsClients = lazyWithRetry(() => import("./pages/TicketsClients"));
 const TicketsSegments = lazyWithRetry(() => import("./pages/TicketsClients").then((m) => ({ default: m.TicketsSegments })));
 const TicketsImports = lazyWithRetry(() => import("./pages/TicketsClients").then((m) => ({ default: m.TicketsImports })));
-const OrgAppOrganization = lazyWithRetry(() => import("./pages/organizer-app/OrgAppOrganization"));
 const OrgAppPayments = lazyWithRetry(() => import("./pages/organizer-app/OrgAppPayments"));
 const OrgAppOnboarding = lazyWithRetry(() => import("./pages/organizer-app/OrgAppOnboarding"));
 const OrgAppCollabHub = lazyWithRetry(() => import("./pages/organizer-app/OrgAppCollabHub"));
@@ -849,7 +847,8 @@ const App = () => (
                   <Route path="partners" element={<Navigate to="/organizer-app/collaborations?tab=partners" replace />} />
                   <Route path="collaborations" element={<OrgAppRoute requires="editEvents"><OrgAppCollabHub /></OrgAppRoute>} />
                   <Route path="coorg/:eventId" element={<OrgAppRoute requires="editEvents"><CoorgEventPage /></OrgAppRoute>} />
-                  <Route path="profile" element={<OrgAppRoute requires="manageOrganization"><OrgAppProfile /></OrgAppRoute>} />
+                  {/* V1 Console (R3) : l'ancien « Profil public » est la sous-page « Profil public » de Mon organisation. */}
+                  <Route path="profile" element={<Navigate to="/organizer-app/organization?tab=public" replace />} />
                   <Route path="team" element={<OrgAppRoute requires="manageStaff"><OrgAppTeam /></OrgAppRoute>} />
                   <Route path="customers" element={<OrgAppRoute requires="viewInsights"><LegacyCustomersRoute><OrgAppCustomers /></LegacyCustomersRoute></OrgAppRoute>} />
                   <Route path="clients" element={<OrgAppRoute requires="viewInsights"><TicketsClients /></OrgAppRoute>} />
@@ -880,7 +879,7 @@ const App = () => (
                   <Route path="sms" element={<OrgAppRoute requires="marketing"><OrgAppSms /></OrgAppRoute>} />
                   <Route path="push" element={<OrgAppRoute requires="marketing"><OwnerPush /></OrgAppRoute>} />
                   <Route path="sms/:id" element={<OrgAppRoute requires="marketing"><OrgAppSms /></OrgAppRoute>} />
-                  <Route path="organization" element={<OrgAppRoute requires="manageOrganization"><OrgAppOrganization /></OrgAppRoute>} />
+                  <Route path="organization" element={<OrgAppRoute requires="manageOrganization"><OrgAppProfile /></OrgAppRoute>} />
                   <Route path="integrations" element={<OrgAppRoute requires="manageOrganization"><IntegrationsSettings /></OrgAppRoute>} />
                   <Route path="ads" element={<OrgAppRoute requires="marketing"><AdsPage /></OrgAppRoute>} />
                   <Route path="support-access" element={<OrgAppRoute requires="manageOrganization"><SupportAccessSettings /></OrgAppRoute>} />
@@ -1095,7 +1094,7 @@ const App = () => (
                   <Route path="billing" element={<OwnerBilling />} />
                   <Route path="vip-service" element={<PlanGuard feature="vip_service"><VipLegacyRoute><OwnerVipService /></VipLegacyRoute></PlanGuard>} />
                   <Route path="upsell" element={drinksRoute(<PlanGuard feature="offers_upsell"><OwnerUpsell /></PlanGuard>, "/owner/dashboard")} />
-                  <Route path="managers" element={<OwnerManagers />} />
+                  <Route path="managers" element={<Navigate to="/owner/staff?tab=team&role=manager" replace />} />
                   <Route path="waitlist" element={<Navigate to="/owner/ticketing" replace />} />
                   <Route path="notifications" element={<OwnerNotifications />} />
                   <Route path="help" element={<OwnerHelpCenter />} />

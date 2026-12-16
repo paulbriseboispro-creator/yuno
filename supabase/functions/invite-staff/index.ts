@@ -2,6 +2,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { buildInvitation, staffRoleLabel, type Lang } from '../_shared/email-templates.ts';
 import { SUBSCRIPTIONS_ENABLED } from '../_shared/venue-plan.ts';
 import { demoPreviewGuard } from "../_shared/demo-guard.ts";
+import { isSupportSessionToken } from "../_shared/support-session.ts";
+import { checkManagerGrant, sanitizeManagerRights, TEAM_RIGHTS_CODES } from "../_shared/team-rights.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -52,7 +54,10 @@ Deno.serve(async (req) => {
     }
 
     const body: InviteRequest = await req.json();
-    const { role, venue_id, organizer_user_id, venue_name, resend, manager_permissions } = body;
+    const { role, venue_id, organizer_user_id, venue_name, resend } = body;
+    // Seuls des droits `can_…` booléens : un JSON qui porterait venue_id / user_id
+    // était étalé tel quel dans manager_permissions à l'acceptation.
+    const manager_permissions = role === 'manager' ? sanitizeManagerRights(body.manager_permissions) : null;
     const email = String(body.email ?? '').toLowerCase().trim();
     const displayName = String(body.display_name ?? '').trim() || null;
 
@@ -105,6 +110,15 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Accès assisté : Yuno peut inviter le staff de porte, jamais créer ni
+    // renvoyer une invitation de manager (droits d'un manager = décision du pro).
+    if (role === 'manager' && await isSupportSessionToken(supabase, token)) {
+      return new Response(JSON.stringify({
+        error: 'Pendant un accès assisté, Yuno ne peut pas inviter un manager.',
+        code: TEAM_RIGHTS_CODES.supportForbidden,
+      }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     const scope = isOrganizerScope
       ? { col: 'organizer_user_id' as const, val: organizer_user_id! }
       : { col: 'venue_id' as const, val: venue_id! };
@@ -114,6 +128,22 @@ Deno.serve(async (req) => {
       .from('profiles').select('id, venue_id').eq('email', email).limit(1);
     const userId = existingProfiles?.[0]?.id ?? null;
     const hasYunoAccount = !!userId;
+
+    // Un manager ne donne jamais un droit qu'il n'a pas lui-même sur ce club, ni
+    // ne s'invite lui-même (miroir de la garde SQL guard_manager_rights_grant).
+    // Le propriétaire et le super admin ne sont pas bornés.
+    if (role === 'manager' && !isOrganizerScope) {
+      const selfInvite = email === String(user.email ?? '').toLowerCase().trim();
+      const check = await checkManagerGrant(supabase, {
+        authorId: user.id, venueId: venue_id!, targetUserId: selfInvite ? user.id : userId, next: manager_permissions,
+      });
+      if (!check.ok) {
+        return new Response(JSON.stringify({
+          error: 'Vous ne pouvez donner que des droits que vous avez vous-même sur ce club.',
+          code: check.code, rights: check.keys, reason: check.reason,
+        }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+    }
 
     // Already linked in this scope for this role?
     if (userId) {
@@ -204,7 +234,9 @@ Deno.serve(async (req) => {
       };
       if (isOrganizerScope) insertPayload.organizer_user_id = organizer_user_id;
       else insertPayload.venue_id = venue_id;
-      if (role === 'manager' && manager_permissions) insertPayload.manager_permissions = manager_permissions;
+      if (role === 'manager' && manager_permissions && Object.keys(manager_permissions).length) {
+        insertPayload.manager_permissions = manager_permissions;
+      }
 
       // Une invitation déjà close (révoquée, expirée, acceptée par une personne
       // retirée depuis) pour le même (email, portée, rôle) occupe l'index unique :
@@ -221,6 +253,8 @@ Deno.serve(async (req) => {
           .from('staff_invitations')
           .update({
             ...insertPayload,
+            // Jamais les droits d'une ancienne invitation : seulement ceux d'aujourd'hui.
+            manager_permissions: insertPayload.manager_permissions ?? null,
             status: 'pending',
             token: crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, ''),
             expires_at: expiresAt.toISOString(),

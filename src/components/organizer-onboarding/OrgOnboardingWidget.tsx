@@ -30,15 +30,15 @@ const STEP_DEFS: StepDef[] = [
     page: '/organizer-app/organization',
     subs: [
       { fr: "Nom & description de l'orga", en: 'Org name & description', es: 'Nombre y descripción', page: '/organizer-app/organization' },
-      { fr: 'Ville principale des soirées', en: 'Your main event city', es: 'Ciudad principal', page: '/organizer-app/organization' },
+      { fr: 'Ville principale des soirées', en: 'Your main event city', es: 'Ciudad principal', page: '/organizer-app/organization?tab=legal' },
     ],
   },
   {
     key: '2', fr: 'Profil public', en: 'Public profile', es: 'Perfil público',
-    page: '/organizer-app/profile',
+    page: '/organizer-app/organization?tab=public',
     subs: [
-      { fr: 'Photo & bio publique', en: 'Photo & public bio', es: 'Foto y bio pública', page: '/organizer-app/profile' },
-      { fr: 'Instagram & réseaux sociaux', en: 'Instagram & social links', es: 'Instagram y redes', page: '/organizer-app/profile' },
+      { fr: 'Photo & bio publique', en: 'Photo & public bio', es: 'Foto y bio pública', page: '/organizer-app/organization?tab=public' },
+      { fr: 'Instagram & réseaux sociaux', en: 'Instagram & social links', es: 'Instagram y redes', page: '/organizer-app/organization?tab=public' },
     ],
   },
   {

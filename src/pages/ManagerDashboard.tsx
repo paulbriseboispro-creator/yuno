@@ -18,7 +18,6 @@ import {
   ShoppingCart,
   Music,
   Megaphone,
-  Wallet,
   Sparkles,
   Gift,
   TrendingUp,
@@ -26,8 +25,6 @@ import {
   FileText,
   Building2,
   RotateCcw,
-  Mail,
-  Flame,
   Zap,
   Radio,
   Crown
@@ -46,14 +43,17 @@ const CARD_BG  = 'linear-gradient(180deg,rgb(var(--sheen)/.045) 0%,rgb(var(--she
 const INNER_BG = 'rgb(var(--ink)/0.032)';
 const CARD_SHADOW = '0 1px 0 rgb(var(--sheen)/.05) inset,0 18px 40px -28px rgb(0 0 0/calc(.9*var(--pro-shadow-a)))';
 
+type CardGroup = 'overview' | 'events' | 'sales' | 'marketingCRM' | 'settings';
+const GROUP_ORDER: CardGroup[] = ['overview', 'events', 'sales', 'marketingCRM', 'settings'];
+
 interface DashboardCard {
   id: string;
+  group: CardGroup;
   title: string;
   description: string;
   icon: React.ReactNode;
   path: string;
   permission: boolean;
-  color: string;
 }
 
 export default function ManagerDashboard() {
@@ -104,230 +104,191 @@ export default function ManagerDashboard() {
     return () => clearInterval(interval);
   }, [venue?.id]);
 
+  // Même ordre et mêmes noms que le menu du club (`buildNavGroups`, app-shared.tsx) :
+  // Vue d'ensemble, Soirées, Ventes, Marketing & clients, Réglages. Une tuile
+  // n'existe que si sa page existe : Finances, CRM et Organisateurs menaient à
+  // des adresses supprimées (/manager/finance, /manager/crm, /manager/organizations).
   const dashboardCards: DashboardCard[] = [
+    // ── Vue d'ensemble ──
     {
-      id: 'orders',
-      title: t('owner.ordersPage'),
-      description: t('manager.manageOrders'),
-      icon: <ShoppingCart className="h-6 w-6" />,
-      path: '/manager/orders',
-      permission: permissions.canViewOrders,
-      color: 'from-blue-500/20 to-blue-600/10',
+      id: 'analytics', group: 'overview',
+      title: t('nav.analyses'),
+      description: t('manager.statsPerformance'),
+      icon: <BarChart3 className="h-6 w-6" />,
+      path: '/manager/analyses/sales',
+      permission: permissions.canViewAnalytics,
     },
     {
-      id: 'events',
-      title: t('owner.eventsPage'),
+      id: 'live', group: 'overview',
+      title: t('sidebar.liveNight'),
+      description: t('manager.liveDesc'),
+      icon: <Radio className="h-6 w-6" />,
+      path: '/manager/live',
+      permission: permissions.canViewLive,
+    },
+    // ── Soirées ──
+    {
+      id: 'events', group: 'events',
+      title: t('sidebar.evenings'),
       description: t('manager.createManageEvents'),
       icon: <Calendar className="h-6 w-6" />,
       path: '/manager/events',
       permission: permissions.canManageEvents,
-      color: 'from-purple-500/20 to-purple-600/10',
     },
     {
-      id: 'menu',
-      title: t('owner.menuPage'),
-      description: t('manager.editMenu'),
-      icon: <UtensilsCrossed className="h-6 w-6" />,
-      path: '/manager/menu',
-      permission: permissions.canManageMenu && DRINKS_PILLAR_LIVE,
-      color: 'from-orange-500/20 to-orange-600/10',
+      id: 'scarcity', group: 'events',
+      title: t('sidebar.scarcityFOMO'),
+      description: t('manager.scarcityDesc'),
+      icon: <Zap className="h-6 w-6" />,
+      path: '/manager/scarcity',
+      permission: permissions.canManageScarcity,
     },
     {
-      id: 'staff',
-      title: t('owner.staffPage'),
-      description: t('manager.manageTeam'),
-      icon: <Users className="h-6 w-6" />,
-      path: '/manager/staff',
-      permission: permissions.canManageStaff,
-      color: 'from-green-500/20 to-green-600/10',
-    },
-    {
-      id: 'tickets',
-      title: t('tickets.ticketManagement'),
+      id: 'tickets', group: 'events',
+      title: t('sidebar.ticketing'),
       description: t('manager.salesEntryControl'),
       icon: <Ticket className="h-6 w-6" />,
       path: '/manager/ticketing',
       permission: permissions.canManageTickets,
-      color: 'from-pink-500/20 to-pink-600/10',
     },
     {
-      id: 'vip',
+      id: 'guest-list', group: 'events',
+      title: t('sidebar.guestList'),
+      description: t('manager.guestLists'),
+      icon: <UserCheck className="h-6 w-6" />,
+      path: '/manager/guest-list',
+      permission: permissions.canManageGuestList,
+    },
+    {
+      id: 'vip', group: 'events',
       title: t('sidebar.group.vip'),
       description: t('manager.reservationsZones'),
       icon: <LayoutGrid className="h-6 w-6" />,
       path: '/manager/vip',
       // Un manager au seul « Service VIP » garde son accès après la bascule (Réservations, Ce soir).
       permission: (permissions.canManageTables || permissions.canManageVipService) && vipRefonte,
-      color: 'from-amber-500/20 to-amber-600/10',
     },
     {
-      id: 'tables',
-      title: t('tables.vipTables'),
+      id: 'tables', group: 'events',
+      title: t('sidebar.vipTables'),
       description: t('manager.reservationsZones'),
       icon: <LayoutGrid className="h-6 w-6" />,
       path: '/manager/tables',
       permission: permissions.canManageTables && !VIP_REFONTE_LIVE,
-      color: 'from-amber-500/20 to-amber-600/10',
     },
     {
-      id: 'djs',
-      title: 'DJs',
-      description: t('manager.manageArtists'),
-      icon: <Music className="h-6 w-6" />,
-      path: '/manager/djs',
-      permission: permissions.canManageDJs,
-      color: 'from-cyan-500/20 to-cyan-600/10',
+      id: 'vip-service', group: 'events',
+      title: t('sidebar.vipService'),
+      description: t('manager.vipServiceDesc'),
+      icon: <Crown className="h-6 w-6" />,
+      path: '/manager/vip-service',
+      // À la bascule VIP, la tuile « VIP » (refonte) la remplace : sinon deux tuiles mènent au même endroit.
+      permission: permissions.canManageVipService && !VIP_REFONTE_LIVE,
     },
     {
-      id: 'promoters',
-      title: t('manager.promoters'),
-      description: t('manager.affiliatesCommissions'),
-      icon: <Megaphone className="h-6 w-6" />,
-      path: '/manager/promoters',
-      permission: permissions.canManagePromoters,
-      color: 'from-red-500/20 to-red-600/10',
+      id: 'menu', group: 'events',
+      title: t('sidebar.drinkMenu'),
+      description: t('manager.editMenu'),
+      icon: <UtensilsCrossed className="h-6 w-6" />,
+      path: '/manager/menu',
+      permission: permissions.canManageMenu && DRINKS_PILLAR_LIVE,
     },
     {
-      id: 'analytics',
-      title: t('owner.analytics'),
-      description: t('manager.statsPerformance'),
-      icon: <BarChart3 className="h-6 w-6" />,
-      path: '/manager/analyses/sales',
-      permission: permissions.canViewAnalytics,
-      color: 'from-indigo-500/20 to-indigo-600/10',
-    },
-    {
-      // Brancher son IA (ChatGPT, Claude…) sur les chiffres du club : ouvert à
-      // qui lit déjà l'analytique, la finance ou les clients (même règle que
-      // _mcp_user_spaces côté serveur).
-      id: 'ai-assistants',
-      title: t('aiSettings.title'),
-      description: t('aiSettings.tileDesc'),
-      icon: <Bot className="h-6 w-6" />,
-      path: '/manager/ai-assistants',
-      permission: permissions.canViewAnalytics || permissions.canViewFinance || permissions.canViewCustomers || permissions.canManageCrm,
-      color: 'from-violet-500/20 to-violet-600/10',
-    },
-    {
-      id: 'finance',
-      title: t('manager.finance'),
-      description: t('manager.revenuePayments'),
-      icon: <Wallet className="h-6 w-6" />,
-      path: '/manager/finance',
-      permission: permissions.canViewFinance,
-      color: 'from-emerald-500/20 to-emerald-600/10',
-    },
-    {
-      id: 'loyalty',
-      title: t('manager.loyalty'),
-      description: t('manager.loyaltyProgram'),
-      icon: <Gift className="h-6 w-6" />,
-      path: '/manager/loyalty',
-      permission: permissions.canManageLoyalty,
-      color: 'from-rose-500/20 to-rose-600/10',
-    },
-    {
-      id: 'upsell',
-      title: 'Upsells',
+      id: 'upsell', group: 'events',
+      title: t('sidebar.upsells'),
       description: t('manager.offersPromotions'),
       icon: <TrendingUp className="h-6 w-6" />,
       path: '/manager/upsell',
       permission: permissions.canManageUpsell && DRINKS_PILLAR_LIVE,
-      color: 'from-yellow-500/20 to-yellow-600/10',
     },
     {
-      id: 'guest-list',
-      title: 'Guest List',
-      description: t('manager.guestLists'),
-      icon: <UserCheck className="h-6 w-6" />,
-      path: '/manager/guest-list',
-      permission: permissions.canManageGuestList,
-      color: 'from-violet-500/20 to-violet-600/10',
+      id: 'djs', group: 'events',
+      title: t('sidebar.djs'),
+      description: t('manager.manageArtists'),
+      icon: <Music className="h-6 w-6" />,
+      path: '/manager/djs',
+      permission: permissions.canManageDJs,
     },
+    // ── Ventes ──
     {
-      id: 'customers',
-      title: t('owner.customers'),
-      description: t('manager.customerBase'),
-      icon: <Users className="h-6 w-6" />,
-      path: '/manager/clients',
-      permission: permissions.canViewCustomers,
-      color: 'from-sky-500/20 to-sky-600/10',
-    },
-    {
-      id: 'invoices',
-      title: t('owner.invoices'),
-      description: t('manager.invoiceManagement'),
-      icon: <FileText className="h-6 w-6" />,
-      path: '/manager/invoices',
-      permission: permissions.canManageInvoices,
-      color: 'from-stone-500/20 to-stone-600/10',
-    },
-    {
-      id: 'venue',
-      title: t('manager.venue'),
-      description: t('manager.venueSettings'),
-      icon: <Building2 className="h-6 w-6" />,
-      path: '/manager/venue',
-      permission: permissions.canManageVenue,
-      color: 'from-neutral-500/20 to-neutral-600/10',
+      id: 'orders', group: 'sales',
+      title: t('sidebar.orders'),
+      description: t('manager.manageOrders'),
+      icon: <ShoppingCart className="h-6 w-6" />,
+      path: '/manager/orders',
+      permission: permissions.canViewOrders,
     },
     // Remboursements : on rembourse depuis la commande et l'historique s'ouvre
     // depuis le haut de Commandes. La tuile ne reste que pour qui rembourse SANS
     // voir Commandes : sans elle, ce manager n'aurait plus aucun chemin.
     {
-      id: 'refunds',
+      id: 'refunds', group: 'sales',
       title: t('manager.refunds'),
       description: t('manager.manageRefunds'),
       icon: <RotateCcw className="h-6 w-6" />,
       path: '/manager/refunds',
       permission: permissions.canManageRefunds && !permissions.canViewOrders,
-      color: 'from-orange-500/20 to-orange-600/10',
     },
     {
-      id: 'crm',
-      title: 'CRM',
-      description: t('manager.emailsCampaigns'),
-      icon: <Mail className="h-6 w-6" />,
-      path: '/manager/crm',
-      permission: permissions.canManageCrm,
-      color: 'from-teal-500/20 to-teal-600/10',
+      id: 'invoices', group: 'sales',
+      title: t('sidebar.invoicing'),
+      description: t('manager.invoiceManagement'),
+      icon: <FileText className="h-6 w-6" />,
+      path: '/manager/invoices',
+      permission: permissions.canManageInvoices,
     },
+    // ── Marketing & clients ──
     {
-      id: 'scarcity',
-      title: t('scarcity.title'),
-      description: t('manager.scarcityDesc') || 'Scarcity & urgency tools',
-      icon: <Zap className="h-6 w-6" />,
-      path: '/manager/scarcity',
-      permission: permissions.canManageScarcity,
-      color: 'from-fuchsia-500/20 to-fuchsia-600/10',
-    },
-    {
-      id: 'organizations',
-      title: t('owner.organizers'),
-      description: t('manager.organizersDesc') || 'Manage organizers',
+      id: 'customers', group: 'marketingCRM',
+      title: t('nav.tixClients'),
+      description: t('manager.customerBase'),
       icon: <Users className="h-6 w-6" />,
-      path: '/manager/organizations',
-      permission: permissions.canManageOrganizations,
-      color: 'from-lime-500/20 to-lime-600/10',
+      path: '/manager/clients',
+      permission: permissions.canViewCustomers,
     },
     {
-      id: 'live',
-      title: t('live.title'),
-      description: t('manager.liveDesc') || 'Live night monitoring',
-      icon: <Radio className="h-6 w-6" />,
-      path: '/manager/live',
-      permission: permissions.canViewLive,
-      color: 'from-rose-500/20 to-rose-600/10',
+      id: 'loyalty', group: 'marketingCRM',
+      title: t('sidebar.loyalty'),
+      description: t('manager.loyaltyProgram'),
+      icon: <Gift className="h-6 w-6" />,
+      path: '/manager/loyalty',
+      permission: permissions.canManageLoyalty,
     },
     {
-      id: 'vip-service',
-      title: t('owner.vipService'),
-      description: t('manager.vipServiceDesc') || 'VIP service settings',
-      icon: <Crown className="h-6 w-6" />,
-      path: '/manager/vip-service',
-      // À la bascule VIP, la tuile « VIP » (refonte) la remplace : sinon deux tuiles mènent au même endroit.
-      permission: permissions.canManageVipService && !VIP_REFONTE_LIVE,
-      color: 'from-amber-500/20 to-amber-600/10',
+      id: 'promoters', group: 'marketingCRM',
+      title: t('sidebar.promoters'),
+      description: t('manager.affiliatesCommissions'),
+      icon: <Megaphone className="h-6 w-6" />,
+      path: '/manager/promoters',
+      permission: permissions.canManagePromoters,
+    },
+    // ── Réglages ──
+    {
+      id: 'venue', group: 'settings',
+      title: t('sidebar.myVenue'),
+      description: t('manager.venueSettings'),
+      icon: <Building2 className="h-6 w-6" />,
+      path: '/manager/venue',
+      permission: permissions.canManageVenue,
+    },
+    {
+      id: 'staff', group: 'settings',
+      title: t('team.title'),
+      description: t('manager.manageTeam'),
+      icon: <Users className="h-6 w-6" />,
+      path: '/manager/staff',
+      permission: permissions.canManageStaff,
+    },
+    {
+      // Brancher son IA (ChatGPT, Claude…) sur les chiffres du club : ouvert à
+      // qui lit déjà l'analytique, la finance ou les clients (même règle que
+      // _mcp_user_spaces côté serveur).
+      id: 'ai-assistants', group: 'settings',
+      title: t('sidebar.aiAssistants'),
+      description: t('aiSettings.tileDesc'),
+      icon: <Bot className="h-6 w-6" />,
+      path: '/manager/ai-assistants',
+      permission: permissions.canViewAnalytics || permissions.canViewFinance || permissions.canViewCustomers || permissions.canManageCrm,
     },
   ];
 
@@ -416,8 +377,17 @@ export default function ManagerDashboard() {
             </p>
           </motion.div>
         ) : (
+          <div className="space-y-5">
+          {GROUP_ORDER.map((group) => {
+            const cards = allowedCards.filter((c) => c.group === group);
+            if (cards.length === 0) return null;
+            return (
+          <section key={group}>
+          <h2 className="mb-2.5" style={{ color: T3, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            {t(`sidebar.group.${group}`)}
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {allowedCards.map((card, index) => (
+            {cards.map((card, index) => (
               <motion.div
                 key={card.id}
                 initial={{ opacity: 0, y: 10 }}
@@ -471,6 +441,10 @@ export default function ManagerDashboard() {
                 </Link>
               </motion.div>
             ))}
+          </div>
+          </section>
+            );
+          })}
           </div>
         )}
       </div>

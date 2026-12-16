@@ -997,7 +997,7 @@ export const ownerHelpCategories: OwnerHelpCategory[] = [
         icon: 'Store',
         actionLink: { labelKey: 'ohelp.action.goToVenue', path: '/venue' },
         relatedArticleIds: ['customization-options', 'stripe-connect'],
-        keywords: ['venue', 'club', 'customization', 'personnalisation', 'logo', 'banner', 'bannière', 'gallery', 'galerie', 'adresse', 'address', 'hours', 'horaires', 'social', 'public page', 'publier', 'publish', 'visible', 'cachée', 'hidden', 'vitrine', 'white-label', 'marque blanche'],
+        keywords: ['venue', 'club', 'customization', 'personnalisation', 'logo', 'banner', 'bannière', 'gallery', 'galerie', 'adresse', 'address', 'hours', 'horaires', 'social', 'public page', 'publier', 'publish', 'visible', 'cachée', 'hidden', 'vitrine', 'white-label', 'marque blanche', 'mon établissement', 'mise en ligne', 'go live', 'frise', 'informations légales', 'legal', 'siret', 'tva', 'description', 'renommer', 'rename'],
         sections: [
           { headingKey: 'ohelp.pg.venue.s1h', bodyKey: 'ohelp.pg.venue.s1b' },
           { headingKey: 'ohelp.pg.venue.s2h', bodyKey: 'ohelp.pg.venue.s2b', type: 'steps' },
