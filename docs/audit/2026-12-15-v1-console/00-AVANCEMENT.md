@@ -173,3 +173,27 @@ le Worker se fait par le push ; vérifier en ligne ; compte rendu ; PAUSE demand
 À dire à Paul dans le compte rendu : droits retirés de l'éditeur (Hype, Organisateurs ; masqués : E-mails et
 campagnes, Fidélité, Promoteurs, DJ) ; Console Manager : Paiements, Comptabilité, Collaborations, Codes promo sans
 accès ; deux trous serveur de plus fermés (invitation écrite en direct, `venue_id` glissé dans les droits).
+
+## 16/12 soir : Réglages EN LIGNE (main = fusion `716705da`), PAUSE demandée par Paul
+
+En ligne et vérifié sur yunoapp.eu avec la démo : Mon établissement / Mon organisation (bannière 4/3, frise « Vente »),
+Équipe (ancienne adresse Managers redirigée), Assistance Yuno (journal), Assistants IA.
+Base : `20270116100000_support_audit_detail` et `20270117120000_team_rights_guards` appliquées (la seconde renommée :
+`20270117100000` était déjà prise sur main par la porte des tables VIP). Répétées à blanc avant (13 cas pour les droits).
+Fonctions déployées : `invite-staff`, `accept-staff-invitation`, `invite-org-member`, `delete-employee`, `owner-assistant`.
+Contrôles : build, eslint 0, vitest 2 977, tsc, deno-check 5/5. Revue de sécurité : `revues/vague-3-equipe-serveur.md`
+(0 bloquant, I1 à I4 corrigés, M6 et M8 laissés).
+
+Non vérifié : retrait d'un membre et décochage d'un rôle joués pour de vrai en ligne (la démo est protégée) ; thème
+clair et téléphone ; acceptation d'une invitation de bout en bout par la fonction.
+
+À trancher avec Paul à la reprise :
+- Console Manager : Paiements, Comptabilité, Collaborations, Codes promo sans accès manager.
+- « Barman Démo » apparaît avec le rôle « Staff » et aucun accès (pilier boissons en pause) : le masquer ?
+- Assistance : la liste dit « Préparer et envoyer une campagne e-mail » alors que le marketing est en pause.
+- M6 : un propriétaire peut donner le rôle manager à n'importe quel compte (règle ancienne). M8 : `crm_team_set_role`.
+- Une invitation d'organisation n'est pas revérifiée contre son émetteur à l'acceptation.
+- Captures d'aide périmées ; policy `support_audit_select` lisible en brut.
+
+Reste du plan après la pause : équipe Soirées (E1, E2, E6b, E7b, E4), équipe Suivi (A3, C4), assemblage (clair,
+téléphone, aide, CLAUDE.md, recette, OTA des apps iPhone).
