@@ -2,7 +2,8 @@ import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-
 import { buildPasswordSetup, staffRoleLabel, type Lang } from '../_shared/email-templates.ts';
 import { SUBSCRIPTIONS_ENABLED } from '../_shared/venue-plan.ts';
 import { demoPreviewGuard } from "../_shared/demo-guard.ts";
-import { jwtSessionId } from "../_shared/support-session.ts";
+import { isSupportSessionToken, jwtSessionId } from "../_shared/support-session.ts";
+import { checkManagerGrant, sanitizeManagerRights, TEAM_RIGHTS_CODES } from "../_shared/team-rights.ts";
 import { handleAcceptEventDoor, handleStaffLoginCode } from "../_shared/event-door-staff.ts";
 
 const corsHeaders = {
@@ -178,6 +179,23 @@ async function handleCreateOnboardingLink(req: Request, supabase: SupabaseClient
     if (!allowed) return json({ error: 'You are not allowed to invite for this organizer' }, 403);
   }
 
+  // Lien de manager : droits `can_…` seulement, jamais créé en accès assisté, et
+  // un manager ne donne que les droits qu'il a lui-même sur ce club.
+  if (role === 'manager') {
+    if (await isSupportSessionToken(supabase, authHeader.replace('Bearer ', ''))) {
+      return json({ error: 'Pendant un accès assisté, Yuno ne peut pas inviter un manager.', code: TEAM_RIGHTS_CODES.supportForbidden }, 403);
+    }
+    const rights = sanitizeManagerRights(config.manager_permissions);
+    if (Object.keys(rights).length) config.manager_permissions = rights; else delete config.manager_permissions;
+    const check = await checkManagerGrant(supabase, { authorId: user.id, venueId: venue_id!, targetUserId: null, next: rights });
+    if (!check.ok) {
+      return json({
+        error: 'Vous ne pouvez donner que des droits que vous avez vous-même sur ce club.',
+        code: check.code, rights: check.keys, reason: check.reason,
+      }, 403);
+    }
+  }
+
   const expires_at = new Date(Date.now() + expires_in_days * 86400_000).toISOString();
   const { data: link, error: insertError } = await supabase
     .from('onboarding_links')
@@ -325,25 +343,44 @@ async function handleRedeemOnboardingLink(req: Request, supabase: SupabaseClient
 
   // Per-role grant (idempotent). Mirrors the accept-* functions.
   if (STAFF_ROLES.has(role)) {
-    // Serveur VIP d'un organisateur : le poste org_staff SEUL. Le rôle global `vip_host` ouvrirait le club inscrit sur
-    // le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
-    if (!(isOrgScope && role === 'vip_host')) {
-      await supabase.from('user_roles').upsert({ user_id: userId, role, email: userEmail }, { onConflict: 'user_id,role' });
+    // Un manager n'existe que dans un club ; ses droits se revérifient contre
+    // l'auteur du lien (il peut en avoir perdu, un manager ne s'accorde rien par
+    // son propre lien, et au moins un droit). Tout est jugé AVANT d'écrire.
+    let rights: Record<string, boolean> | null = null;
+    if (role === 'manager') {
+      if (!venueId) return json({ error: 'Un manager n\'existe que dans un club.', code: 'manager_requires_club' }, 400);
+      rights = sanitizeManagerRights(cfg.manager_permissions);
+      const check = await checkManagerGrant(supabase, {
+        authorId: String(link.created_by), venueId, targetUserId: userId, next: rights,
+      });
+      if (!check.ok) return json({ error: 'Ce lien donne des droits que son auteur n\'a plus.', code: check.code }, 403);
     }
+    // Ordre : d'abord la portée (poste d'organisation, ou club + droits), le rôle
+    // global en DERNIER : un échec en route n'accorde jamais le rôle seul.
     if (isOrgScope) {
-      await supabase.from('org_staff').upsert({
+      const { error: orgErr } = await supabase.from('org_staff').upsert({
         organizer_user_id: orgId, user_id: userId, email: userEmail,
         display_name: [first_name, last_name].filter(Boolean).join(' ') || null,
         role, invitation_status: 'accepted',
       }, { onConflict: 'organizer_user_id,email,role' });
+      if (orgErr) return json({ error: 'Erreur lors de l\'enregistrement', code: 'link_failed' }, 500);
     } else {
-      await supabase.from('profiles').update({ venue_id: venueId }).eq('id', userId);
-      if (role === 'manager' && cfg.manager_permissions) {
-        await supabase.from('manager_permissions').upsert(
-          { user_id: userId, venue_id: venueId, ...(cfg.manager_permissions as Record<string, boolean>) },
+      const { error: bindErr } = await supabase.from('profiles').update({ venue_id: venueId }).eq('id', userId);
+      if (bindErr) return json({ error: 'Erreur lors de l\'enregistrement', code: 'link_failed' }, 500);
+      if (rights) {
+        const { error: mpErr } = await supabase.from('manager_permissions').upsert(
+          { ...rights, user_id: userId, venue_id: venueId },
           { onConflict: 'user_id,venue_id' },
         );
+        if (mpErr) return json({ error: 'Erreur lors de l\'enregistrement', code: 'link_failed' }, 500);
       }
+    }
+    // Serveur VIP d'un organisateur : le poste org_staff SEUL. Le rôle global `vip_host` ouvrirait le club inscrit sur
+    // le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
+    if (!(isOrgScope && role === 'vip_host')) {
+      const { error: roleErr } = await supabase.from('user_roles')
+        .upsert({ user_id: userId, role, email: userEmail }, { onConflict: 'user_id,role' });
+      if (roleErr) return json({ error: 'Erreur lors de l\'enregistrement', code: 'link_failed' }, 500);
     }
   } else if (role === 'dj') {
     await supabase.from('user_roles').upsert({ user_id: userId, role: 'dj', email: userEmail }, { onConflict: 'user_id,role' });
@@ -735,6 +772,16 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Un manager n'existe que dans un club : jamais d'écriture pour une invitation
+    // de « manager » d'organisation (elle posait le rôle global avant d'échouer).
+    if (invitation.role === 'manager' && (isOrganizerScope || !invitation.venue_id)) {
+      await supabase.from('staff_invitations').update({ status: 'revoked' }).eq('id', invitation.id);
+      return new Response(JSON.stringify({
+        error: "Cette invitation n'est pas valable : un manager n'existe que dans un club.",
+        code: 'manager_requires_club',
+      }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     let organizerDisplayName: string | null = null;
     if (isOrganizerScope) {
       const { data: orgProfile } = await supabase
@@ -887,6 +934,30 @@ Deno.serve(async (req) => {
       }
     }
 
+    // ─── L'émetteur a-t-il encore le droit de donner ça ? ───────────────────
+    // Comme linkIssuerAllowed pour les liens : une invitation de club se revérifie
+    // contre son émetteur AU MOMENT de l'acceptation (il peut avoir perdu le droit
+    // de gérer le staff, ou des droits qu'il a donnés), et un manager ne
+    // s'accorde rien par sa propre invitation.
+    if (!isOrganizerScope && invitation.venue_id) {
+      const issuerOk = await linkIssuerAllowed(supabase, {
+        role: invitation.role, venue_id: invitation.venue_id, organizer_user_id: null, created_by: invitation.invited_by,
+      });
+      const grant = issuerOk && invitation.role === 'manager'
+        ? await checkManagerGrant(supabase, {
+          authorId: invitation.invited_by, venueId: invitation.venue_id, targetUserId: userId,
+          next: invitation.manager_permissions,
+        })
+        : { ok: issuerOk } as const;
+      if (!grant.ok) {
+        await supabase.from('staff_invitations').update({ status: 'revoked' }).eq('id', invitation.id);
+        return new Response(JSON.stringify({
+          error: "Cette invitation n'est plus valable : la personne qui l'a envoyée n'a plus ces droits.",
+          code: TEAM_RIGHTS_CODES.cannotGrant,
+        }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+    }
+
     // ─── Les écritures qui FONT l'embauche ────────────────────────────────────
     // Chaque `await` ci-dessous était lancé sans lire son erreur : une FK violée
     // (destinataire orphelin) laissait l'invitation passer en « accepted » et
@@ -901,39 +972,66 @@ Deno.serve(async (req) => {
       }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     };
 
-    // Assign the role (idempotent). NO PIN is set — the employee sets it after login.
-    // Serveur VIP d'un organisateur : le poste org_staff SEUL, jamais le rôle global `vip_host`, qui ouvrirait le club
-    // inscrit sur le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
-    if (!(isOrganizerScope && invitation.role === 'vip_host')) {
-      const { error: roleError } = await supabase.from('user_roles')
-        .upsert({ user_id: userId, role: invitation.role, email: userEmail.toLowerCase() }, { onConflict: 'user_id,role' });
-      if (roleError) return linkFailed('user_roles', roleError.message);
-    }
+    // Ordre : d'abord la portée (poste d'organisation, ou club + droits), le rôle
+    // global en DERNIER. Si une étape échoue, ce qui a été posé avant est défait :
+    // rien n'est accordé à moitié (le rôle global seul ouvrait des accès par rôle).
+    const undo: Array<() => PromiseLike<unknown>> = [];
+    const rollback = async () => {
+      for (const step of undo.reverse()) await Promise.resolve(step()).catch(() => undefined);
+    };
 
     if (isOrganizerScope) {
+      const { data: priorOrgStaff } = await supabase.from('org_staff').select('id')
+        .eq('organizer_user_id', invitation.organizer_user_id).eq('email', invitation.email.toLowerCase())
+        .eq('role', invitation.role).maybeSingle();
       // Link the org staff membership (no pin_hash).
-      const { error: orgStaffError } = await supabase.from('org_staff').upsert({
+      const { data: orgStaffRow, error: orgStaffError } = await supabase.from('org_staff').upsert({
         organizer_user_id: invitation.organizer_user_id,
         user_id: userId,
         email: invitation.email.toLowerCase(),
         display_name: invitation.display_name,
         role: invitation.role,
         invitation_status: 'accepted',
-      }, { onConflict: 'organizer_user_id,email,role' });
+      }, { onConflict: 'organizer_user_id,email,role' }).select('id').maybeSingle();
       if (orgStaffError) return linkFailed('org_staff', orgStaffError.message);
+      if (!priorOrgStaff && orgStaffRow?.id) {
+        undo.push(() => supabase.from('org_staff').delete().eq('id', orgStaffRow.id));
+      }
     } else {
       // Club scope: bind the employee to the venue.
+      const { data: priorProfile } = await supabase.from('profiles').select('venue_id').eq('id', userId).maybeSingle();
       const { error: venueBindError } = await supabase.from('profiles')
         .update({ venue_id: invitation.venue_id }).eq('id', userId);
       if (venueBindError) return linkFailed('profiles.venue_id', venueBindError.message);
+      undo.push(() => supabase.from('profiles').update({ venue_id: priorProfile?.venue_id ?? null }).eq('id', userId));
 
-      if (invitation.role === 'manager' && invitation.manager_permissions) {
-        await supabase.from('manager_permissions').upsert({
+      if (invitation.role === 'manager') {
+        const { data: priorRights } = await supabase.from('manager_permissions').select('*')
+          .eq('user_id', userId).eq('venue_id', invitation.venue_id).maybeSingle();
+        // Droits `can_…` seulement, posés AVANT user_id / venue_id : jamais un
+        // autre club par une clé glissée dans le JSON de l'invitation.
+        const { error: mpError } = await supabase.from('manager_permissions').upsert({
+          ...sanitizeManagerRights(invitation.manager_permissions),
           user_id: userId,
           venue_id: invitation.venue_id,
-          ...(invitation.manager_permissions as Record<string, boolean>),
         }, { onConflict: 'user_id,venue_id' });
+        if (mpError) { await rollback(); return linkFailed('manager_permissions', mpError.message); }
+        undo.push(() => priorRights
+          ? supabase.from('manager_permissions').upsert(
+            { ...sanitizeManagerRights(priorRights), user_id: userId, venue_id: invitation.venue_id },
+            { onConflict: 'user_id,venue_id' },
+          )
+          : supabase.from('manager_permissions').delete().eq('user_id', userId).eq('venue_id', invitation.venue_id));
       }
+    }
+
+    // Assign the role (idempotent). NO PIN is set — the employee sets it after login.
+    // Serveur VIP d'un organisateur : le poste org_staff SEUL, jamais le rôle global `vip_host`, qui ouvrirait le club
+    // inscrit sur le profil de la personne (portes club : has_role + profiles.venue_id). Revue S1 bis, I1.
+    if (!(isOrganizerScope && invitation.role === 'vip_host')) {
+      const { error: roleError } = await supabase.from('user_roles')
+        .upsert({ user_id: userId, role: invitation.role, email: userEmail.toLowerCase() }, { onConflict: 'user_id,role' });
+      if (roleError) { await rollback(); return linkFailed('user_roles', roleError.message); }
     }
 
     await supabase.from('staff_invitations')

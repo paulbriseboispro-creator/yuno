@@ -40,10 +40,10 @@ import { usePosthogEvent } from '@/hooks/usePosthogEvent';
 import { marketProps } from '@/lib/geo';
 import { venueEventsOr } from '@/lib/coorg';
 import { DRINKS_PILLAR_LIVE } from '@/lib/drinksPillar';
+import { descriptionExcerpt } from '@/components/settings/establishment/fields';
 
 interface VenueData extends Venue {
   description?: string;
-  shortDescription?: string;
   musicGenre?: string;
   minAge?: number;
   instagramUrl?: string;
@@ -320,7 +320,6 @@ export default function VenuePage() {
           logoUrl: data.logo_url,
           coverPosition: data.cover_position as { x: number; y: number } | undefined,
           description: data.description || undefined,
-          shortDescription: data.short_description || undefined,
           musicGenre: data.music_genre || undefined,
           minAge: data.min_age || undefined,
           instagramUrl: data.instagram_url || undefined,
@@ -801,13 +800,11 @@ export default function VenuePage() {
           >
             {venue.name}
           </h1>
-          {/* Short bio */}
-          {(venue.shortDescription || venue.description) && (
+          {/* Extrait de la description (une seule description depuis la V1 Console :
+              l'accroche courte `short_description` n'est plus écrite ni lue). */}
+          {venue.description && (
             <p className="font-serif italic mb-4" style={{ fontSize: '14px', color: '#9A9A9A', lineHeight: 1.6, maxWidth: 400 }}>
-              {(() => {
-                const bio = venue.shortDescription || venue.description!;
-                return bio.length > 140 ? `${bio.slice(0, 140).trimEnd()}…` : bio;
-              })()}
+              {descriptionExcerpt(venue.description, 140)}
             </p>
           )}
 

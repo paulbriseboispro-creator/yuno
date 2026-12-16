@@ -532,7 +532,7 @@ export const organizerHelpCategories: OwnerHelpCategory[] = [
         titleKey: 'ohelp.org.profile.title',
         descKey: 'ohelp.org.profile.desc',
         icon: 'Globe',
-        actionLink: { labelKey: OPEN, path: '/profile' },
+        actionLink: { labelKey: OPEN, path: '/organization?tab=public' },
         relatedArticleIds: ['org-organization', 'org-events'],
         keywords: ['profile', 'profil', 'perfil', 'public', 'público', 'page', 'página', 'followers', 'abonnés', 'logo', 'cover', 'bannière', 'portada', 'bio', 'instagram', 'slug', 'url', 'photos', 'fotos', 'galerie', 'gallery', 'galería', 'carrousel', 'carousel', 'slider', 'lien suivi', 'liens suivis', 'tracked link', 'enlace de seguimiento', 'lien bio', 'bio link', 'tiktok', 'whatsapp'],
         sections: [
@@ -692,7 +692,7 @@ export const organizerHelpCategories: OwnerHelpCategory[] = [
         icon: 'Settings',
         actionLink: { labelKey: OPEN, path: '/organization' },
         relatedArticleIds: ['org-profile', 'org-payments', 'org-team'],
-        keywords: ['organization', 'organisation', 'organización', 'settings', 'réglages', 'ajustes', 'legal', 'siret', 'tva', 'iva', 'hub'],
+        keywords: ['organization', 'organisation', 'organización', 'settings', 'réglages', 'ajustes', 'legal', 'siret', 'tva', 'iva', 'rna', 'ville', 'city', 'mise en ligne', 'go live', 'frise', 'informations légales', 'facturation', 'billing'],
         sections: [
           { headingKey: 'ohelp.org.organization.s1h', bodyKey: 'ohelp.org.organization.s1b' },
           { headingKey: 'ohelp.org.organization.s2h', bodyKey: 'ohelp.org.organization.s2b', screenshotUrl: '/help/org-organization.webp' },

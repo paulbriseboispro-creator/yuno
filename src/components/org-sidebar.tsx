@@ -57,7 +57,6 @@ import {
 	LayersIcon,
 	GlobeIcon,
 	RadioIcon,
-	UserCheckIcon,
 	CoinsIcon,
 	RepeatIcon,
 	ShieldAlertIcon,
@@ -236,17 +235,22 @@ export function buildOrgNavGroups(tt: TT, t: (key: string) => string, metaLive: 
 		{
 			label: tt("Réglages", "Settings"),
 			items: [
-				{ title: tt("Mon organisation", "My organization"), path: "/organizer-app/organization", icon: <SettingsIcon /> },
 				{
-					title: tt("Équipe", "Team"),
-					path: "/organizer-app/team",
-					icon: <ShieldIcon />,
+					// V1 Console (R3) : l'ancien hub de liens et « Profil public » ne font
+					// plus qu'une page à deux sous-pages, comme « Mon établissement » du club.
+					title: tt("Mon organisation", "My organization", "Mi organización"),
+					path: "/organizer-app/organization",
+					icon: <SettingsIcon />,
 					subItems: [
-						{ title: tt("Équipe", "Team"), path: "/organizer-app/team?tab=team", icon: <ShieldIcon />, isDefault: true },
-						{ title: tt("Staff", "Staff"), path: "/organizer-app/team?tab=staff", icon: <UserCheckIcon /> },
+						{ title: t('est.tab.public'), path: "/organizer-app/organization?tab=public", icon: <UserCircleIcon />, isDefault: true },
+						{ title: t('est.tab.legal'), path: "/organizer-app/organization?tab=legal", icon: <FileTextIcon /> },
 					],
 				},
-				{ title: tt("Profil public", "Public profile"), path: "/organizer-app/profile", icon: <UserCircleIcon /> },
+				{
+					title: t('team.title'),
+					path: "/organizer-app/team",
+					icon: <ShieldIcon />,
+				},
 				{ title: t('sidebar.integrations'), path: "/organizer-app/integrations", icon: <PlugIcon />, badge: metaLive ? undefined : t('integ.buildingBadge') },
 				{ title: t('sidebar.aiAssistants'), path: "/organizer-app/ai-assistants", icon: <BotIcon /> },
 				{ title: tt("Assistance Yuno", "Yuno support", "Asistencia Yuno"), path: "/organizer-app/support-access", icon: <LifeBuoyIcon /> },
@@ -291,11 +295,10 @@ const PATH_CAPABILITY: { prefix: string; needs: keyof OrgCapabilities }[] = [
 	// Une IA lit ce que la personne lit déjà : fondateur, admin, éditeur
 	// (même règle que _mcp_user_spaces côté serveur).
 	{ prefix: "/organizer-app/ai-assistants", needs: "viewInsights" },
-	// La page Équipe & Staff s'ouvre à un admin d'équipe, mais l'onglet
-	// « Équipe » lui-même reste au fondateur : `org_members` n'accepte
-	// d'écriture que de l'organisateur, un admin n'y peut rien. C'est le
-	// chemin le plus SPÉCIFIQUE qui décide, donc cette ligne prime.
-	{ prefix: "/organizer-app/team?tab=team", needs: "manageOrganization" },
+	// La page Équipe s'ouvre à un admin d'équipe (staff opérationnel). Dans la
+	// page, inviter, modifier, renvoyer ou retirer un membre d'équipe reste au
+	// fondateur (`isOwner`) : `org_members` n'accepte d'écriture que de
+	// l'organisateur, un admin n'y peut rien.
 	{ prefix: "/organizer-app/team", needs: "manageStaff" },
 	{ prefix: "/organizer-app/events", needs: "editEvents" },
 	{ prefix: "/organizer-app/collaborations", needs: "editEvents" },

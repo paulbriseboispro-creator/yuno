@@ -1213,7 +1213,7 @@ async function resolveEntity(url: URL, env: Env): Promise<Entity | null> {
     const id = decodeURIComponent(m[1]);
     const v = await fetchRow(
       env,
-      `venues?id=eq.${encodeURIComponent(id)}&select=name,description,short_description,cover_url,logo_url,` +
+      `venues?id=eq.${encodeURIComponent(id)}&select=name,description,cover_url,logo_url,` +
         `city,address,latitude,longitude,music_genre,instagram_url,facebook_url,tiktok_url`,
     );
     if (!v) return null;
@@ -1222,7 +1222,7 @@ async function resolveEntity(url: URL, env: Env): Promise<Entity | null> {
     const canonical = `${ORIGIN}/club/${encodeURIComponent(id)}`;
     const img = ogImage((v.cover_url as string) || (v.logo_url as string) || undefined);
     const description =
-      clean((v.short_description as string) || (v.description as string)) ||
+      clean(v.description as string) ||
       `Events${DRINKS_PILLAR_LIVE ? ', VIP tables and drinks' : ' and VIP tables'} at ${name}${city ? `, ${city}` : ''}. Book on Yuno.`;
     const sameAs = [v.instagram_url, v.facebook_url, v.tiktok_url].filter(
       (u): u is string => typeof u === 'string' && !!u,

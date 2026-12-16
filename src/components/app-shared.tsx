@@ -308,15 +308,19 @@ export function buildNavGroups(t: (key: string) => string, metaLive: boolean = M
 					title: t('sidebar.myVenue'),
 					path: "/owner/venue",
 					icon: <StoreIcon />,
+					// V1 Console (R3) : deux sous-pages, mêmes noms et même ordre que l'organisateur.
+					subItems: [
+						{ title: t('est.tab.public'), path: "/owner/venue?tab=public", icon: <StoreIcon />, isDefault: true },
+						{ title: t('est.tab.legal'), path: "/owner/venue?tab=legal", icon: <FileTextIcon /> },
+					],
 				},
 				{
-					title: t('sidebar.staff'),
+					title: t('team.title'),
 					path: "/owner/staff",
 					icon: <UserCheckIcon />,
 					subItems: [
 						{ title: t('ownerteam.tabTeam'), path: "/owner/staff?tab=team", icon: <UserCheckIcon />, isDefault: true },
 						{ title: t('ownerteam.tabActivity'), path: "/owner/staff?tab=activity", icon: <ActivityIcon /> },
-						{ title: t('managers.title'), path: "/owner/managers", icon: <ShieldIcon /> },
 					],
 				},
 				{

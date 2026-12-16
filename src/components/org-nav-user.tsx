@@ -112,7 +112,7 @@ export function OrgNavUser() {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild className={ITEM_CLS}>
-            <Link to="/organizer-app/profile">
+            <Link to="/organizer-app/organization?tab=public">
               <UserCircleIcon />
               {tt("Profil public orga", "Public org profile")}
             </Link>

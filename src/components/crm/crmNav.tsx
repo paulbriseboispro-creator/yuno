@@ -75,7 +75,7 @@ export function buildCrmNavGroups(t: (key: string) => string, base: ConsoleBase,
           : { title: t('sidebar.myVenue'), path: '/owner/venue', icon: <StoreIcon /> },
         isOrg
           ? { title: t('crm.nav.team'), path: '/organizer-app/team', icon: <UserCheckIcon /> }
-          : { title: t('crm.nav.team'), path: '/owner/managers', icon: <UserCheckIcon /> },
+          : { title: t('crm.nav.team'), path: '/owner/staff?tab=team&role=manager', icon: <UserCheckIcon /> },
         { title: t('crm.nav.billing'), path: `${base}/crm/billing`, icon: <CreditCardIcon /> },
         { title: t('sidebar.aiAssistants'), path: `${base}/ai-assistants`, icon: <BotIcon /> },
         { title: t('sidebar.supportAccess'), path: `${base}/support-access`, icon: <LifeBuoyIcon /> },
@@ -87,7 +87,7 @@ export function buildCrmNavGroups(t: (key: string) => string, base: ConsoleBase,
 const CRM_PREFIXES: Record<ConsoleBase, string[]> = {
   '/owner': [
     '/owner/dashboard', '/owner/crm', '/owner/campaigns', '/owner/sms-campaigns', '/owner/sms',
-    '/owner/ads', '/owner/integrations', '/owner/venue', '/owner/managers', '/owner/support-access', '/owner/ai-assistants',
+    '/owner/ads', '/owner/integrations', '/owner/venue', '/owner/staff', '/owner/support-access', '/owner/ai-assistants',
     '/owner/help', '/owner/support', '/owner/notifications',
   ],
   '/organizer-app': [

@@ -39,7 +39,7 @@ const STEP_DEFS: StepDef[] = [
     page: '/owner/venue',
     subs: [
       { fr: 'Nom, ville, adresse', en: 'Name, city, address', es: 'Nombre, ciudad, dirección', page: '/owner/venue' },
-      { fr: 'Informations légales (SIRET)', en: 'Legal info (registration no.)', es: 'Información legal', page: '/owner/venue' },
+      { fr: 'Informations légales (SIRET)', en: 'Legal info (registration no.)', es: 'Información legal', page: '/owner/venue?tab=legal' },
     ],
   },
   {
