@@ -72,8 +72,7 @@ export function OwnerAssistant() {
     if (open) setTimeout(() => inputRef.current?.focus(), 250);
   }, [open]);
 
-  // Prompt externe (ex. bouton « Briefing » du centre de commandement) :
-  // n'importe quelle page peut ouvrir le FAB avec une question pré-envoyée via
+  // Prompt externe : n'importe quelle page peut ouvrir le FAB avec une question pré-envoyée via
   // window.dispatchEvent(new CustomEvent('yuno:owner-assistant-prompt',
   // { detail: { prompt } })) — zéro couplage de contexte React.
   useEffect(() => {

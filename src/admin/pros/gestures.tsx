@@ -4,6 +4,7 @@
  * (qui écrit le journal) ou, pour une RPC sans motif, dans admin_account_log.
  *
  *   club          : modifier, masquer / afficher, décommissionner, restaurer,
+ *                   masquer de la découverte (discovery.tsx, aussi l'organisateur),
  *                   inviter un propriétaire, compte vitrine, supprimer maintenant
  *                   (gesturesMore.tsx, repris de l'ancienne liste Clubs)
  *   organisateur  : statut Association, renommer, retirer (gesturesMore.tsx)
@@ -23,9 +24,11 @@ import { Dialog, Field, ReasonDialog, useAdminT } from '@/admin/ui';
 import { consoleLanding } from './accounts';
 import { useProsRefresh, type AccountCard } from './data';
 import { OwnerInviteDialog, PurgeVenueDialog, RemoveOrgDialog, RenameOrgDialog, ShowcaseVenueDialog } from './gesturesMore';
+import { DiscoveryDialog, useAccountDiscovery } from './discovery';
+import { discoveryAction } from './discoveryRules';
 
 type Open = null | 'edit' | 'hide' | 'show' | 'decommission' | 'restore' | 'assoc' | 'agency' | 'support' | 'console'
-  | 'owner' | 'showcase' | 'purge' | 'rename' | 'remove';
+  | 'owner' | 'showcase' | 'purge' | 'rename' | 'remove' | 'discovery';
 
 async function edgeError(error: unknown, data: unknown): Promise<string | null> {
   const d = data as { error?: string } | null;
@@ -50,6 +53,8 @@ export function AccountGestures({ card }: { card: AccountCard }) {
   const pendingGrant = card.support.grants.find((g) => g.status === 'pending' && !g.revoked_at);
   const close = (v: boolean) => { if (!v) setOpen(null); };
   const done = (msg: string) => { toast.success(msg); void refresh(); };
+  const discovery = useAccountDiscovery(card);
+  const discoveryAct = discoveryAction(discovery.state);
 
   const log = (action: string, reason: string, meta: Record<string, unknown> = {}) =>
     rpc('admin_account_log', { p_key: card.key, p_action: action, p_reason: reason, p_meta: meta });
@@ -75,6 +80,9 @@ export function AccountGestures({ card }: { card: AccountCard }) {
     items.push({ key: 'assoc', label: t(id.association ? 'adm.pros.g.assocOff' : 'adm.pros.g.assocOn'), icon: <Power className="h-4 w-4" /> });
     items.push({ key: 'rename', label: t('adm.pros.gx.rename'), icon: <Pencil className="h-4 w-4" /> });
     items.push({ key: 'remove', label: t('adm.pros.gx.remove'), icon: <UserX className="h-4 w-4" />, danger: true });
+  }
+  if (discoveryAct && !id.decommissioned_at) {
+    items.push({ key: 'discovery', label: t(discoveryAct.label), icon: discoveryAct.hide ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" /> });
   }
   if (card.kind === 'agency') items.push({ key: 'agency', label: t(id.is_active === false ? 'adm.pros.g.agencyOn' : 'adm.pros.g.agencyOff'), icon: <Power className="h-4 w-4" />, danger: id.is_active !== false });
 
@@ -116,6 +124,9 @@ export function AccountGestures({ card }: { card: AccountCard }) {
       {card.kind === 'venue' && <PurgeVenueDialog card={card} open={open === 'purge'} onOpenChange={close} />}
       {card.kind === 'org' && <RenameOrgDialog key={String(id.name ?? '')} card={card} open={open === 'rename'} onOpenChange={close} />}
       {card.kind === 'org' && <RemoveOrgDialog card={card} open={open === 'remove'} onOpenChange={close} />}
+
+      <DiscoveryDialog card={card} state={discovery.state} open={open === 'discovery'} onOpenChange={close}
+        onDone={() => { void discovery.reload(); done(t('adm.pros.g.saved')); }} />
 
       <ReasonDialog open={open === 'hide' || open === 'show'} onOpenChange={close}
         title={t(open === 'show' ? 'adm.pros.g.show' : 'adm.pros.g.hide')} description={t(open === 'show' ? 'adm.pros.g.showBody' : 'adm.pros.g.hideBody')}

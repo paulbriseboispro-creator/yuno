@@ -4,7 +4,7 @@
  * Gestes : `vipGesture` ajoute un identifiant d'envoi (rejouable : même id = même réponse, rien fait deux fois).
  */
 import { supabase } from '@/integrations/supabase/client';
-import type { VipAddResult, VipBrief, VipCategory, VipCombineResult, VipEventHost, VipInstallResult, VipMoment, VipPaymentMethod, VipSaleResult, VipTableBalance } from './types';
+import type { VipAddResult, VipCategory, VipCombineResult, VipEventHost, VipInstallResult, VipMoment, VipPaymentMethod, VipSaleResult, VipTableBalance } from './types';
 
 type RpcResult = { data: unknown; error: { message: string; code?: string } | null; status?: number };
 type RpcBuilder = PromiseLike<RpcResult> & { setHeader?: (name: string, value: string) => RpcBuilder };
@@ -208,5 +208,4 @@ export const vipConsole = {
   /** Serveurs VIP de la soirée (invités qui n'ont encore rien fait compris). Lisible par qui gère la soirée. */
   eventHosts: (eventId: string) => vipRpc<VipEventHost[]>('vip_event_hosts', { p_event_id: eventId }),
   /** Consigne du soir d'une soirée (organisateur sans club compris). Texte vide = retirer ; rend la consigne lue. */
-  setEventBrief: (eventId: string, body: string) => vipRpc<VipBrief | null>('vip_set_event_brief', { p_event_id: eventId, p_body: body }),
 };

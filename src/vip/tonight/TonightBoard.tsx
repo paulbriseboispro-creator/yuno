@@ -5,7 +5,6 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
@@ -18,7 +17,7 @@ import { vipHref } from '../lib/routes';
 import { isLiveReservation, reservationStage, tableState } from '../lib/states';
 import type { PlanTable, VipReservation, VipScope, VipTonight } from '../lib/types';
 import { fill, fmtClock } from './format';
-import { saveBrief, useConnectionNotice, useNow, useOnline, useVipTeam } from './hooks';
+import { useConnectionNotice, useNow, useOnline, useVipTeam } from './hooks';
 import { isStale, tonightPhase, waitingItems } from './rules';
 import { staffHref } from './links';
 import { TableSheet } from './TableSheet';
@@ -55,7 +54,6 @@ export function TonightBoard({ scope, events, eventId }: { scope: VipScope; even
 
 function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope: VipScope; events: VipEventOption[]; data: VipTonight; dataUpdatedAt: number; failing: boolean }) {
   const { t, language } = useLanguage();
-  const qc = useQueryClient();
   const wide = useIsWide();
   const now = useNow();
   const online = useOnline();
@@ -94,9 +92,6 @@ function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope:
 
   const team = useVipTeam(data.event.id, dataUpdatedAt, now);
   const hosts = team.data ?? [];
-  // Consigne du soir : celle de la soirée (club ET organisateur sans club, `vip_event_briefs`), sinon celle du club.
-  const canEditBrief = true;
-  const brief = { data: data.brief ?? null };
 
   const openTable = (id: string) => { setUnplaced(null); setTableId(id); if (!wide) setTab('plan'); };
   const openReservation = (r: VipReservation) => { if (r.assigned_table_id && tableById.has(r.assigned_table_id)) openTable(r.assigned_table_id); else { setTableId(null); setUnplaced(r); } };
@@ -110,8 +105,7 @@ function TonightLoaded({ scope, events, data, dataUpdatedAt, failing }: { scope:
       : null;
 
   const feed = (
-    <TonightFeed data={data} hosts={hosts} hostsLoading={team.isLoading} brief={brief.data} canEditBrief={canEditBrief}
-      onSaveBrief={async (body) => { await saveBrief(data.event.id, body); await qc.invalidateQueries({ queryKey: ['vip', 'tonight', data.event.id] }); }}
+    <TonightFeed data={data} hosts={hosts} hostsLoading={team.isLoading}
       staffHref={staffHref(scope.prefix)} onOpenTable={openTable} categoryNames={categoryNames} now={now} />
   );
   const todo = (

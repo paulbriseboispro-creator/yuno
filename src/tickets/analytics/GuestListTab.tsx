@@ -113,26 +113,26 @@ function PeriodView({ q, f }: { q: UseQueryResult<AnaGuestList>; f: AnaFilters }
   return (
     <>
       {/* Héros : soirée par soirée */}
-      <section style={{ ...card, gap: 18, padding: 'clamp(20px,2.4vw,32px)', background: 'radial-gradient(60% 50% at 100% 0%,rgba(232,25,44,.07),transparent 70%),var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)' }}>
+      <section style={{ ...card, gap: 18 }}>
         <CardHead title={t('ya.gl.a.heroT')} sub={t('ya.gl.a.heroS')} />
         {loading ? <ChartSkeleton height={220} /> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, ...fadeIn(rv) }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 24px' }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>
                 {n(X.entries * prog)}
-                <span style={{ marginLeft: 12, fontSize: 'clamp(20px,2.4vw,28px)', letterSpacing: '-.02em', color: 'var(--ya-sand-500)' }}>{t('ya.gl.a.unit')}</span>
+                <span style={{ marginLeft: 12, fontSize: 'var(--ya-fs-num-lg)', letterSpacing: '-.02em', color: 'var(--ya-sand-500)' }}>{t('ya.gl.a.unit')}</span>
               </span>
               {f.cmp && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 10 }}>
                   {eD
-                    ? <span style={{ fontSize: 17, fontWeight: 600, color: eD.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{eD.text} {t(`ya.ana.per.vs.${f.period}`)}</span>
-                    : <span style={{ fontSize: 17, fontWeight: 600, color: 'var(--ya-sand-500)' }}>{t('ya.ana.noPrev')}</span>}
+                    ? <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600, color: eD.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{eD.text} {t(`ya.ana.per.vs.${f.period}`)}</span>
+                    : <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600, color: 'var(--ya-sand-500)' }}>{t('ya.ana.noPrev')}</span>}
                 </div>
               )}
             </div>
             {d.nights.length > 0
               ? <NightsBars d={d} go={go} T={T} />
-              : <div style={{ padding: '22px 20px', borderRadius: 18, background: 'var(--ya-sand-50)', fontSize: 14.5, color: 'var(--ya-sand-600)' }}>{t('ya.gl.a.noNights')}</div>}
+              : <div style={{ padding: '22px 20px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-sand-50)', fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-600)' }}>{t('ya.gl.a.noNights')}</div>}
             {/* Sans soirée, la boîte « aucune soirée » suffit : pas de deuxième phrase vide. */}
             {d.nights.length > 0 && <Takeaway>{insight}</Takeaway>}
           </div>
@@ -148,30 +148,30 @@ function PeriodView({ q, f }: { q: UseQueryResult<AnaGuestList>; f: AnaFilters }
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'stretch' }}>
         <section style={{ ...card, flex: '1 1 480px' }}>
           <CardHead title={t('ya.gl.lists.t')} sub={t('ya.gl.a.listsS')} />
-          {loading ? <Sk h={220} r={16} /> : d.lists.length === 0 ? <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{t('ya.gl.a.noNights')}</span> : (
+          {loading ? <Sk h={220} r={14} /> : d.lists.length === 0 ? <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.gl.a.noNights')}</span> : (
             <div style={{ display: 'flex', flexDirection: 'column', ...fadeIn(rv, 80) }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) 64px 84px 92px', gap: 12, padding: '0 4px 8px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-400)', borderBottom: '1px solid var(--ya-sand-100)', fontWeight: 600 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) 64px 84px 92px', gap: 12, padding: '0 4px 8px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-400)', borderBottom: '1px solid var(--ya-sand-100)', fontWeight: 600 }}>
                 <span>{t('ya.gl.a.col.list')}</span><span style={{ textAlign: 'right' }}>{t('ya.gl.a.col.entries')}</span><span style={{ textAlign: 'right' }}>{t('ya.gl.a.col.showup')}</span><span style={{ textAlign: 'right' }}>{t('ya.gl.a.col.conv')}</span>
               </div>
               {d.lists.map((l) => (
                 <div key={`${l.name}-${l.kind}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) 64px 84px 92px', gap: 12, alignItems: 'center', padding: '12px 4px', borderBottom: '1px solid var(--ya-sand-100)' }}>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                    <b style={{ fontSize: 14.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name ?? t('ya.gl.lists.unnamed')}</b>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--ya-sand-500)' }}><KindPill kind={l.kind} T={T} />{tp('ya.gl.a.listNights', l.nights, { n: n(l.nights) })}</span>
+                    <b style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name ?? t('ya.gl.lists.unnamed')}</b>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}><KindPill kind={l.kind} T={T} />{tp('ya.gl.a.listNights', l.nights, { n: n(l.nights) })}</span>
                   </span>
-                  <span style={{ textAlign: 'right', fontSize: 14.5, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{n(l.entries)}</span>
-                  <span style={{ textAlign: 'right', fontSize: 14, fontVariantNumeric: 'tabular-nums', color: l.showup === null ? 'var(--ya-sand-400)' : 'var(--ya-ink)' }}>{l.showup !== null ? pct(l.showup) : '—'}</span>
-                  <span style={{ textAlign: 'right', fontSize: 14, fontVariantNumeric: 'tabular-nums', color: l.conv > 0 ? 'var(--ya-green-700)' : 'var(--ya-sand-500)', fontWeight: l.conv > 0 ? 600 : 400 }} title={t('ya.gl.a.convTip', { a: n(l.conv), b: n(l.eligible) })}>
+                  <span style={{ textAlign: 'right', fontSize: 'var(--ya-fs-body)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{n(l.entries)}</span>
+                  <span style={{ textAlign: 'right', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', color: l.showup === null ? 'var(--ya-sand-400)' : 'var(--ya-ink)' }}>{l.showup !== null ? pct(l.showup) : '—'}</span>
+                  <span style={{ textAlign: 'right', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', color: l.conv > 0 ? 'var(--ya-green-700)' : 'var(--ya-sand-500)', fontWeight: l.conv > 0 ? 600 : 400 }} title={t('ya.gl.a.convTip', { a: n(l.conv), b: n(l.eligible) })}>
                     {l.conv_pct !== null ? pct(l.conv_pct) : l.conv > 0 ? n(l.conv) : '—'}
                   </span>
                 </div>
               ))}
-              <span style={{ marginTop: 10, fontSize: 12.5, lineHeight: 1.45, color: 'var(--ya-sand-500)' }}>{t('ya.gl.a.listsFoot', { min: DOOR_MIN_SCANS, pct: pct(DOOR_MIN_SHARE * 100) })}</span>
+              <span style={{ marginTop: 10, fontSize: 'var(--ya-fs-cap)', lineHeight: 1.45, color: 'var(--ya-sand-500)' }}>{t('ya.gl.a.listsFoot', { min: DOOR_MIN_SCANS, pct: pct(DOOR_MIN_SHARE * 100) })}</span>
             </div>
           )}
         </section>
         {d.arrivals.slots.length > 0
-          ? <ArrivalsCard a={d.arrivals} T={T} p={prog} delay={0} style={{ flex: '1 1 380px', borderRadius: 18, padding: 24, animation: 'none' }} />
+          ? <ArrivalsCard a={d.arrivals} T={T} p={prog} delay={0} style={{ flex: '1 1 380px', borderRadius: 'var(--ya-r-card)', padding: 'var(--ya-pad-card)', animation: 'none' }} />
           : (
             <section style={{ ...card, flex: '1 1 380px' }}>
               <CardHead title={t('ya.gl.arr.t')} sub={t('ya.gl.a.arrNone')} />
@@ -181,7 +181,7 @@ function PeriodView({ q, f }: { q: UseQueryResult<AnaGuestList>; f: AnaFilters }
 
       {/* Profil */}
       {(d.profile.gl?.age_med != null || d.profile.gl?.female_pct != null) && (
-        <WhoCard who={null} profile={d.profile} T={T} p={prog} delay={0} title={t('ya.gl.a.profileT')} style={{ borderRadius: 18, padding: 24, animation: 'none' }} />
+        <WhoCard who={null} profile={d.profile} T={T} p={prog} delay={0} title={t('ya.gl.a.profileT')} style={{ borderRadius: 'var(--ya-r-card)', padding: 'var(--ya-pad-card)', animation: 'none' }} />
       )}
 
       {/* Lot 6 : quotas, absents, détenteurs de liste, ce que vaut un invité */}
@@ -189,17 +189,17 @@ function PeriodView({ q, f }: { q: UseQueryResult<AnaGuestList>; f: AnaFilters }
 
       {/* À faire */}
       {(todo.length > 0 || d.next) && (
-        <section style={{ ...nightCard, display: 'flex', flexDirection: 'column', gap: 20, padding: 28, ...fadeIn(rv, 120) }}>
+        <section style={{ ...nightCard, display: 'flex', flexDirection: 'column', gap: 20, padding: 'var(--ya-pad-card)', ...fadeIn(rv, 120) }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-text-on-night-2)', fontWeight: 600 }}>{t('ya.gl.a.do.k')}</span>
-            <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 16, letterSpacing: '-.01em', lineHeight: 1.3 }}>{t('ya.gl.a.do.t')}</h2>
+            <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-text-on-night-2)', fontWeight: 600 }}>{t('ya.gl.a.do.k')}</span>
+            <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 'var(--ya-fs-card)', letterSpacing: '-.01em', lineHeight: 1.3 }}>{t('ya.gl.a.do.t')}</h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 14 }}>
             {todo.map((w, i) => (
-              <Hv key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 20, borderRadius: 20, background: 'rgba(255,255,255,.06)', boxShadow: 'inset 0 0 0 1px var(--ya-border-night)', transition: 'background 160ms,transform 200ms cubic-bezier(.22,1,.36,1)' }} hover={{ background: 'rgba(255,255,255,.1)', transform: 'translateY(-2px)' }}>
-                <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 36, lineHeight: 1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(w.big * prog)}</span>
-                <span style={{ fontSize: 16, fontWeight: 600 }}>{w.t}</span>
-                <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--ya-text-on-night-2)', textWrap: 'pretty' }}>{w.s}</span>
+              <Hv key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 20, borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-chip-night)', boxShadow: 'inset 0 0 0 1px var(--ya-border-night)', transition: 'background 160ms,transform 200ms cubic-bezier(.22,1,.36,1)' }} hover={{ background: 'var(--ya-night-border)', transform: 'translateY(-2px)' }}>
+                <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(w.big * prog)}</span>
+                <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600 }}>{w.t}</span>
+                <span style={{ fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-text-on-night-2)', textWrap: 'pretty' }}>{w.s}</span>
                 <div style={{ alignSelf: 'flex-start', marginTop: 'auto', paddingTop: 8 }}>
                   <BrandArrowButton
                     label={w.cta}
@@ -210,10 +210,10 @@ function PeriodView({ q, f }: { q: UseQueryResult<AnaGuestList>; f: AnaFilters }
               </Hv>
             ))}
             {d.next && (
-              <Hv key="next" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 20, borderRadius: 20, background: 'rgba(255,255,255,.06)', boxShadow: 'inset 0 0 0 1px var(--ya-border-night)', transition: 'background 160ms,transform 200ms cubic-bezier(.22,1,.36,1)' }} hover={{ background: 'rgba(255,255,255,.1)', transform: 'translateY(-2px)' }}>
-                <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 36, lineHeight: 1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(d.next.entries * prog)}</span>
-                <span style={{ fontSize: 16, fontWeight: 600 }}>{t('ya.gl.a.do.nextT', { title: d.next.title })}</span>
-                <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--ya-text-on-night-2)', textWrap: 'pretty' }}>
+              <Hv key="next" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 20, borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-chip-night)', boxShadow: 'inset 0 0 0 1px var(--ya-border-night)', transition: 'background 160ms,transform 200ms cubic-bezier(.22,1,.36,1)' }} hover={{ background: 'var(--ya-night-border)', transform: 'translateY(-2px)' }}>
+                <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(d.next.entries * prog)}</span>
+                <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600 }}>{t('ya.gl.a.do.nextT', { title: d.next.title })}</span>
+                <span style={{ fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-text-on-night-2)', textWrap: 'pretty' }}>
                   {`${tzWeek(T.locale, d.next.start_at, d.next.tz)} · ${d.next.today > 0 ? t('ya.gl.a.do.nextToday', { n: n(d.next.today) }) : t('ya.gl.a.do.nextS')}`}
                 </span>
                 <div style={{ alignSelf: 'flex-start', marginTop: 'auto', paddingTop: 8 }}>
@@ -253,7 +253,7 @@ function NightsBars({ d, go, T }: { d: AnaGuestList; go: boolean; T: T }) {
               style={{ flex: '1 1 0', minWidth: 0, height: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}
             >
               <span style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 52, height: `${Math.max(2, th)}%`, borderRadius: '10px 10px 3px 3px', background: x.scan_known ? 'var(--ya-red-100)' : 'var(--ya-sand-200)', overflow: 'hidden', transform: `scaleY(${go ? 1 : 0})`, transformOrigin: 'bottom', transition: go ? `transform 650ms cubic-bezier(.22,1,.36,1) ${Math.min(i * 22, 600)}ms` : 'none', opacity: hov && hov.i !== i ? 0.5 : 1 }}>
-                {x.scan_known && <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${cameH.toFixed(1)}%`, background: 'linear-gradient(180deg,var(--ya-tangerine-500),var(--ya-red-500))' }} />}
+                {x.scan_known && <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${cameH.toFixed(1)}%`, background: 'var(--ya-red-500)' }} />}
               </span>
             </Link>
           );
@@ -261,25 +261,25 @@ function NightsBars({ d, go, T }: { d: AnaGuestList; go: boolean; T: T }) {
       </div>
       {d.nights.length <= 12 ? (
         // Peu de soirées : la date sous chaque barre.
-        <div style={{ display: 'flex', gap, fontFamily: 'var(--ya-font-mono)', fontSize: 11.5, color: 'var(--ya-sand-500)' }}>
+        <div style={{ display: 'flex', gap, fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-500)' }}>
           {d.nights.map((x) => <span key={x.id} style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tzShort(locale, x.start_at, x.tz)}</span>)}
         </div>
       ) : (
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--ya-font-mono)', fontSize: 11.5, color: 'var(--ya-sand-500)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-500)' }}>
           <span>{tzShort(locale, d.nights[0].start_at, d.nights[0].tz)}</span>
           <span>{tzShort(locale, d.nights[d.nights.length - 1].start_at, d.nights[d.nights.length - 1].tz)}</span>
         </div>
       )}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 22px', fontSize: 13, color: 'var(--ya-sand-600)' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 10, height: 14, borderRadius: '3px 3px 0 0', background: 'linear-gradient(180deg,var(--ya-tangerine-500),var(--ya-red-500))' }} />{t('ya.gl.a.legCame')}</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 22px', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 10, height: 14, borderRadius: '3px 3px 0 0', background: 'var(--ya-red-500)' }} />{t('ya.gl.a.legCame')}</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 10, height: 14, borderRadius: '3px 3px 0 0', background: 'var(--ya-red-100)' }} />{t('ya.gl.a.legNo')}</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 10, height: 14, borderRadius: '3px 3px 0 0', background: 'var(--ya-sand-200)' }} />{t('ya.gl.a.legUnknown')}</span>
       </div>
       {h && hov && (
         <div style={{ position: 'absolute', bottom: 70, left: hov.x, transform: 'translateX(-50%)', pointerEvents: 'none', background: 'var(--ya-tip-bg)', color: 'var(--ya-tip-fg)', borderRadius: 12, padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 1, whiteSpace: 'nowrap', boxShadow: 'var(--ya-shadow-md)', zIndex: 3 }}>
-          <span style={{ fontSize: 12, color: 'var(--ya-text-on-night-2)' }}>{tzWeek(locale, h.start_at, h.tz)}</span>
-          <span style={{ fontSize: 14, fontWeight: 600 }}>{h.title}</span>
-          <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 18, letterSpacing: '-.025em' }}>
+          <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-text-on-night-2)' }}>{tzWeek(locale, h.start_at, h.tz)}</span>
+          <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600 }}>{h.title}</span>
+          <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-page)', letterSpacing: '-.025em' }}>
             {!h.scan_known ? t('ya.gl.a.tipEntries', { n: n(h.entries) })
               : h.showup !== null ? t('ya.gl.a.tipKnown', { came: n(h.came), n: n(h.entries), pct: pct(h.showup) })
               : t('ya.gl.a.tipSmall', { came: n(h.came), n: n(h.entries) })}
@@ -293,7 +293,7 @@ function NightsBars({ d, go, T }: { d: AnaGuestList; go: boolean; T: T }) {
 function GlPeriodSkeleton() {
   return (
     <>
-      <section style={{ ...card, padding: 'clamp(20px,2.4vw,32px)' }}><Sk h={30} w={260} /><Sk h={90} w={320} r={16} /><ChartSkeleton height={200} /></section>
+      <section style={{ ...card }}><Sk h={30} w={260} /><Sk h={90} w={320} r={14} /><ChartSkeleton height={200} /></section>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 16 }}>{[0, 1, 2, 3].map((i) => <TileSkeleton key={i} />)}</div>
     </>
   );
@@ -304,15 +304,15 @@ function GlNever() {
   const { t } = useTixT();
   return (
     <>
-      <section style={{ ...card, gap: 16, padding: 'clamp(24px,3vw,36px)', background: 'repeating-linear-gradient(135deg,var(--ya-sand-50) 0 10px,var(--ya-card) 10px 20px)' }}>
-        <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.gl.k')}</span>
-        <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(24px,3vw,32px)', letterSpacing: '-.025em', lineHeight: 1.1, textWrap: 'balance', maxWidth: 680 }}>{t('ya.gl.a.never.t')}</span>
-        <span style={{ fontSize: 15.5, lineHeight: 1.5, color: 'var(--ya-sand-600)', maxWidth: 620, textWrap: 'pretty' }}>{t('ya.gl.a.never.s')}</span>
+      <section style={{ ...card, gap: 16, padding: 'var(--ya-pad-card)', background: 'repeating-linear-gradient(135deg,var(--ya-sand-50) 0 10px,var(--ya-card) 10px 20px)' }}>
+        <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.gl.k')}</span>
+        <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num)', letterSpacing: '-.025em', lineHeight: 1.1, textWrap: 'balance', maxWidth: 680 }}>{t('ya.gl.a.never.t')}</span>
+        <span style={{ fontSize: 'var(--ya-fs-sub)', lineHeight: 1.5, color: 'var(--ya-sand-600)', maxWidth: 620, textWrap: 'pretty' }}>{t('ya.gl.a.never.s')}</span>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 12, maxWidth: 820 }}>
           {(['inv', 'free'] as const).map((k) => (
-            <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', borderRadius: 18, background: 'var(--ya-card-bg)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
-              <b style={{ fontSize: 15 }}>{t(`ya.gl.kind.${k}`)}</b>
-              <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>{t(`ya.gl.kind.${k}.s`)}</span>
+            <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-card-bg)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
+              <b style={{ fontSize: 'var(--ya-fs-sub)' }}>{t(`ya.gl.kind.${k}`)}</b>
+              <span style={{ fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>{t(`ya.gl.kind.${k}.s`)}</span>
             </div>
           ))}
         </div>

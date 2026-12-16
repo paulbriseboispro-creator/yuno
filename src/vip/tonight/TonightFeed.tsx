@@ -1,16 +1,13 @@
-/** Colonne « En direct » : serveurs en service, consigne du soir, fil d'activité filtrable par serveur et par table. */
+/** Colonne « En direct » : serveurs en service, fil d'activité filtrable par serveur et par table. */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil } from 'lucide-react';
-import { toast } from 'sonner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useNumberFormat } from '@/components/analytics/kitFormat';
 import type { VipActivity, VipTonight } from '../lib/types';
 import { fill, fmtClock, orderSummary } from './format';
 import { feedActors, feedTables, filterFeed, sortFeed, type FeedFilter, type HostRow } from './rules';
-import type { NightBrief } from './hooks';
 import { INK } from './tokens';
-import { Card, Chip, Dot, SectionTitle } from './ui';
+import { Chip, Dot, SectionTitle } from './ui';
 import { VIP_STATE_COLORS } from '../lib/states';
 
 /** Ce que dit une ligne du fil : le geste, la commande quand il y en a une, le montant seulement pour qui voit l'argent. */
@@ -27,14 +24,10 @@ function lineOf(a: VipActivity, data: VipTonight, t: (k: string) => string, eur:
   return bits.join(' · ');
 }
 
-export function TonightFeed({ data, hosts, hostsLoading, brief, canEditBrief, onSaveBrief, staffHref, onOpenTable, categoryNames, now }: {
+export function TonightFeed({ data, hosts, hostsLoading, staffHref, onOpenTable, categoryNames, now }: {
   data: VipTonight;
   hosts: HostRow[];
   hostsLoading: boolean;
-  brief: NightBrief | null | undefined;
-  /** Consigne du soir (vip_set_event_brief) : club et organisateur ; false = lecture seule. */
-  canEditBrief: boolean;
-  onSaveBrief: (body: string) => Promise<void>;
   staffHref: string;
   onOpenTable: (tableId: string) => void;
   categoryNames: Map<string, string>;
@@ -43,9 +36,6 @@ export function TonightFeed({ data, hosts, hostsLoading, brief, canEditBrief, on
   const { t, language } = useLanguage();
   const { eur } = useNumberFormat();
   const [filter, setFilter] = useState<FeedFilter>({ actor: null, table: null });
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
-  const [saving, setSaving] = useState(false);
   const tz = data.event.timezone;
   const k = (s: string) => t(`vip.tonight.feed.${s}`);
 
@@ -55,11 +45,6 @@ export function TonightFeed({ data, hosts, hostsLoading, brief, canEditBrief, on
   const rows = useMemo(() => filterFeed(all, filter), [all, filter]);
   const activeCount = hosts.filter((h) => h.active).length;
   const door = all.find((a) => a.actor_role === 'door');
-
-  const save = async () => {
-    setSaving(true);
-    try { await onSaveBrief(draft); setEditing(false); } catch { toast.error(t('vip.err.generic')); } finally { setSaving(false); }
-  };
 
   return (
     <div className="space-y-4">
@@ -79,24 +64,6 @@ export function TonightFeed({ data, hosts, hostsLoading, brief, canEditBrief, on
           <span>{k('activeHint')}</span>
           <Link to={staffHref} className="font-semibold underline-offset-4 hover:underline" style={{ color: INK(0.85) }}>{k('invite')} →</Link>
         </div>
-      </div>
-
-      <div>
-        <SectionTitle right={canEditBrief && !editing ? <button type="button" onClick={() => { setDraft(brief?.body ?? ''); setEditing(true); }} className="inline-flex items-center gap-1 font-semibold" style={{ color: INK(0.8) }}><Pencil className="h-3 w-3" />{brief ? k('briefEdit') : k('briefAdd')}</button> : undefined}>{k('brief')}</SectionTitle>
-        {editing ? (
-          <div className="space-y-2">
-            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={800} rows={4} autoFocus aria-label={k('brief')}
-              className="w-full rounded-[12px] px-3 py-2 text-[14px]" style={{ background: INK(0.05), border: `1px solid ${INK(0.14)}`, color: INK(0.95) }} />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setEditing(false)} className="h-9 rounded-[10px] px-3 text-[13px] font-semibold" style={{ background: INK(0.06), color: INK(0.85) }}>{t('vip.confirm.back')}</button>
-              <button type="button" disabled={saving} onClick={save} className="h-9 rounded-[10px] px-4 text-[13px] font-semibold disabled:opacity-50" style={{ background: INK(0.95), color: 'var(--sf-0a0a0c)' }}>{k('briefSave')}</button>
-            </div>
-          </div>
-        ) : brief ? (
-          <Card className="whitespace-pre-line px-3.5 py-3 text-[13.5px]" style={{ color: INK(0.85) }}>{brief.body}</Card>
-        ) : (
-          <p className="text-[12.5px]" style={{ color: INK(0.5) }}>{canEditBrief ? k('briefNone') : k('briefOrganizer')}</p>
-        )}
       </div>
 
       <div>

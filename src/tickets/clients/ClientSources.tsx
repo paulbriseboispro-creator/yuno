@@ -33,12 +33,12 @@ export function ClientSourcesCard({ email }: { email: string }) {
   const max = Math.max(1, ...d.channels.map((c) => c.n));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 18px', borderRadius: 16, background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 18px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-        <span style={{ fontSize: 14.5, fontWeight: 600 }}>{saleWord('clientTitle', lang)}</span>
-        <span style={{ fontSize: 13, color: 'var(--ya-sand-500)' }}>{d.total === 1 ? saleWord('clientOrder', lang) : saleWord('clientOrders', lang, { n: d.total })}</span>
+        <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600 }}>{saleWord('clientTitle', lang)}</span>
+        <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{d.total === 1 ? saleWord('clientOrder', lang) : saleWord('clientOrders', lang, { n: d.total })}</span>
       </div>
-      <span style={{ fontSize: 15, fontWeight: 600, textWrap: 'pretty' }}>{clientSourceSummary(d.channels, lang)}</span>
+      <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, textWrap: 'pretty' }}>{clientSourceSummary(d.channels, lang)}</span>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
         {d.channels.map((c) => {
           const known = isKnownChannel(c.channel);
@@ -46,7 +46,7 @@ export function ClientSourcesCard({ email }: { email: string }) {
           const names = c.names.map((x) => `${sourceDetail(c.channel, x.label, lang) ?? x.label}${x.n > 1 ? ` ×${x.n}` : ''}`).join(', ');
           return (
             <div key={c.channel} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--ya-fs-small)' }}>
                 <Dot color={color} muted={!known} />
                 <span style={{ fontWeight: 600, color: known ? 'var(--ya-ink)' : 'var(--ya-sand-600)' }}>{channelName(c.channel, lang)}</span>
                 <span style={{ marginLeft: 'auto', fontVariantNumeric: 'tabular-nums', color: 'var(--ya-sand-600)' }}>{c.n}</span>
@@ -54,7 +54,7 @@ export function ClientSourcesCard({ email }: { email: string }) {
               <div style={{ height: 6, borderRadius: 99, background: 'var(--ya-sand-100)', overflow: 'hidden' }}>
                 <div style={{ width: `${(c.n / max) * 100}%`, height: '100%', borderRadius: 99, background: known ? color : 'var(--ya-sand-300)' }} />
               </div>
-              {names && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-600)' }}>{names}</span>}
+              {names && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-600)' }}>{names}</span>}
             </div>
           );
         })}
@@ -86,23 +86,23 @@ export function ClientsSourceMix() {
     <Hv
       as="section"
       style={{
-        flex: '1 1 100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 18, padding: 'clamp(20px,2.4vw,28px)', borderRadius: 18,
-        background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)',
+        flex: '1 1 100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--ya-gap-card)', padding: 'var(--ya-pad-card)', borderRadius: 'var(--ya-r-card)',
+        background: 'var(--ya-card-bg)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)',
       }}
       hover={{ boxShadow: 'inset 0 0 0 1px var(--ya-sand-300),var(--ya-shadow-md)' }}
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
         <div>
-          <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 16, letterSpacing: '-.01em' }}>{saleWord('mixTitle', lang)}</h2>
-          <div style={{ fontSize: 13.5, color: 'var(--ya-sand-500)', marginTop: 2 }}>{saleWord('mixSub', lang)}</div>
+          <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 'var(--ya-fs-card)', letterSpacing: '-.01em' }}>{saleWord('mixTitle', lang)}</h2>
+          <div style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)', marginTop: 2 }}>{saleWord('mixSub', lang)}</div>
         </div>
-        <div role="group" aria-label={saleWord('period', lang)} style={{ display: 'inline-flex', gap: 4, padding: 3, borderRadius: 12, background: 'var(--ya-sand-100)' }}>
+        <div role="group" aria-label={saleWord('period', lang)} style={{ display: 'inline-flex', gap: 4, padding: 2, borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-inner-bg)', border: '1px solid var(--ya-border)' }}>
           {PERIODS.map((p) => {
             const on = p === days;
             return (
               <button key={String(p)} type="button" onClick={() => setDays(p)}
-                style={{ height: 30, padding: '0 12px', borderRadius: 10, border: 0, cursor: 'pointer', fontSize: 13, fontWeight: 600,
-                  background: on ? 'var(--ya-fill)' : 'transparent', color: on ? '#fff' : 'var(--ya-sand-700)' }}>
+                style={{ height: 28, padding: '0 12px', borderRadius: 'var(--ya-r-tab)', border: 0, cursor: 'pointer', fontSize: 'var(--ya-fs-small)', fontWeight: 600,
+                  background: on ? 'var(--ya-fill)' : 'transparent', color: on ? 'var(--ya-on-fill)' : 'var(--ya-sand-700)' }}>
                 {p === null ? saleWord('all', lang) : saleWord(p === 30 ? 'last30' : 'last90', lang)}
               </button>
             );
@@ -111,7 +111,7 @@ export function ClientsSourceMix() {
       </div>
 
       {!d || d.clients === 0 ? (
-        <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{q.isLoading ? '…' : saleWord('mixEmpty', lang)}</span>
+        <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{q.isLoading ? '…' : saleWord('mixEmpty', lang)}</span>
       ) : (
         <>
           {/* Une barre : la base par famille. */}
@@ -122,7 +122,7 @@ export function ClientsSourceMix() {
                   style={{ width: `${((famTotals.get(f) ?? 0) / tot) * 100}%`, background: famColor(f) }} />
               ))}
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontSize: 13, color: 'var(--ya-sand-700)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-700)' }}>
               {fams.map((f) => (
                 <span key={f} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <Dot color={famColor(f)} />
@@ -130,7 +130,7 @@ export function ClientsSourceMix() {
                 </span>
               ))}
             </div>
-            <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>
               {[
                 saleWord('mixKnown', lang, { p: pctTxt(d.known_clients, d.clients) }),
                 d.multi_channel === 1 ? saleWord('mixMultiOne', lang) : d.multi_channel > 1 ? saleWord('mixMulti', lang, { n: fmtN(d.multi_channel, lang) }) : '',
@@ -163,7 +163,7 @@ function MixRow({ c, total, lang, first, open, onToggle }: {
       <button type="button" onClick={canOpen ? onToggle : undefined} aria-expanded={canOpen ? open : undefined}
         style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,2fr) auto', alignItems: 'center', gap: 14,
           padding: '11px 0', background: 'transparent', border: 0, cursor: canOpen ? 'pointer' : 'default', textAlign: 'left', color: 'inherit' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0, fontSize: 14, fontWeight: 600, color: known ? 'var(--ya-ink)' : 'var(--ya-sand-600)' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0, fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: known ? 'var(--ya-ink)' : 'var(--ya-sand-600)' }}>
           <Dot color={color} muted={!known} />
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{channelName(c.channel, lang, true)}</span>
           {canOpen && <span style={{ color: 'var(--ya-sand-400)', fontWeight: 500 }}>{open ? '▾' : '▸'}</span>}
@@ -171,16 +171,16 @@ function MixRow({ c, total, lang, first, open, onToggle }: {
         <span style={{ height: 8, borderRadius: 99, background: 'var(--ya-sand-100)', overflow: 'hidden' }}>
           <span style={{ display: 'block', width: `${(c.clients / Math.max(1, total)) * 100}%`, height: '100%', borderRadius: 99, background: known ? color : 'var(--ya-sand-300)' }} />
         </span>
-        <span style={{ fontSize: 13.5, fontVariantNumeric: 'tabular-nums', color: 'var(--ya-sand-700)', whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: 'var(--ya-fs-small)', fontVariantNumeric: 'tabular-nums', color: 'var(--ya-sand-700)', whiteSpace: 'nowrap' }}>
           {c.clients === 1 ? saleWord('mixClient', lang) : saleWord('mixClients', lang, { n: fmtN(c.clients, lang) })}
           <span style={{ color: 'var(--ya-sand-400)' }}> · {pctTxt(c.clients, total)}</span>
         </span>
       </button>
       {open && canOpen && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 0 12px 16px' }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ya-sand-500)', textTransform: 'uppercase', letterSpacing: '.05em' }}>{saleWord('mixTop', lang)}</span>
+          <span style={{ fontSize: 'var(--ya-fs-cap)', fontWeight: 600, color: 'var(--ya-sand-500)', textTransform: 'uppercase', letterSpacing: '.05em' }}>{saleWord('mixTop', lang)}</span>
           {c.top.map((x) => (
-            <div key={x.label} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13.5 }}>
+            <div key={x.label} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 'var(--ya-fs-small)' }}>
               <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sourceDetail(c.channel, x.label, lang) ?? x.label}</span>
               <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--ya-sand-600)', whiteSpace: 'nowrap' }}>
                 {x.clients === 1 ? saleWord('mixClient', lang) : saleWord('mixClients', lang, { n: fmtN(x.clients, lang) })}

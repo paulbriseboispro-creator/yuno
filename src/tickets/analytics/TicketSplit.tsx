@@ -31,7 +31,7 @@ export function TicketSplit({ paid, free, inv, tables, mult = 1, style, strong =
     </span>
   );
   return (
-    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '2px 8px', fontSize: 13.5, color: 'var(--ya-sand-500)', ...style }}>
+    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '2px 8px', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)', ...style }}>
       {part(paid, 'ya.tk.paid')}
       <span aria-hidden>·</span>
       {part(free, 'ya.tk.free')}

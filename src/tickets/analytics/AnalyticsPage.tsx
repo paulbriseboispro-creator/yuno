@@ -167,14 +167,14 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
     <div className="ya-page" style={{ paddingTop: 20, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px 24px' }}>
         <div key={`h-${tab}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, animation: `ya-in-blur 700ms ${EASE} both` }}>
-          <h1 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 18, lineHeight: 1.3, letterSpacing: '-.01em' }}>{t(`ya.ana.title.${tab}`)}</h1>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, fontWeight: 400, color: 'var(--ya-sand-500)', textWrap: 'pretty', maxWidth: 680 }}>{t(`ya.ana.sub.${tab}`)}</p>
+          <h1 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 'var(--ya-fs-page)', lineHeight: 1.3, letterSpacing: '-.01em' }}>{t(`ya.ana.title.${tab}`)}</h1>
+          <p style={{ margin: 0, fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, fontWeight: 400, color: 'var(--ya-sand-500)', textWrap: 'pretty', maxWidth: 680 }}>{t(`ya.ana.sub.${tab}`)}</p>
         </div>
         {!live && !cv && <Hv
           as="button"
           type="button"
           onClick={exportCsv}
-          style={{ flex: 'none', height: 40, padding: '0 20px 0 16px', borderRadius: 12, background: 'var(--ya-card)', border: '1px solid var(--ya-sand-200)', boxShadow: 'var(--ya-shadow-xs)', color: 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: `border-color 140ms,transform 200ms ${SPRING}` }}
+          style={{ flex: 'none', height: 40, padding: '0 20px 0 16px', borderRadius: 12, background: 'var(--ya-card)', border: '1px solid var(--ya-sand-200)', boxShadow: 'var(--ya-shadow-xs)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: `border-color 140ms,transform 200ms ${SPRING}` }}
           hover={{ borderColor: 'var(--ya-sand-300)', background: 'var(--ya-paper)' }}
           active={{ transform: 'scale(.97)' }}
         >
@@ -193,7 +193,7 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
               role="tab"
               aria-selected={on}
               onClick={() => goTab(x.k)}
-              style={{ height: 40, padding: '0 20px 0 16px', borderRadius: 12, border: `1px solid ${on ? 'var(--ya-fill)' : 'var(--ya-sand-200)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? '#fff' : 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', transition: `background 160ms,color 160ms,border-color 160ms,transform 200ms ${SPRING}` }}
+              style={{ height: 40, padding: '0 20px 0 16px', borderRadius: 12, border: `1px solid ${on ? 'var(--ya-fill)' : 'var(--ya-sand-200)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? 'var(--ya-on-fill)' : 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', transition: `background 160ms,color 160ms,border-color 160ms,transform 200ms ${SPRING}` }}
               hover={{ transform: 'translateY(-1px)' }}
               active={{ transform: 'scale(.97)' }}
             >
@@ -221,15 +221,15 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
               onClick={() => setEvOpen((o) => !o)}
               aria-haspopup="listbox"
               aria-expanded={evOpen}
-              style={{ height: 40, maxWidth: 'min(420px, calc(100vw - 32px))', padding: '0 12px 0 16px', borderRadius: 12, background: 'var(--ya-card)', border: `1px solid ${evOpen ? 'var(--ya-sand-400)' : 'var(--ya-sand-200)'}`, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, color: 'var(--ya-ink)', cursor: 'pointer', transition: 'border-color 140ms' }}
+              style={{ height: 40, maxWidth: 'min(420px, calc(100vw - 32px))', padding: '0 12px 0 16px', borderRadius: 12, background: 'var(--ya-card)', border: `1px solid ${evOpen ? 'var(--ya-sand-400)' : 'var(--ya-sand-200)'}`, display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: 'var(--ya-ink)', cursor: 'pointer', transition: 'border-color 140ms' }}
               hover={{ borderColor: 'var(--ya-sand-300)' }}
             >
-              <span style={{ flex: 'none', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.ana.f.night')}</span>
+              <span style={{ flex: 'none', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.ana.f.night')}</span>
               <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{evLabel}</span>
               <Icon name="chevronDown" size={14} stroke={2.4} color="var(--ya-sand-400)" style={{ transform: `rotate(${evOpen ? 180 : 0}deg)`, transition: 'transform 200ms' }} />
             </Hv>
             {evOpen && (
-              <div role="listbox" style={{ position: 'absolute', top: 48, left: 0, width: 'min(400px, calc(100vw - 32px))', maxHeight: 'min(440px, 70vh)', overflowY: 'auto', boxSizing: 'border-box', padding: 8, borderRadius: 20, background: 'var(--ya-card)', boxShadow: 'var(--ya-shadow-md),0 0 0 1px var(--ya-sand-200)', zIndex: 30, display: 'flex', flexDirection: 'column', gap: 2, animation: `ya-pop 220ms ${EASE} both` }}>
+              <div role="listbox" style={{ position: 'absolute', top: 48, left: 0, width: 'min(400px, calc(100vw - 32px))', maxHeight: 'min(440px, 70vh)', overflowY: 'auto', boxSizing: 'border-box', padding: 8, borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-card)', boxShadow: 'var(--ya-shadow-md),0 0 0 1px var(--ya-sand-200)', zIndex: 30, display: 'flex', flexDirection: 'column', gap: 2, animation: `ya-pop 220ms ${EASE} both` }}>
                 {[null, ...evList].map((o) => {
                   const on = o ? f.event === o.id : !f.event;
                   return (
@@ -240,13 +240,13 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
                       role="option"
                       aria-selected={on}
                       onClick={() => setF({ event: o?.id ?? null })}
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', border: 0, borderRadius: 12, background: 'none', cursor: 'pointer', textAlign: 'left', fontSize: 14.5, color: 'var(--ya-ink)' }}
+                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', border: 0, borderRadius: 12, background: 'none', cursor: 'pointer', textAlign: 'left', fontSize: 'var(--ya-fs-body)', color: 'var(--ya-ink)' }}
                       hover={{ background: 'var(--ya-sand-50)' }}
                     >
                       <span style={{ flex: 'none', width: 18, height: 18, borderRadius: 99, display: 'grid', placeItems: 'center', background: on ? 'var(--ya-red-500)' : 'var(--ya-sand-100)', color: 'var(--ya-card)' }}>{on && <Icon name="check" size={11} stroke={3.2} />}</span>
                       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
                         <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o ? o.title : t('ya.ana.f.allNights')}</span>
-                        {o && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{dShort(o.start_at)}{o.fill !== null ? ` · ${t('ya.ana.f.filled', { pct: o.fill })}` : ''}</span>}
+                        {o && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{dShort(o.start_at)}{o.fill !== null ? ` · ${t('ya.ana.f.filled', { pct: o.fill })}` : ''}</span>}
                       </span>
                       {o && <StatePill state={o.state} label={t(`ya.ana.state.${o.state}`)} />}
                     </Hv>
@@ -266,7 +266,7 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setF({ seg: s })}
-                    style={{ height: 36, padding: '0 14px', borderRadius: 12, border: `1px solid ${on ? 'var(--ya-fill)' : 'var(--ya-sand-200)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? '#fff' : 'var(--ya-sand-700)', fontSize: 14, fontWeight: 600, cursor: 'pointer', transition: 'background 160ms,color 160ms,border-color 160ms' }}
+                    style={{ height: 36, padding: '0 14px', borderRadius: 12, border: `1px solid ${on ? 'var(--ya-fill)' : 'var(--ya-sand-200)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? 'var(--ya-on-fill)' : 'var(--ya-sand-700)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, cursor: 'pointer', transition: 'background 160ms,color 160ms,border-color 160ms' }}
                     hover={on ? {} : { borderColor: 'var(--ya-sand-400)' }}
                   >
                     {segLabel(s)}
@@ -275,9 +275,9 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
               })}
             </div>
           )}
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 500, color: 'var(--ya-sand-700)', cursor: 'pointer', userSelect: 'none' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: 'var(--ya-fs-body)', fontWeight: 500, color: 'var(--ya-sand-700)', cursor: 'pointer', userSelect: 'none' }}>
             <button type="button" role="switch" aria-checked={f.cmp} onClick={() => setF({ cmp: !f.cmp })} style={{ position: 'relative', width: 38, height: 22, padding: 0, border: 0, borderRadius: 99, background: f.cmp ? 'var(--ya-fill)' : 'var(--ya-sand-300)', cursor: 'pointer', transition: 'background 180ms' }}>
-              <span style={{ position: 'absolute', top: 2, left: f.cmp ? 18 : 2, width: 18, height: 18, borderRadius: 99, background: '#fff', boxShadow: 'var(--ya-shadow-xs)', transition: `left 200ms ${SPRING}` }} />
+              <span style={{ position: 'absolute', top: 2, left: f.cmp ? 18 : 2, width: 18, height: 18, borderRadius: 99, background: 'var(--ya-on-fill)', boxShadow: 'var(--ya-shadow-xs)', transition: `left 200ms ${SPRING}` }} />
             </button>
             {t('ya.ana.f.cmp')}
           </label>
@@ -286,15 +286,15 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
               as="button"
               type="button"
               onClick={() => setF({ period: '30d', event: null, seg: 'all', cmp: true, pillar: 'all', compare: null })}
-              style={{ height: 34, padding: '0 12px', border: 0, borderRadius: 99, background: 'none', color: 'var(--ya-red-600)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', animation: `ya-pop 260ms ${EASE} both` }}
+              style={{ height: 34, padding: '0 12px', border: 0, borderRadius: 'var(--ya-r-tile)', background: 'none', color: 'var(--ya-red-600)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', animation: `ya-pop 260ms ${EASE} both` }}
               hover={{ background: 'var(--ya-red-50)' }}
             >
               <Icon name="refresh" size={15} stroke={2.2} />{t('ya.ana.f.reset')}
             </Hv>
           )}
-          <span style={{ marginLeft: 'auto', fontSize: 13, color: 'var(--ya-sand-500)' }}>{scope}</span>
+          <span style={{ marginLeft: 'auto', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{scope}</span>
         </div>
-        {ev && <div style={{ marginTop: 6, fontSize: 13, color: 'var(--ya-sand-500)' }}>{t(tab === 'traffic' ? 'ya.tv.perNote' : 'ya.ana.f.perNote')}</div>}
+        {ev && <div style={{ marginTop: 6, fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{t(tab === 'traffic' ? 'ya.tv.perNote' : 'ya.ana.f.perNote')}</div>}
       </div>}
 
       {/* Un onglet dont la lecture échoue (délai de 30 s compris) dit l'échec : ses squelettes attendraient sans fin. */}

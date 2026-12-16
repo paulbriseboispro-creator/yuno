@@ -3,10 +3,10 @@
  *
  * Toutes les données de la soirée existaient déjà côté owner (/owner/live) ;
  * le staff n'en voyait aucune. Ce panneau montre à chaque poste CE QUI LE
- * CONCERNE : la consigne du patron, les tuiles de son métier (entrées vs
- * capacité à la porte, file et ruptures au bar, tables au VIP, dépôts au
- * vestiaire), qui d'autre est en poste, et deux gestes — appeler un poste,
- * terminer son service.
+ * CONCERNE : les tuiles de son métier (entrées vs capacité à la porte, file
+ * et ruptures au bar, tables au VIP, dépôts au vestiaire), qui d'autre est en
+ * poste, et un geste — terminer son service. (Consigne du soir et appels de
+ * poste retirés le 16/12 : Yuno ne remplace pas la radio du club.)
  *
  * Il porte aussi les deux rituels de la nuit : l'ouverture (NightOpening,
  * 18h-6h Paris) et le récap de fin de service (NightRecap). En journée, la
@@ -15,19 +15,17 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Megaphone, Radio, Moon, Users as UsersIcon, DoorOpen, ListChecks, Crown, Timer,
+  Moon, Users as UsersIcon, DoorOpen, ListChecks, Crown, Timer,
   Wine, PackageX, Shirt, AlertTriangle, Check, Activity,
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useStaffIdentity } from '@/hooks/useStaffIdentity';
-import { useStaffNightPulse, markBriefRead } from '@/hooks/useStaffNightPulse';
-import { useStaffAlerts } from '@/hooks/useStaffAlerts';
+import { useStaffNightPulse } from '@/hooks/useStaffNightPulse';
 import { roleTokens, staffInitials, type StaffRole } from '@/lib/staffIdentity';
 import { isNightServiceParis, nightKeyParis } from '@/lib/liveops/nightWindow';
 import { emitShiftStart } from '@/lib/liveops/shiftStart';
 import { NightOpening } from './NightOpening';
 import { NightRecap } from './NightRecap';
-import { StationCallSheet } from './StationCallSheet';
 import { DRINKS_PILLAR_LIVE } from '@/lib/drinksPillar';
 
 const T1     = 'rgba(255,255,255,0.96)';
@@ -57,9 +55,7 @@ export function StaffNightPanel({ role }: Props) {
   const tokens = roleTokens(role);
 
   const userId = identity?.userId ?? null;
-  useStaffAlerts({ venueId, role, userId, onBrief: refetch });
 
-  const [callOpen, setCallOpen] = useState(false);
   const [recapOpen, setRecapOpen] = useState(false);
   const [openingDone, setOpeningDone] = useState(false);
 
@@ -95,17 +91,6 @@ export function StaffNightPanel({ role }: Props) {
     setOpeningDone(true);
     refetch();
   };
-
-  // ── Accusé de lecture de la consigne ───────────────────────────────────────
-  const briefMarked = useRef<string | null>(null);
-  useEffect(() => {
-    const brief = pulse?.brief;
-    if (!brief || brief.read_by_me || briefMarked.current === brief.id) return;
-    briefMarked.current = brief.id;
-    // Petite latence : « lu » veut dire affiché à l'écran, pas fetché.
-    const timer = setTimeout(() => markBriefRead(brief.id), 1500);
-    return () => clearTimeout(timer);
-  }, [pulse?.brief]);
 
   // ── Tuiles par poste ───────────────────────────────────────────────────────
   const tiles = useMemo<Tile[]>(() => {
@@ -173,7 +158,7 @@ export function StaffNightPanel({ role }: Props) {
         style={{ background: CARD_BG, border: `1px solid ${BORDER}`, boxShadow: CARD_SHADOW }}
       >
         {/* En-tête : Ce soir + événement */}
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Moon className="h-3.5 w-3.5 flex-none" style={{ color: tokens.solid }} />
             <span style={{ color: T2, fontSize: 11.5, fontWeight: 600, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
@@ -185,29 +170,7 @@ export function StaffNightPanel({ role }: Props) {
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => setCallOpen(true)}
-            className="flex min-h-[34px] flex-none items-center gap-1.5 rounded-full px-3 transition-transform active:scale-95"
-            style={{ background: 'rgba(232,25,44,0.10)', border: '1px solid rgba(232,25,44,0.25)', color: '#E8192C', fontSize: 11.5, fontWeight: 600 }}
-          >
-            <Radio className="h-3 w-3" />
-            {t('staffnight.callStation')}
-          </button>
         </div>
-
-        {/* La consigne du soir */}
-        {pulse.brief && (
-          <div className="mb-3 rounded-xl p-3" style={{ background: tokens.soft, border: `1px solid ${tokens.ring}` }}>
-            <div className="mb-1 flex items-center gap-1.5">
-              <Megaphone className="h-3 w-3" style={{ color: tokens.solid }} />
-              <span style={{ color: tokens.solid, fontSize: 10.5, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                {t('staffnight.brief')}
-              </span>
-            </div>
-            <p style={{ color: T1, fontSize: 13, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{pulse.brief.body}</p>
-          </div>
-        )}
 
         {/* Tuiles du poste */}
         {tiles.length > 0 && (
@@ -285,8 +248,6 @@ export function StaffNightPanel({ role }: Props) {
           )}
         </div>
       </div>
-
-      <StationCallSheet open={callOpen} onClose={() => setCallOpen(false)} myRole={role} />
 
       {showOpening && identity && (
         <NightOpening

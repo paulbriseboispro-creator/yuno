@@ -141,7 +141,6 @@ const OwnerAccounting = lazyWithRetry(() => import("./pages/OwnerAccounting"));
 const OwnerLoyalty = lazyWithRetry(() => import("./pages/OwnerLoyalty"));
 // Email Campaign Editor - Hidden for now, feature in development
 const OwnerVipService = lazyWithRetry(() => import("./pages/OwnerVipService"));
-const OwnerWaitlist = lazyWithRetry(() => import("./pages/OwnerWaitlist"));
 const OwnerUpsell = lazyWithRetry(() => import("./pages/OwnerUpsell"));
 const OwnerScarcity = lazyWithRetry(() => import("./pages/OwnerScarcity"));
 const OwnerLiveNight = lazyWithRetry(() => import("./pages/OwnerLiveNight"));
@@ -1097,7 +1096,7 @@ const App = () => (
                   <Route path="vip-service" element={<PlanGuard feature="vip_service"><VipLegacyRoute><OwnerVipService /></VipLegacyRoute></PlanGuard>} />
                   <Route path="upsell" element={drinksRoute(<PlanGuard feature="offers_upsell"><OwnerUpsell /></PlanGuard>, "/owner/dashboard")} />
                   <Route path="managers" element={<OwnerManagers />} />
-                  <Route path="waitlist" element={<OwnerWaitlist />} />
+                  <Route path="waitlist" element={<Navigate to="/owner/ticketing" replace />} />
                   <Route path="notifications" element={<OwnerNotifications />} />
                   <Route path="help" element={<OwnerHelpCenter />} />
                   <Route path="support" element={<OwnerSupportRequest />} />

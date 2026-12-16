@@ -32,11 +32,11 @@ type T = ReturnType<typeof useTixT>;
 export const MIN_SAMPLE = 10;
 
 export const FAM_COLOR: Record<VisitFam, string> = {
-  so: '#B05BE0', lk: 'var(--ya-red-500)', di: 'var(--ya-sand-300)', yu: 'var(--ya-tangerine-500)',
+  so: '#B05BE0', lk: 'var(--ya-red-500)', di: 'var(--ya-sand-300)', yu: 'var(--ya-red-400)',
   se: '#38BDF8', ms: 'var(--ya-amber-500)', ot: '#22C55E',
 };
 
-export const mono: CSSProperties = { fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 };
+export const mono: CSSProperties = { fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 };
 
 /** Durée lisible : « 48 s », « 2 min 29 », « 1 h 05 ». */
 export function fmtDur(T: T, s: number | null | undefined): string {
@@ -127,7 +127,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
   if (!d || !v || d.meta.mode === 'event') {
     return (
       <>
-        <section style={{ ...card, padding: 'clamp(20px,2.4vw,32px)' }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></section>
+        <section style={{ ...card }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></section>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 16 }}>{[0, 1, 2, 3].map((i) => <TileSkeleton key={i} />)}</div>
       </>
     );
@@ -156,7 +156,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
     { kind: 'spark', label: t('ya.tv.t.visitors'), value: n(tt.visitors * prog), delta: vD ? `${vD.text} ${vsB}` : undefined, dc: vD && !vD.up ? 'var(--ya-red-600)' : undefined, cap: t('ya.tv.t.visitorsCap'), values: (d.series ?? []).map((b) => b.visitors) },
     { kind: 'ring', label: t('ya.tv.t.new'), value: newPct !== null ? pct(newPct * prog) : n(tt.new_visitors), delta: nD ? `${nD.text} ${vsB}` : undefined, dc: 'var(--ya-sand-600)', cap: newPct !== null ? t('ya.tv.t.newCap', { pct: pct(100 - newPct) }) : t('ya.tv.t.newCapN'), ring: newPct ?? 0 },
     { kind: 'hb', label: t('ya.tv.t.time'), value: fmtDur(T, tt.median_s), delta: durD ? `${durD.text} ${vsB}` : undefined, dc: durD && !durD.up ? 'var(--ya-red-600)' : undefined, cap: tt.pages !== null ? t('ya.tv.t.timeCap', { p: T.n1(Number(tt.pages)) }) : t('ya.tv.t.timeCapNo'), hb: longer ?? 0, hbL: longer !== null ? t('ya.tv.t.timeBar', { pct: pct(longer) }) : '' },
-    { kind: 'txt', label: t('ya.tv.t.conv'), value: conv !== null ? pct(conv * prog, 1) : n(tt.orders), delta: cD ? `${cD.text} ${vsB}` : undefined, dc: cD && !cD.up ? 'var(--ya-red-600)' : undefined, cap: tp('ya.tv.t.convCap', tt.orders, { o: n(tt.orders), v: n(tt.visits) }), color: 'var(--ya-gradient-brand)' },
+    { kind: 'txt', label: t('ya.tv.t.conv'), value: conv !== null ? pct(conv * prog, 1) : n(tt.orders), delta: cD ? `${cD.text} ${vsB}` : undefined, dc: cD && !cD.up ? 'var(--ya-red-600)' : undefined, cap: tp('ya.tv.t.convCap', tt.orders, { o: n(tt.orders), v: n(tt.visits) }), color: 'var(--ya-fill)' },
   ];
   const totV = Math.max(1, tt.visits);
   const rowMax = Math.max(1, ...v.rows.map((s) => s.visits));
@@ -165,7 +165,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
   return (
     <>
       {/* Héros : combien de monde regarde */}
-      <section style={{ ...card, gap: 18, padding: 'clamp(20px,2.4vw,32px)', background: 'radial-gradient(60% 50% at 100% 0%,rgba(232,25,44,.07),transparent 70%),var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)' }}>
+      <section style={{ ...card, gap: 18 }}>
         <CardHead
           title={t('ya.tv.heroT')}
           sub={t('ya.tv.heroSub', { unit: t(`ya.ana.unit.${unit}`) })}
@@ -176,12 +176,12 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, ...fadeIn(rv) }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 24px' }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(big * prog)}</span>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(big * prog)}</span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 10 }}>
-                <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{metric === 'v' ? t('ya.tv.bigV', { per, n: n(tt.visitors) }) : t('ya.tv.bigU', { per, n: n(tt.visits) })}</span>
+                <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{metric === 'v' ? t('ya.tv.bigV', { per, n: n(tt.visitors) }) : t('ya.tv.bigU', { per, n: n(tt.visits) })}</span>
                 {f.cmp && (bigD
-                  ? <span style={{ fontSize: 15, fontWeight: 600, color: bigD.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{t('ya.tv.vsPer', { d: bigD.text, per: t(`ya.tv.prev.${f.period}`) })}</span>
-                  : <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ya-sand-500)' }}>{t('ya.ana.noPrev')}</span>)}
+                  ? <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, color: bigD.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{t('ya.tv.vsPer', { d: bigD.text, per: t(`ya.tv.prev.${f.period}`) })}</span>
+                  : <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, color: 'var(--ya-sand-500)' }}>{t('ya.ana.noPrev')}</span>)}
               </span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -198,7 +198,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
                       if (on && v.series.length - hidden.length <= 1) return;
                       setHidden((h) => (on ? [...h, s.k] : h.filter((x) => x !== s.k)));
                     }}
-                    style={{ height: 34, padding: '0 12px 0 10px', borderRadius: 99, border: '1px solid var(--ya-sand-200)', background: on ? 'var(--ya-card)' : 'transparent', color: on ? 'var(--ya-ink)' : 'var(--ya-sand-400)', fontSize: 13.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'background 160ms,color 160ms' }}
+                    style={{ height: 34, padding: '0 12px 0 10px', borderRadius: 'var(--ya-r-tile)', border: '1px solid var(--ya-sand-200)', background: on ? 'var(--ya-card)' : 'transparent', color: on ? 'var(--ya-ink)' : 'var(--ya-sand-400)', fontSize: 'var(--ya-fs-small)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'background 160ms,color 160ms' }}
                     hover={{ borderColor: 'var(--ya-sand-400)' }}
                   >
                     <i style={{ width: 10, height: 10, borderRadius: 3, background: on ? s.c : 'transparent', boxShadow: `inset 0 0 0 1.5px ${s.c}`, display: 'inline-block' }} />{s.label}
@@ -217,7 +217,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
               tipValue={(x) => (metric === 'v' ? tp('ya.tv.nVisits', x, { n: n(x) }) : tp('ya.tv.nVisitors', x, { n: n(x) }))}
               xl={xLabels(m, T, jl)}
             />
-            {metric === 'u' && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.uNote')}</span>}
+            {metric === 'u' && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.uNote')}</span>}
           </div>
         )}
       </section>
@@ -236,7 +236,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
       <section style={{ ...card, gap: 16 }}>
         <CardHead title={t('ya.tv.srcT')} sub={t('ya.tv.srcSub')} />
         {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{[0, 1, 2, 3, 4].map((i) => <Sk key={i} h={52} r={14} />)}</div> : v.rows.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p>
+          <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p>
         ) : (
           <div className="ya-thin-scroll" style={{ overflowX: 'auto', ...fadeIn(rv, 120) }}>
             <div style={{ minWidth: 820, display: 'flex', flexDirection: 'column' }}>
@@ -257,13 +257,13 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
                       onClick={kids.length ? () => setOpen((o) => (o === s.k ? null : s.k)) : undefined}
                       role={kids.length ? 'button' : undefined}
                       aria-expanded={kids.length ? isOpen : undefined}
-                      style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, background: focus === s.k || isOpen ? 'var(--ya-sand-50)' : 'transparent', opacity: hidden.includes(s.k) ? 0.4 : 1, transition: 'background 140ms,opacity 160ms', fontSize: 14.5, fontVariantNumeric: 'tabular-nums', cursor: kids.length ? 'pointer' : 'default' }}
+                      style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, background: focus === s.k || isOpen ? 'var(--ya-sand-50)' : 'transparent', opacity: hidden.includes(s.k) ? 0.4 : 1, transition: 'background 140ms,opacity 160ms', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', cursor: kids.length ? 'pointer' : 'default' }}
                     >
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                         <i style={{ flex: 'none', width: 10, height: 10, borderRadius: 3, background: FAM_COLOR[s.k], boxShadow: 'inset 0 0 0 1px rgb(var(--ink) / .12)' }} />
                         <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                           <b style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`ya.tv.fam.${s.k}`)}</b>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--ya-sand-500)', minWidth: 0 }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', minWidth: 0 }}>
                             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`ya.tv.fam.${s.k}.d`)}</span>
                             {kids.length > 0 && <Icon name="chevronDown" size={13} stroke={2.4} style={{ flex: 'none', transform: `rotate(${isOpen ? 180 : 0}deg)`, transition: 'transform 200ms' }} />}
                           </span>
@@ -279,7 +279,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
                       <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{s.measured >= MIN_SAMPLE && s.median_scroll != null ? pct(s.median_scroll) : '—'}</span>
                       <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
                         <b style={{ color: cv !== null && conv !== null && cv >= conv * 1.3 ? 'var(--ya-green-700)' : 'var(--ya-ink)' }}>{cv !== null ? pct(cv, 1) : '—'}</b>
-                        <span style={{ fontSize: 12, color: 'var(--ya-sand-500)' }}>{tp('ya.tv.nBuys', s.orders, { n: n(s.orders) })}</span>
+                        <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{tp('ya.tv.nBuys', s.orders, { n: n(s.orders) })}</span>
                       </span>
                     </div>
                     {isOpen && kids.length > 0 && (
@@ -287,10 +287,10 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
                         {kids.map((k) => {
                           const kc = rate(k.orders, k.visits);
                           return (
-                            <div key={k.key} style={{ display: 'grid', gridTemplateColumns: `minmax(170px,1.7fr) minmax(130px,1.1fr) 64px 96px 96px 92px minmax(120px,.9fr)`, gap: 14, alignItems: 'center', padding: '8px 0 8px 16px', fontSize: 13.5, fontVariantNumeric: 'tabular-nums' }}>
+                            <div key={k.key} style={{ display: 'grid', gridTemplateColumns: `minmax(170px,1.7fr) minmax(130px,1.1fr) 64px 96px 96px 92px minmax(120px,.9fr)`, gap: 14, alignItems: 'center', padding: '8px 0 8px 16px', fontSize: 'var(--ya-fs-small)', fontVariantNumeric: 'tabular-nums' }}>
                               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                                 <b style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{kidName(k, T)}</b>
-                                <span style={{ fontSize: 12, color: 'var(--ya-sand-500)' }}>{kidSub(k, t)}</span>
+                                <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{kidSub(k, t)}</span>
                               </span>
                               <span>{n(k.visits)}</span>
                               <span style={{ textAlign: 'right', color: 'var(--ya-sand-600)' }}>{pct((k.visits / totV) * 100)}</span>
@@ -309,7 +309,7 @@ function TrafficPeriod({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisits>; f:
             </div>
           </div>
         )}
-        <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.srcFoot')}</span>
+        <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.srcFoot')}</span>
       </section>
 
       <EngagementCard d={d} rv={rv} go={go} />
@@ -354,11 +354,11 @@ function KeepCard({ d }: { d: AnaVisits }) {
       <span style={mono}>{t('ya.tv.keepT')}</span>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 12 }}>
         {items.map((x, i) => (
-          <div key={i} style={{ display: 'flex', gap: 12, padding: '14px 16px', borderRadius: 16, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
+          <div key={i} style={{ display: 'flex', gap: 12, padding: '14px 16px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
             <span style={{ flex: 'none', width: 9, height: 9, marginTop: 7, borderRadius: 99, background: x.c }} />
             <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <b style={{ fontSize: 15, lineHeight: 1.4, fontWeight: 600, textWrap: 'pretty' }}>{x.title}</b>
-              {x.sub && <span style={{ fontSize: 13.5, lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>{x.sub}</span>}
+              <b style={{ fontSize: 'var(--ya-fs-sub)', lineHeight: 1.4, fontWeight: 600, textWrap: 'pretty' }}>{x.title}</b>
+              {x.sub && <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>{x.sub}</span>}
             </span>
           </div>
         ))}
@@ -375,18 +375,18 @@ export function EngagementCard({ d, rv, go }: { d: AnaVisits; rv: boolean; go: b
   const e = d.engagement;
   const enough = e.measured >= MIN_SAMPLE;
   const durMax = Math.max(1, ...e.dur);
-  const durC = ['var(--ya-sand-300)', 'var(--ya-red-200)', 'var(--ya-red-500)', 'var(--ya-red-500)', 'var(--ya-tangerine-500)'];
+  const durC = ['var(--ya-sand-300)', 'var(--ya-red-200)', 'var(--ya-red-500)', 'var(--ya-red-500)', 'var(--ya-red-400)'];
   const scrollL = ['top', 'q1', 'half', 'q3', 'end'];
   const op = e.opened;
   return (
     <section style={{ ...card, gap: 18, ...fadeIn(rv, 120) }}>
       <CardHead title={t('ya.tv.engT')} sub={t('ya.tv.engSub')} />
-      {!enough ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.engNone')}</p> : (
+      {!enough ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.engNone')}</p> : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28 }}>
           <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span style={mono}>{t('ya.tv.engDur')}</span>
             {e.dur.map((x, i) => (
-              <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,130px) minmax(0,1fr) 52px', gap: 12, alignItems: 'center', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+              <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,130px) minmax(0,1fr) 52px', gap: 12, alignItems: 'center', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                 <span style={{ color: 'var(--ya-sand-700)' }}>{t(`ya.tv.band.${i}`)}</span>
                 <Fill pct={(x / durMax) * 100} go={go} delay={i * 70} h={12} bg={durC[i]} dur={800} />
                 <b style={{ textAlign: 'right' }}>{pct((x / e.measured) * 100)}</b>
@@ -400,13 +400,13 @@ export function EngagementCard({ d, rv, go }: { d: AnaVisits; rv: boolean; go: b
                 const p = (x / e.measured) * 100;
                 return (
                   <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 6, height: '100%' }}>
-                    <b style={{ fontSize: 13.5, fontVariantNumeric: 'tabular-nums' }}>{pct(p)}</b>
+                    <b style={{ fontSize: 'var(--ya-fs-small)', fontVariantNumeric: 'tabular-nums' }}>{pct(p)}</b>
                     <div style={{ width: '100%', height: `${Math.max(2, p) * 0.9}%`, borderRadius: '8px 8px 4px 4px', background: i === 0 ? 'var(--ya-sand-200)' : `color-mix(in oklab, var(--ya-red-500) ${35 + i * 15}%, transparent)`, transform: `scaleY(${go ? 1 : 0})`, transformOrigin: 'bottom', transition: go ? `transform 700ms cubic-bezier(.22,1,.36,1) ${i * 80}ms` : 'none' }} />
                   </div>
                 );
               })}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', gap: 10, fontSize: 12, color: 'var(--ya-sand-500)', textAlign: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', gap: 10, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', textAlign: 'center' }}>
               {scrollL.map((k) => <span key={k}>{t(`ya.tv.sc.${k}`)}</span>)}
             </div>
           </div>
@@ -423,10 +423,10 @@ export function EngagementCard({ d, rv, go }: { d: AnaVisits; rv: boolean; go: b
 
 export function Chip({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '12px 14px', borderRadius: 16, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
-      <span style={{ fontSize: 13, color: 'var(--ya-sand-600)' }}>{label}</span>
-      <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 24, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{value}</b>
-      {sub && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{sub}</span>}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '12px 14px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
+      <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>{label}</span>
+      <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num)', letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{value}</b>
+      {sub && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{sub}</span>}
     </div>
   );
 }
@@ -455,29 +455,29 @@ function LegacyFunnelCard({ d, rv, go, prog, ev = false }: { d: AnaVisits; rv: b
   return (
     <section style={{ ...card, gap: 18, ...fadeIn(rv, 140) }}>
       <CardHead title={t('ya.tv.fnT')} sub={t(ev ? 'ya.tv.fnSubEv' : 'ya.tv.fnSub')} />
-      {fn.viewed === 0 ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.fnNone')}</p> : (
+      {fn.viewed === 0 ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.fnNone')}</p> : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28 }}>
           <div style={{ flex: '0 1 220px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 36, lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{conv !== null ? pct(conv * prog, 1) : n(fn.purchased)}</span>
-            <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{conv !== null ? t('ya.tv.fnBig') : t('ya.tv.fnBigN')}</span>
+            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{conv !== null ? pct(conv * prog, 1) : n(fn.purchased)}</span>
+            <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{conv !== null ? t('ya.tv.fnBig') : t('ya.tv.fnBigN')}</span>
           </div>
           <div style={{ flex: '1 1 420px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             {steps.map((s, i) => (
               <div key={s.k} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                   <span style={{ color: 'var(--ya-sand-700)' }}>{t(`ya.tv.fn.${s.k}`)}</span>
                   <span><b>{n(s.v)}</b><span style={{ color: 'var(--ya-sand-500)' }}>{fn.viewed >= MIN_SAMPLE ? ` · ${i === 0 ? pct(100) : pct((s.v / fn.viewed) * 100, 1)}` : ''}</span></span>
                 </div>
-                <Fill pct={Math.max(1.5, (s.v / top) * 100)} go={go} delay={i * 90} h={14} bg={i === steps.length - 1 ? 'var(--ya-gradient-brand)' : 'var(--ya-red-200)'} dur={900} />
-                {s.drop && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{s.drop}</span>}
+                <Fill pct={Math.max(1.5, (s.v / top) * 100)} go={go} delay={i * 90} h={14} bg={i === steps.length - 1 ? 'var(--ya-fill)' : 'var(--ya-red-200)'} dur={900} />
+                {s.drop && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{s.drop}</span>}
               </div>
             ))}
           </div>
           {fn.failed > 0 && (
-            <div style={{ flex: '0 1 220px', alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', gap: 8, padding: '14px 16px', borderRadius: 16, background: 'var(--ya-red-50)' }}>
-              <b style={{ fontSize: 14.5 }}>{tp('ya.tv.fn.failed', fn.failed, { n: n(fn.failed) })}</b>
+            <div style={{ flex: '0 1 220px', alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', gap: 8, padding: '14px 16px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-red-50)' }}>
+              <b style={{ fontSize: 'var(--ya-fs-body)' }}>{tp('ya.tv.fn.failed', fn.failed, { n: n(fn.failed) })}</b>
               {fn.reasons.map((r) => (
-                <span key={r.reason} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13.5, color: 'var(--ya-sand-700)' }}>
+                <span key={r.reason} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-700)' }}>
                   <span>{t(`ya.tv.fail.${['network', 'validation', 'server', 'sold_out'].includes(r.reason) ? r.reason : 'other'}`)}</span><b>{n(r.n)}</b>
                 </span>
               ))}
@@ -486,7 +486,7 @@ function LegacyFunnelCard({ d, rv, go, prog, ev = false }: { d: AnaVisits; rv: b
         </div>
       )}
       {ev && fn.unpaid && fn.unpaid.name && (
-        <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
+        <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', lineHeight: 1.5, color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
           {tp('ya.tv.fn.unpaid', fn.unpaid.n, { name: fn.unpaid.name, n: n(fn.unpaid.n) })}
         </p>
       )}
@@ -531,13 +531,13 @@ function HeatCard({ heat, rv, go }: { heat: number[][]; rv: boolean; go: boolean
   return (
     <section style={{ ...card, flex: '1 1 600px', gap: 16, ...fadeIn(rv, 160) }}>
       <CardHead title={t('ya.tv.heatT')} sub={`${t('ya.tv.heatSub')}${peak ? ` ${peak}` : ''}`} />
-      {total === 0 ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
+      {total === 0 ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
         <div className="ya-thin-scroll" style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 620, display: 'grid', gridTemplateColumns: '40px repeat(24,minmax(0,1fr))', gap: 3, alignItems: 'center' }} onMouseLeave={() => setHov(null)}>
             <span />
-            {Array.from({ length: 24 }, (_, h) => <span key={h} style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 9.5, textAlign: 'center', color: 'var(--ya-sand-500)' }}>{h % 3 === 0 ? hourLabel(h, T.lang) : ''}</span>)}
+            {Array.from({ length: 24 }, (_, h) => <span key={h} style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', textAlign: 'center', color: 'var(--ya-sand-500)' }}>{h % 3 === 0 ? hourLabel(h, T.lang) : ''}</span>)}
             {heat.map((row, r) => [
-              <span key={`l${r}`} style={{ fontSize: 12, color: 'var(--ya-sand-600)', textTransform: 'capitalize' }}>{day(r, 'short')}</span>,
+              <span key={`l${r}`} style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-600)', textTransform: 'capitalize' }}>{day(r, 'short')}</span>,
               ...row.map((x, h) => (
                 <div
                   key={`${r}-${h}`}
@@ -549,7 +549,7 @@ function HeatCard({ heat, rv, go }: { heat: number[][]; rv: boolean; go: boolean
           </div>
         </div>
       )}
-      <div style={{ minHeight: 20, fontSize: 13.5, fontWeight: 600, color: 'var(--ya-sand-700)', fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ minHeight: 20, fontSize: 'var(--ya-fs-small)', fontWeight: 600, color: 'var(--ya-sand-700)', fontVariantNumeric: 'tabular-nums' }}>
         {hov && cell !== null && cell !== undefined ? `${day(hov[0], 'long')}, ${hourLabel(hov[1], T.lang)} : ${T.tp('ya.tv.nVisits', cell, { n: n(cell) })}` : ''}
       </div>
     </section>
@@ -577,13 +577,13 @@ function ScreenCard({ d, rv, go }: { d: AnaVisits; rv: boolean; go: boolean }) {
   return (
     <section style={{ ...card, flex: '1 1 400px', gap: 16, ...fadeIn(rv, 160) }}>
       <CardHead title={t('ya.tv.scrT')} sub={t('ya.tv.scrSub')} />
-      {tot < MIN_SAMPLE ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
+      {tot < MIN_SAMPLE ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
         <>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {(['mobile', 'desktop', 'tablet'] as const).map((k, i) => (
-              <div key={k} style={{ display: 'grid', gridTemplateColumns: '110px minmax(0,1fr) 52px', gap: 12, alignItems: 'center', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+              <div key={k} style={{ display: 'grid', gridTemplateColumns: '110px minmax(0,1fr) 52px', gap: 12, alignItems: 'center', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                 <span style={{ color: 'var(--ya-sand-700)' }}>{t(`ya.tv.dev.${k}`)}</span>
-                <Fill pct={(dv[k] / tot) * 100} go={go} delay={i * 80} h={10} bg={i === 0 ? 'var(--ya-gradient-brand)' : 'var(--ya-sand-400)'} dur={800} />
+                <Fill pct={(dv[k] / tot) * 100} go={go} delay={i * 80} h={10} bg={i === 0 ? 'var(--ya-fill)' : 'var(--ya-sand-400)'} dur={800} />
                 <b style={{ textAlign: 'right' }}>{pct((dv[k] / tot) * 100)}</b>
               </div>
             ))}
@@ -597,12 +597,12 @@ function ScreenCard({ d, rv, go }: { d: AnaVisits; rv: boolean; go: boolean }) {
               <span style={mono}>{t('ya.tv.scr.lang')}</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {[...langs.map((x) => ({ l: langName(x.l), v: x.n })), ...(other > 0 ? [{ l: t('ya.tv.scr.langOther'), v: other }] : [])].map((x) => (
-                  <span key={x.l} style={{ height: 30, padding: '0 12px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)', fontSize: 13.5 }}>
+                  <span key={x.l} style={{ height: 30, padding: '0 12px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)', fontSize: 'var(--ya-fs-small)' }}>
                     <span style={{ textTransform: 'capitalize' }}>{x.l}</span><b>{pct((x.v / langTot) * 100)}</b>
                   </span>
                 ))}
               </div>
-              <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.scr.langCov', { n: n(langTot), of: n(d.totals.visits) })}</span>
+              <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.scr.langCov', { n: n(langTot), of: n(d.totals.visits) })}</span>
             </div>
           )}
         </>
@@ -629,24 +629,24 @@ function CitiesCard({ d, rv, go }: { d: AnaVisits; rv: boolean; go: boolean }) {
   return (
     <section style={{ ...card, flex: '1 1 400px', gap: 16, ...fadeIn(rv, 180) }}>
       <CardHead title={t('ya.tv.cityT')} sub={c.known >= MIN_SAMPLE ? t('ya.tv.citySub', { fr: pct((fr / c.known) * 100), ab: pct((abroad / c.known) * 100) }) : t('ya.tv.citySub0')} />
-      {c.known < MIN_SAMPLE ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
+      {c.known < MIN_SAMPLE ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
         <>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
             {rows.map((x, i) => (
-              <div key={x.l} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,170px) minmax(0,1fr) 64px 48px', gap: 12, alignItems: 'center', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+              <div key={x.l} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,170px) minmax(0,1fr) 64px 48px', gap: 12, alignItems: 'center', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                 <span style={{ color: x.other ? 'var(--ya-sand-500)' : 'var(--ya-sand-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.l}</span>
-                <Fill pct={(x.v / max) * 100} go={go} delay={i * 70} h={10} bg={i === 0 ? 'var(--ya-gradient-brand)' : x.other ? 'var(--ya-sand-300)' : 'var(--ya-sand-400)'} dur={800} />
+                <Fill pct={(x.v / max) * 100} go={go} delay={i * 70} h={10} bg={i === 0 ? 'var(--ya-fill)' : x.other ? 'var(--ya-sand-300)' : 'var(--ya-sand-400)'} dur={800} />
                 <span style={{ textAlign: 'right', color: 'var(--ya-sand-600)' }}>{n(x.v)}</span>
                 <b style={{ textAlign: 'right' }}>{pct((x.v / c.known) * 100)}</b>
               </div>
             ))}
           </div>
           {c.abroad.length > 0 && (
-            <span style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>
+            <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.5, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>
               {t('ya.tv.city.abroad', { list: c.abroad.slice(0, 4).map((x) => `${countryName(x.cc, T.locale)} ${pct((x.n / c.known) * 100, (x.n / c.known) * 100 < 1 ? 1 : 0)}`).join(', ') })}
             </span>
           )}
-          <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.city.foot')}</span>
+          <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.city.foot')}</span>
         </>
       )}
     </section>
@@ -665,7 +665,7 @@ function NightsCard({ d, f, setF, rv, go }: { d: AnaVisits; f: AnaFilters; setF:
   return (
     <section style={{ ...card, gap: 16 }}>
       <CardHead title={t('ya.tv.evT')} sub={t('ya.tv.evSub')} />
-      {nights.length === 0 ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.evNone')}</p> : (
+      {nights.length === 0 ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.evNone')}</p> : (
         <div className="ya-thin-scroll" style={{ overflowX: 'auto', ...fadeIn(rv, 160) }}>
           <div style={{ minWidth: withFull ? 820 : 700, display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', ...mono }}>
@@ -683,24 +683,24 @@ function NightsCard({ d, f, setF, rv, go }: { d: AnaVisits; f: AnaFilters; setF:
                   onClick={() => setF({ event: x.id })}
                   onKeyDown={(k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); setF({ event: x.id }); } }}
                   title={t('ya.tv.evOpen')}
-                  style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, cursor: 'pointer', fontSize: 14.5, fontVariantNumeric: 'tabular-nums', background: f.event === x.id ? 'var(--ya-red-50)' : 'transparent' }}
+                  style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, cursor: 'pointer', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', background: f.event === x.id ? 'var(--ya-red-50)' : 'transparent' }}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.title}</b><span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{dShort(x.start_at)}</span></span>
+                    <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.title}</b><span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{dShort(x.start_at)}</span></span>
                     <StatePill state={x.state} label={t(`ya.ana.state.${x.state}`)} />
                   </span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><b style={{ width: 56 }}>{n(x.visits)}</b><span style={{ flex: 1 }}><Fill pct={(x.visits / max) * 100} go={go} delay={i * 70} dur={800} /></span></span>
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(x.visitors)}</span>
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{x.measured >= MIN_SAMPLE ? fmtDur(T, x.median_s) : '—'}</span>
                   <b style={{ textAlign: 'right' }}>{cv !== null ? pct(cv, 1) : n(x.orders)}</b>
-                  {withFull && <span style={{ textAlign: 'right', fontSize: 13.5, color: x.after_full ? 'var(--ya-red-600)' : 'var(--ya-sand-500)' }}>{x.after_full === null || x.after_full === undefined ? t('ya.tv.notFull') : T.tp('ya.tv.nVisits', x.after_full, { n: n(x.after_full) })}</span>}
+                  {withFull && <span style={{ textAlign: 'right', fontSize: 'var(--ya-fs-small)', color: x.after_full ? 'var(--ya-red-600)' : 'var(--ya-sand-500)' }}>{x.after_full === null || x.after_full === undefined ? t('ya.tv.notFull') : T.tp('ya.tv.nVisits', x.after_full, { n: n(x.after_full) })}</span>}
                 </div>
               );
             })}
           </div>
         </div>
       )}
-      {withFull && <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.afterFoot')}</span>}
+      {withFull && <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.afterFoot')}</span>}
     </section>
   );
 }
@@ -715,7 +715,7 @@ export function LinksCard({ links, rv, go, ev = false }: { links: VisitLink[]; r
   return (
     <section style={{ ...card, gap: 16 }}>
       <CardHead title={t(ev ? 'ya.tv.lkTEv' : 'ya.tv.lkT')} sub={t(ev ? 'ya.tv.lkSubEv' : 'ya.tv.lkSub')} />
-      {links.length === 0 ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t(ev ? 'ya.tv.lkNoneEv' : 'ya.tv.lkNone')}</p> : (
+      {links.length === 0 ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t(ev ? 'ya.tv.lkNoneEv' : 'ya.tv.lkNone')}</p> : (
         <div className="ya-thin-scroll" style={{ overflowX: 'auto', ...fadeIn(rv, 160) }}>
           <div style={{ minWidth: ev ? 780 : 660, display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', ...mono }}>
@@ -730,10 +730,10 @@ export function LinksCard({ links, rv, go, ev = false }: { links: VisitLink[]; r
                 ? (l.med === 'partner_link' ? t('ya.tv.kid.partner') : l.net && NETS.includes(l.net) ? t(`ya.tr.net.${l.net}`) : t('ya.tv.kid.link'))
                 : l.event_title ? `${l.event_title} · ${dShort(l.event_start ?? '')}` : t(l.target === 'venue' ? 'ya.tr.link.toVenue' : 'ya.tr.link.toPage');
               return (
-                <div key={l.id} style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '11px 10px', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                <div key={l.id} style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '11px 10px', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                   <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                     <b style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{linkLabel(l, t)}</b>
-                    <span style={{ fontSize: 12, color: 'var(--ya-sand-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
+                    <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
                   </span>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><b>{n(l.clicks)}</b><Fill pct={(l.clicks / max) * 100} go={go} delay={i * 60} h={5} bg="var(--ya-red-400)" dur={800} /></span>
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(l.people)}</span>
@@ -762,10 +762,10 @@ export function BridgeBand({ d, ev, onGo, rv }: { d: AnaVisits; ev: boolean; onG
     ? tp('ya.tv.bridge', b.orders, { v: n(d.totals.visits), o: n(b.orders), e: eur(Number(b.revenue)) })
     : tp('ya.tv.bridgeN', b.orders, { v: n(d.totals.visits), o: n(b.orders) });
   return (
-    <section style={{ ...nightCard, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '18px 28px', padding: '26px 30px', ...fadeIn(rv, 200) }}>
+    <section style={{ ...nightCard, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '18px 28px', padding: 'var(--ya-pad-card)', ...fadeIn(rv, 200) }}>
       <div style={{ flex: '1 1 380px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(20px,2.2vw,26px)', lineHeight: 1.2, letterSpacing: '-.025em', textWrap: 'balance' }}>{head}</b>
-        <span style={{ fontSize: 14.5, lineHeight: 1.45, color: 'var(--ya-text-on-night-2)' }}>{t(ev ? 'ya.tv.bridgeSubEv' : 'ya.tv.bridgeSub')}</span>
+        <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num)', lineHeight: 1.2, letterSpacing: '-.025em', textWrap: 'balance' }}>{head}</b>
+        <span style={{ fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-text-on-night-2)' }}>{t(ev ? 'ya.tv.bridgeSubEv' : 'ya.tv.bridgeSub')}</span>
       </div>
       <BrandArrowButton label={t(ev ? 'ya.tv.bridgeCtaEv' : 'ya.tv.bridgeCta')} onClick={onGo} />
     </section>

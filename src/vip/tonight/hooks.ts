@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { vipConsole } from '../lib/rpc';
-import type { VipBrief } from '../lib/types';
 import { buildHosts, type HostRow } from './rules';
 
 /** `Date.now()` rafraîchi à intervalle fixe (les « depuis N min » avancent sans relire la base). */
@@ -65,9 +64,3 @@ export function useVipTeam(eventId: string | null, tick: number, now: number) {
   });
 }
 
-/** Consigne du soir : lue dans `vip_tonight.brief` (celle de la soirée, sinon celle du club), écrite ici. */
-export type NightBrief = VipBrief;
-
-export async function saveBrief(eventId: string, body: string): Promise<void> {
-  await vipConsole.setEventBrief(eventId, body);
-}

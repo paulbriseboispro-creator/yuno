@@ -16,7 +16,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Camera, Check, Loader2, Moon, Megaphone, Radio } from 'lucide-react';
+import { ArrowRight, Camera, Check, Loader2, Moon } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -306,15 +306,13 @@ export default function StaffOnboarding() {
               <h1 style={{ color: T1, fontSize: 26, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
                 {t('staffwelcome.readyTitle')}
               </h1>
-              <p style={{ color: T2, fontSize: 13.5, marginTop: 6, lineHeight: 1.5 }}>
-                {t('staffwelcome.readyDesc')}
-              </p>
+              {/* « staffwelcome.readyDesc » annonçait « trois choses à savoir » :
+                  consigne et appels de poste retirés (16/12), il n'en reste qu'une.
+                  Texte à réécrire à la passe i18n avant de le réafficher. */}
 
               <div className="mt-7 space-y-3">
                 {[
-                  { icon: Megaphone, key: 'staffwelcome.point.brief' },
                   { icon: Moon, key: 'staffwelcome.point.night' },
-                  { icon: Radio, key: 'staffwelcome.point.calls' },
                 ].map(({ icon: Icon, key }, i) => (
                   <motion.div
                     key={key}

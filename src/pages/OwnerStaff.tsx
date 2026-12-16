@@ -4,9 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
-import { UserPlus, Trash2, Shield, Wine, Pencil, UserCog, RefreshCw, Crown, Shirt, Lock, Users, Megaphone, Activity, Tag, Check, X, type LucideIcon } from 'lucide-react';
+import { UserPlus, Trash2, Shield, Wine, Pencil, UserCog, RefreshCw, Crown, Shirt, Lock, Users, Activity, Tag, Check, X, type LucideIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TeamBriefingTab } from '@/components/owner/staff/TeamBriefingTab';
 import { TeamActivityTab } from '@/components/owner/staff/TeamActivityTab';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
@@ -114,8 +113,9 @@ export default function OwnerStaff() {
 
   const [pendingInvites, setPendingInvites] = useState<{ id: string; email: string; role: EmployeeRole; created_at: string }[]>([]);
 
-  // Hub équipe : Équipe (gestion) / Briefing (consigne du soir) / Activité (relevé).
-  const [tab, setTab] = useTabParam<'team' | 'briefing' | 'activity'>('team', ['team', 'briefing', 'activity']);
+  // Hub équipe : Équipe (gestion) / Activité (relevé). L'ancien `?tab=briefing`
+  // (consigne du soir, retirée le 16/12) n'est plus reconnu et retombe sur Équipe.
+  const [tab, setTab] = useTabParam<'team' | 'activity'>('team', ['team', 'activity']);
 
   // Édition inline de l'intitulé de poste (il appartient au club, pas au staff).
   const [titleEditId, setTitleEditId] = useState<string | null>(null);
@@ -469,28 +469,18 @@ export default function OwnerStaff() {
           </div>
         </div>
 
-        {/* Hub équipe : gestion / briefing / activité */}
-        <Tabs value={tab} onValueChange={(v) => setTab(v as 'team' | 'briefing' | 'activity')}>
-          <TabsList className="owner-tabs grid w-full max-w-md grid-cols-3">
+        {/* Hub équipe : gestion / activité */}
+        <Tabs value={tab} onValueChange={(v) => setTab(v as 'team' | 'activity')}>
+          <TabsList className="owner-tabs grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="team" className="gap-1.5 text-xs">
               <Users className="h-3.5 w-3.5 flex-none" />
               {t('ownerteam.tabTeam')}
-            </TabsTrigger>
-            <TabsTrigger value="briefing" className="gap-1.5 text-xs">
-              <Megaphone className="h-3.5 w-3.5 flex-none" />
-              {t('ownerteam.tabBriefing')}
             </TabsTrigger>
             <TabsTrigger value="activity" className="gap-1.5 text-xs">
               <Activity className="h-3.5 w-3.5 flex-none" />
               {t('ownerteam.tabActivity')}
             </TabsTrigger>
           </TabsList>
-
-          <TabsContent value="briefing" className="mt-4">
-            {venueId && (
-              <TeamBriefingTab venueId={venueId} staffCount={employees.length} />
-            )}
-          </TabsContent>
 
           <TabsContent value="activity" className="mt-4">
             {venueId && <TeamActivityTab venueId={venueId} />}

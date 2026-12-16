@@ -73,7 +73,7 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
 
   if (!d || !v) {
     return (
-      <section style={{ ...card, padding: 'clamp(20px,2.4vw,32px)' }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></section>
+      <section style={{ ...card, padding: 'var(--ya-pad-card)' }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></section>
     );
   }
   const m = d.meta;
@@ -91,7 +91,7 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
   return (
     <>
       {/* Qui fait vendre ? */}
-      <section id="ya-made" style={{ ...card, gap: 18, padding: 'clamp(20px,2.4vw,32px)', scrollMarginTop: 96 }}>
+      <section id="ya-made" style={{ ...card, gap: 18, padding: 'var(--ya-pad-card)', scrollMarginTop: 96 }}>
         <CardHead
           title={t('ya.ana.t.heroT')}
           sub={t('ya.mk.heroSub', { unit: t(`ya.ana.unit.${m.mode === 'event' ? 'day' : unit}`) })}
@@ -100,8 +100,8 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
         {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, ...fadeIn(rv) }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 24px' }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{fmt(v.tot * prog)}</span>
-              <span style={{ fontSize: 14, color: 'var(--ya-sand-500)', paddingBottom: 8 }}>{metric === 'eur' ? tp('ya.mk.bigEur', v.orders, { n: n(v.orders) }) : tp('ya.mk.bigTk', v.orders, { n: n(v.orders) })}</span>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{fmt(v.tot * prog)}</span>
+              <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)', paddingBottom: 8 }}>{metric === 'eur' ? tp('ya.mk.bigEur', v.orders, { n: n(v.orders) }) : tp('ya.mk.bigTk', v.orders, { n: n(v.orders) })}</span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {v.series.map((s) => {
@@ -117,7 +117,7 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
                       if (on && v.series.length - hidden.length <= 1) return;
                       setHidden((h) => (on ? [...h, s.k as SourceKey] : h.filter((x) => x !== s.k)));
                     }}
-                    style={{ height: 32, padding: '0 11px 0 9px', borderRadius: 99, border: '1px solid var(--ya-sand-200)', background: on ? 'var(--ya-card)' : 'transparent', color: on ? 'var(--ya-ink)' : 'var(--ya-sand-400)', fontSize: 13, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'background 160ms,color 160ms' }}
+                    style={{ height: 32, padding: '0 11px 0 9px', borderRadius: 'var(--ya-r-tile)', border: '1px solid var(--ya-sand-200)', background: on ? 'var(--ya-card)' : 'transparent', color: on ? 'var(--ya-ink)' : 'var(--ya-sand-400)', fontSize: 'var(--ya-fs-small)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'background 160ms,color 160ms' }}
                     hover={{ borderColor: 'var(--ya-sand-400)' }}
                   >
                     <i style={{ width: 10, height: 10, borderRadius: 3, background: on ? s.c : 'transparent', boxShadow: `inset 0 0 0 1.5px ${s.c}`, display: 'inline-block' }} />{s.label}
@@ -147,7 +147,7 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
         {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{[0, 1, 2, 3, 4].map((i) => <Sk key={i} h={52} r={14} />)}</div> : (
           <div className="ya-thin-scroll" style={{ overflowX: 'auto', ...fadeIn(rv, 180) }}>
             <div style={{ minWidth: 720, display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
                 <span>{t('ya.ana.col.source')}</span><span style={{ textAlign: 'right' }}>{t('ya.mk.col.orders')}</span><span style={{ textAlign: 'right' }}>{t('ya.mk.col.tickets')}</span>
                 <span style={{ textAlign: 'right' }}>{t('ya.ana.col.newClients')}</span><span style={{ textAlign: 'right' }}>{t('ya.mk.col.basket')}</span><span>{t(euros ? 'ya.mk.col.revenue' : 'ya.mk.col.tickets')}</span>
               </div>
@@ -166,15 +166,15 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
                       role={sl.length ? 'button' : undefined}
                       aria-expanded={sl.length ? open === s.k : undefined}
                       title={sl.length ? t('ya.tr.link.toggle') : undefined}
-                      style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, background: focus === s.k || open === s.k ? 'var(--ya-sand-50)' : 'transparent', opacity: off ? 0.4 : 1, transition: 'background 140ms,opacity 160ms', fontSize: 14.5, fontVariantNumeric: 'tabular-nums', cursor: sl.length ? 'pointer' : 'default' }}
+                      style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, background: focus === s.k || open === s.k ? 'var(--ya-sand-50)' : 'transparent', opacity: off ? 0.4 : 1, transition: 'background 140ms,opacity 160ms', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', cursor: sl.length ? 'pointer' : 'default' }}
                     >
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 600, minWidth: 0 }}><i style={{ flex: 'none', width: 10, height: 10, borderRadius: 3, background: SOURCE_COLOR[s.k], boxShadow: 'inset 0 0 0 1px rgb(var(--ink) / .12)' }} /><span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`ya.ana.src.${s.k}.s`)}</span>{sl.length > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, color: 'var(--ya-sand-500)' }}>{tp('ya.tr.link.n', sl.length, { n: n(sl.length) })}<Icon name="chevronDown" size={13} stroke={2.4} style={{ transform: `rotate(${open === s.k ? 180 : 0}deg)`, transition: 'transform 200ms' }} /></span>}</span></span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 600, minWidth: 0 }}><i style={{ flex: 'none', width: 10, height: 10, borderRadius: 3, background: SOURCE_COLOR[s.k], boxShadow: 'inset 0 0 0 1px rgb(var(--ink) / .12)' }} /><span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`ya.ana.src.${s.k}.s`)}</span>{sl.length > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--ya-fs-cap)', fontWeight: 600, color: 'var(--ya-sand-500)' }}>{tp('ya.tr.link.n', sl.length, { n: n(sl.length) })}<Icon name="chevronDown" size={13} stroke={2.4} style={{ transform: `rotate(${open === s.k ? 180 : 0}deg)`, transition: 'transform 200ms' }} /></span>}</span></span>
                       <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(Number(s.orders) * prog)}</span>
                       <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(Number(s.tickets) * prog)}</span>
                       <b style={{ textAlign: 'right' }}>{n(Number(s.new_buyers) * prog)}</b>
                       <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{basket !== null ? eur(basket) : '—'}</span>
                       <span style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b>{euros ? eur(val) : t('ya.ana.nTickets', { n: n(val) })}</b><span style={{ color: 'var(--ya-sand-500)', fontSize: 13 }}>{tot > 0 ? pct((val / tot) * 100) : '—'}</span></span>
+                        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b>{euros ? eur(val) : t('ya.ana.nTickets', { n: n(val) })}</b><span style={{ color: 'var(--ya-sand-500)', fontSize: 'var(--ya-fs-small)' }}>{tot > 0 ? pct((val / tot) * 100) : '—'}</span></span>
                         <Fill pct={(v.val(s) / rowMax) * 100} go={go} delay={i * 80} h={5} bg="var(--ya-ink)" dur={800} />
                       </span>
                     </div>
@@ -185,7 +185,7 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
             </div>
           </div>
         )}
-        <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.mk.srcFoot')}</span>
+        <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.mk.srcFoot')}</span>
       </section>
 
       <MessagesMade d={detail.data} totalRevenue={v.revenue} totalOrders={v.orders} money={euros} loading={!detail.data || (detail.isFetching && detail.isPlaceholderData)} rv={rv} onWrite={onWrite} />
@@ -193,28 +193,28 @@ export function SalesMade({ q, detail, f, money, goTab, onWrite }: {
       {/* Qui vous découvre ? */}
       <section style={{ ...card, gap: 18 }}>
         <CardHead title={t('ya.ana.t.newT')} sub={t('ya.mk.newSub')} />
-        {loading ? <Sk h={200} r={16} /> : (
+        {loading ? <Sk h={200} r={14} /> : (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, ...fadeIn(rv, 240) }}>
             <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px 14px' }}>
-                <span style={{ flex: 'none', whiteSpace: 'nowrap', fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 36, lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{newPct !== null && d.buyers.buyers >= MIN_SAMPLE ? pct(newPct * prog) : n(d.buyers.new)}</span>
-                <span style={{ fontSize: 14, color: 'var(--ya-sand-500)', paddingBottom: 6 }}>{tp('ya.mk.newBig', d.buyers.new, { n: n(d.buyers.new) })}</span>
+                <span style={{ flex: 'none', whiteSpace: 'nowrap', fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{newPct !== null && d.buyers.buyers >= MIN_SAMPLE ? pct(newPct * prog) : n(d.buyers.new)}</span>
+                <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)', paddingBottom: 6 }}>{tp('ya.mk.newBig', d.buyers.new, { n: n(d.buyers.new) })}</span>
               </div>
               <div style={{ display: 'flex', height: 12, gap: 2, borderRadius: 99, overflow: 'hidden' }}>
-                <div style={{ width: go ? `${newPct ?? 0}%` : '0%', background: 'var(--ya-gradient-brand)', transition: 'width 800ms cubic-bezier(.22,1,.36,1)' }} />
+                <div style={{ width: go ? `${newPct ?? 0}%` : '0%', background: 'var(--ya-fill)', transition: 'width 800ms cubic-bezier(.22,1,.36,1)' }} />
                 <div style={{ flex: 1, background: 'var(--ya-sand-200)' }} />
               </div>
-              <div style={{ padding: '12px 16px', borderRadius: 14, background: 'var(--ya-sand-50)', fontSize: 14, lineHeight: 1.45, color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
+              <div style={{ padding: '12px 16px', borderRadius: 14, background: 'var(--ya-sand-50)', fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
                 {d.buyers.new === 0 ? t('ya.ana.t.newNone') : topNew && topNewPct !== null ? t('ya.ana.t.newIns', { src: t(`ya.ana.src.${topNew.k}.s`), pct: pct(topNewPct) }) : ''}
               </div>
             </div>
             {newRows.length > 0 && (
               <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.ana.t.newFrom')}</span>
+                <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.ana.t.newFrom')}</span>
                 {newRows.map((s, i) => (
-                  <div key={s.k} style={{ display: 'grid', gridTemplateColumns: 'minmax(92px,140px) minmax(0,1fr) 48px', gap: 12, alignItems: 'center', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                  <div key={s.k} style={{ display: 'grid', gridTemplateColumns: 'minmax(92px,140px) minmax(0,1fr) 48px', gap: 12, alignItems: 'center', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                     <span style={{ color: 'var(--ya-sand-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`ya.ana.src.${s.k}.s`)}</span>
-                    <Fill pct={(Number(s.new_buyers) / newTot) * 100} go={go} delay={i * 80} h={10} bg={i === 0 ? 'var(--ya-gradient-brand)' : 'var(--ya-sand-400)'} dur={800} />
+                    <Fill pct={(Number(s.new_buyers) / newTot) * 100} go={go} delay={i * 80} h={10} bg={i === 0 ? 'var(--ya-fill)' : 'var(--ya-sand-400)'} dur={800} />
                     <b style={{ textAlign: 'right' }}>{pct((Number(s.new_buyers) / newTot) * 100)}</b>
                   </div>
                 ))}
@@ -244,38 +244,38 @@ function MessagesMade({ d, totalRevenue, totalOrders, money, loading, rv, onWrit
   const grid = 'minmax(200px,1.8fr) 80px 80px 110px 90px';
   const muted = 'var(--ya-text-on-night-2)';
   return (
-    <section style={{ ...nightCard, display: 'flex', flexDirection: 'column', gap: 18, padding: 'clamp(22px,2.6vw,30px)', ...fadeIn(rv, 120) }}>
+    <section style={{ ...nightCard, display: 'flex', flexDirection: 'column', gap: 18, padding: 'var(--ya-pad-card)', ...fadeIn(rv, 120) }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px 28px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: muted, fontWeight: 600 }}>{t('ya.mk.msgT')}</span>
+          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: muted, fontWeight: 600 }}>{t('ya.mk.msgT')}</span>
           {loading || !tot ? <Sk h={64} w={260} r={14} /> : (
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 22px' }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{share !== null ? pct(share) : '—'}</span>
-              <span style={{ fontSize: 16, lineHeight: 1.4, color: muted, maxWidth: 460, paddingBottom: 8 }}>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{share !== null ? pct(share) : '—'}</span>
+              <span style={{ fontSize: 'var(--ya-fs-card)', lineHeight: 1.4, color: muted, maxWidth: 460, paddingBottom: 8 }}>
                 {money ? tp('ya.mk.msgS', mOrd, { v: eur(mRev), n: n(mOrd) }) : tp('ya.mk.msgSN', mOrd, { n: n(mOrd) })}
               </span>
             </div>
           )}
-          <span style={{ fontSize: 13.5, color: muted, maxWidth: 620 }}>{t('ya.mk.msgSub')}</span>
+          <span style={{ fontSize: 'var(--ya-fs-small)', color: muted, maxWidth: 620 }}>{t('ya.mk.msgSub')}</span>
         </div>
         <BrandArrowButton label={t('ya.mk.msgCta')} onClick={onWrite} />
       </div>
       {!loading && rows.length > 0 && (
         <div className="ya-thin-scroll" style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 600, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, padding: '0 4px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: muted, borderBottom: '1px solid rgba(255,255,255,.08)', fontWeight: 600 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, padding: '0 4px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: muted, borderBottom: '1px solid var(--ya-night-border)', fontWeight: 600 }}>
               <span>{t('ya.tr.msg.col.msg')}</span><span style={{ textAlign: 'right' }}>{t('ya.mk.col.clicks')}</span><span style={{ textAlign: 'right' }}>{t('ya.mk.col.sales')}</span>
               <span style={{ textAlign: 'right' }}>{t(money ? 'ya.mk.col.revenue' : 'ya.mk.col.buyers')}</span><span style={{ textAlign: 'right' }}>{t('ya.mk.col.perClick')}</span>
             </div>
             {rows.map((x) => {
               const per = money && x.clicked >= MIN_SAMPLE ? Number(x.revenue ?? 0) / x.clicked : null;
               return (
-                <div key={`${x.channel}:${x.id}`} style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, alignItems: 'center', padding: '11px 4px', fontSize: 14, fontVariantNumeric: 'tabular-nums', borderBottom: '1px solid rgba(255,255,255,.05)' }}>
+                <div key={`${x.channel}:${x.id}`} style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, alignItems: 'center', padding: '11px 4px', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', borderBottom: '1px solid var(--ya-night-border-soft)' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                     <Icon name={x.channel === 'email' ? 'mail' : 'bell'} size={15} stroke={2.2} style={{ flex: 'none', color: muted }} />
                     <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                       <b style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name(x)}</b>
-                      <span style={{ fontSize: 12, color: muted }}>{[x.channel === 'push' ? t('ya.tr.msg.push') : x.recipe ? t('ya.tr.msg.auto') : t('ya.tr.msg.email'), x.at ? dShort(x.at) : null].filter(Boolean).join(' · ')}</span>
+                      <span style={{ fontSize: 'var(--ya-fs-cap)', color: muted }}>{[x.channel === 'push' ? t('ya.tr.msg.push') : x.recipe ? t('ya.tr.msg.auto') : t('ya.tr.msg.email'), x.at ? dShort(x.at) : null].filter(Boolean).join(' · ')}</span>
                     </span>
                   </span>
                   <span style={{ textAlign: 'right' }}>{n(x.clicked)}</span>
@@ -291,8 +291,8 @@ function MessagesMade({ d, totalRevenue, totalOrders, money, loading, rv, onWrit
               as="button"
               type="button"
               onClick={() => setMore((o) => !o)}
-              style={{ marginTop: 10, height: 34, padding: '0 14px', borderRadius: 99, border: '1px solid rgba(255,255,255,.18)', background: 'transparent', color: 'var(--ya-text-on-night)', fontSize: 13.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
-              hover={{ borderColor: 'rgba(255,255,255,.4)' }}
+              style={{ marginTop: 10, height: 34, padding: '0 14px', borderRadius: 'var(--ya-r-tile)', border: '1px solid var(--ya-night-border-strong)', background: 'transparent', color: 'var(--ya-text-on-night)', fontSize: 'var(--ya-fs-small)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+              hover={{ borderColor: 'var(--ya-night-border-hover)' }}
             >
               {more ? t('ya.tr.msg.less') : t('ya.tr.msg.more', { n: n(all.length) })}
               <Icon name="chevronDown" size={14} stroke={2.4} style={{ transform: `rotate(${more ? 180 : 0}deg)`, transition: 'transform 200ms' }} />
@@ -300,8 +300,8 @@ function MessagesMade({ d, totalRevenue, totalOrders, money, loading, rv, onWrit
           )}
         </div>
       )}
-      {!loading && rows.length === 0 && <span style={{ fontSize: 14, color: muted }}>{t('ya.tr.msg.empty')}</span>}
-      <span style={{ fontSize: 12.5, lineHeight: 1.5, color: muted }}>{t('ya.mk.msgFoot')}</span>
+      {!loading && rows.length === 0 && <span style={{ fontSize: 'var(--ya-fs-body)', color: muted }}>{t('ya.tr.msg.empty')}</span>}
+      <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: muted }}>{t('ya.mk.msgFoot')}</span>
     </section>
   );
 }

@@ -74,7 +74,7 @@ export function PartnersTab({ q, f, setF }: { q: UseQueryResult<AnaPartners>; f:
   if (!d || !v) {
     return (
       <>
-        <section style={{ ...card, padding: 'clamp(20px,2.4vw,32px)' }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></section>
+        <section style={{ ...card }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></section>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 16 }}>{[0, 1, 2, 3].map((i) => <TileSkeleton key={i} />)}</div>
       </>
     );
@@ -121,7 +121,7 @@ export function PartnersTab({ q, f, setF }: { q: UseQueryResult<AnaPartners>; f:
     money
       ? {
         kind: 'txt', label: t('ya.pa.tile.yield'), value: yieldV !== null ? eur2(yieldV) : '—',
-        cap: yieldV !== null ? t('ya.pa.tile.yieldCap') : t('ya.pa.tile.yieldNone'), color: yieldV !== null ? 'var(--ya-gradient-brand)' : 'var(--ya-sand-100)',
+        cap: yieldV !== null ? t('ya.pa.tile.yieldCap') : t('ya.pa.tile.yieldNone'), color: yieldV !== null ? 'var(--ya-fill)' : 'var(--ya-sand-100)',
       }
       : {
         kind: 'txt', label: t('ya.pa.tile.sellers'), value: `${n(tt.sellers)} / ${n(tt.promoters)}`,
@@ -140,17 +140,17 @@ export function PartnersTab({ q, f, setF }: { q: UseQueryResult<AnaPartners>; f:
   return (
     <>
       {/* Héros : ce que vos promoteurs ont vendu */}
-      <section style={{ ...card, gap: 18, padding: 'clamp(20px,2.4vw,32px)', background: 'radial-gradient(60% 50% at 100% 0%,rgba(232,25,44,.07),transparent 70%),var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)' }}>
+      <section style={{ ...card, gap: 18 }}>
         <CardHead title={t('ya.pa.heroT')} sub={t(money ? 'ya.pa.heroSub' : 'ya.pa.heroSubN', { unit: t(`ya.ana.unit.${ev ? 'day' : unit}`) })} />
         {loading ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton /></div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, ...fadeIn(rv) }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 24px' }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{fmt(v.tot * prog)}</span>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{fmt(v.tot * prog)}</span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 10 }}>
-                <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{t(money ? 'ya.pa.bigSub' : 'ya.pa.bigSubN')}</span>
-                {totD && <span style={{ fontSize: 14, fontWeight: 600, color: totD.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{`${totD.text} ${ev ? t('ya.pa.vsNight') : t('ya.ana.vsBefore')}`}</span>}
+                <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t(money ? 'ya.pa.bigSub' : 'ya.pa.bigSubN')}</span>
+                {totD && <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: totD.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{`${totD.text} ${ev ? t('ya.pa.vsNight') : t('ya.ana.vsBefore')}`}</span>}
               </span>
             </div>
             <TrendChart
@@ -193,14 +193,14 @@ export function PartnersTab({ q, f, setF }: { q: UseQueryResult<AnaPartners>; f:
                 as="button"
                 type="button"
                 onClick={() => setF({ event: s.id })}
-                style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto 28px', gap: 14, alignItems: 'center', padding: '12px 10px', border: 0, borderRadius: 14, background: 'transparent', cursor: 'pointer', textAlign: 'left', color: 'var(--ya-ink)', fontSize: 14.5, fontVariantNumeric: 'tabular-nums' }}
+                style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto 28px', gap: 14, alignItems: 'center', padding: '12px 10px', border: 0, borderRadius: 14, background: 'transparent', cursor: 'pointer', textAlign: 'left', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}
                 hover={{ background: 'var(--ya-sand-50)' }}
               >
                 <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                   <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.title}</b>
-                  <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{dShort(s.start_at)}{s.upcoming ? ` · ${t('ya.pa.shared.upcoming')}` : ''}</span>
+                  <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{dShort(s.start_at)}{s.upcoming ? ` · ${t('ya.pa.shared.upcoming')}` : ''}</span>
                 </span>
-                <span style={{ fontSize: 13.5, color: 'var(--ya-sand-600)', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)', whiteSpace: 'nowrap' }}>
                   {tp('ya.pa.shared.parties', s.parties, { n: n(s.parties) })}{s.guests > 0 ? ` · ${tp('ya.pa.shared.guests', s.guests, { n: n(s.guests) })}` : ''}
                 </span>
                 <b style={{ whiteSpace: 'nowrap' }}>{tp('ya.pa.salesN', s.sales, { n: n(s.sales) })}</b>
@@ -208,7 +208,7 @@ export function PartnersTab({ q, f, setF }: { q: UseQueryResult<AnaPartners>; f:
               </Hv>
             ))}
           </div>
-          <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.shared.foot')}</span>
+          <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.shared.foot')}</span>
         </section>
       )}
     </>
@@ -232,17 +232,17 @@ function PromoterRanking({ d, money, cmp, loading, rv, go, prog }: { d: AnaPartn
         title={t('ya.pa.rank.t')}
         sub={t(money ? 'ya.pa.rank.sub' : 'ya.pa.rank.subN')}
         right={d.meta.has_promoters ? (
-          <Hv as={Link} to={R.promoters} style={{ flex: 'none', height: 36, padding: '0 14px', borderRadius: 12, border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }} hover={{ borderColor: 'var(--ya-sand-400)', color: 'var(--ya-ink)', textDecoration: 'none' }}>
+          <Hv as={Link} to={R.promoters} style={{ flex: 'none', height: 36, padding: '0 14px', borderRadius: 12, border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }} hover={{ borderColor: 'var(--ya-sand-400)', color: 'var(--ya-ink)', textDecoration: 'none' }}>
             {t('ya.pa.rank.manage')}<Icon name="arrowRight" size={14} stroke={2.4} />
           </Hv>
         ) : undefined}
       />
       {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{[0, 1, 2, 3].map((i) => <Sk key={i} h={52} r={14} />)}</div> : d.promoters.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t(d.meta.has_promoters ? 'ya.pa.rank.empty' : 'ya.pa.rank.noPromoters')}</p>
+        <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t(d.meta.has_promoters ? 'ya.pa.rank.empty' : 'ya.pa.rank.noPromoters')}</p>
       ) : (
         <div className="ya-thin-scroll" style={{ overflowX: 'auto', ...fadeIn(rv, 160) }}>
           <div style={{ minWidth: money ? 760 : 640, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
               <span>{t('ya.pa.col.promoter')}</span>
               <span style={{ textAlign: 'right' }}>{t('ya.pa.col.sales')}</span>
               <span style={{ textAlign: 'right' }}>{t('ya.pa.col.clicks')}</span>
@@ -259,22 +259,22 @@ function PromoterRanking({ d, money, cmp, loading, rv, go, prog }: { d: AnaPartn
                   key={p.id}
                   as={Link}
                   to={R.promoter(p.id)}
-                  style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, color: 'var(--ya-ink)', textDecoration: 'none', fontSize: 14.5, fontVariantNumeric: 'tabular-nums', opacity: p.active ? 1 : 0.6, transition: 'background 140ms' }}
+                  style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, color: 'var(--ya-ink)', textDecoration: 'none', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', opacity: p.active ? 1 : 0.6, transition: 'background 140ms' }}
                   hover={{ background: 'var(--ya-sand-50)', color: 'var(--ya-ink)', textDecoration: 'none' }}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    <span style={{ flex: 'none', width: 22, fontFamily: 'var(--ya-font-mono)', fontSize: 12, color: 'var(--ya-sand-500)', textAlign: 'right' }}>{i + 1}</span>
+                    <span style={{ flex: 'none', width: 22, fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', textAlign: 'right' }}>{i + 1}</span>
                     <Avatar url={p.avatar_url} name={label} />
                     <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                       <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</b>
-                      <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {[p.code, !p.active ? t('ya.pa.rank.inactive') : null].filter(Boolean).join(' · ')}
                       </span>
                     </span>
                   </span>
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                     <b>{n(p.sales * prog)}</b>
-                    <span style={{ fontSize: 12, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>{[tp('ya.pa.placesN', p.tickets, { n: n(p.tickets) }), p.tables > 0 ? tp('ya.pa.tablesN', p.tables, { n: n(p.tables) }) : null].filter(Boolean).join(' · ')}</span>
+                    <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>{[tp('ya.pa.placesN', p.tickets, { n: n(p.tickets) }), p.tables > 0 ? tp('ya.pa.tablesN', p.tables, { n: n(p.tables) }) : null].filter(Boolean).join(' · ')}</span>
                   </span>
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(p.clicks)}</span>
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{p.clicks >= MIN_CLICKS && p.rate !== null ? pct(p.rate, 1) : '—'}</span>
@@ -282,9 +282,9 @@ function PromoterRanking({ d, money, cmp, loading, rv, go, prog }: { d: AnaPartn
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                     <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                       <b>{money ? eur(x) : pct((x / Math.max(1, d.totals.sales)) * 100)}</b>
-                      {pd && <span style={{ fontSize: 12.5, fontWeight: 600, color: pd.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{pd.text}</span>}
+                      {pd && <span style={{ fontSize: 'var(--ya-fs-cap)', fontWeight: 600, color: pd.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{pd.text}</span>}
                     </span>
-                    <Fill pct={(x / top) * 100} go={go} delay={i * 70} h={5} bg={i === 0 ? 'var(--ya-gradient-brand)' : 'var(--ya-ink)'} dur={800} />
+                    <Fill pct={(x / top) * 100} go={go} delay={i * 70} h={5} bg={i === 0 ? 'var(--ya-fill)' : 'var(--ya-ink)'} dur={800} />
                   </span>
                 </Hv>
               );
@@ -292,7 +292,7 @@ function PromoterRanking({ d, money, cmp, loading, rv, go, prog }: { d: AnaPartn
           </div>
         </div>
       )}
-      <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.rank.foot')}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.rank.foot')}</span>
     </section>
   );
 }
@@ -302,7 +302,7 @@ function Avatar({ url, name }: { url: string | null; name: string }) {
   return url ? (
     <img src={url} alt="" loading="lazy" style={{ flex: 'none', width: 36, height: 36, borderRadius: 99, objectFit: 'cover', background: 'var(--ya-sand-100)' }} />
   ) : (
-    <span aria-hidden style={{ flex: 'none', width: 36, height: 36, borderRadius: 99, display: 'grid', placeItems: 'center', background: 'var(--ya-red-50)', color: 'var(--ya-red-700)', fontSize: 13, fontWeight: 700 }}>{initials}</span>
+    <span aria-hidden style={{ flex: 'none', width: 36, height: 36, borderRadius: 99, display: 'grid', placeItems: 'center', background: 'var(--ya-red-50)', color: 'var(--ya-red-700)', fontSize: 'var(--ya-fs-small)', fontWeight: 700 }}>{initials}</span>
   );
 }
 
@@ -321,11 +321,11 @@ function PartnerLinks({ links, ev, money, loading, rv, go }: { links: AnaPartner
     <section style={{ ...card, gap: 16 }}>
       <CardHead title={t('ya.pa.links.t')} sub={t(ev ? 'ya.pa.links.subEv' : 'ya.pa.links.sub')} />
       {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{[0, 1, 2].map((i) => <Sk key={i} h={52} r={14} />)}</div> : links.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.links.empty')}</p>
+        <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.links.empty')}</p>
       ) : (
         <div className="ya-thin-scroll" style={{ overflowX: 'auto', ...fadeIn(rv, 200) }}>
           <div style={{ minWidth: 620, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
               <span>{t('ya.pa.col.link')}</span>
               <span style={{ textAlign: 'right' }}>{t('ya.pa.col.clicks')}</span>
               <span style={{ textAlign: 'right' }}>{t('ya.pa.col.sales')}</span>
@@ -335,18 +335,18 @@ function PartnerLinks({ links, ev, money, loading, rv, go }: { links: AnaPartner
               const x = val(l);
               const name = l.name ?? t('ya.pa.links.direct');
               return (
-                <div key={l.id} style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, fontSize: 14.5, fontVariantNumeric: 'tabular-nums', opacity: l.archived ? 0.55 : 1 }}>
+                <div key={l.id} style={{ display: 'grid', gridTemplateColumns: grid, gap: 14, alignItems: 'center', padding: '12px 10px', borderRadius: 14, fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums', opacity: l.archived ? 0.55 : 1 }}>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                       <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</b>
-                      <span style={{ flex: 'none', height: 22, padding: '0 9px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', fontSize: 12, fontWeight: 600, background: l.kind === 'partner' ? 'var(--ya-red-50)' : 'var(--ya-sand-100)', color: l.kind === 'partner' ? 'var(--ya-red-700)' : 'var(--ya-sand-600)', whiteSpace: 'nowrap' }}>{kindLabel(l)}</span>
+                      <span style={{ flex: 'none', height: 22, padding: '0 9px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', fontSize: 'var(--ya-fs-cap)', fontWeight: 600, background: l.kind === 'partner' ? 'var(--ya-red-50)' : 'var(--ya-sand-100)', color: l.kind === 'partner' ? 'var(--ya-red-700)' : 'var(--ya-sand-600)', whiteSpace: 'nowrap' }}>{kindLabel(l)}</span>
                     </span>
-                    {!ev && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.event_title} · {dShort(l.event_start)}</span>}
+                    {!ev && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.event_title} · {dShort(l.event_start)}</span>}
                   </span>
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(l.clicks)}</span>
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                     <b>{n(l.sales)}</b>
-                    <span style={{ fontSize: 12, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>
                       {[l.tickets > 0 ? tp('ya.pa.placesN', l.tickets, { n: n(l.tickets) }) : null, l.tables > 0 ? tp('ya.pa.tablesN', l.tables, { n: n(l.tables) }) : null, l.guests > 0 ? tp('ya.pa.guestsN', l.guests, { n: n(l.guests) }) : null].filter(Boolean).join(' · ') || '—'}
                     </span>
                   </span>
@@ -360,7 +360,7 @@ function PartnerLinks({ links, ev, money, loading, rv, go }: { links: AnaPartner
           </div>
         </div>
       )}
-      <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.links.foot')}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.links.foot')}</span>
     </section>
   );
 }
@@ -393,12 +393,12 @@ function WhoSells({ eventId, rv, go }: { eventId: string; rv: boolean; go: boole
   return (
     <section style={{ ...card, gap: 16, ...fadeIn(rv, 140) }}>
       <CardHead title={t('ya.pa.who.t')} sub={t('ya.pa.who.sub')} />
-      {q.isLoading ? <Sk h={180} r={16} /> : !b?.ok ? (
-        <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.who.unavailable')}</p>
+      {q.isLoading ? <Sk h={180} r={14} /> : !b?.ok ? (
+        <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.pa.who.unavailable')}</p>
       ) : (
         <div className="ya-thin-scroll" style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 760, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, padding: '0 10px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
               <span>{t('ya.pa.who.col.party')}</span>
               <span style={{ textAlign: 'right' }}>{t('ya.pa.col.clicks')}</span>
               <span style={{ textAlign: 'right' }}>{t('ya.pa.who.col.tickets')}</span>
@@ -410,10 +410,10 @@ function WhoSells({ eventId, rv, go }: { eventId: string; rv: boolean; go: boole
             {rows.map((x, i) => {
               const v = val(x.r);
               return (
-                <div key={x.k} style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, alignItems: 'center', padding: '12px 10px', borderRadius: 14, background: x.mine ? 'var(--ya-red-50)' : 'transparent', fontSize: 14.5, fontVariantNumeric: 'tabular-nums' }}>
+                <div key={x.k} style={{ display: 'grid', gridTemplateColumns: grid, gap: 12, alignItems: 'center', padding: '12px 10px', borderRadius: 14, background: x.mine ? 'var(--ya-red-50)' : 'transparent', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                     <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.name}</b>
-                    {x.tag && <span style={{ flex: 'none', height: 22, padding: '0 9px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', fontSize: 12, fontWeight: 600, background: x.mine ? 'var(--ya-card)' : 'var(--ya-sand-100)', color: x.mine ? 'var(--ya-red-700)' : 'var(--ya-sand-600)', whiteSpace: 'nowrap' }}>{x.tag}</span>}
+                    {x.tag && <span style={{ flex: 'none', height: 22, padding: '0 9px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', fontSize: 'var(--ya-fs-cap)', fontWeight: 600, background: x.mine ? 'var(--ya-card)' : 'var(--ya-sand-100)', color: x.mine ? 'var(--ya-red-700)' : 'var(--ya-sand-600)', whiteSpace: 'nowrap' }}>{x.tag}</span>}
                   </span>
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(x.r.clicks)}</span>
                   <span style={{ textAlign: 'right' }}>{n(x.r.tickets)}</span>
@@ -422,7 +422,7 @@ function WhoSells({ eventId, rv, go }: { eventId: string; rv: boolean; go: boole
                   <span style={{ textAlign: 'right', color: 'var(--ya-sand-700)' }}>{n(x.r.entered)}</span>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                     <b>{money ? eur(v) : n(v)}</b>
-                    <Fill pct={(v / top) * 100} go={go} delay={i * 60} h={5} bg={x.mine ? 'var(--ya-gradient-brand)' : 'var(--ya-ink)'} dur={800} />
+                    <Fill pct={(v / top) * 100} go={go} delay={i * 60} h={5} bg={x.mine ? 'var(--ya-fill)' : 'var(--ya-ink)'} dur={800} />
                   </span>
                 </div>
               );
@@ -430,7 +430,7 @@ function WhoSells({ eventId, rv, go }: { eventId: string; rv: boolean; go: boole
           </div>
         </div>
       )}
-      <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.who.foot')}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.pa.who.foot')}</span>
     </section>
   );
 }

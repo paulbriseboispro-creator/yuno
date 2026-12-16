@@ -338,16 +338,6 @@ export default function ProHome() {
               </div>
             )}
 
-            {/* La consigne du patron, si elle existe */}
-            {pulse?.brief && (
-              <div className="mt-3 rounded-xl p-3.5" style={{ background: RED_SOFT, border: `1px solid ${RED_RING}` }}>
-                <div className="mb-1.5 flex items-center gap-1.5">
-                  <Megaphone className="h-3.5 w-3.5" style={{ color: RED }} />
-                  <span style={{ color: RED, fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{t('staffnight.brief')}</span>
-                </div>
-                <p style={{ color: T1, fontSize: 13, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{pulse.brief.body}</p>
-              </div>
-            )}
           </motion.section>
         )}
 

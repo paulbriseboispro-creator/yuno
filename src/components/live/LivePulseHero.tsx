@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Users, Gauge, Sparkles, Pencil } from 'lucide-react';
+import { Users, Gauge, Pencil } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { ActiveEventInfo } from '@/hooks/useLiveNightData';
 import type { DoorStats } from '@/lib/liveops/extended';
@@ -25,7 +25,6 @@ interface Props {
   capacity: number | null;
   comparison: ComparableNight | null;
   onEditCapacity: () => void;
-  onBriefing?: () => void;
 }
 
 function formatClock(minutes: number): string {
@@ -54,7 +53,7 @@ function PaceSparkline({ buckets }: { buckets: number[] }) {
   );
 }
 
-export function LivePulseHero({ activeEvent, entriesCount, revenue, door, capacity, comparison, onEditCapacity, onBriefing }: Props) {
+export function LivePulseHero({ activeEvent, entriesCount, revenue, door, capacity, comparison, onEditCapacity }: Props) {
   const { t } = useLanguage();
 
   // Computed on every render: live data flows in every few seconds anyway, so
@@ -200,32 +199,20 @@ export function LivePulseHero({ activeEvent, entriesCount, revenue, door, capaci
           </div>
         </div>
 
-        {/* Comparable night footnote + briefing */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mt-4">
-          {comparison ? (
-            <p style={{ color: T3, fontSize: 11.5 }}>
-              {(comparison.match === 'same_weekday'
-                ? t('liveops.hero.compareWeekday')
-                : t('liveops.hero.compareRecent')
-              ).replace('{event}', comparison.eventTitle)}
-              {compare && (
-                <span className="tabular-nums" style={{ color: T2 }}>
-                  {' '}· {compare.entries} {t('liveops.hero.entriesShort')} / {formatMoneyAuto(compare.revenue)}
-                </span>
-              )}
-            </p>
-          ) : <span />}
-          {onBriefing && (
-            <button
-              onClick={onBriefing}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer transition-colors"
-              style={{ background: 'rgba(232,25,44,0.12)', border: '1px solid rgba(232,25,44,0.2)', color: RED, fontSize: 12, fontWeight: 600 }}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {t('liveops.hero.briefing')}
-            </button>
-          )}
-        </div>
+        {/* Comparable night footnote */}
+        {comparison && (
+          <p className="mt-4" style={{ color: T3, fontSize: 11.5 }}>
+            {(comparison.match === 'same_weekday'
+              ? t('liveops.hero.compareWeekday')
+              : t('liveops.hero.compareRecent')
+            ).replace('{event}', comparison.eventTitle)}
+            {compare && (
+              <span className="tabular-nums" style={{ color: T2 }}>
+                {' '}· {compare.entries} {t('liveops.hero.entriesShort')} / {formatMoneyAuto(compare.revenue)}
+              </span>
+            )}
+          </p>
+        )}
       </div>
     </motion.div>
   );

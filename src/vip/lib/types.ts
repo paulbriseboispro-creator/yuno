@@ -315,7 +315,8 @@ export interface VipTableBalance {
   minimum_lifted?: boolean;
 }
 
-/** Consigne du soir : celle de la soirée, sinon celle du club pour la nuit de la soirée. */
+/** Consigne du soir : celle de la soirée, sinon celle du club pour la nuit de la soirée.
+ *  Encore rendue par vip_tonight, plus lue par aucun écran (retirée le 16/12). */
 export interface VipBrief {
   body: string;
   scope: 'event' | 'venue';

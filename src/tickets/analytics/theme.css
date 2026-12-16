@@ -298,3 +298,13 @@ html[data-pro-theme="light"] .ya {
   .ya .ya-filters { top: 65px; }
   [data-console-header] .ya .ya-filters { top: 51px; }
 }
+
+/* ── Ajouts de la vague 2 (Y1a, 2026-12-16) : variables des écrans Analyses ──
+   Additions seulement. Les filets des cartes sombres (`nightCard`) et la
+   bulle qui entoure le point d'une courbe, jusque-là écrits en rgba(). */
+.ya {
+  --ya-night-border-soft: rgba(255, 255, 255, .05);
+  --ya-night-border-strong: rgba(255, 255, 255, .18);
+  --ya-night-border-hover: rgba(255, 255, 255, .4);
+  --ya-red-halo: rgba(232, 25, 44, .18);
+}

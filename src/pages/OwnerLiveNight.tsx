@@ -9,7 +9,6 @@ import { useOwnerVenue } from '@/hooks/useOwnerVenue';
 import { useLiveNightData } from '@/hooks/useLiveNightData';
 import { LiveAlerts } from '@/components/live/LiveAlerts';
 import { LiveOpsAlerts } from '@/components/live/LiveOpsAlerts';
-import { LiveRadioFeed } from '@/components/live/LiveRadioFeed';
 import { LivePulseHero } from '@/components/live/LivePulseHero';
 import { LiveEventSelector } from '@/components/live/LiveEventSelector';
 import { CapacityDialog } from '@/components/live/CapacityDialog';
@@ -41,11 +40,11 @@ export default function OwnerLiveNight() {
   const { plan } = useSubscriptionPlan();
   const hasLiveVisitorsAccess = plan === 'pro' || plan === 'elite';
   const {
-    kpis, feed, alerts, pipeline, staffActivity, advancedMetrics,
+    kpis, alerts, pipeline, staffActivity, advancedMetrics,
     activeEvent, activeEvents, selectedEventId,
     extended, comparison, capacity,
-    loading, isPaused,
-    setIsPaused, setSelectedEventId, dismissAlert, refreshCapacity,
+    loading,
+    setSelectedEventId, dismissAlert, refreshCapacity,
   } = useLiveNightData(venueId, undefined, { extended: true });
 
   const [capacityDialogOpen, setCapacityDialogOpen] = useState(false);
@@ -56,14 +55,11 @@ export default function OwnerLiveNight() {
   // End of the night: the cloakroom becomes the hot station (retrieval rush).
   const parisHour = bucketHourParis(new Date().toISOString());
   const cloakroomFirst = parisHour >= 3 && parisHour < 7;
-
-  // Ouvre le FAB assistant avec un point de situation pré-envoyé (le tool
-  // get_live_ops côté owner-assistant lit l'état complet de la soirée).
-  const triggerBriefing = () => {
-    window.dispatchEvent(new CustomEvent('yuno:owner-assistant-prompt', {
-      detail: { prompt: t('liveops.briefing.prompt') },
-    }));
-  };
+  // Grille à deux colonnes : le poste Équipe, dernier, prend toute la largeur
+  // quand les autres postes sont en nombre impair (pas de trou à droite).
+  const cloakroomShown = cloakroomFirst || (!!extended && (extended.cloakroom.active > 0 || extended.cloakroom.retrieved > 0));
+  const stationsBeforeStaff = 2 + (DRINKS_PILLAR_LIVE ? 1 : 0) + (cloakroomShown ? 1 : 0);
+  const staffFullWidth = stationsBeforeStaff % 2 === 1;
 
   // Soirée terminée mais activité cette nuit → pont vers le Night Report IA.
   const nightEnded = !activeEvent && (kpis.entriesCount > 0 || kpis.ordersPlaced > 0);
@@ -124,7 +120,6 @@ export default function OwnerLiveNight() {
           capacity={capacity}
           comparison={comparison}
           onEditCapacity={() => setCapacityDialogOpen(true)}
-          onBriefing={isOwner ? triggerBriefing : undefined}
         />
 
         {/* Fin de soirée → Night Report IA (généré côté Hype, cache event_ai_reports) */}
@@ -180,11 +175,9 @@ export default function OwnerLiveNight() {
                 )}
               </>
             )}
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }}>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }}
+              className={staffFullWidth ? 'lg:col-span-2' : undefined}>
               <StaffStation staff={staffActivity} />
-            </motion.div>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
-              <LiveRadioFeed feed={feed} incidents={extended.incidents} isPaused={isPaused} onTogglePause={() => setIsPaused(!isPaused)} />
             </motion.div>
           </div>
         )}

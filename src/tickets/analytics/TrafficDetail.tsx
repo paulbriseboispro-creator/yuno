@@ -14,7 +14,7 @@ import { deltaPct, jLabelFor } from './SalesTab';
 const MIN_SAMPLE = 10;
 const REF_KEYS = ['direct', 'social', 'paid_social', 'search', 'paid_search', 'email', 'affiliate', 'internal', 'referral', 'qr'];
 
-const mono: CSSProperties = { fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 };
+const mono: CSSProperties = { fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 };
 
 // ── La page du club / de l'organisateur ───────────────────────────────────
 
@@ -36,10 +36,10 @@ export function PageCard({ p, meta, cmp, rv, go, prog }: { p: TixPageTraffic; me
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
         <div style={{ flex: '1.4 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 20px' }}>
-            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 36, lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(p.visits * prog)}</span>
+            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(p.visits * prog)}</span>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 6 }}>
-              <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{tp('ya.tr.page.visitsN', p.visits)}</span>
-              {d && <span style={{ fontSize: 14, fontWeight: 600, color: d.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{`${d.text} ${t('ya.ana.vsBefore')}`}</span>}
+              <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{tp('ya.tr.page.visitsN', p.visits)}</span>
+              {d && <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: d.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{`${d.text} ${t('ya.ana.vsBefore')}`}</span>}
             </span>
           </div>
           <TrendChart
@@ -57,10 +57,10 @@ export function PageCard({ p, meta, cmp, rv, go, prog }: { p: TixPageTraffic; me
           />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,150px),1fr))', gap: 10 }}>
             {stats.map((s) => (
-              <div key={s.k} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 16, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
-                <span style={{ fontSize: 13, color: 'var(--ya-sand-600)' }}>{s.l}</span>
-                <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 24, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{s.v}</b>
-                {s.sub && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{s.sub}</span>}
+              <div key={s.k} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
+                <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>{s.l}</span>
+                <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num)', letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{s.v}</b>
+                {s.sub && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{s.sub}</span>}
               </div>
             ))}
           </div>
@@ -68,11 +68,11 @@ export function PageCard({ p, meta, cmp, rv, go, prog }: { p: TixPageTraffic; me
         <div style={{ flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span style={mono}>{t('ya.tr.page.from')}</span>
           {p.sources.length === 0 ? (
-            <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{t('ya.tr.page.none')}</span>
+            <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tr.page.none')}</span>
           ) : p.sources.map((s, i) => (
-            <div key={s.k} style={{ display: 'grid', gridTemplateColumns: 'minmax(96px,140px) minmax(0,1fr) 56px', gap: 12, alignItems: 'center', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+            <div key={s.k} style={{ display: 'grid', gridTemplateColumns: 'minmax(96px,140px) minmax(0,1fr) 56px', gap: 12, alignItems: 'center', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
               <span style={{ color: 'var(--ya-sand-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`ya.tr.ref.${REF_KEYS.includes(s.k) ? s.k : 'other'}`)}</span>
-              <Fill pct={(s.visits / top) * 100} go={go} delay={i * 70} h={10} bg={i === 0 ? 'var(--ya-gradient-brand)' : 'var(--ya-sand-400)'} dur={800} />
+              <Fill pct={(s.visits / top) * 100} go={go} delay={i * 70} h={10} bg={i === 0 ? 'var(--ya-fill)' : 'var(--ya-sand-400)'} dur={800} />
               <b style={{ textAlign: 'right' }}>{n(s.visits)}</b>
             </div>
           ))}
@@ -80,13 +80,13 @@ export function PageCard({ p, meta, cmp, rv, go, prog }: { p: TixPageTraffic; me
             <>
               <span style={{ ...mono, marginTop: 10 }}>{t('ya.tr.page.byLink')}</span>
               {p.links.map((l) => (
-                <div key={l.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', gap: 12, alignItems: 'baseline', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                <div key={l.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', gap: 12, alignItems: 'baseline', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                   <span style={{ color: 'var(--ya-sand-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pageLinkName(l, t)}</span>
-                  <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{l.ordered > 0 ? tp('ya.tr.ordersN', l.ordered, { n: n(l.ordered) }) : ''}</span>
+                  <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{l.ordered > 0 ? tp('ya.tr.ordersN', l.ordered, { n: n(l.ordered) }) : ''}</span>
                   <b style={{ textAlign: 'right' }}>{tp('ya.tr.page.visitsNn', l.visits, { n: n(l.visits) })}</b>
                 </div>
               ))}
-              <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>
+              <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>
                 {t(p.kind === 'venue' ? 'ya.tr.page.byLinkFootVenue' : 'ya.tr.page.byLinkFoot', { pct: p.visits >= MIN_SAMPLE ? pct((p.links.reduce((a, l) => a + l.visits, 0) / p.visits) * 100) : n(p.links.reduce((a, l) => a + l.visits, 0)) })}
               </span>
             </>
@@ -95,17 +95,17 @@ export function PageCard({ p, meta, cmp, rv, go, prog }: { p: TixPageTraffic; me
             <>
               <span style={{ ...mono, marginTop: 10 }}>{t('ya.tr.page.next')}</span>
               {p.next.map((x) => (
-                <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                   <span style={{ color: 'var(--ya-sand-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.title} · {T.dShort(x.start_at)}</span>
                   <b>{n(x.n)}</b>
                 </div>
               ))}
-              <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.tr.page.nextFoot')}</span>
+              <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.tr.page.nextFoot')}</span>
             </>
           )}
         </div>
       </div>
-      <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tr.page.foot')}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tr.page.foot')}</span>
     </section>
   );
 }
@@ -133,10 +133,10 @@ export function SourceLinks({ links, money }: { links: TixTrafficLink[]; money: 
   return (
     <div style={{ margin: '2px 10px 10px 30px', padding: '6px 0', borderLeft: '2px solid var(--ya-sand-100)', display: 'flex', flexDirection: 'column' }}>
       {links.map((l) => (
-        <div key={l.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) 80px 90px 110px', gap: 12, alignItems: 'center', padding: '8px 0 8px 16px', fontSize: 13.5, fontVariantNumeric: 'tabular-nums', opacity: l.archived ? 0.55 : 1 }}>
+        <div key={l.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) 80px 90px 110px', gap: 12, alignItems: 'center', padding: '8px 0 8px 16px', fontSize: 'var(--ya-fs-small)', fontVariantNumeric: 'tabular-nums', opacity: l.archived ? 0.55 : 1 }}>
           <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <b style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{linkName(l, t)}</b>
-            <span style={{ fontSize: 12, color: 'var(--ya-sand-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {l.event_title ? `${l.event_title} · ${dShort(l.event_start ?? '')}` : t(l.target === 'venue' ? 'ya.tr.link.toVenue' : 'ya.tr.link.toPage')}
             </span>
           </span>

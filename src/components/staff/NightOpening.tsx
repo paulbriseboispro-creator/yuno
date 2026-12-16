@@ -4,8 +4,8 @@
  * Avant : emitShiftStart partait en silence au montage du dashboard, personne
  * ne le voyait. Maintenant, à l'heure du service (18h-6h Paris), l'écran
  * s'ouvre sur ce qui attend la personne CE SOIR — l'événement, les préventes,
- * la guest list, les tables — adapté à son poste, avec la consigne du patron
- * si elle existe. « Prendre mon poste » rend la présence intentionnelle.
+ * la guest list, les tables — adapté à son poste. « Prendre mon poste » rend
+ * la présence intentionnelle.
  *
  * Fermer sans prendre poste émet quand même le shift_start silencieux : le
  * centre de commandement owner ne doit jamais perdre la présence terrain.
@@ -21,7 +21,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CalendarDays, Ticket, ListChecks, Crown, Users, Megaphone, ArrowRight } from 'lucide-react';
+import { X, CalendarDays, Ticket, ListChecks, Crown, Users, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { roleTokens, greetingKey, STAFF_ROLE_DEFS, type StaffRole } from '@/lib/staffIdentity';
 import { emitShiftStart } from '@/lib/liveops/shiftStart';
@@ -187,25 +187,6 @@ export function NightOpening({ open, onClose, role, venueId, venueName, firstNam
                     </motion.div>
                   ))}
                 </div>
-              </motion.div>
-            )}
-
-            {/* La consigne du patron, si elle existe */}
-            {pulse.brief && (
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="mt-4 rounded-2xl p-4"
-                style={{ background: tokens.soft, border: `1px solid ${tokens.ring}` }}
-              >
-                <div className="mb-1.5 flex items-center gap-1.5">
-                  <Megaphone className="h-3.5 w-3.5" style={{ color: tokens.solid }} />
-                  <span style={{ color: tokens.solid, fontSize: 11, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                    {t('staffnight.brief')}
-                  </span>
-                </div>
-                <p style={{ color: T1, fontSize: 13.5, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{pulse.brief.body}</p>
               </motion.div>
             )}
 

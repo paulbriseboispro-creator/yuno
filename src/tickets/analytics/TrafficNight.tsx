@@ -63,7 +63,7 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
   if (!d || !ready || !view) {
     return (
       <>
-        <section style={{ ...card, padding: 'clamp(20px,2.4vw,32px)' }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton height={260} /></section>
+        <section style={{ ...card }}><Sk h={26} w={280} /><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton height={260} /></section>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 16 }}>{[0, 1, 2, 3].map((i) => <TileSkeleton key={i} />)}</div>
       </>
     );
@@ -121,7 +121,7 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
   const tiles: TileSpec[] = [
     { kind: 'spark', label: t('ya.tv.t.visitors'), value: n(tt.visitors * prog), delta: uD ? `${uD.text} ${vsP}` : undefined, dc: uD && !uD.up ? 'var(--ya-red-600)' : undefined, cap: tt.visitors > 0 ? t('ya.tv.ev.perPerson', { n: T.n1(tt.visits / tt.visitors) }) : t('ya.tv.none'), values: daily },
     { kind: 'hb', label: t('ya.tv.t.time'), value: fmtDur(T, tt.median_s), delta: durD ? `${durD.text} ${vsP}` : undefined, dc: durD && !durD.up ? 'var(--ya-red-600)' : 'var(--ya-sand-600)', cap: t('ya.tv.ev.timeCap'), hb: longer ?? 0, hbL: longer !== null ? t('ya.tv.t.timeBar', { pct: pct(longer) }) : '' },
-    { kind: 'txt', label: t('ya.tv.t.conv'), value: conv !== null ? pct(conv * prog, 1) : n(tt.orders), delta: cD ? `${cD.text} ${vsP}` : undefined, dc: cD && !cD.up ? 'var(--ya-red-600)' : undefined, cap: tp('ya.tv.ev.convCap', tt.orders, { n: n(tt.orders) }), color: 'var(--ya-gradient-brand)' },
+    { kind: 'txt', label: t('ya.tv.t.conv'), value: conv !== null ? pct(conv * prog, 1) : n(tt.orders), delta: cD ? `${cD.text} ${vsP}` : undefined, dc: cD && !cD.up ? 'var(--ya-red-600)' : undefined, cap: tp('ya.tv.ev.convCap', tt.orders, { n: n(tt.orders) }), color: 'var(--ya-fill)' },
     { kind: 'ring', label: t('ya.tv.ev.known'), value: kbPct !== null ? pct(kbPct * prog) : kb && kb.connected > 0 ? n(kb.came) : '—', cap: kbPct !== null ? t('ya.tv.ev.knownCap') : t('ya.tv.ev.knownFew', { n: n(kb?.connected ?? 0) }), ring: kbPct ?? 0 },
   ];
   const nightsOpts = (scopeNights.data?.nights ?? []).filter((x) => x.id !== ev.id && new Date(x.start_at).getTime() < new Date(ev.start_at).getTime())
@@ -150,22 +150,22 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
   return (
     <>
       {/* La soirée et la comparaison */}
-      <section style={{ ...card, gap: 14, padding: 'clamp(18px,2.2vw,24px)', ...fadeIn(rv) }}>
+      <section style={{ ...card, gap: 14, ...fadeIn(rv) }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 18px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 200, flex: '1 1 260px' }}>
             <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 24, letterSpacing: '-.025em' }}>{ev.title}</span>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num)', letterSpacing: '-.025em' }}>{ev.title}</span>
               <StatePill state={state} label={t(`ya.ana.state.${state}`)} />
-              {upcoming && <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 12, letterSpacing: '.06em', color: 'var(--ya-sand-500)' }}>{jNow}</span>}
+              {upcoming && <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-cap)', letterSpacing: '.06em', color: 'var(--ya-sand-500)' }}>{jNow}</span>}
             </span>
-            <span style={{ fontSize: 13.5, color: 'var(--ya-sand-500)' }}>{capFirst(dLong(ev.start_at))}</span>
+            <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{capFirst(dLong(ev.start_at))}</span>
           </div>
-          <label style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, maxWidth: '100%', fontSize: 13, color: 'var(--ya-sand-600)' }}>
+          <label style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, maxWidth: '100%', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>
             <span style={{ whiteSpace: 'nowrap' }}>{t('ya.nr.compareWith')}</span>
             <select
               value={f.compare ?? ''}
               onChange={(e) => setF({ compare: e.target.value || null })}
-              style={{ maxWidth: 'min(280px, 100%)', minWidth: 0, height: 34, padding: '0 10px', borderRadius: 99, border: 0, boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}
+              style={{ maxWidth: 'min(280px, 100%)', minWidth: 0, height: 34, padding: '0 10px', borderRadius: 'var(--ya-r-tile)', border: 0, boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-small)', fontWeight: 600, cursor: 'pointer' }}
             >
               <option value="">{pev && !f.compare ? `${t('ya.nr.compareNone')} · ${pev.title} (${dShort(pev.start_at)})` : t('ya.nr.compareNone')}</option>
               {nightsOpts.map((o) => <option key={o.id} value={o.id}>{o.title} · {dShort(o.start_at)}</option>)}
@@ -175,7 +175,7 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
       </section>
 
       {/* Héros : la courbe cumulée */}
-      <section style={{ ...card, gap: 18, padding: 'clamp(20px,2.4vw,32px)', background: 'radial-gradient(60% 50% at 100% 0%,rgba(232,25,44,.07),transparent 70%),var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)' }}>
+      <section style={{ ...card, gap: 18 }}>
         <CardHead
           title={t('ya.tv.ev.heroT')}
           sub={t(perDay ? 'ya.tv.ev.heroSubDay' : 'ya.tv.ev.heroSub')}
@@ -191,22 +191,22 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
         {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}><Sk h={72} w="min(340px,60%)" r={14} /><ChartSkeleton height={260} /></div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, ...fadeIn(rv) }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 24px' }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(heroVal * prog)}</span>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(heroVal * prog)}</span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 10 }}>
-                <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>
+                <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>
                   {perDay
                     ? t(dI < view.lastI ? 'ya.tv.ev.dayBigYesterday' : 'ya.tv.ev.dayBig', { j: jAt })
                     : upcoming ? t('ya.tv.ev.bigUp', { j: jNow, n: n(tt.visitors) }) : t('ya.tv.ev.bigPast', { n: n(tt.visitors) })}
                 </span>
                 {cmp && (heroDelta
-                  ? <span style={{ fontSize: 15, fontWeight: 600, color: heroDelta.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{`${heroDelta.text} ${cmpLabel} (${compShown})`}</span>
-                  : <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ya-sand-500)' }}>
+                  ? <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, color: heroDelta.up ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{`${heroDelta.text} ${cmpLabel} (${compShown})`}</span>
+                  : <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, color: 'var(--ya-sand-500)' }}>
                       {cmp === 'avg' ? t('ya.tv.ev.noAvg', { j: jAt }) : perDay ? t('ya.tv.ev.noPrevDay', { title: pev?.title ?? '', j: jAt }) : t('ya.tv.ev.noPrev', { title: pev?.title ?? '' })}
                     </span>)}
-                {todaySoFar !== null && <span style={{ fontSize: 13, color: 'var(--ya-sand-500)' }}>{tp('ya.tv.ev.todaySoFar', todaySoFar, { n: n(todaySoFar) })}</span>}
+                {todaySoFar !== null && <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{tp('ya.tv.ev.todaySoFar', todaySoFar, { n: n(todaySoFar) })}</span>}
               </span>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 22px', fontSize: 13, color: 'var(--ya-sand-600)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 22px', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>
               {lines.map((l) => (
                 <span key={l.name} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                   <i style={{ width: 18, height: 0, borderTop: `${l.dash ? '2px dashed' : '3px solid'} ${l.c}`, display: 'inline-block' }} />{l.name}
@@ -214,12 +214,12 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
               ))}
             </div>
             {cmp === 'avg' && (
-              <span style={{ marginTop: -8, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>
+              <span style={{ marginTop: -8, fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>
                 {t('ya.tv.ev.avgOf', { list: avgNights.map((x) => `${x.title} (${dShort(x.start_at)})`).join(', ') })}
               </span>
             )}
             {!avgOk && nightOk && (
-              <span style={{ marginTop: -8, fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.avgSoon')}</span>
+              <span style={{ marginTop: -8, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.avgSoon')}</span>
             )}
             <MultiLine
               lines={lines}
@@ -247,12 +247,12 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
         {/* D'où arrivent-ils pour cette soirée ? */}
         <section style={{ ...card, flex: '1 1 440px', gap: 14 }}>
           <CardHead title={t('ya.tv.ev.srcT')} sub={t('ya.tv.ev.srcSub')} />
-          {src.length === 0 ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
+          {src.length === 0 ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.none')}</p> : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, ...fadeIn(rv, 120) }}>
               {src.map((s, i) => {
                 const cv = rate(s.orders, s.visits);
                 return (
-                  <div key={s.k} style={{ display: 'grid', gridTemplateColumns: 'minmax(120px,170px) minmax(0,1fr) 64px 64px', gap: 12, alignItems: 'center', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                  <div key={s.k} style={{ display: 'grid', gridTemplateColumns: 'minmax(120px,170px) minmax(0,1fr) 64px 64px', gap: 12, alignItems: 'center', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                       <i style={{ flex: 'none', width: 9, height: 9, borderRadius: 3, background: FAM_COLOR[s.k as VisitFam] }} />
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--ya-sand-700)' }}>{t(`ya.tv.fam.${s.k}`)}</span>
@@ -263,7 +263,7 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
                   </div>
                 );
               })}
-              <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.srcFoot')}</span>
+              <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.srcFoot')}</span>
             </div>
           )}
         </section>
@@ -278,11 +278,11 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 150, ...fadeIn(rv, 140) }}>
             {hours.map((x, h) => (
               <div key={h} title={`${hourLabel(h, T.lang)} : ${tp('ya.tv.nVisits', x, { n: n(x) })}`} style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', alignItems: 'flex-end' }}>
-                <div style={{ width: '100%', height: `${Math.max(1, (x / hMax) * 100)}%`, borderRadius: '3px 3px 0 0', background: pk && ((h - pk[0] + 24) % 24) < 3 ? 'linear-gradient(180deg,var(--ya-tangerine-500),var(--ya-red-500))' : 'var(--ya-red-200)', transform: `scaleY(${go ? 1 : 0})`, transformOrigin: 'bottom', transition: go ? `transform 600ms cubic-bezier(.22,1,.36,1) ${h * 15}ms` : 'none' }} />
+                <div style={{ width: '100%', height: `${Math.max(1, (x / hMax) * 100)}%`, borderRadius: '3px 3px 0 0', background: pk && ((h - pk[0] + 24) % 24) < 3 ? 'var(--ya-red-500)' : 'var(--ya-red-200)', transform: `scaleY(${go ? 1 : 0})`, transformOrigin: 'bottom', transition: go ? `transform 600ms cubic-bezier(.22,1,.36,1) ${h * 15}ms` : 'none' }} />
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--ya-font-mono)', fontSize: 11, color: 'var(--ya-sand-500)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-500)' }}>
             {[0, 6, 12, 18, 23].map((h) => <span key={h}>{hourLabel(h, T.lang)}</span>)}
           </div>
         </section>
@@ -290,11 +290,11 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
         {/* Quels artistes intriguent ? */}
         <section style={{ ...card, flex: '1 1 340px', gap: 14 }}>
           <CardHead title={t('ya.tv.ev.artT')} sub={t('ya.tv.ev.artSub')} />
-          {art.length === 0 ? <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.artNone')}</p> : (
+          {art.length === 0 ? <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.artNone')}</p> : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, ...fadeIn(rv, 160) }}>
               {art.map((a, i) => (
-                <div key={a.id} style={{ display: 'grid', gridTemplateColumns: '32px minmax(90px,140px) minmax(0,1fr) 44px', gap: 10, alignItems: 'center', fontSize: 14 }}>
-                  {a.photo ? <img src={a.photo} alt="" style={{ width: 32, height: 32, borderRadius: 99, objectFit: 'cover' }} /> : <span style={{ width: 32, height: 32, borderRadius: 99, background: 'var(--ya-sand-100)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 600 }}>{a.name.slice(0, 1).toUpperCase()}</span>}
+                <div key={a.id} style={{ display: 'grid', gridTemplateColumns: '32px minmax(90px,140px) minmax(0,1fr) 44px', gap: 10, alignItems: 'center', fontSize: 'var(--ya-fs-body)' }}>
+                  {a.photo ? <img src={a.photo} alt="" style={{ width: 32, height: 32, borderRadius: 99, objectFit: 'cover' }} /> : <span style={{ width: 32, height: 32, borderRadius: 99, background: 'var(--ya-sand-100)', display: 'grid', placeItems: 'center', fontSize: 'var(--ya-fs-cap)', fontWeight: 600 }}>{a.name.slice(0, 1).toUpperCase()}</span>}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 600 }}>{a.name}</span>
                   <Fill pct={(a.clicks / artMax) * 100} go={go} delay={i * 70} h={8} bg="#B05BE0" dur={800} />
                   <b style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{n(a.clicks)}</b>
@@ -302,7 +302,7 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
               ))}
             </div>
           )}
-          <span style={{ fontSize: 13.5, color: 'var(--ya-sand-600)' }}>{tp('ya.tv.ev.shares', d.engagement.shares, { n: n(d.engagement.shares) })}</span>
+          <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>{tp('ya.tv.ev.shares', d.engagement.shares, { n: n(d.engagement.shares) })}</span>
         </section>
       </div>
 
@@ -313,16 +313,16 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
           {dist && dist.known >= MIN_SAMPLE ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, ...fadeIn(rv, 160) }}>
               {(['near', 'mid', 'far'] as const).map((k, i) => (
-                <div key={k} style={{ display: 'grid', gridTemplateColumns: 'minmax(130px,170px) minmax(0,1fr) 52px', gap: 12, alignItems: 'center', fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                <div key={k} style={{ display: 'grid', gridTemplateColumns: 'minmax(130px,170px) minmax(0,1fr) 52px', gap: 12, alignItems: 'center', fontSize: 'var(--ya-fs-body)', fontVariantNumeric: 'tabular-nums' }}>
                   <span style={{ color: 'var(--ya-sand-700)' }}>{t(`ya.tv.ev.dist.${k}`)}</span>
-                  <Fill pct={(dist[k] / dist.known) * 100} go={go} delay={i * 80} h={12} bg={i === 0 ? 'var(--ya-gradient-brand)' : 'var(--ya-sand-400)'} dur={800} />
+                  <Fill pct={(dist[k] / dist.known) * 100} go={go} delay={i * 80} h={12} bg={i === 0 ? 'var(--ya-fill)' : 'var(--ya-sand-400)'} dur={800} />
                   <b style={{ textAlign: 'right' }}>{pct((dist[k] / dist.known) * 100)}</b>
                 </div>
               ))}
             </div>
-          ) : <p style={{ margin: 0, fontSize: 14, color: 'var(--ya-sand-500)' }}>{t(dist ? 'ya.tv.ev.distFew' : 'ya.tv.ev.distNo')}</p>}
+          ) : <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t(dist ? 'ya.tv.ev.distFew' : 'ya.tv.ev.distNo')}</p>}
           {topCities.length > 0 && (
-            <span style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>
+            <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.5, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>
               {t('ya.tv.ev.cities', { list: topCities.map((c) => `${c.city} ${n(c.n)}`).join(', ') })}
               {d.cities.abroad.length > 0 ? ` ${t('ya.tv.ev.abroad', { list: d.cities.abroad.slice(0, 3).map((c) => `${countryName(c.cc, T.locale)} ${n(c.n)}`).join(', ') })}` : ''}
             </span>
@@ -345,7 +345,7 @@ export function TrafficNight({ q, f, setF, goTab }: { q: UseQueryResult<AnaVisit
               <Chip label={t('ya.tv.ev.dem.seen')} value={n(demand.soldout_seen)} sub={t('ya.tv.ev.dem.seenS')} />
             )}
           </div>
-          <span style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.demFoot')}</span>
+          <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.5, color: 'var(--ya-sand-500)' }}>{t('ya.tv.ev.demFoot')}</span>
         </section>
       </div>
 

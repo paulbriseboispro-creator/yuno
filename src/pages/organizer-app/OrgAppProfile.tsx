@@ -41,7 +41,6 @@ interface OrgProfile {
   /** '' = automatique (association ⇒ non assujettie, sinon 20 %). */
   vat_regime: '' | 'subject' | 'franchise' | 'exempt_association';
   billing_email: string | null;
-  absorb_yuno_fees: boolean;
   can_sell_alcohol: boolean;
   can_sell_alcohol_confirmed_at: string | null;
 }
@@ -86,7 +85,6 @@ export default function OrgAppProfile() {
     user_id: '', display_name: '', slug: null, bio: '', city: '', avatar_url: '', cover_url: '',
     instagram_url: '', website_url: '', is_public: true,
     legal_name: '', legal_address: '', siret: '', vat_number: '', rna_number: '', vat_regime: '', billing_email: '',
-    absorb_yuno_fees: false,
     can_sell_alcohol: false, can_sell_alcohol_confirmed_at: null,
   });
 
@@ -98,7 +96,7 @@ export default function OrgAppProfile() {
       const [{ data }, { data: legalRows, error: legalErr }] = await Promise.all([
         supabase
           .from('organizer_profiles')
-          .select('user_id, display_name, slug, bio, city, avatar_url, cover_url, instagram_url, website_url, is_public, absorb_yuno_fees, can_sell_alcohol, can_sell_alcohol_confirmed_at, bde_verified, name_changed_at, gallery_images, gallery_crops')
+          .select('user_id, display_name, slug, bio, city, avatar_url, cover_url, instagram_url, website_url, is_public, can_sell_alcohol, can_sell_alcohol_confirmed_at, bde_verified, name_changed_at, gallery_images, gallery_crops')
           .eq('user_id', user.id)
           .maybeSingle(),
         supabase.rpc('get_organizer_legal_identity', { p_organizer_user_id: user.id }),
@@ -126,7 +124,6 @@ export default function OrgAppProfile() {
           rna_number: legal?.rna_number || '',
           vat_regime: (legal?.vat_regime || '') as OrgProfile['vat_regime'],
           billing_email: legal?.billing_email || '',
-          absorb_yuno_fees: data.absorb_yuno_fees ?? false,
           can_sell_alcohol: data.can_sell_alcohol ?? false,
           can_sell_alcohol_confirmed_at: data.can_sell_alcohol_confirmed_at ?? null,
         });
@@ -247,7 +244,6 @@ export default function OrgAppProfile() {
         rna_number: profile.rna_number?.replace(/\s+/g, '').toUpperCase() || null,
         vat_regime: profile.vat_regime || null,
         billing_email: profile.billing_email?.trim() || null,
-        absorb_yuno_fees: profile.absorb_yuno_fees,
         can_sell_alcohol: profile.can_sell_alcohol,
         // Stamp the attestation date on first enable; keep it while enabled; clear when off.
         can_sell_alcohol_confirmed_at: profile.can_sell_alcohol
@@ -464,17 +460,6 @@ export default function OrgAppProfile() {
               </p>
             </div>
             <Switch checked={profile.is_public} onCheckedChange={(v) => setProfile((p) => ({ ...p, is_public: v }))} />
-          </div>
-
-          {/* Cover the Yuno commission (fee absorption) */}
-          <div className="flex items-center justify-between rounded-xl p-3" style={{ background: INNER_BG, border: `1px solid ${BORDER}` }}>
-            <div>
-              <p style={{ color: T1, fontSize: 13, fontWeight: 540 }}>{t('Prendre en charge la commission Yuno', 'Cover the Yuno commission', 'Asumir la comisión de Yuno')}</p>
-              <p className="mt-0.5" style={{ color: T3, fontSize: 11.5 }}>
-                {t('Sur vos événements sans club, vos clients ne paient que les frais de transaction au lieu de la commission Yuno : des frais réduits pour eux, à votre charge.', 'On your venue-less events, your customers only pay the transaction fee instead of the Yuno commission — lower fees for them, at your expense.', 'En tus eventos sin club, tus clientes solo pagan los gastos de transacción en lugar de la comisión de Yuno: tarifas más bajas para ellos, a tu cargo.')}
-              </p>
-            </div>
-            <Switch checked={profile.absorb_yuno_fees} onCheckedChange={(v) => setProfile((p) => ({ ...p, absorb_yuno_fees: v }))} />
           </div>
 
           {/* Alcohol-sale licence attestation — unlocks negotiating a drinks share in collabs. Pilier boissons en pause : masqué (voir src/lib/drinksPillar.ts). */}

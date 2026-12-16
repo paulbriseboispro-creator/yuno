@@ -5,7 +5,7 @@ import { PhoneInputWithCountry } from '@/components/PhoneInputWithCountry';
 import { useSearchParams } from 'react-router-dom';
 import {
   Upload, X, MapPin, Loader2, MessageCircle,
-  EyeOff, Wine, Bell, Coins, Image, Settings, Building2, Share2, Receipt,
+  Wine, Bell, Coins, Image, Settings, Building2, Share2,
   Copy, Check, ExternalLink, Globe,
 } from 'lucide-react';
 
@@ -214,7 +214,6 @@ export default function OwnerVenue() {
   const [savingSocial, setSavingSocial] = useState(false);
 
   // Visibility
-  const [hiddenFromMap, setHiddenFromMap] = useState(false);
 
   // Publication : une venue is_hidden (compte vitrine réclamé, onboarding) n'est
   // visible que de son owner — cette carte lui donne le geste « Publier ma page ».
@@ -230,7 +229,6 @@ export default function OwnerVenue() {
   const [menuEnabled, setMenuEnabled] = useState(true);
   const [freeDrinkMode, setFreeDrinkMode] = useState<'credits' | 'bouncer_notify'>(DRINKS_PILLAR_LIVE ? 'credits' : 'bouncer_notify'); // pilier boissons en pause
   // Fee absorption: when true the club absorbs the Yuno commission (fan pays item price only).
-  const [absorbFees, setAbsorbFees] = useState(false);
 
   // Legal
   const [legalName, setLegalName] = useState('');
@@ -250,7 +248,7 @@ export default function OwnerVenue() {
       // select('*') prendrait un 403 total. invoice_prefix arrive par la RPC
       // privée ci-dessous ; le bloc légal reste en lecture directe.
       const { data, error } = await supabase.from('venues').select(
-        'id, name, city, address, logo_url, cover_url, cover_position, latitude, longitude, gallery_images, gallery_crops, instagram_url, facebook_url, tiktok_url, twitter_url, whatsapp_number, hidden_from_map, description, short_description, music_genre, min_age, menu_enabled, free_drink_mode, absorb_yuno_fees, legal_name, siret, vat_number, legal_address, is_hidden, slug, decommissioned_at',
+        'id, name, city, address, logo_url, cover_url, cover_position, latitude, longitude, gallery_images, gallery_crops, instagram_url, facebook_url, tiktok_url, twitter_url, whatsapp_number, description, short_description, music_genre, min_age, menu_enabled, free_drink_mode, legal_name, siret, vat_number, legal_address, is_hidden, slug, decommissioned_at',
       ).eq('id', venueId).single();
       if (error) throw error;
       if (data.logo_url) { setCurrentLogoUrl(data.logo_url); setLogoPreview(data.logo_url); }
@@ -267,7 +265,6 @@ export default function OwnerVenue() {
       setTiktokUrl(data.tiktok_url || '');
       setTwitterUrl(data.twitter_url || '');
       setWhatsappNumber(data.whatsapp_number || '');
-      setHiddenFromMap(data.hidden_from_map || false);
       setIsHidden(data.is_hidden === true);
       setDecommissioned(!!data.decommissioned_at);
       setPublicSlug((data.slug as string | null) || data.id);
@@ -277,7 +274,6 @@ export default function OwnerVenue() {
       setMinAge(data.min_age || '');
       setMenuEnabled(data.menu_enabled !== false);
       if (DRINKS_PILLAR_LIVE) setFreeDrinkMode((data.free_drink_mode as 'credits' | 'bouncer_notify' | null) || 'credits');
-      setAbsorbFees(data.absorb_yuno_fees === true);
       setLegalName(data.legal_name || '');
       setSiret(data.siret || '');
       setVatNumber(data.vat_number || '');
@@ -758,29 +754,6 @@ export default function OwnerVenue() {
         </SectionCard>
 
         {/* ═══════════════════════════════════════════════════════════
-            4. VISIBILITÉ
-        ════════════════════════════════════════════════════════════ */}
-        <GroupHeader icon={EyeOff} title={t('owner.sectionVisibility')} description={t('owner.sectionVisibilityDesc')} />
-
-        <SectionCard>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <EyeOff className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: T3 }} />
-              <div>
-                <p style={{ color: T1, fontSize: 13.5, fontWeight: 500 }}>{t('owner.hiddenFromMapTitle')}</p>
-                <p style={{ color: T3, fontSize: 12, marginTop: 2 }}>{t('owner.hiddenFromMapDescription')}</p>
-              </div>
-            </div>
-            <Switch checked={hiddenFromMap} onCheckedChange={async checked => {
-              setHiddenFromMap(checked);
-              const { error } = await supabase.from('venues').update({ hidden_from_map: checked }).eq('id', venueId);
-              if (error) { setHiddenFromMap(!checked); toast.error(t('owner.errorSaving')); }
-              else { toast.success(checked ? t('owner.venueHidden') : t('owner.venueVisible')); }
-            }} />
-          </div>
-        </SectionCard>
-
-        {/* ═══════════════════════════════════════════════════════════
             5. CONFIGURATION BAR & MENU
         ════════════════════════════════════════════════════════════ */}
         {/* Pilier boissons en pause : la configuration du bar ne se montre plus (voir src/lib/drinksPillar.ts). */}
@@ -806,25 +779,6 @@ export default function OwnerVenue() {
           </div>
         </SectionCard>
         </>)}
-
-        {/* Absorption des frais Yuno (billets, tables ET boissons : reste visible) */}
-        <SectionCard>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <Receipt className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: T3 }} />
-              <div>
-                <p style={{ color: T1, fontSize: 13.5, fontWeight: 500 }}>{t('owner.absorbFeesTitle')}</p>
-                <p style={{ color: T3, fontSize: 12, marginTop: 2 }}>{t('owner.absorbFeesDescription')}</p>
-              </div>
-            </div>
-            <Switch checked={absorbFees} onCheckedChange={async checked => {
-              setAbsorbFees(checked);
-              const { error } = await supabase.from('venues').update({ absorb_yuno_fees: checked }).eq('id', venueId);
-              if (error) { setAbsorbFees(!checked); toast.error(t('owner.errorSaving')); }
-              else { toast.success(checked ? t('owner.absorbFeesOn') : t('owner.absorbFeesOff')); }
-            }} />
-          </div>
-        </SectionCard>
 
         {/* Pilier boissons en pause : mode boisson offerte + bars masqués (voir src/lib/drinksPillar.ts). */}
         {DRINKS_PILLAR_LIVE && (<>

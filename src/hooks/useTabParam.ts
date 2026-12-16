@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
  * Onglet de page adressable par l'URL (`?tab=…`).
  *
  * C'est ce qui permet à la barre latérale de pointer directement sur un onglet
- * (Tables VIP → Packs, Staff → Briefing) au lieu d'obliger à ouvrir la page
+ * (Tables VIP → Packs, Staff → Activité) au lieu d'obliger à ouvrir la page
  * puis à cliquer. Une valeur inconnue est ignorée — jamais d'onglet vide parce
  * qu'un lien a vieilli.
  *

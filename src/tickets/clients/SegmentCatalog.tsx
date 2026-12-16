@@ -38,7 +38,7 @@ import type { SegGroupKey } from '@/tickets/clients/lib/segments';
 
 export type CatalogContext = 'file' | 'manual';
 
-const GRAD_TEXT: CSSProperties = { background: 'var(--ya-gradient-brand)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+const GRAD_TEXT: CSSProperties = { color: 'var(--ya-red-500)' };
 
 export function SegmentCatalogModal({
   open, onClose, context, preselect = context !== 'manual', onCreated,
@@ -139,27 +139,27 @@ export function SegmentCatalogModal({
     <Modal open={open} onClose={onClose} width={880} label={t('ya.segcat.label')}>
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
         {/* En-tête */}
-        <div style={{ position: 'relative', overflow: 'hidden', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '16px 22px', padding: 'clamp(22px,3vw,32px) clamp(20px,3vw,32px) 18px', background: 'radial-gradient(120% 140% at 100% 0%, var(--ya-red-50) 0%, rgba(255,255,255,0) 55%)' }}>
+        <div style={{ position: 'relative', overflow: 'hidden', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '16px 22px', padding: 'var(--ya-pad-card) var(--ya-pad-card) 18px' }}>
           <div style={{ flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: context === 'manual' ? 'var(--ya-sand-500)' : 'var(--ya-green-700)', fontWeight: 600 }}>
-              {context !== 'manual' && <span style={{ width: 18, height: 18, borderRadius: 99, background: 'var(--ya-green-500)', color: '#fff', display: 'grid', placeItems: 'center' }}><Icon name="check" size={11} stroke={3.2} /></span>}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: context === 'manual' ? 'var(--ya-sand-500)' : 'var(--ya-green-700)', fontWeight: 600 }}>
+              {context !== 'manual' && <span style={{ width: 18, height: 18, borderRadius: 99, background: 'var(--ya-green-500)', color: 'var(--ya-on-fill)', display: 'grid', placeItems: 'center' }}><Icon name="check" size={11} stroke={3.2} /></span>}
               {eyebrow}
             </span>
-            <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 16, lineHeight: 1.3, letterSpacing: '-.01em', textWrap: 'balance' }}>
+            <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 'var(--ya-fs-card)', lineHeight: 1.3, letterSpacing: '-.01em', textWrap: 'balance' }}>
               {t('ya.segcat.title1')}<span style={GRAD_TEXT}>{t('ya.segcat.accent')}</span>{t('ya.segcat.title2')}
             </h2>
-            <span style={{ minHeight: 21, fontSize: 15, lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty', maxWidth: 560 }}>
+            <span style={{ minHeight: 21, fontSize: 'var(--ya-fs-sub)', lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty', maxWidth: 560 }}>
               {cat.data ? sub : <Skel w={360} h={16} />}
             </span>
           </div>
           {!phone && (
             <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 10, marginRight: 30 }}>
-              <span aria-hidden style={{ width: 60, height: 60, borderRadius: 99, background: 'var(--ya-gradient-brand)', color: '#fff', display: 'grid', placeItems: 'center', boxShadow: 'var(--ya-shadow-cta)' }}><Icon name="users" size={26} stroke={2.2} /></span>
+              <span aria-hidden style={{ width: 60, height: 60, borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', display: 'grid', placeItems: 'center' }}><Icon name="users" size={26} stroke={2.2} /></span>
             </div>
           )}
           <Hv
             as="button" type="button" onClick={onClose} aria-label={t('ya.segcat.later')}
-            style={{ position: 'absolute', top: 14, right: 14, width: 36, height: 36, border: 0, borderRadius: 99, background: 'var(--ya-sand-100)', color: 'var(--ya-sand-600)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+            style={{ position: 'absolute', top: 14, right: 14, width: 36, height: 36, border: 0, borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-sand-100)', color: 'var(--ya-sand-600)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}
             hover={{ background: 'var(--ya-sand-100)', color: 'var(--ya-ink)' }}
           >
             <Icon name="x" size={18} stroke={2.4} />
@@ -167,7 +167,7 @@ export function SegmentCatalogModal({
         </div>
 
         {/* Vues */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '4px clamp(20px,3vw,32px) 14px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '4px var(--ya-pad-card) 14px' }}>
           <Segmented<'rec' | 'all'>
             ariaLabel={t('ya.segcat.tabs')}
             value={view}
@@ -178,12 +178,12 @@ export function SegmentCatalogModal({
             ]}
           />
           {cat.data && view === 'rec' && recs.length > 0 && (
-            <span style={{ flex: '1 1 260px', fontSize: 13, lineHeight: 1.4, color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>{t('ya.segcat.recWhy')}</span>
+            <span style={{ flex: '1 1 260px', fontSize: 'var(--ya-fs-small)', lineHeight: 1.4, color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>{t('ya.segcat.recWhy')}</span>
           )}
         </div>
 
         {/* Corps */}
-        <div style={{ padding: '0 clamp(20px,3vw,32px) 22px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <div style={{ padding: '0 var(--ya-pad-card) 22px', display: 'flex', flexDirection: 'column', gap: 22 }}>
           {cat.isError && !cat.data && <LoadError error={cat.error} onRetry={() => void cat.refetch()} retrying={cat.isFetching} />}
           {!cat.data && !cat.isError && (
             <div aria-busy="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,300px),1fr))', gap: 10 }}>
@@ -196,9 +196,9 @@ export function SegmentCatalogModal({
                 {recs.map((e, i) => <Card key={e.key} e={e} on={sel.has(e.key)} onToggle={() => toggle(e)} showIdea badge={false} delay={i * 40} />)}
               </div>
             ) : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 18px', padding: '18px 20px', borderRadius: 20, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
-                <span style={{ flex: '1 1 320px', fontSize: 14.5, lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>{t(recEmptyKey)}</span>
-                <Hv as="button" type="button" onClick={() => setView('all')} style={{ height: 40, padding: '0 16px', borderRadius: 12, border: 0, background: 'var(--ya-fill)', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }} hover={{ background: 'var(--ya-sand-700)' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 18px', padding: 'var(--ya-pad-inner)', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
+                <span style={{ flex: '1 1 320px', fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>{t(recEmptyKey)}</span>
+                <Hv as="button" type="button" onClick={() => setView('all')} style={{ height: 40, padding: '0 16px', borderRadius: 'var(--ya-r-tile)', border: 0, background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, cursor: 'pointer' }} hover={{ background: 'var(--ya-sand-700)' }}>
                   {t('ya.segcat.seeAll')}
                 </Hv>
               </div>
@@ -212,11 +212,11 @@ export function SegmentCatalogModal({
               <section key={g.group} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '4px 16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                    <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 18, letterSpacing: '-.025em' }}>{t(`ya.segcat.g.${g.group}`)}</span>
-                    <span style={{ fontSize: 13, lineHeight: 1.4, color: 'var(--ya-sand-500)' }}>{t(`ya.segcat.g.${g.group}.s`)}{nt ? ` · ${nt}` : ''}</span>
+                    <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-sm)', letterSpacing: '-.025em' }}>{t(`ya.segcat.g.${g.group}`)}</span>
+                    <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.4, color: 'var(--ya-sand-500)' }}>{t(`ya.segcat.g.${g.group}.s`)}{nt ? ` · ${nt}` : ''}</span>
                   </div>
                   {caps.write && pickable.length > 1 && (
-                    <button type="button" onClick={() => setGroup(pickable, !allOn)} style={{ border: 0, background: 'none', padding: '4px 0', fontSize: 13, fontWeight: 600, color: 'var(--ya-red-600)', cursor: 'pointer' }}>
+                    <button type="button" onClick={() => setGroup(pickable, !allOn)} style={{ border: 0, background: 'none', padding: '4px 0', fontSize: 'var(--ya-fs-small)', fontWeight: 600, color: 'var(--ya-red-600)', cursor: 'pointer' }}>
                       {t(allOn ? 'ya.segcat.clearGroup' : 'ya.segcat.selectGroup')}
                     </button>
                   )}
@@ -228,33 +228,33 @@ export function SegmentCatalogModal({
             );
           })}
           {cat.data && view === 'all' && context === 'manual' && (
-            <Hv as={Link} to={TIX_ROUTES.clients} onClick={onClose} style={{ alignSelf: 'flex-start', fontSize: 14, fontWeight: 600, color: 'var(--ya-ink)', display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }} hover={{ color: 'var(--ya-red-600)', textDecoration: 'none' }}>
+            <Hv as={Link} to={TIX_ROUTES.clients} onClick={onClose} style={{ alignSelf: 'flex-start', fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: 'var(--ya-ink)', display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }} hover={{ color: 'var(--ya-red-600)', textDecoration: 'none' }}>
               {t('ya.seg.nw.fine')}<Icon name="arrowRight" size={14} stroke={2.4} />
             </Hv>
           )}
         </div>
 
         {/* Pied */}
-        <div style={{ position: 'sticky', bottom: 0, zIndex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px 16px', padding: '14px clamp(20px,3vw,32px)', background: 'rgba(250,248,246,.94)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', borderTop: '1px solid var(--ya-sand-100)', borderRadius: '0 0 28px 28px' }}>
+        <div style={{ position: 'sticky', bottom: 0, zIndex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px 16px', padding: '14px var(--ya-pad-card)', background: 'var(--ya-card)', borderTop: '1px solid var(--ya-sand-100)', borderRadius: '0 0 var(--ya-r-card) var(--ya-r-card)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-            <span style={{ fontSize: 14.5, fontWeight: 600, color: count ? 'var(--ya-ink)' : 'var(--ya-sand-500)' }}>
+            <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: count ? 'var(--ya-ink)' : 'var(--ya-sand-500)' }}>
               {caps.write ? (count ? tp('ya.segcat.sel', count, { n: n(count) }) : t('ya.segcat.selNone')) : t('ya.segcat.readOnly')}
             </span>
-            {caps.write && count > 0 && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.segcat.rename')}</span>}
+            {caps.write && count > 0 && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.segcat.rename')}</span>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
-            <Hv as="button" type="button" onClick={onClose} style={{ height: 40, padding: phone ? '0 8px' : '0 16px', borderRadius: 12, border: 0, background: 'none', fontSize: 14.5, fontWeight: 600, color: 'var(--ya-sand-600)', cursor: 'pointer', whiteSpace: 'nowrap' }} hover={{ color: 'var(--ya-ink)' }}>
+            <Hv as="button" type="button" onClick={onClose} style={{ height: 40, padding: phone ? '0 8px' : '0 16px', borderRadius: 'var(--ya-r-tile)', border: 0, background: 'none', fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: 'var(--ya-sand-600)', cursor: 'pointer', whiteSpace: 'nowrap' }} hover={{ color: 'var(--ya-ink)' }}>
               {t(context === 'manual' ? 'ya.common.cancel' : 'ya.segcat.later')}
             </Hv>
             {caps.write && (
               <Hv
                 as="button" type="button" onClick={submit} disabled={!canCreate}
-                style={{ height: 46, padding: canCreate ? '0 5px 0 22px' : '0 22px', borderRadius: 99, border: 0, background: canCreate ? 'var(--ya-gradient-brand)' : 'var(--ya-sand-100)', color: canCreate ? '#fff' : 'var(--ya-sand-400)', fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 12, boxShadow: canCreate ? 'var(--ya-shadow-cta)' : 'none', cursor: canCreate ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap', transition: `transform 200ms ${SPRING},filter 160ms` }}
+                style={{ height: 40, padding: '0 16px', borderRadius: 'var(--ya-r-tile)', border: 0, background: canCreate ? 'var(--ya-fill)' : 'var(--ya-sand-100)', color: canCreate ? 'var(--ya-on-fill)' : 'var(--ya-sand-400)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, boxShadow: 'none', cursor: canCreate ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap', transition: `transform 200ms ${SPRING},filter 160ms` }}
                 hover={{ filter: 'brightness(1.05)', transform: 'translateY(-1px)' }}
                 active={{ transform: 'scale(.97)' }}
               >
                 {create.isPending ? t('ya.segcat.creating') : count ? tp('ya.segcat.create', count, { n: n(count) }) : t('ya.segcat.createZero')}
-                {canCreate && <span style={{ width: 36, height: 36, borderRadius: 99, background: '#fff', color: 'var(--ya-red-500)', display: 'grid', placeItems: 'center' }}><Icon name="arrowRight" size={16} stroke={2.4} /></span>}
+                {canCreate && <Icon name="arrowRight" size={15} stroke={2.4} />}
               </Hv>
             )}
           </div>
@@ -265,7 +265,7 @@ export function SegmentCatalogModal({
 }
 
 function Small({ children }: { children: ReactNode }) {
-  return <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{children}</span>;
+  return <span style={{ fontSize: 'var(--ya-fs-cap)', fontWeight: 500, color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{children}</span>;
 }
 
 /**
@@ -287,7 +287,7 @@ function Card({ e, on, onToggle, showIdea = false, badge = true, delay = 0 }: { 
       aria-disabled={!pickable}
       onClick={() => { if (pickable) onToggle(); }}
       style={{
-        textAlign: 'left', display: 'flex', alignItems: 'flex-start', gap: 14, padding: '14px 16px', borderRadius: 18,
+        textAlign: 'left', display: 'flex', alignItems: 'flex-start', gap: 14, padding: '14px 16px', borderRadius: 'var(--ya-r-inner)',
         border: 0, boxShadow: `inset 0 0 0 ${on ? 2 : 1}px ${on ? 'var(--ya-ink)' : e.rec ? 'var(--ya-red-200)' : 'var(--ya-sand-200)'}`,
         background: on ? 'var(--ya-sand-50)' : 'var(--ya-card)', color: 'var(--ya-ink)', cursor: pickable ? 'pointer' : 'default',
         opacity: dim ? 0.62 : 1, transition: 'box-shadow 160ms,background 160ms', font: 'inherit',
@@ -295,35 +295,35 @@ function Card({ e, on, onToggle, showIdea = false, badge = true, delay = 0 }: { 
       }}
       hover={pickable && !on ? { boxShadow: `inset 0 0 0 1.5px ${e.rec ? 'var(--ya-red-300)' : 'var(--ya-sand-400)'}` } : undefined}
     >
-      <span aria-hidden style={{ flex: 'none', marginTop: 1, width: 22, height: 22, borderRadius: 7, border: `1.5px solid ${on ? 'var(--ya-ink)' : e.existing ? 'var(--ya-green-500)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : e.existing ? 'var(--ya-green-50)' : 'var(--ya-card)', color: on ? '#fff' : 'var(--ya-green-700)', display: 'grid', placeItems: 'center', transition: 'background 160ms,border-color 160ms' }}>
+      <span aria-hidden style={{ flex: 'none', marginTop: 1, width: 22, height: 22, borderRadius: 7, border: `1.5px solid ${on ? 'var(--ya-ink)' : e.existing ? 'var(--ya-green-500)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : e.existing ? 'var(--ya-green-50)' : 'var(--ya-card)', color: on ? 'var(--ya-on-fill)' : 'var(--ya-green-700)', display: 'grid', placeItems: 'center', transition: 'background 160ms,border-color 160ms' }}>
         {(on || e.existing) && <Icon name="check" size={13} stroke={3} />}
       </span>
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
         <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px' }}>
-          <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>{e.name}</span>
+          <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, lineHeight: 1.3 }}>{e.name}</span>
           {badge && e.rec && (
-            <span style={{ height: 22, padding: '0 9px 0 7px', borderRadius: 99, background: 'var(--ya-gradient-brand)', color: '#fff', fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4, boxShadow: '0 2px 8px -2px rgba(232,25,44,.45)', whiteSpace: 'nowrap' }}>
+            <span style={{ height: 22, padding: '0 9px 0 7px', borderRadius: 99, background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', fontSize: 'var(--ya-fs-label)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
               <Icon name="sparkles" size={12} stroke={2.4} />{t('ya.segcat.badge')}
             </span>
           )}
         </span>
-        <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>{e.rule}</span>
+        <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: '18px', color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>{e.rule}</span>
         {showIdea && e.idea && (
-          <span style={{ marginTop: 4, fontSize: 13, lineHeight: '18px', color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
+          <span style={{ marginTop: 4, fontSize: 'var(--ya-fs-small)', lineHeight: '18px', color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
             <b style={{ fontWeight: 600, color: 'var(--ya-red-600)' }}>{t('ya.segcat.idea')} · </b>{e.idea}
           </span>
         )}
       </span>
       <span style={{ flex: 'none', textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
         {empty ? (
-          <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>{t('ya.segcat.nobody')}</span>
+          <span style={{ fontSize: 'var(--ya-fs-cap)', fontWeight: 500, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>{t('ya.segcat.nobody')}</span>
         ) : (
           <>
-            <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 20, lineHeight: 1.1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(e.n)}</b>
-            <span style={{ fontSize: 12, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>
+            <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-sm)', lineHeight: 1.1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(e.n)}</b>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>
               {e.existing ? t('ya.seg.nw.done') : e.disabled ? '—' : tp('ya.segcat.people', e.n)}
             </span>
-            {!e.existing && e.reachable < e.n && <span style={{ fontSize: 11.5, color: 'var(--ya-sand-400)', whiteSpace: 'nowrap' }}>{t('ya.segcat.reach', { n: n(e.reachable) })}</span>}
+            {!e.existing && e.reachable < e.n && <span style={{ fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-400)', whiteSpace: 'nowrap' }}>{t('ya.segcat.reach', { n: n(e.reachable) })}</span>}
           </>
         )}
       </span>
@@ -353,24 +353,24 @@ export function SegmentsNextStep({ context, autoOpen }: { context: 'file'; autoO
   if (!caps.write) return null;
   return (
     <>
-      <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px 18px', padding: '18px 20px', borderRadius: 22, background: 'linear-gradient(#fff,#fff) padding-box, var(--ya-gradient-brand) border-box', border: '1.5px solid transparent', boxShadow: 'var(--ya-shadow-sm)', animation: `ya-rise 520ms ${EASE} both` }}>
-        <span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: 'var(--ya-gradient-brand)', color: '#fff', display: 'grid', placeItems: 'center', boxShadow: 'var(--ya-shadow-cta)' }}>
+      <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px 18px', padding: 'var(--ya-pad-inner)', borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card-bg)', border: '1px solid var(--ya-red-200)', boxShadow: 'var(--ya-card-shadow)', animation: `ya-rise 520ms ${EASE} both` }}>
+        <span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', display: 'grid', placeItems: 'center' }}>
           <Icon name="sparkles" size={20} stroke={2.2} />
         </span>
         <span style={{ flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-red-600)', fontWeight: 600 }}>{t('ya.segcat.next.k')}</span>
-          <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>{made ? tp('ya.segcat.next.done', made, { n: n(made) }) : t('ya.segcat.next.title')}</span>
-          {!made && <span style={{ fontSize: 13.5, lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>{t('ya.segcat.next.body')}</span>}
+          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-red-600)', fontWeight: 600 }}>{t('ya.segcat.next.k')}</span>
+          <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600, lineHeight: 1.3 }}>{made ? tp('ya.segcat.next.done', made, { n: n(made) }) : t('ya.segcat.next.title')}</span>
+          {!made && <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty' }}>{t('ya.segcat.next.body')}</span>}
         </span>
         {made ? (
           <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px' }}>
-            <Hv as={Link} to={TIX_ROUTES.segments} style={{ height: 40, padding: '0 18px', borderRadius: 12, background: 'var(--ya-fill)', color: '#fff', fontSize: 14.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }} hover={{ background: 'var(--ya-red-600)', color: '#fff', textDecoration: 'none' }}>
+            <Hv as={Link} to={TIX_ROUTES.segments} style={{ height: 40, padding: '0 18px', borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }} hover={{ background: 'var(--ya-red-600)', color: 'var(--ya-on-fill)', textDecoration: 'none' }}>
               {t('ya.segcat.next.see')}<Icon name="arrowRight" size={15} stroke={2.4} />
             </Hv>
-            <button type="button" onClick={() => setOpen(true)} style={{ border: 0, background: 'none', padding: 0, fontSize: 14, fontWeight: 600, color: 'var(--ya-sand-600)', cursor: 'pointer' }}>{t('ya.segcat.next.more')}</button>
+            <button type="button" onClick={() => setOpen(true)} style={{ border: 0, background: 'none', padding: 0, fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: 'var(--ya-sand-600)', cursor: 'pointer' }}>{t('ya.segcat.next.more')}</button>
           </span>
         ) : (
-          <Hv as="button" type="button" onClick={() => setOpen(true)} style={{ height: 40, padding: '0 18px', borderRadius: 12, border: 0, background: 'var(--ya-fill)', color: '#fff', fontSize: 14.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', whiteSpace: 'nowrap' }} hover={{ background: 'var(--ya-sand-700)' }}>
+          <Hv as="button" type="button" onClick={() => setOpen(true)} style={{ height: 40, padding: '0 18px', borderRadius: 'var(--ya-r-tile)', border: 0, background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', whiteSpace: 'nowrap' }} hover={{ background: 'var(--ya-sand-700)' }}>
             {t('ya.segcat.next.cta')}<Icon name="arrowRight" size={15} stroke={2.4} />
           </Hv>
         )}

@@ -167,15 +167,15 @@ export function ClientsTable({
   };
 
   return (
-    <section id="liste" style={{ position: 'relative', display: 'flex', flexDirection: 'column', borderRadius: 18, background: 'var(--ya-card-bg)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)', ...reveal(intro, 760) }}>
+    <section id="liste" style={{ position: 'relative', display: 'flex', flexDirection: 'column', borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card-bg)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)', ...reveal(intro, 760) }}>
       {pop && <div onClick={() => setPop(null)} style={{ position: 'fixed', inset: 0, zIndex: 19 }} />}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 'clamp(18px,2.2vw,28px) clamp(18px,2.2vw,28px) 16px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 'var(--ya-pad-card) var(--ya-pad-card) 16px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px 20px' }}>
           <div>
-            <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 16, letterSpacing: '-.01em' }}>{t('ya.cli.list.title')}</h2>
-            <div style={{ fontSize: 13.5, color: 'var(--ya-sand-500)', marginTop: 2 }}>{t('ya.cli.list.sub')}</div>
+            <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 'var(--ya-fs-card)', letterSpacing: '-.01em' }}>{t('ya.cli.list.title')}</h2>
+            <div style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)', marginTop: 2 }}>{t('ya.cli.list.sub')}</div>
           </div>
-          <label style={{ flex: '0 1 360px', minWidth: 220, height: 40, display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px 0 14px', borderRadius: 12, background: 'var(--ya-card)', border: `1px solid ${sf ? 'var(--ya-sand-400)' : 'var(--ya-sand-200)'}`, boxShadow: sf ? '0 0 0 4px rgba(26,20,18,.06)' : 'none', cursor: 'text', transition: 'border-color 140ms,box-shadow 140ms' }}>
+          <label style={{ flex: '0 1 360px', minWidth: 220, height: 40, display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px 0 14px', borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-card)', border: `1px solid ${sf ? 'var(--ya-sand-400)' : 'var(--ya-sand-200)'}`, boxShadow: sf ? '0 0 0 4px color-mix(in srgb, var(--ya-ink) 6%, transparent)' : 'none', cursor: 'text', transition: 'border-color 140ms,box-shadow 140ms' }}>
             <Icon name="search" size={16} stroke={2.2} color="var(--ya-sand-400)" />
             <input
               ref={searchRef}
@@ -186,10 +186,10 @@ export function ClientsTable({
               autoComplete="off"
               aria-label={t('ya.cli.list.searchAria')}
               placeholder={t('ya.cli.list.searchPh')}
-              style={{ flex: 1, minWidth: 0, border: 0, outline: 0, background: 'transparent', font: '400 14.5px/1 var(--ya-font-body)', color: 'var(--ya-ink)', boxShadow: 'none' }}
+              style={{ flex: 1, minWidth: 0, border: 0, outline: 0, background: 'transparent', font: '400 14px/1 var(--ya-font-body)', color: 'var(--ya-ink)', boxShadow: 'none' }}
             />
             {q && (
-              <Hv as="button" type="button" onClick={() => { setQ(''); searchRef.current?.focus(); }} aria-label={t('ya.top.clearSearch')} style={{ flex: 'none', width: 26, height: 26, border: 0, borderRadius: 99, background: 'var(--ya-sand-100)', color: 'var(--ya-sand-600)', cursor: 'pointer', display: 'grid', placeItems: 'center' }} hover={{ background: 'var(--ya-sand-200)' }}>
+              <Hv as="button" type="button" onClick={() => { setQ(''); searchRef.current?.focus(); }} aria-label={t('ya.top.clearSearch')} style={{ flex: 'none', width: 26, height: 26, border: 0, borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-sand-100)', color: 'var(--ya-sand-600)', cursor: 'pointer', display: 'grid', placeItems: 'center' }} hover={{ background: 'var(--ya-sand-200)' }}>
                 <Icon name="x" size={12} stroke={2.6} />
               </Hv>
             )}
@@ -206,10 +206,10 @@ export function ClientsTable({
                 type="button"
                 onClick={() => setDef({ ...def, seg: c.k })}
                 aria-pressed={on}
-                style={{ height: 38, padding: '0 14px', borderRadius: 12, border: `1px solid ${on ? 'var(--ya-fill)' : 'var(--ya-sand-200)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? '#fff' : 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'background 160ms,color 160ms,border-color 160ms' }}
+                style={{ height: 38, padding: '0 14px', borderRadius: 'var(--ya-r-tile)', border: `1px solid ${on ? 'var(--ya-fill)' : 'var(--ya-sand-200)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? 'var(--ya-on-fill)' : 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'background 160ms,color 160ms,border-color 160ms' }}
                 hover={{ borderColor: 'var(--ya-sand-400)' }}
               >
-                {c.l}{list && <span style={{ fontSize: 13, fontWeight: 500, color: on ? '#fff' : 'var(--ya-sand-500)', opacity: on ? .7 : 1, fontVariantNumeric: 'tabular-nums' }}>{n(c.n)}</span>}
+                {c.l}{list && <span style={{ fontSize: 'var(--ya-fs-small)', fontWeight: 500, color: on ? 'var(--ya-on-fill)' : 'var(--ya-sand-500)', opacity: on ? .7 : 1, fontVariantNumeric: 'tabular-nums' }}>{n(c.n)}</span>}
               </Hv>
             );
           })}
@@ -217,11 +217,11 @@ export function ClientsTable({
           {saved.map((v) => {
             const on = activeSaved === v.id;
             return (
-              <span key={v.id} style={{ height: 38, padding: '0 6px 0 14px', borderRadius: 12, border: `1px dashed ${on ? 'var(--ya-ink)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? '#fff' : 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <span key={v.id} style={{ height: 38, padding: '0 6px 0 14px', borderRadius: 'var(--ya-r-tile)', border: `1px dashed ${on ? 'var(--ya-ink)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: on ? 'var(--ya-on-fill)' : 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <button type="button" onClick={() => onPickSaved(v)} style={{ border: 0, background: 'none', padding: 0, color: 'inherit', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, font: 'inherit' }}>
-                  {v.name}<span style={{ fontSize: 13, fontWeight: 500, color: on ? '#fff' : 'var(--ya-sand-500)', opacity: on ? .7 : 1, fontVariantNumeric: 'tabular-nums' }}>{n(v.n)}</span>
+                  {v.name}<span style={{ fontSize: 'var(--ya-fs-small)', fontWeight: 500, color: on ? 'var(--ya-on-fill)' : 'var(--ya-sand-500)', opacity: on ? .7 : 1, fontVariantNumeric: 'tabular-nums' }}>{n(v.n)}</span>
                 </button>
-                {caps.write && (<Hv as="button" type="button" onClick={() => onDeleteSaved(v)} aria-label={t('ya.cli.list.segDelete')} title={t('ya.cli.list.segDelete')} style={{ width: 26, height: 26, border: 0, borderRadius: 99, background: 'none', color: on ? '#fff' : 'var(--ya-sand-500)', opacity: on ? .7 : 1, cursor: 'pointer', display: 'grid', placeItems: 'center' }} hover={{ background: 'rgba(0,0,0,.08)' }}>
+                {caps.write && (<Hv as="button" type="button" onClick={() => onDeleteSaved(v)} aria-label={t('ya.cli.list.segDelete')} title={t('ya.cli.list.segDelete')} style={{ width: 26, height: 26, border: 0, borderRadius: 'var(--ya-r-tile)', background: 'none', color: on ? 'var(--ya-on-fill)' : 'var(--ya-sand-500)', opacity: on ? .7 : 1, cursor: 'pointer', display: 'grid', placeItems: 'center' }} hover={{ background: 'var(--ya-sand-100)' }}>
                   <Icon name="x" size={12} stroke={2.6} />
                 </Hv>)}
               </span>
@@ -230,7 +230,7 @@ export function ClientsTable({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-400)', marginRight: 4, fontWeight: 600 }}>{t('ya.cli.list.filterBy')}</span>
+          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-400)', marginRight: 4, fontWeight: 600 }}>{t('ya.cli.list.filterBy')}</span>
           {FIL.map((fl) => {
             const val = valOf(fl.k);
             const act = Array.isArray(val) ? val.length > 0 : !!val;
@@ -248,17 +248,17 @@ export function ClientsTable({
                   onClick={(e: React.MouseEvent<HTMLElement>) => { setPopRight(e.currentTarget.getBoundingClientRect().left + 296 > window.innerWidth); setPop(open ? null : fl.k); }}
                   aria-haspopup="listbox"
                   aria-expanded={open}
-                  style={{ height: 38, padding: '0 12px 0 14px', borderRadius: 12, border: `1px solid ${act ? 'var(--ya-fill)' : open ? 'var(--ya-sand-400)' : 'var(--ya-sand-200)'}`, background: act ? 'var(--ya-fill)' : 'var(--ya-card)', color: act ? '#fff' : 'var(--ya-ink)', fontSize: 14, fontWeight: act ? 600 : 500, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background 160ms,border-color 160ms' }}
+                  style={{ height: 38, padding: '0 12px 0 14px', borderRadius: 'var(--ya-r-tile)', border: `1px solid ${act ? 'var(--ya-fill)' : open ? 'var(--ya-sand-400)' : 'var(--ya-sand-200)'}`, background: act ? 'var(--ya-fill)' : 'var(--ya-card)', color: act ? 'var(--ya-on-fill)' : 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: act ? 600 : 500, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background 160ms,border-color 160ms' }}
                   hover={{ borderColor: 'var(--ya-sand-400)' }}
                 >
                   {label}
                   <Icon name="chevronDown" size={14} stroke={2.4} style={{ opacity: 0.6, transform: `rotate(${open ? 180 : 0}deg)`, transition: 'transform 200ms' }} />
                 </Hv>
                 {open && (
-                  <div role="listbox" style={{ position: 'absolute', zIndex: 25, top: 46, ...(popRight ? { right: 0 } : { left: 0 }), width: 'min(280px, calc(100vw - 32px))', padding: 8, borderRadius: 20, background: 'var(--ya-card)', boxShadow: 'var(--ya-shadow-md),0 0 0 1px var(--ya-sand-200)', animation: 'ya-pop 200ms cubic-bezier(.22,1,.36,1)', transformOrigin: popRight ? 'top right' : 'top left' }}>
+                  <div role="listbox" style={{ position: 'absolute', zIndex: 25, top: 46, ...(popRight ? { right: 0 } : { left: 0 }), width: 'min(280px, calc(100vw - 32px))', padding: 8, borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-card)', boxShadow: 'var(--ya-shadow-md),0 0 0 1px var(--ya-sand-200)', animation: 'ya-pop 200ms cubic-bezier(.22,1,.36,1)', transformOrigin: popRight ? 'top right' : 'top left' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 10px 6px' }}>
-                      <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-400)', fontWeight: 600 }}>{fl.title}</span>
-                      {act && <button type="button" onClick={() => setF(fl.k, fl.multi ? [] : '')} style={{ border: 0, background: 'none', padding: 0, fontSize: 13, fontWeight: 600, color: 'var(--ya-red-600)', cursor: 'pointer' }}>{t('ya.cli.list.clear')}</button>}
+                      <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-400)', fontWeight: 600 }}>{fl.title}</span>
+                      {act && <button type="button" onClick={() => setF(fl.k, fl.multi ? [] : '')} style={{ border: 0, background: 'none', padding: 0, fontSize: 'var(--ya-fs-small)', fontWeight: 600, color: 'var(--ya-red-600)', cursor: 'pointer' }}>{t('ya.cli.list.clear')}</button>}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 320, overflowY: 'auto' }}>
                       {fl.opts.map((o) => {
@@ -276,15 +276,15 @@ export function ClientsTable({
                               if (Array.isArray(val)) setF(fl.k, on ? val.filter((x) => x !== o.v) : [...val, o.v]);
                               else { setF(fl.k, on ? '' : o.v); setPop(null); }
                             }}
-                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 10px', border: 0, borderRadius: 12, background: on ? 'var(--ya-sand-50)' : 'transparent', textAlign: 'left', cursor: o.disabled ? 'default' : 'pointer', color: 'var(--ya-ink)', opacity: o.disabled ? 0.5 : 1 }}
+                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 10px', border: 0, borderRadius: 'var(--ya-r-tile)', background: on ? 'var(--ya-sand-50)' : 'transparent', textAlign: 'left', cursor: o.disabled ? 'default' : 'pointer', color: 'var(--ya-ink)', opacity: o.disabled ? 0.5 : 1 }}
                             hover={{ background: 'var(--ya-sand-50)' }}
                           >
-                            <span style={{ flex: 'none', width: 18, height: 18, borderRadius: fl.multi ? 6 : 99, border: `1.5px solid ${on ? 'var(--ya-ink)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', display: 'grid', placeItems: 'center', color: '#fff' }}>
+                            <span style={{ flex: 'none', width: 18, height: 18, borderRadius: fl.multi ? 6 : 99, border: `1.5px solid ${on ? 'var(--ya-ink)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', display: 'grid', placeItems: 'center', color: 'var(--ya-on-fill)' }}>
                               {on && <Icon name="check" size={11} stroke={3.4} />}
                             </span>
                             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                              <span style={{ fontSize: 14.5, fontWeight: on ? 600 : 500 }}>{o.l}</span>
-                              {o.s && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{o.s}</span>}
+                              <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: on ? 600 : 500 }}>{o.l}</span>
+                              {o.s && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{o.s}</span>}
                             </span>
                           </Hv>
                         );
@@ -298,9 +298,9 @@ export function ClientsTable({
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px 16px', padding: '12px clamp(18px,2.2vw,28px)', borderTop: '1px solid var(--ya-sand-100)', background: 'var(--ya-sand-50)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px', fontSize: 14.5, color: 'var(--ya-sand-600)' }}>
-          <b style={{ fontSize: 16, fontWeight: 600, color: 'var(--ya-ink)', fontVariantNumeric: 'tabular-nums' }}>{list ? tp('ya.cli.list.n', total, { n: n(total) }) : error ? '—' : '…'}</b>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px 16px', padding: '12px var(--ya-pad-card)', borderTop: '1px solid var(--ya-sand-100)', background: 'var(--ya-sand-50)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px', fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-600)' }}>
+          <b style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600, color: 'var(--ya-ink)', fontVariantNumeric: 'tabular-nums' }}>{list ? tp('ya.cli.list.n', total, { n: n(total) }) : error ? '—' : '…'}</b>
           <span>{pcTxt}</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px' }}>
@@ -314,10 +314,10 @@ export function ClientsTable({
                 placeholder={t('ya.cli.list.segName')}
                 aria-label={t('ya.cli.list.segName')}
                 maxLength={80}
-                style={{ height: 34, width: 190, padding: '0 14px', borderRadius: 99, border: '1px solid var(--ya-sand-300)', outline: 0, background: 'var(--ya-card)', font: '400 14px/1 var(--ya-font-body)', color: 'var(--ya-ink)' }}
+                style={{ height: 34, width: 190, padding: '0 14px', borderRadius: 'var(--ya-r-tile)', border: '1px solid var(--ya-sand-300)', outline: 0, background: 'var(--ya-card)', font: '400 14px/1 var(--ya-font-body)', color: 'var(--ya-ink)' }}
               />
-              <Hv as="button" type="button" onClick={() => void commitSave()} style={{ height: 34, padding: '0 14px', borderRadius: 99, border: 0, background: 'var(--ya-fill)', color: '#fff', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }} hover={{ background: 'var(--ya-sand-700)' }}>{t('ya.cli.list.save')}</Hv>
-              <Hv as="button" type="button" onClick={() => setSaving(false)} aria-label={t('ya.common.cancel')} style={{ width: 30, height: 30, border: 0, borderRadius: 99, background: 'none', color: 'var(--ya-sand-500)', cursor: 'pointer', display: 'grid', placeItems: 'center' }} hover={{ background: 'var(--ya-sand-100)' }}>
+              <Hv as="button" type="button" onClick={() => void commitSave()} style={{ height: 34, padding: '0 14px', borderRadius: 'var(--ya-r-tile)', border: 0, background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', fontSize: 'var(--ya-fs-small)', fontWeight: 600, cursor: 'pointer' }} hover={{ background: 'var(--ya-sand-700)' }}>{t('ya.cli.list.save')}</Hv>
+              <Hv as="button" type="button" onClick={() => setSaving(false)} aria-label={t('ya.common.cancel')} style={{ width: 30, height: 30, border: 0, borderRadius: 'var(--ya-r-tile)', background: 'none', color: 'var(--ya-sand-500)', cursor: 'pointer', display: 'grid', placeItems: 'center' }} hover={{ background: 'var(--ya-sand-100)' }}>
                 <Icon name="x" size={13} stroke={2.6} />
               </Hv>
             </span>
@@ -330,22 +330,22 @@ export function ClientsTable({
       </div>
 
       {((allSelVis && !selAll && total > shown) || selAll) && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '6px 10px', padding: '10px 16px', background: 'var(--ya-red-50)', fontSize: 14, color: 'var(--ya-red-800)', borderTop: '1px solid var(--ya-red-100)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '6px 10px', padding: '10px 16px', background: 'var(--ya-red-50)', fontSize: 'var(--ya-fs-body)', color: 'var(--ya-red-800)', borderTop: '1px solid var(--ya-red-100)' }}>
           <span>{selAll ? t('ya.cli.list.selAllDone', { n: n(total) }) : t('ya.cli.list.selPage', { n: n(shown) })}</span>
-          <button type="button" onClick={() => { setSelAll(!selAll); setSel([]); }} style={{ border: 0, background: 'none', padding: 0, fontSize: 14, fontWeight: 600, color: 'var(--ya-red-700)', cursor: 'pointer', textDecoration: 'underline' }}>
+          <button type="button" onClick={() => { setSelAll(!selAll); setSel([]); }} style={{ border: 0, background: 'none', padding: 0, fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: 'var(--ya-red-700)', cursor: 'pointer', textDecoration: 'underline' }}>
             {selAll ? t('ya.common.cancel') : t('ya.cli.list.selAllGo', { n: n(total) })}
           </button>
         </div>
       )}
 
       {error && !list ? (
-        <div style={{ padding: '0 clamp(12px,2.2vw,28px) 8px', borderTop: '1px solid var(--ya-sand-100)' }}>
+        <div style={{ padding: '0 var(--ya-pad-card) 8px', borderTop: '1px solid var(--ya-sand-100)' }}>
           <LoadError error={error} onRetry={() => onRetry?.()} retrying={loading} />
         </div>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 990 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', gap: 12, padding: '0 clamp(18px,2.2vw,28px)', height: 44, borderTop: '1px solid var(--ya-sand-100)', borderBottom: '1px solid var(--ya-sand-100)', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', gap: 12, padding: '0 var(--ya-pad-card)', height: 44, borderTop: '1px solid var(--ya-sand-100)', borderBottom: '1px solid var(--ya-sand-100)', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
               {caps.write ? <CheckBox
                 state={allSelVis ? 'on' : visSel > 0 ? 'part' : 'off'}
                 label={t('ya.cli.list.selectAll')}
@@ -363,7 +363,7 @@ export function ClientsTable({
             {loading && !list ? (
               <div aria-busy="true">
                 {Array.from({ length: 8 }, (_, i) => (
-                  <div key={i} style={{ display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', gap: 12, padding: '0 clamp(18px,2.2vw,28px)', height: rowH, borderBottom: '1px solid var(--ya-sand-100)' }}>
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', gap: 12, padding: '0 var(--ya-pad-card)', height: rowH, borderBottom: '1px solid var(--ya-sand-100)' }}>
                     <i style={{ width: 20, height: 20, borderRadius: 6, background: 'var(--ya-sand-100)' }} />
                     <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <i style={{ width: 40, height: 40, borderRadius: 99, background: 'var(--ya-sand-100)' }} />
@@ -405,9 +405,9 @@ export function ClientsTable({
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '56px 24px', textAlign: 'center' }}>
-                <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 22, letterSpacing: '-.025em' }}>{q.trim() ? t('ya.cli.list.noMatchQ', { q: q.trim() }) : t('ya.cli.list.noMatch')}</span>
-                <span style={{ fontSize: 14.5, lineHeight: 1.5, color: 'var(--ya-sand-500)', maxWidth: 420 }}>{q.trim() ? t('ya.cli.list.noMatchQHint') : t('ya.cli.list.noMatchHint')}</span>
-                <Hv as="button" type="button" onClick={() => { setQ(''); setDef({ seg: 'all', f: {} }); }} style={{ marginTop: 8, height: 40, padding: '0 20px', borderRadius: 12, border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', fontSize: 14.5, fontWeight: 600, cursor: 'pointer', color: 'var(--ya-ink)' }} hover={{ background: 'var(--ya-paper)' }}>
+                <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num)', letterSpacing: '-.025em' }}>{q.trim() ? t('ya.cli.list.noMatchQ', { q: q.trim() }) : t('ya.cli.list.noMatch')}</span>
+                <span style={{ fontSize: 'var(--ya-fs-body)', lineHeight: 1.5, color: 'var(--ya-sand-500)', maxWidth: 420 }}>{q.trim() ? t('ya.cli.list.noMatchQHint') : t('ya.cli.list.noMatchHint')}</span>
+                <Hv as="button" type="button" onClick={() => { setQ(''); setDef({ seg: 'all', f: {} }); }} style={{ marginTop: 8, height: 40, padding: '0 20px', borderRadius: 'var(--ya-r-tile)', border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, cursor: 'pointer', color: 'var(--ya-ink)' }} hover={{ background: 'var(--ya-paper)' }}>
                   {t('ya.cli.list.clearFilters')}
                 </Hv>
               </div>
@@ -417,10 +417,10 @@ export function ClientsTable({
       )}
 
       {total > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px 16px', padding: '16px clamp(18px,2.2vw,28px)' }}>
-          <span style={{ fontSize: 14, color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{t('ya.cli.list.shown', { a: n(shown), b: n(total) })}</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px 16px', padding: '16px var(--ya-pad-card)' }}>
+          <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{t('ya.cli.list.shown', { a: n(shown), b: n(total) })}</span>
           {shown < total && (
-            <Hv as="button" type="button" onClick={onMore} style={{ height: 40, padding: '0 20px', borderRadius: 12, border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', fontSize: 14.5, fontWeight: 600, cursor: 'pointer', color: 'var(--ya-ink)', transition: 'translate 200ms cubic-bezier(.22,1,.36,1),box-shadow 200ms' }} hover={{ translate: '0 -2px', boxShadow: 'var(--ya-shadow-md)' }}>
+            <Hv as="button" type="button" onClick={onMore} style={{ height: 40, padding: '0 20px', borderRadius: 'var(--ya-r-tile)', border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, cursor: 'pointer', color: 'var(--ya-ink)', transition: 'translate 200ms cubic-bezier(.22,1,.36,1),box-shadow 200ms' }} hover={{ translate: '0 -2px', boxShadow: 'var(--ya-shadow-md)' }}>
               {t('ya.cli.list.more', { n: n(Math.min(12, total - shown)) })}
             </Hv>
           )}
@@ -433,7 +433,7 @@ export function ClientsTable({
 
 function TextBtn({ children, onClick, icon, color = 'var(--ya-ink)', hover = 'var(--ya-red-600)' }: { children: ReactNode; onClick: () => void; icon?: ReactNode; color?: string; hover?: string }) {
   return (
-    <Hv as="button" type="button" onClick={onClick} style={{ border: 0, background: 'none', padding: 0, fontSize: 14, fontWeight: 600, color, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }} hover={{ color: hover }}>
+    <Hv as="button" type="button" onClick={onClick} style={{ border: 0, background: 'none', padding: 0, fontSize: 'var(--ya-fs-body)', fontWeight: 600, color, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }} hover={{ color: hover }}>
       {icon}{children}
     </Hv>
   );
@@ -448,7 +448,7 @@ export function CheckBox({ state, label, onClick }: { state: 'on' | 'off' | 'par
       aria-checked={state === 'on' ? true : state === 'part' ? 'mixed' : false}
       aria-label={label}
       onClick={(e) => { e.stopPropagation(); onClick(e); }}
-      style={{ width: 20, height: 20, padding: 0, borderRadius: 6, border: `1.5px solid ${on ? 'var(--ya-ink)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: '#fff', cursor: 'pointer', display: 'grid', placeItems: 'center', transition: 'background 140ms,border-color 140ms' }}
+      style={{ width: 20, height: 20, padding: 0, borderRadius: 6, border: `1.5px solid ${on ? 'var(--ya-ink)' : 'var(--ya-sand-300)'}`, background: on ? 'var(--ya-fill)' : 'var(--ya-card)', color: 'var(--ya-on-fill)', cursor: 'pointer', display: 'grid', placeItems: 'center', transition: 'background 140ms,border-color 140ms' }}
     >
       {state === 'on' && <Icon name="check" size={12} stroke={3.4} />}
       {state === 'part' && <i style={{ width: 9, height: 2, borderRadius: 2, background: 'var(--ya-card)' }} />}
@@ -475,7 +475,7 @@ function Row({
       onClick={onOpen}
       onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' && e.target === e.currentTarget) { e.preventDefault(); onOpen(); } }}
       style={{
-        display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', gap: 12, padding: '0 clamp(18px,2.2vw,28px)', height: rowH,
+        display: 'grid', gridTemplateColumns: COLS, alignItems: 'center', gap: 12, padding: '0 var(--ya-pad-card)', height: rowH,
         borderBottom: '1px solid var(--ya-sand-100)', background: selected ? 'var(--ya-red-50)' : 'transparent', cursor: 'pointer',
         animation: `ya-rise 480ms cubic-bezier(.22,1,.36,1) both`, animationDelay: `${Math.min(i % 12, 11) * 32}ms`, transition: 'background 140ms', outline: 0,
       }}
@@ -483,41 +483,41 @@ function Row({
     >
       {onToggle ? <CheckBox state={selected ? 'on' : 'off'} label={t('ya.cli.list.select')} onClick={onToggle} /> : <span />}
       <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span style={{ flex: 'none', width: 40, height: 40, borderRadius: 99, background: av[0], color: av[1], display: 'grid', placeItems: 'center', fontSize: 13.5, fontWeight: 600 }}>{initials(c.first_name, c.last_name, c.email)}</span>
+        <span style={{ flex: 'none', width: 40, height: 40, borderRadius: 99, background: av[0], color: av[1], display: 'grid', placeItems: 'center', fontSize: 'var(--ya-fs-small)', fontWeight: 600 }}>{initials(c.first_name, c.last_name, c.email)}</span>
         <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <span style={{ fontSize: 15, fontWeight: 600, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+            <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
             {c.tonight && (
-              <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: 'var(--ya-red-50)', color: 'var(--ya-red-700)', fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: 'var(--ya-red-50)', color: 'var(--ya-red-700)', fontSize: 'var(--ya-fs-label)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <i style={{ width: 5, height: 5, borderRadius: 99, background: 'var(--ya-red-500)' }} />{t('ya.cli.list.tonight')}
               </span>
             )}
-            {!c.tonight && c.tag && <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: 'var(--ya-sand-100)', color: 'var(--ya-sand-700)', fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center' }}>{c.tag}</span>}
+            {!c.tonight && c.tag && <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: 'var(--ya-sand-100)', color: 'var(--ya-sand-700)', fontSize: 'var(--ya-fs-label)', fontWeight: 600, display: 'inline-flex', alignItems: 'center' }}>{c.tag}</span>}
             {!!c.gl && (
-              <span title={tp(c.gl_only ? 'ya.gl.badge.onlyTip' : 'ya.gl.badge.tip', c.gl)} style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: c.gl_only ? 'var(--ya-amber-50)' : 'var(--ya-sand-100)', color: c.gl_only ? 'var(--ya-amber-700)' : 'var(--ya-sand-700)', fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span title={tp(c.gl_only ? 'ya.gl.badge.onlyTip' : 'ya.gl.badge.tip', c.gl)} style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: c.gl_only ? 'var(--ya-amber-50)' : 'var(--ya-sand-100)', color: c.gl_only ? 'var(--ya-amber-700)' : 'var(--ya-sand-700)', fontSize: 'var(--ya-fs-label)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <Icon name="users" size={11} stroke={2.6} />{t('ya.gl.badge', { n: c.gl })}
               </span>
             )}
           </span>
-          <span style={{ fontSize: 13, lineHeight: '17px', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.email}</span>
+          <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: '17px', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.email}</span>
         </span>
       </span>
       <span>
-        <span style={{ height: 26, padding: '0 11px', borderRadius: 99, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)', display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 500, color: 'var(--ya-sand-700)' }}>
+        <span style={{ height: 26, padding: '0 11px', borderRadius: 99, background: 'var(--ya-sand-50)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)', display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 'var(--ya-fs-small)', fontWeight: 500, color: 'var(--ya-sand-700)' }}>
           <i style={{ width: 8, height: 8, borderRadius: 3, background: c.lifecycle === 'none' ? 'var(--ya-sand-200)' : LIFECYCLE_COLOR[c.lifecycle] }} />{t(`ya.cli.seg.${c.lifecycle}`)}
         </span>
       </span>
-      <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{n(c.nights)}</span>
+      <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{n(c.nights)}</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
         {last ? (
           <>
-            <span style={{ fontSize: 14.5, fontWeight: 500 }}>{last.toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(last.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })}</span>
-            <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{relDays(days ?? 0, t, tp)}</span>
+            <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 500 }}>{last.toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(last.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })}</span>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{relDays(days ?? 0, t, tp)}</span>
           </>
-        ) : <span style={{ fontSize: 13.5, color: 'var(--ya-sand-400)' }}>{t('ya.cli.list.never')}</span>}
+        ) : <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-400)' }}>{t('ya.cli.list.never')}</span>}
       </span>
-      <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{eur(c.spent)}</span>
-      <span style={{ fontSize: 13.5, fontWeight: 500, color: rc[1] }}>{t(`ya.cli.list.reach.${rc[0]}`)}</span>
+      <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{eur(c.spent)}</span>
+      <span style={{ fontSize: 'var(--ya-fs-small)', fontWeight: 500, color: rc[1] }}>{t(`ya.cli.list.reach.${rc[0]}`)}</span>
       <Icon name="chevronRight" size={16} stroke={2.4} color="var(--ya-sand-300)" />
     </Hv>
   );

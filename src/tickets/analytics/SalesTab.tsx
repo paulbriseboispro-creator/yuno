@@ -289,7 +289,7 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
       )}
 
       {/* Héros */}
-      <section style={{ ...card, gap: 18, padding: 'clamp(20px,2.4vw,32px)', background: 'radial-gradient(60% 50% at 100% 0%,rgba(232,25,44,.07),transparent 70%),var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)' }}>
+      <section style={{ ...card, gap: 18, padding: 'var(--ya-pad-card)' }}>
         {/* Le pilier : tout, ou un pilier (billets, tables VIP, guest list, remboursements). */}
         <div className="ya-thin-scroll" style={{ overflowX: 'auto', margin: '-4px', padding: 4 }}>
           <Segmented value={f.pillar} onChange={(x) => setF({ pillar: x })} ariaLabel={t('ya.ana.pl.label')} options={PILLARS.map((k) => ({ value: k, label: t(`ya.ana.pl.${k}`) }))} />
@@ -307,20 +307,20 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
         {loading ? <HeroSkeleton /> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, ...fadeIn(rv) }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 24px' }}>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>
                 {metric === 'eur' ? eur(v.total * prog) : n(v.total * prog)}
-                {metric === 'bil' && <span style={{ marginLeft: 12, fontSize: 'clamp(20px,2.4vw,28px)', letterSpacing: '-.02em', color: 'var(--ya-sand-500)' }}>{bigUnit}</span>}
+                {metric === 'bil' && <span style={{ marginLeft: 12, fontSize: 'var(--ya-fs-num-lg)', letterSpacing: '-.02em', color: 'var(--ya-sand-500)' }}>{bigUnit}</span>}
               </span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 10 }}>
                 {f.cmp && (dl
-                  ? <span style={{ fontSize: 17, fontWeight: 600, color: dl.up !== isRf ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{dl.text} {vs}</span>
-                  : <span style={{ fontSize: 17, fontWeight: 600, color: 'var(--ya-sand-500)' }}>{t('ya.ana.noPrev')}</span>)}
-                {f.cmp && dl && <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{diff >= 0 ? t('ya.ana.more', { v: fmtVal(Math.abs(diff)) }) : t('ya.ana.less', { v: fmtVal(Math.abs(diff)) })}</span>}
-                {split && <TicketSplit paid={d.totals.paid_tickets} free={d.totals.free_tickets} tables={d.totals.tables} mult={prog} style={{ fontSize: 14 }} />}
+                  ? <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600, color: dl.up !== isRf ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>{dl.text} {vs}</span>
+                  : <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600, color: 'var(--ya-sand-500)' }}>{t('ya.ana.noPrev')}</span>)}
+                {f.cmp && dl && <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{diff >= 0 ? t('ya.ana.more', { v: fmtVal(Math.abs(diff)) }) : t('ya.ana.less', { v: fmtVal(Math.abs(diff)) })}</span>}
+                {split && <TicketSplit paid={d.totals.paid_tickets} free={d.totals.free_tickets} tables={d.totals.tables} mult={prog} style={{ fontSize: 'var(--ya-fs-body)' }} />}
               </div>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 22px', fontSize: 13, color: 'var(--ya-sand-600)' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 10, height: 14, borderRadius: '3px 3px 0 0', background: 'linear-gradient(180deg,var(--ya-tangerine-500),var(--ya-red-500))', display: 'inline-block' }} />{legend}</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 22px', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 10, height: 14, borderRadius: '3px 3px 0 0', background: 'var(--ya-red-500)', display: 'inline-block' }} />{legend}</span>
               {showPrev && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 18, height: 0, borderTop: '2px solid var(--ya-ink)', display: 'inline-block' }} />{ev ? t('ya.ana.prevNight') : t('ya.ana.prevPeriod')}</span>}
               {v.marks.length > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 9, height: 9, borderRadius: 99, background: 'var(--ya-ink)', display: 'inline-block' }} />{t('ya.ana.sendMark')}</span>}
             </div>
@@ -375,7 +375,7 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
       {!rf && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'stretch' }}>
         <section style={{ ...card, flex: '1 1 440px' }}>
           <CardHead title={t(isGl ? 'ya.ana.gl.heatT' : 'ya.ana.s.heatT')} sub={isGl ? t('ya.ana.gl.heatSub') : d.heat.days30 ? t('ya.ana.s.heatSub30') : t('ya.ana.s.heatSub')} />
-          {loading ? <Sk h={280} r={16} /> : (() => {
+          {loading ? <Sk h={280} r={14} /> : (() => {
             const cells = d.heat.cells;
             const max = Math.max(1, ...cells.flat().map((c) => c.n));
             let best: [number, number] = [0, 0];
@@ -389,9 +389,9 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, ...fadeIn(rv, 180) }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '44px repeat(8,minmax(0,1fr))', gap: 4, alignItems: 'center' }}>
                   <span />
-                  {SLOT_START.map((h, k) => <span key={k} style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 10, textAlign: 'center', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>{hourShort(h, lang)}</span>)}
+                  {SLOT_START.map((h, k) => <span key={k} style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', textAlign: 'center', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>{hourShort(h, lang)}</span>)}
                   {cells.map((row, r) => [
-                    <span key={`l${r}`} style={{ fontSize: 12, color: 'var(--ya-sand-600)', textTransform: 'capitalize' }}>{day(r, 'short')}</span>,
+                    <span key={`l${r}`} style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-600)', textTransform: 'capitalize' }}>{day(r, 'short')}</span>,
                     ...row.map((c, k) => {
                       const a = c.n / max;
                       const key = `${r}-${k}`;
@@ -400,23 +400,23 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
                         <div
                           key={key}
                           onMouseEnter={() => setHh(key)}
-                          style={{ height: 30, borderRadius: 7, background: `color-mix(in oklab, #E8192C ${Math.round(8 + a * 92)}%, var(--ya-red-50))`, transform: `scale(${go ? 1 : 0.6})`, opacity: go ? 1 : 0, transition: go ? `transform 500ms ease-out ${(r + k) * 35}ms,opacity 500ms ${(r + k) * 35}ms,box-shadow 120ms` : 'none', boxShadow: on ? '0 0 0 2px var(--ya-ink)' : 'none', cursor: 'crosshair' }}
+                          style={{ height: 30, borderRadius: 7, background: `color-mix(in oklab, var(--ya-red-500) ${Math.round(8 + a * 92)}%, var(--ya-red-50))`, transform: `scale(${go ? 1 : 0.6})`, opacity: go ? 1 : 0, transition: go ? `transform 500ms ease-out ${(r + k) * 35}ms,opacity 500ms ${(r + k) * 35}ms,box-shadow 120ms` : 'none', boxShadow: on ? '0 0 0 2px var(--ya-ink)' : 'none', cursor: 'crosshair' }}
                         />
                       );
                     }),
                   ])}
                 </div>
-                <div style={{ padding: '12px 16px', borderRadius: 14, background: 'var(--ya-sand-50)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ padding: '12px 16px', borderRadius: 14, background: 'var(--ya-sand-50)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                   {cell ? `${day(sel[0], 'long')}, ${slot(sel[1])} : ${isGl ? tp('ya.ana.nSignups', cell.n, { n: n(cell.n) }) : tp('ya.ana.s.buys', cell.n, { n: n(cell.n) })}${money && cell.amount !== null ? ` · ${eur(Number(cell.amount))}` : ''}` : ''}
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--ya-sand-700)', flex: '1 1 220px', textWrap: 'pretty' }}>
+                  <span style={{ fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-sand-700)', flex: '1 1 220px', textWrap: 'pretty' }}>
                     {anyBuy ? t('ya.ana.s.best', { day: day(best[0], 'long'), slot: slot(best[1]) }) : t('ya.ana.s.heatEmpty')}
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--ya-sand-500)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>
                     {t('ya.ana.less2')}
-                    {[10, 40, 70].map((p) => <i key={p} style={{ width: 14, height: 14, borderRadius: 4, background: `color-mix(in oklab,#E8192C ${p}%,var(--ya-red-50))` }} />)}
-                    <i style={{ width: 14, height: 14, borderRadius: 4, background: '#E8192C' }} />
+                    {[10, 40, 70].map((p) => <i key={p} style={{ width: 14, height: 14, borderRadius: 4, background: `color-mix(in oklab,var(--ya-red-500) ${p}%,var(--ya-red-50))` }} />)}
+                    <i style={{ width: 14, height: 14, borderRadius: 4, background: 'var(--ya-red-500)' }} />
                     {t('ya.ana.more2')}
                   </span>
                 </div>
@@ -428,7 +428,7 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
         <section style={{ ...card, flex: '1.2 1 460px', gap: 16 }}>
           <CardHead title={t(isTb ? 'ya.ana.s.tarT.tables' : isGl ? 'ya.ana.s.tarT.guestlist' : 'ya.ana.s.tarT')} sub={t(isTb ? 'ya.ana.s.tarSub.tables' : isGl ? 'ya.ana.s.tarSub.guestlist' : 'ya.ana.s.tarSub')} />
           {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{[0, 1, 2, 3, 4].map((i) => <Sk key={i} h={36} />)}</div> : d.tariffs.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.tarEmpty')}</p>
+            <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.tarEmpty')}</p>
           ) : (() => {
             // Une table VIP n'a pas de place de billetterie : sa barre suit son
             // chiffre d'affaires (ou son nombre de tables), jamais la part des billets.
@@ -440,17 +440,17 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
                 {d.tariffs.map((x, i) => (
                   <div key={i} onMouseEnter={() => setTh(i)} onMouseLeave={() => setTh(null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,150px) minmax(0,1fr) 92px', gap: 14, alignItems: 'center', padding: '9px 10px', margin: '0 -10px', borderRadius: 12, background: th === i ? 'var(--ya-sand-50)' : 'transparent', transition: 'background 140ms' }}>
                     <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                      <span style={{ fontSize: 14.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{dealName(x.deal)}</span>
-                      <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{x.price === null ? '—' : Number(x.price) === 0 ? t('ya.ana.free') : eur2(Number(x.price))}</span>
+                      <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{dealName(x.deal)}</span>
+                      <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{x.price === null ? '—' : Number(x.price) === 0 ? t('ya.ana.free') : eur2(Number(x.price))}</span>
                     </span>
-                    <Fill pct={isTable(x) ? ((money ? Number(x.revenue ?? 0) : Number(x.units ?? 0)) / tabMx) * 100 : (Number(x.tickets) / mx) * 100} go={go} delay={i * 80} h={12} bg={th === i ? 'var(--ya-gradient-brand)' : isTable(x) ? 'var(--ya-amber-500)' : 'var(--ya-red-200)'} dur={800} />
+                    <Fill pct={isTable(x) ? ((money ? Number(x.revenue ?? 0) : Number(x.units ?? 0)) / tabMx) * 100 : (Number(x.tickets) / mx) * 100} go={go} delay={i * 80} h={12} bg={th === i ? 'var(--ya-fill)' : isTable(x) ? 'var(--ya-amber-500)' : 'var(--ya-red-200)'} dur={800} />
                     <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
                       <b style={{ fontVariantNumeric: 'tabular-nums' }}>{isTable(x) ? tp('ya.ana.s.nTables', Number(x.units ?? 0), { n: n(Number(x.units ?? 0)) }) : pct((Number(x.tickets) / tarTot) * 100)}</b>
-                      <span style={{ fontSize: 12, color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{money && x.revenue !== null ? eur(Number(x.revenue)) : isGl ? tp('ya.ana.nSignups', Number(x.tickets), { n: n(Number(x.tickets)) }) : t('ya.ana.nTickets', { n: n(Number(x.tickets)) })}</span>
+                      <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{money && x.revenue !== null ? eur(Number(x.revenue)) : isGl ? tp('ya.ana.nSignups', Number(x.tickets), { n: n(Number(x.tickets)) }) : t('ya.ana.nTickets', { n: n(Number(x.tickets)) })}</span>
                     </span>
                   </div>
                 ))}
-                <p style={{ margin: '10px 0 0', fontSize: 14.5, lineHeight: 1.45, color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
+                <p style={{ margin: '10px 0 0', fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-sand-700)', textWrap: 'pretty' }}>
                   {t(isTb ? 'ya.ana.s.tarTxt.tables' : isGl ? 'ya.ana.s.tarTxt.guestlist' : 'ya.ana.s.tarTxt', { deal: dealName(d.tariffs[0].deal), pct: pct((Number(d.tariffs[0].tickets) / tarTot) * 100) })}
                 </p>
               </div>
@@ -469,13 +469,13 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
           title={t('ya.ana.s.evT')}
           sub={t('ya.ana.s.evSub')}
           right={f.event && m.event ? (
-            <Hv as="button" type="button" onClick={() => setF({ event: null })} style={{ height: 34, padding: '0 12px 0 14px', border: 0, borderRadius: 99, background: 'var(--ya-red-50)', color: 'var(--ya-red-700)', fontSize: 13.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} hover={{ background: 'var(--ya-red-100)' }}>
+            <Hv as="button" type="button" onClick={() => setF({ event: null })} style={{ height: 34, padding: '0 12px 0 14px', border: 0, borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-red-50)', color: 'var(--ya-red-700)', fontSize: 'var(--ya-fs-small)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} hover={{ background: 'var(--ya-red-100)' }}>
               {m.event.title} · {dShort(m.event.start_at)}<Icon name="x" size={14} stroke={2.4} />
             </Hv>
           ) : undefined}
         />
         {loading ? <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{[0, 1, 2, 3, 4].map((i) => <Sk key={i} h={56} r={14} />)}</div> : d.events.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.evEmpty')}</p>
+          <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.evEmpty')}</p>
         ) : (() => {
           // Une table ou une inscription se compte une par une ; un billet payant, en places.
           const tkOf = (e: AnaSales['events'][number]) => Number(isTb ? e.tables ?? e.tickets : isGl ? e.tickets : e.paid ?? e.tickets);
@@ -489,7 +489,7 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
           return (
             <div style={{ overflowX: 'auto', ...fadeIn(rv, 100) }} className="ya-thin-scroll">
               <div style={{ minWidth: (showBal ? 940 : 800) + (showNew ? 90 : 0), display: 'flex', flexDirection: 'column' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 16, padding: '0 12px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 16, padding: '0 12px 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
                   <span>{t('ya.ana.col.night')}</span><span>{t(isTb ? 'ya.ana.col.tablesFill' : 'ya.ana.col.fill')}</span><span>{t(isGl ? 'ya.ana.col.periodSignups' : 'ya.ana.col.periodSales')}</span><span>{t('ya.ana.col.entries')}</span>
                   {showBal && <span>{t('ya.ana.col.balance')}</span>}
                   {showNew && <span style={{ textAlign: 'right' }} title={t('ya.ana.col.newClients')}>{t('ya.ana.col.newShare')}</span>}
@@ -517,37 +517,37 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
                     >
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                         <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                          <span style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.title}</span>
-                          <span style={{ fontSize: 13, color: 'var(--ya-sand-500)' }}>{dShort(e.start_at)}</span>
+                          <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.title}</span>
+                          <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{dShort(e.start_at)}</span>
                         </span>
                         <StatePill state={e.state} label={t(`ya.ana.state.${e.state}`)} />
                       </span>
                       <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--ya-sand-600)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)', fontVariantNumeric: 'tabular-nums' }}>
                           <span>{fCap ? `${n(fSold)} / ${n(fCap)}` : tf ? tp('ya.ana.s.nTables', fSold, { n: n(fSold) }) : t('ya.ana.nTickets', { n: n(fSold) })}</span>
                           <b style={{ color: 'var(--ya-ink)' }}>{fillP !== null ? pct(fillP) : '—'}</b>
                         </span>
                         <Fill pct={fillP ?? 0} go={go} delay={i * 90} />
-                        {(pl === 'all' || pl === 'tickets') && <TicketSplit paid={e.paid} free={e.free} tables={e.tables} style={{ fontSize: 12.5 }} />}
+                        {(pl === 'all' || pl === 'tickets') && <TicketSplit paid={e.paid} free={e.free} tables={e.tables} style={{ fontSize: 'var(--ya-fs-cap)' }} />}
                       </span>
                       <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 20, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{money ? eur(amt) : cntLabel(e, amt)}</b>
+                        <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-sm)', letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{money ? eur(amt) : cntLabel(e, amt)}</b>
                         <Fill pct={(amt / amtMax) * 100} go={go} delay={i * 90} h={4} bg="var(--ya-ink)" />
                       </span>
                       <DoorCell door={e.door ?? null} upcoming={e.upcoming} go={go} delay={i * 90} />
                       {showBal && <BalanceCell night={e.balance ?? null} upcoming={e.upcoming} />}
                       {showNew && (() => {
                         const nb = newBy.get(e.id);
-                        return <span style={{ textAlign: 'right', fontSize: 14, color: 'var(--ya-sand-700)', fontVariantNumeric: 'tabular-nums' }}>{!nb || nb.of === 0 ? '—' : nb.of >= 10 ? pct((nb.n / nb.of) * 100) : n(nb.n)}</span>;
+                        return <span style={{ textAlign: 'right', fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-700)', fontVariantNumeric: 'tabular-nums' }}>{!nb || nb.of === 0 ? '—' : nb.of >= 10 ? pct((nb.n / nb.of) * 100) : n(nb.n)}</span>;
                       })()}
-                      <span style={{ textAlign: 'right', fontSize: 14, fontWeight: 600, color: e.upcoming ? 'var(--ya-sand-500)' : dlt === null ? 'var(--ya-sand-400)' : dlt >= 0 ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>
+                      <span style={{ textAlign: 'right', fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: e.upcoming ? 'var(--ya-sand-500)' : dlt === null ? 'var(--ya-sand-400)' : dlt >= 0 ? 'var(--ya-green-700)' : 'var(--ya-red-600)' }}>
                         {e.upcoming ? t('ya.ana.s.ongoing') : dlt === null ? '—' : `${dlt >= 0 ? '▲' : '▼'} ${pct(Math.abs(dlt) * 100)}`}
                       </span>
                     </div>
                   );
                 })}
                 {d.events_other && (
-                  <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 16, padding: 12, fontSize: 14.5, color: 'var(--ya-sand-600)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: grid, gap: 16, padding: 12, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-600)' }}>
                     <span>{tp('ya.ana.s.others', d.events_other.count, { n: n(d.events_other.count) })}</span><span />
                     <b style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--ya-ink)' }}>{money && d.events_other.revenue !== null ? eur(Number(d.events_other.revenue)) : isTb ? tp('ya.ana.s.nTables', Number(d.events_other.tickets), { n: n(Number(d.events_other.tickets)) }) : isGl ? tp('ya.ana.nSignups', Number(d.events_other.tickets), { n: n(Number(d.events_other.tickets)) }) : t('ya.ana.nTickets', { n: n(Number(d.events_other.tickets)) })}</b><span />{showBal && <span />}{showNew && <span />}<span />
                   </div>
@@ -559,19 +559,19 @@ export function SalesTab({ q, f, setF, goTab }: { q: UseQueryResult<AnaSales>; f
       </section>}
 
       {/* « Tout » : ce que vous touchez. Un pilier : ce qui a fait vendre. */}
-      {pl === 'all' && money && d.payout ? <PayoutCard p={d.payout} rv={rv} prog={prog} /> : !rf && <section style={{ ...nightCard, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px 32px', padding: '28px 32px', ...fadeIn(rv, 120) }}>
+      {pl === 'all' && money && d.payout ? <PayoutCard p={d.payout} rv={rv} prog={prog} /> : !rf && <section style={{ ...nightCard, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px 32px', padding: 'var(--ya-pad-card)', ...fadeIn(rv, 120) }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-text-on-night-2)', fontWeight: 600 }}>{t('ya.ana.s.madeT')}</span>
+          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-text-on-night-2)', fontWeight: 600 }}>{t('ya.ana.s.madeT')}</span>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 22px' }}>
-            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{share !== null ? pct(Number(share) * prog) : '—'}</span>
-            <span style={{ fontSize: 16, lineHeight: 1.4, color: 'var(--ya-text-on-night-2)', maxWidth: 440, paddingBottom: 8 }}>
+            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{share !== null ? pct(Number(share) * prog) : '—'}</span>
+            <span style={{ fontSize: 'var(--ya-fs-card)', lineHeight: 1.4, color: 'var(--ya-text-on-night-2)', maxWidth: 440, paddingBottom: 8 }}>
               {money ? t('ya.ana.s.madeS', { v: eur(Number(d.msg?.revenue ?? 0)) }) : isGl ? t('ya.ana.s.madeSGl', { n: n(Number(d.msg?.tickets ?? 0)) }) : t('ya.ana.s.madeSTk', { n: n(Number(d.msg?.tickets ?? 0)) })}
             </span>
           </div>
         </div>
         <BrandArrowButton label={t('ya.ana.s.madeCta')} onClick={() => navigate(R.campaigns)} />
       </section>}
-      <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)', marginTop: -8 }}>{t('ya.ana.s.foot', { h: hourShort(m.night_end_hour, lang), date: dLong(m.now) })}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', marginTop: -8 }}>{t('ya.ana.s.foot', { h: hourShort(m.night_end_hour, lang), date: dLong(m.now) })}</span>
       {isTb && <TablesKept period={f.period} eventId={f.event} />}
     </>
   );
@@ -592,7 +592,7 @@ function HeroSkeleton() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><Sk h={16} w={150} /><Sk h={12} w={100} /></div>
       </div>
       <ChartSkeleton />
-      <Sk h={48} r={16} />
+      <Sk h={48} r={14} />
     </div>
   );
 }
@@ -600,7 +600,7 @@ function HeroSkeleton() {
 function SalesSkeleton() {
   return (
     <>
-      <section style={{ ...card, padding: 'clamp(20px,2.4vw,32px)' }}><Sk h={26} w={280} /><HeroSkeleton /></section>
+      <section style={{ ...card, padding: 'var(--ya-pad-card)' }}><Sk h={26} w={280} /><HeroSkeleton /></section>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 16 }}>{[0, 1, 2, 3].map((i) => <TileSkeleton key={i} />)}</div>
     </>
   );
@@ -611,18 +611,18 @@ function SalesSkeleton() {
 /** Entrées d'une soirée passée (en personnes), seulement sur une porte mesurée. */
 function DoorCell({ door, upcoming, go, delay }: { door: AnaSales['events'][number]['door'] | null; upcoming: boolean; go: boolean; delay: number }) {
   const { t, n, pct } = useTixT();
-  if (upcoming || !door) return <span style={{ fontSize: 14, color: 'var(--ya-sand-400)' }}>—</span>;
-  if (!door.measured) return <span style={{ fontSize: 13, color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.doorNone')}</span>;
+  if (upcoming || !door) return <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-400)' }}>—</span>;
+  if (!door.measured) return <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.doorNone')}</span>;
   const p = door.expected > 0 ? (door.entered / door.expected) * 100 : null;
   return (
     <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 13, color: 'var(--ya-sand-600)', fontVariantNumeric: 'tabular-nums' }}>
-        <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 18, letterSpacing: '-.025em', color: 'var(--ya-ink)' }}>{n(door.entered)}</b>
+      <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)', fontVariantNumeric: 'tabular-nums' }}>
+        <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-page)', letterSpacing: '-.025em', color: 'var(--ya-ink)' }}>{n(door.entered)}</b>
         {/* Jamais un pourcentage sous 10 personnes attendues. */}
         <span>{p !== null && door.expected >= 10 ? pct(p) : ''}</span>
       </span>
       <Fill pct={p ?? 0} go={go} delay={delay} h={4} bg="var(--ya-green-500)" />
-      <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.doorOf', { n: n(door.expected) })}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.s.doorOf', { n: n(door.expected) })}</span>
     </span>
   );
 }
@@ -630,12 +630,12 @@ function DoorCell({ door, upcoming, go, delay }: { door: AnaSales['events'][numb
 /** Bilan de toute la soirée : CA (tous piliers) − cachets DJ = ce qui reste. */
 function BalanceCell({ night, upcoming }: { night: AnaSales['events'][number]['balance'] | null; upcoming: boolean }) {
   const { t, eur } = useTixT();
-  if (!night || night.revenue === null) return <span style={{ fontSize: 14, color: 'var(--ya-sand-400)' }}>—</span>;
+  if (!night || night.revenue === null) return <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-400)' }}>—</span>;
   const fees = Number(night.fees.amount ?? 0);
   return (
     <span style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-      <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 18, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{eur(Number(night.rest.amount ?? 0))}</b>
-      <span style={{ fontSize: 12.5, lineHeight: 1.35, color: 'var(--ya-sand-500)' }}>
+      <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-page)', letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{eur(Number(night.rest.amount ?? 0))}</b>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.35, color: 'var(--ya-sand-500)' }}>
         {upcoming ? t('ya.ana.s.balSoFar') : fees > 0 ? t('ya.ana.s.balCap', { a: eur(Number(night.revenue)), b: eur(fees) }) : t('ya.ana.s.balCapNo')}
       </span>
     </span>
@@ -664,31 +664,31 @@ function PayoutCard({ p, rv, prog }: { p: TixPayout; rv: boolean; prog: number }
   if (share) cells.push({ l: t('ya.ana.po.share'), v: eur(Number(share.amount ?? 0)), c: tp('ya.ana.po.shareCap', share.nights, { n: n(share.nights) }), strong: true });
   const muted = 'var(--ya-text-on-night-2)';
   return (
-    <section style={{ ...nightCard, display: 'flex', flexDirection: 'column', gap: 22, padding: 'clamp(22px,2.6vw,32px)', ...fadeIn(rv, 120) }}>
+    <section style={{ ...nightCard, display: 'flex', flexDirection: 'column', gap: 22, padding: 'var(--ya-pad-card)', ...fadeIn(rv, 120) }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-        <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: muted, fontWeight: 600 }}>{t('ya.ana.po.t')}</span>
+        <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: muted, fontWeight: 600 }}>{t('ya.ana.po.t')}</span>
         {p.gross.n === 0 ? (
-          <span style={{ fontSize: 16, color: muted }}>{t('ya.ana.po.empty')}</span>
+          <span style={{ fontSize: 'var(--ya-fs-card)', color: muted }}>{t('ya.ana.po.empty')}</span>
         ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 22px' }}>
-            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{eur(big * prog)}</span>
-            <span style={{ fontSize: 16, lineHeight: 1.4, color: muted, maxWidth: 440, paddingBottom: 8 }}>{t(share ? 'ya.ana.po.shareBig' : 'ya.ana.po.netBig')}</span>
+            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{eur(big * prog)}</span>
+            <span style={{ fontSize: 'var(--ya-fs-card)', lineHeight: 1.4, color: muted, maxWidth: 440, paddingBottom: 8 }}>{t(share ? 'ya.ana.po.shareBig' : 'ya.ana.po.netBig')}</span>
           </div>
         )}
       </div>
       {p.gross.n > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,170px),1fr))', gap: 0, borderTop: '1px solid rgba(255,255,255,.1)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,170px),1fr))', gap: 0, borderTop: '1px solid var(--ya-night-border)' }}>
           {cells.map((c, i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px 4px 0', borderRight: i < cells.length - 1 ? '1px solid rgba(255,255,255,.08)' : 'none', paddingLeft: i > 0 ? 18 : 0, minWidth: 0 }}>
-              <span style={{ fontSize: 13, color: muted }}>{c.l}</span>
-              <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: c.strong ? 26 : 22, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums', color: c.strong ? '#fff' : 'var(--ya-text-on-night)' }}>{c.v}</b>
-              <span style={{ fontSize: 12.5, lineHeight: 1.35, color: muted }}>{c.c}</span>
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px 4px 0', borderRight: i < cells.length - 1 ? '1px solid var(--ya-night-border)' : 'none', paddingLeft: i > 0 ? 18 : 0, minWidth: 0 }}>
+              <span style={{ fontSize: 'var(--ya-fs-small)', color: muted }}>{c.l}</span>
+              <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: c.strong ? 26 : 22, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums', color: c.strong ? 'var(--ya-on-fill)' : 'var(--ya-text-on-night)' }}>{c.v}</b>
+              <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.35, color: muted }}>{c.c}</span>
             </div>
           ))}
         </div>
       )}
       {(onSite > 0 || unknown > 0) && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13.5, lineHeight: 1.45, color: muted }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: muted }}>
           {onSite > 0 && <span>{t('ya.ana.po.onSite', { v: eur(onSite) })}</span>}
           {unknown > 0 && <span>{tp('ya.ana.po.unknown', unknown, { n: n(unknown) })}</span>}
         </div>
@@ -702,20 +702,20 @@ function PayoutCard({ p, rv, prog }: { p: TixPayout; rv: boolean; prog: number }
 function RefundCards({ rf, money, loading, rv, go }: { rf: TixRefundsBlock; money: boolean; loading: boolean; rv: boolean; go: boolean }) {
   const { t, tp, n, eur, pct, dShort } = useTixT();
   const maxR = Math.max(1, ...rf.reasons.map((r) => Number(r.n)));
-  const empty = <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.ana.rf.empty')}</p>;
+  const empty = <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.rf.empty')}</p>;
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'stretch' }}>
       <section style={{ ...card, flex: '1 1 400px', gap: 16 }}>
         <CardHead title={t('ya.ana.rf.whyT')} sub={t('ya.ana.rf.whySub')} />
-        {loading ? <Sk h={220} r={16} /> : rf.reasons.length === 0 ? empty : (
+        {loading ? <Sk h={220} r={14} /> : rf.reasons.length === 0 ? empty : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, ...fadeIn(rv, 100) }}>
             {rf.reasons.map((r, i) => (
               <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,170px) minmax(0,1fr) auto', gap: 14, alignItems: 'center', padding: '9px 0' }}>
-                <span style={{ fontSize: 14.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: r.reason ? 'var(--ya-ink)' : 'var(--ya-sand-500)' }}>{r.reason ?? t('ya.ana.rf.noReason')}</span>
+                <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: r.reason ? 'var(--ya-ink)' : 'var(--ya-sand-500)' }}>{r.reason ?? t('ya.ana.rf.noReason')}</span>
                 <Fill pct={(Number(r.n) / maxR) * 100} go={go} delay={i * 80} h={12} bg="var(--ya-red-200)" dur={800} />
                 <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
                   <b style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{tp('ya.ana.nRefunds', Number(r.n), { n: n(Number(r.n)) })}</b>
-                  {money && r.revenue !== null && <span style={{ fontSize: 12, color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{eur(Number(r.revenue))}</span>}
+                  {money && r.revenue !== null && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{eur(Number(r.revenue))}</span>}
                 </span>
               </div>
             ))}
@@ -724,10 +724,10 @@ function RefundCards({ rf, money, loading, rv, go }: { rf: TixRefundsBlock; mone
       </section>
       <section style={{ ...card, flex: '1.3 1 480px', gap: 16 }}>
         <CardHead title={t('ya.ana.rf.evT')} sub={t('ya.ana.rf.evSub')} />
-        {loading ? <Sk h={220} r={16} /> : rf.events.length === 0 ? empty : (
+        {loading ? <Sk h={220} r={14} /> : rf.events.length === 0 ? empty : (
           <div style={{ overflowX: 'auto', ...fadeIn(rv, 100) }} className="ya-thin-scroll">
             <div style={{ minWidth: 520, display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px,1.4fr) minmax(200px,1fr) 100px', gap: 16, padding: '0 0 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px,1.4fr) minmax(200px,1fr) 100px', gap: 16, padding: '0 0 10px', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>
                 <span>{t('ya.ana.col.night')}</span><span>{t('ya.ana.rf.col.refunds')}</span><span style={{ textAlign: 'right' }}>{money ? t('ya.ana.rf.col.amount') : ''}</span>
               </div>
               {rf.events.map((e) => {
@@ -737,16 +737,16 @@ function RefundCards({ rf, money, loading, rv, go }: { rf: TixRefundsBlock; mone
                   <div key={e.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(180px,1.4fr) minmax(200px,1fr) 100px', gap: 16, alignItems: 'center', padding: '11px 0', borderTop: '1px solid var(--ya-sand-100)' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                       <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                        <span style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.title}</span>
-                        <span style={{ fontSize: 13, color: 'var(--ya-sand-500)' }}>{dShort(e.start_at)}</span>
+                        <span style={{ fontSize: 'var(--ya-fs-sub)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.title}</span>
+                        <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)' }}>{dShort(e.start_at)}</span>
                       </span>
                       <StatePill state={e.state} label={t(`ya.ana.state.${e.state}`)} />
                     </span>
                     <span style={{ display: 'flex', flexDirection: 'column', gap: 2, fontVariantNumeric: 'tabular-nums' }}>
-                      <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>{tp('ya.ana.nRefunds', Number(e.n), { n: n(Number(e.n)) })}{rate !== null ? ` · ${pct(rate)}` : ''}</b>
-                      <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{t('ya.ana.rf.ofSales', { n: n(Number(e.sales)) })}</span>
+                      <b style={{ fontSize: 'var(--ya-fs-sub)', whiteSpace: 'nowrap' }}>{tp('ya.ana.nRefunds', Number(e.n), { n: n(Number(e.n)) })}{rate !== null ? ` · ${pct(rate)}` : ''}</b>
+                      <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.rf.ofSales', { n: n(Number(e.sales)) })}</span>
                     </span>
-                    <b style={{ textAlign: 'right', fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 18, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{money && e.revenue !== null ? eur(Number(e.revenue)) : ''}</b>
+                    <b style={{ textAlign: 'right', fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-page)', letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{money && e.revenue !== null ? eur(Number(e.revenue)) : ''}</b>
                   </div>
                 );
               })}
@@ -787,13 +787,13 @@ function GoalCard({ d, loading, rv, go, prog }: { d: AnaSales; loading: boolean;
   const { t, n, pct, dShort } = useTixT();
   const gm = goalModel(d);
   const head = (sub: string, badge?: { label: string; bg: string; fg: string }) => (
-    <CardHead title={t('ya.ana.g.t')} sub={sub} right={badge ? <span style={{ flex: 'none', height: 26, padding: '0 11px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', fontSize: 12.5, fontWeight: 600, background: badge.bg, color: badge.fg }}>{badge.label}</span> : undefined} />
+    <CardHead title={t('ya.ana.g.t')} sub={sub} right={badge ? <span style={{ flex: 'none', height: 26, padding: '0 11px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', fontSize: 'var(--ya-fs-cap)', fontWeight: 600, background: badge.bg, color: badge.fg }}>{badge.label}</span> : undefined} />
   );
   if (!gm) {
     return (
       <section style={{ ...card, flex: '1 1 380px' }}>
         {head(t('ya.ana.g.none'))}
-        {loading ? <Sk h={300} r={16} /> : <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.ana.g.noneTxt')}</p>}
+        {loading ? <Sk h={300} r={14} /> : <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.g.noneTxt')}</p>}
       </section>
     );
   }
@@ -849,18 +849,18 @@ function GoalCard({ d, loading, rv, go, prog }: { d: AnaSales; loading: boolean;
   return (
     <section style={{ ...card, flex: '1 1 380px' }}>
       {head(sub, loading ? undefined : badge)}
-      {loading ? <Sk h={300} r={16} /> : (
+      {loading ? <Sk h={300} r={14} /> : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, ...fadeIn(rv, 60) }}>
           <Gauge pct={base ? (sold / base) * 100 : 0} mark={up && exp !== null ? exp : null} go={go} big={n(sold * prog)} cap={tCap ? `/ ${n(tCap)}` : ''} label={t('ya.ana.g.placesSold')} />
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {rows.map((r, i) => (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: '11px 0', borderTop: '1px solid var(--ya-sand-100)', fontSize: 14, color: 'var(--ya-sand-600)' }}>
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: '11px 0', borderTop: '1px solid var(--ya-sand-100)', fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-600)' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>{r.mk && <i style={{ display: 'inline-block', width: 12, height: 2.5, borderRadius: 2, background: 'var(--ya-ink)' }} />}{r.l}</span>
-                <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 16, fontVariantNumeric: 'tabular-nums', color: r.c ?? 'var(--ya-ink)' }}>{r.v}</b>
+                <b style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-card)', fontVariantNumeric: 'tabular-nums', color: r.c ?? 'var(--ya-ink)' }}>{r.v}</b>
               </div>
             ))}
           </div>
-          <Takeaway size={14.5}>{text}{!tCap && base ? ` ${t('ya.ana.g.noCapNote')}` : ''}</Takeaway>
+          <Takeaway size={14}>{text}{!tCap && base ? ` ${t('ya.ana.g.noCapNote')}` : ''}</Takeaway>
         </div>
       )}
     </section>
@@ -875,7 +875,7 @@ function CurveCard({ d, loading, rv, go }: { d: AnaSales; loading: boolean; rv: 
     return (
       <section style={{ ...card, flex: '1.3 1 520px' }}>
         <CardHead title={t('ya.ana.c.t')} />
-        {loading ? <Sk h={280} r={16} /> : <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ya-sand-500)' }}>{t('ya.ana.g.noneTxt')}</p>}
+        {loading ? <Sk h={280} r={14} /> : <p style={{ margin: 0, fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{t('ya.ana.g.noneTxt')}</p>}
       </section>
     );
   }
@@ -908,9 +908,9 @@ function CurveCard({ d, loading, rv, go }: { d: AnaSales; loading: boolean; rv: 
   return (
     <section style={{ ...card, flex: '1.3 1 520px' }}>
       <CardHead title={t('ya.ana.c.t')} sub={t(usePct ? 'ya.ana.c.sub' : 'ya.ana.c.subCounts', { title: tg.title, date: dShort(tg.start_at) })} />
-      {loading ? <Sk h={280} r={16} /> : (
+      {loading ? <Sk h={280} r={14} /> : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, ...fadeIn(rv, 100) }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 13, color: 'var(--ya-sand-600)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)' }}>
             {lines.map((l, k) => <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><i style={{ width: 18, height: 0, borderTop: `${l.w}px ${l.dash ? 'dashed' : 'solid'} ${l.c}`, display: 'inline-block' }} />{l.name}</span>)}
           </div>
           <MultiLine

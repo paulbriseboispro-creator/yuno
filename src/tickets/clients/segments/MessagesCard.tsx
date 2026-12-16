@@ -71,26 +71,26 @@ export function MessagesCard({
   ];
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 24, padding: 'clamp(20px,2.4vw,32px)', borderRadius: 18, background: 'radial-gradient(60% 50% at 100% 0%,rgba(232,25,44,.07),transparent 70%),var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-border),var(--ya-card-shadow)', ...reveal(intro, 380) }}>
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ya-gap-card)', padding: 'var(--ya-pad-card)', borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card-bg)', border: '1px solid var(--ya-border)', boxShadow: 'var(--ya-card-shadow)', ...reveal(intro, 380) }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px 24px' }}>
         <div>
-          <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 16, letterSpacing: '-.01em' }}>{t('ya.seg.msg.title')}</h2>
-          <div style={{ fontSize: 13.5, color: 'var(--ya-sand-500)', marginTop: 2, maxWidth: 560, textWrap: 'pretty' }}>{t('ya.seg.msg.sub')}</div>
+          <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 'var(--ya-fs-card)', letterSpacing: '-.01em' }}>{t('ya.seg.msg.title')}</h2>
+          <div style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)', marginTop: 2, maxWidth: 560, textWrap: 'pretty' }}>{t('ya.seg.msg.sub')}</div>
         </div>
         <Segmented value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ value: p, label: t(`ya.seg.per.${p}`) }))} ariaLabel={t('ya.seg.period')} />
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px 32px', opacity: busy ? 0.55 : 1, transition: 'opacity 160ms' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 32px', opacity: busy ? 0.55 : 1, transition: 'opacity 160ms' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px 20px' }}>
-          <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'clamp(28px,3vw,36px)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{eur(tot.revenue * clamp01(cc))}</span>
+          <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.92, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{eur(tot.revenue * clamp01(cc))}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3, paddingBottom: 6 }}>
-            <span style={{ fontSize: 17, fontWeight: 600, color: hDeltaFg }}>{hDelta}</span>
-            <span style={{ fontSize: 14, color: 'var(--ya-sand-500)' }}>{tp('ya.seg.msg.buyers', tot.buyers, { n: n(tot.buyers), on })}</span>
+            <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600, color: hDeltaFg }}>{hDelta}</span>
+            <span style={{ fontSize: 'var(--ya-fs-body)', color: 'var(--ya-sand-500)' }}>{tp('ya.seg.msg.buyers', tot.buyers, { n: n(tot.buyers), on })}</span>
           </div>
         </div>
-        <div style={{ flex: '1 1 340px', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div onMouseMove={move} onMouseLeave={() => setSh(null)} style={{ position: 'relative', height: 84, cursor: 'crosshair' }}>
-            <svg viewBox="0 0 100 40" width="100%" height="84" preserveAspectRatio="none" aria-label={t('ya.seg.msg.chartAria')} role="img" style={{ display: 'block', clipPath: wipe(clamp01(cc * 1.15)) }}>
+        <div style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div onMouseMove={move} onMouseLeave={() => setSh(null)} style={{ position: 'relative', height: 96, cursor: 'crosshair' }}>
+            <svg viewBox="0 0 100 40" width="100%" height="96" preserveAspectRatio="none" aria-label={t('ya.seg.msg.chartAria')} role="img" style={{ display: 'block', clipPath: wipe(clamp01(cc * 1.15)) }}>
               <path d={`${spPath} L100 40 L0 40 Z`} fill="var(--ya-red-50)" />
               <path d={spPath} fill="none" stroke="var(--ya-red-500)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
             </svg>
@@ -99,16 +99,16 @@ export function MessagesCard({
             ) : null))}
             {tip && (
               <>
-                <i style={{ position: 'absolute', left: tip.left, top: tip.top, width: 10, height: 10, margin: '-5px 0 0 -5px', borderRadius: 99, background: 'var(--ya-red-500)', boxShadow: '0 0 0 4px rgba(227,20,27,.18)', pointerEvents: 'none' }} />
-                <div style={{ position: 'absolute', bottom: 92, left: tip.left, transform: tip.tx, pointerEvents: 'none', background: 'var(--ya-fill)', color: '#fff', borderRadius: 12, padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 1, whiteSpace: 'nowrap', boxShadow: 'var(--ya-shadow-md)', zIndex: 3 }}>
-                  <span style={{ fontSize: 12, color: 'var(--ya-text-on-night-2)' }}>{tip.date}</span>
-                  <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 18, letterSpacing: '-.025em' }}>{tip.v}</span>
-                  {tip.send && <span style={{ fontSize: 12, color: 'var(--ya-text-on-night-2)' }}>{tip.send}</span>}
+                <i style={{ position: 'absolute', left: tip.left, top: tip.top, width: 10, height: 10, margin: '-5px 0 0 -5px', borderRadius: 99, background: 'var(--ya-red-500)', boxShadow: '0 0 0 4px var(--ya-red-halo)', pointerEvents: 'none' }} />
+                <div style={{ position: 'absolute', bottom: 104, left: tip.left, transform: tip.tx, pointerEvents: 'none', background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', borderRadius: 'var(--ya-r-tile)', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 1, whiteSpace: 'nowrap', boxShadow: 'var(--ya-shadow-md)', zIndex: 3 }}>
+                  <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-text-on-night-2)' }}>{tip.date}</span>
+                  <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-sm)', letterSpacing: '-.025em' }}>{tip.v}</span>
+                  {tip.send && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-text-on-night-2)' }}>{tip.send}</span>}
                 </div>
               </>
             )}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: 'var(--ya-sand-500)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>
             <span>{t(`ya.seg.from.${period}`)}</span>
             {showMarks && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><i style={{ width: 7, height: 7, borderRadius: 99, background: 'var(--ya-ink)', display: 'inline-block' }} />{t('ya.seg.msg.sendDot')}</span>}
             <span>{t('ya.seg.today')}</span>
@@ -118,23 +118,23 @@ export function MessagesCard({
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,210px),1fr))', gap: 12, opacity: busy ? 0.55 : 1, transition: 'opacity 160ms' }}>
         {fun.map((f, i) => (
-          <div key={f.l} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '16px 18px', borderRadius: 20, background: 'var(--ya-paper)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-100)' }}>
-            <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--ya-sand-600)' }}>{f.l}</span>
-            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 28, lineHeight: 1.05, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(f.v * clamp01(cc * 1.1))}</span>
+          <div key={f.l} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 'var(--ya-pad-inner)', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-inner-bg)', border: '1px solid var(--ya-border)' }}>
+            <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 500, color: 'var(--ya-sand-600)' }}>{f.l}</span>
+            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-lg)', lineHeight: 1.05, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{n(f.v * clamp01(cc * 1.1))}</span>
             <div style={{ height: 8, borderRadius: 99, background: 'var(--ya-sand-100)', overflow: 'hidden' }}>
-              <div style={{ width: `${(f.w * 100 * clamp01(cc * 1.2 - i * 0.08)).toFixed(1)}%`, height: '100%', borderRadius: 99, background: 'var(--ya-gradient-brand)' }} />
+              <div style={{ width: `${(f.w * 100 * clamp01(cc * 1.2 - i * 0.08)).toFixed(1)}%`, height: '100%', borderRadius: 99, background: 'var(--ya-fill)' }} />
             </div>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ya-ink)' }}>{f.pc}</span>
-            <span style={{ fontSize: 12.5, lineHeight: '17px', color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>{f.d}</span>
+            <span style={{ fontSize: 'var(--ya-fs-small)', fontWeight: 600, color: 'var(--ya-ink)' }}>{f.pc}</span>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: '17px', color: 'var(--ya-sand-500)', textWrap: 'pretty' }}>{f.d}</span>
           </div>
         ))}
       </div>
 
       {insight && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 14px', padding: '14px 18px', borderRadius: 16, background: 'var(--ya-red-50)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 14px', padding: '14px 18px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-red-50)' }}>
           <span style={{ flex: 'none', width: 8, height: 8, borderRadius: 99, background: 'var(--ya-red-500)' }} />
-          <span style={{ flex: '1 1 280px', fontSize: 15, lineHeight: 1.45, fontWeight: 500, textWrap: 'pretty' }}>{insight}</span>
-          <Hv as="button" type="button" onClick={onCompare} style={{ flex: 'none', border: 0, background: 'none', padding: 0, fontSize: 14.5, fontWeight: 600, color: 'var(--ya-red-700)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }} hover={{ color: 'var(--ya-red-600)' }}>
+          <span style={{ flex: '1 1 280px', fontSize: 'var(--ya-fs-sub)', lineHeight: 1.45, fontWeight: 500, textWrap: 'pretty' }}>{insight}</span>
+          <Hv as="button" type="button" onClick={onCompare} style={{ flex: 'none', border: 0, background: 'none', padding: 0, fontSize: 'var(--ya-fs-body)', fontWeight: 600, color: 'var(--ya-red-700)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }} hover={{ color: 'var(--ya-red-600)' }}>
             {t('ya.seg.ins.cta')}<Icon name="arrowRight" size={15} stroke={2.4} />
           </Hv>
         </div>

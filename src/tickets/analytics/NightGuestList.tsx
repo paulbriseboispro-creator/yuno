@@ -33,14 +33,14 @@ import { tzShort, tzTime } from '@/crm/pages/nights/nightsFormat';
 
 type T = ReturnType<typeof useTixT>;
 
-export const GL_COLORS = { inv: 'var(--ya-ink)', free: 'var(--ya-red-500)', paid: 'var(--ya-sand-300)', first: 'var(--ya-red-500)', gl: 'var(--ya-tangerine-500)', buyers: 'var(--ya-ink)' } as const;
+export const GL_COLORS = { inv: 'var(--ya-ink)', free: 'var(--ya-red-500)', paid: 'var(--ya-sand-300)', first: 'var(--ya-red-500)', gl: 'var(--ya-red-400)', buyers: 'var(--ya-ink)' } as const;
 
 const card = (delay: number, extra?: CSSProperties): CSSProperties => ({
-  display: 'flex', flexDirection: 'column', gap: 14, padding: 22, borderRadius: 24, background: 'var(--ya-card)',
-  boxShadow: 'inset 0 0 0 1px var(--ya-sand-200),var(--ya-shadow-xs)', animation: `ya-row 650ms ${EASE} ${delay}ms both`, ...extra,
+  display: 'flex', flexDirection: 'column', gap: 14, padding: 'var(--ya-pad-card)', borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card-bg)',
+  border: '1px solid var(--ya-border)', boxShadow: 'var(--ya-card-shadow)', animation: `ya-row 650ms ${EASE} ${delay}ms both`, ...extra,
 });
-const h3: CSSProperties = { margin: 0, fontSize: 16, fontWeight: 600 };
-const sub: CSSProperties = { fontSize: 14, lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty' };
+const h3: CSSProperties = { margin: 0, fontSize: 'var(--ya-fs-card)', fontWeight: 600 };
+const sub: CSSProperties = { fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-sand-600)', textWrap: 'pretty' };
 
 export function NightGuestList({ eventId, inDrawer = true }: { eventId: string; inDrawer?: boolean }) {
   const T = useTixT();
@@ -62,9 +62,9 @@ export function NightGuestList({ eventId, inDrawer = true }: { eventId: string; 
 function GlSkeleton({ pad }: { pad: boolean }) {
   return (
     <div style={{ flex: 1, padding: pad ? '24px 24px 32px' : 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <Skel h={230} r={24} />
-      <Skel h={180} r={24} />
-      <Skel h={160} r={24} />
+      <Skel h={230} r={18} />
+      <Skel h={180} r={18} />
+      <Skel h={160} r={18} />
     </div>
   );
 }
@@ -94,14 +94,14 @@ function GlBody({ d, inDrawer, onWrite, T }: { d: GL; inDrawer: boolean; onWrite
     return (
       <div style={scroll}>
         <section style={card(80, { background: 'repeating-linear-gradient(135deg,var(--ya-sand-50) 0 10px,var(--ya-card) 10px 20px)' })}>
-          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 11, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.gl.k')}</span>
-          <b style={{ fontFamily: 'var(--ya-font-num)', fontSize: 24, fontWeight: 650, letterSpacing: '-.025em', lineHeight: 1.15, textWrap: 'balance' }}>{t(ph === 'past' ? 'ya.gl.empty.tPast' : 'ya.gl.empty.t')}</b>
+          <span style={{ fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ya-sand-500)', fontWeight: 600 }}>{t('ya.gl.k')}</span>
+          <b style={{ fontFamily: 'var(--ya-font-num)', fontSize: 'var(--ya-fs-num)', fontWeight: 650, letterSpacing: '-.025em', lineHeight: 1.15, textWrap: 'balance' }}>{t(ph === 'past' ? 'ya.gl.empty.tPast' : 'ya.gl.empty.t')}</b>
           <span style={sub}>{t('ya.gl.empty.s')}</span>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,200px),1fr))', gap: 10 }}>
             {(['inv', 'free'] as const).map((k) => (
-              <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '14px 16px', borderRadius: 16, background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
-                <b style={{ fontSize: 14.5 }}>{t(`ya.gl.kind.${k}`)}</b>
-                <span style={{ fontSize: 13, lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>{t(`ya.gl.kind.${k}.s`)}</span>
+              <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '14px 16px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
+                <b style={{ fontSize: 'var(--ya-fs-body)' }}>{t(`ya.gl.kind.${k}`)}</b>
+                <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>{t(`ya.gl.kind.${k}.s`)}</span>
               </div>
             ))}
           </div>
@@ -165,14 +165,14 @@ function GlBody({ d, inDrawer, onWrite, T }: { d: GL; inDrawer: boolean; onWrite
             <h3 style={h3}>{t(ph === 'upcoming' ? 'ya.gl.h.up' : ph === 'live' ? 'ya.gl.h.live' : 'ya.gl.h.past')}</h3>
             <span style={sub}>{verdict}</span>
           </div>
-          {X.rejected > 0 && <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)' }}>{tp('ya.gl.rejected', X.rejected, { n: n(X.rejected) })}</span>}
+          {X.rejected > 0 && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{tp('ya.gl.rejected', X.rejected, { n: n(X.rejected) })}</span>}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit,minmax(min(100%,${inDrawer ? 140 : 180}px),1fr))`, gap: 8 }}>
           {tiles.map((x) => (
-            <div key={x.l} style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '12px 14px', borderRadius: 16, background: 'var(--ya-sand-50)', minWidth: 0 }}>
-              <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--ya-sand-600)' }}>{x.l}</span>
-              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 28, lineHeight: 1.05, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums', color: x.c && x.v !== '—' && x.c !== 'var(--ya-green-700)' ? x.c : 'var(--ya-ink)' }}>{x.v}</span>
-              <span style={{ fontSize: 12.5, lineHeight: 1.35, color: x.c ?? 'var(--ya-sand-500)', fontWeight: x.c ? 600 : 400 }}>{x.s}</span>
+            <div key={x.l} style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '12px 14px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-sand-50)', minWidth: 0 }}>
+              <span style={{ fontSize: 'var(--ya-fs-cap)', fontWeight: 500, color: 'var(--ya-sand-600)' }}>{x.l}</span>
+              <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-lg)', lineHeight: 1.05, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums', color: x.c && x.v !== '—' && x.c !== 'var(--ya-green-700)' ? x.c : 'var(--ya-ink)' }}>{x.v}</span>
+              <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: 1.35, color: x.c ?? 'var(--ya-sand-500)', fontWeight: x.c ? 600 : 400 }}>{x.s}</span>
             </div>
           ))}
         </div>
@@ -181,7 +181,7 @@ function GlBody({ d, inDrawer, onWrite, T }: { d: GL; inDrawer: boolean; onWrite
             {X.inv > 0 && <div style={{ flex: `${X.inv} 1 0`, background: GL_COLORS.inv, transformOrigin: 'left', transform: `scaleX(${p})` }} />}
             {X.free > 0 && <div style={{ flex: `${X.free} 1 0`, background: GL_COLORS.free, transformOrigin: 'left', transform: `scaleX(${p})` }} />}
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '4px 14px', fontSize: 12.5, color: 'var(--ya-sand-600)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '4px 14px', fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-600)' }}>
             {/* Une répartition ne se lit en pourcentage qu'à partir de 10. */}
             <Legend c={GL_COLORS.inv}>{mixTot >= GL_MIN_SAMPLE ? t('ya.gl.leg.inv', { n: n(X.inv), pct: pct((X.inv / mixTot) * 100) }) : t('ya.gl.leg.invN', { n: n(X.inv) })}</Legend>
             <Legend c={GL_COLORS.free}>{mixTot >= GL_MIN_SAMPLE ? t('ya.gl.leg.free', { n: n(X.free), pct: pct((X.free / mixTot) * 100) }) : t('ya.gl.leg.freeN', { n: n(X.free) })}</Legend>
@@ -189,9 +189,9 @@ function GlBody({ d, inDrawer, onWrite, T }: { d: GL; inDrawer: boolean; onWrite
         </div>
         {showCurve && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
-            <span style={{ fontSize: 14, fontWeight: 600 }}>{t('ya.gl.curve.t')}</span>
+            <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600 }}>{t('ya.gl.curve.t')}</span>
             <div style={{ paddingTop: 10 }}><SalesCurve detail={curveSrc} progress={p} height={inDrawer ? 110 : 160} tipKey="ya.gl.curve.tip" ariaKey="ya.gl.curve.aria" /></div>
-            {d.prev && <span style={{ fontSize: 13, lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>{t('ya.gl.curve.dashed', { title: d.prev.title, date: tzShort(locale, d.prev.start_at, tz) })}</span>}
+            {d.prev && <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>{t('ya.gl.curve.dashed', { title: d.prev.title, date: tzShort(locale, d.prev.start_at, tz) })}</span>}
           </div>
         )}
       </section>
@@ -222,7 +222,7 @@ function GlBody({ d, inDrawer, onWrite, T }: { d: GL; inDrawer: boolean; onWrite
         <div style={{ flex: 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '16px 24px', borderTop: '1px solid var(--ya-sand-100)', background: 'var(--ya-card)' }}>
           {caps.write && X.people > 0 && <CtaButton onClick={writeAll}>{tp('ya.gl.write.cta', X.people, { n: n(X.people) })}</CtaButton>}
           {X.people > 0 && (
-            <Hv as={Link} to={R.clients} style={{ height: 40, padding: '0 18px', borderRadius: 12, border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', textDecoration: 'none' }} hover={{ background: 'var(--ya-sand-50)', color: 'var(--ya-ink)', textDecoration: 'none' }}>
+            <Hv as={Link} to={R.clients} style={{ height: 40, padding: '0 18px', borderRadius: 12, border: '1px solid var(--ya-sand-200)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'flex', alignItems: 'center', textDecoration: 'none' }} hover={{ background: 'var(--ya-sand-50)', color: 'var(--ya-ink)', textDecoration: 'none' }}>
               {t('ya.gl.seeClients')}
             </Hv>
           )}
@@ -241,7 +241,7 @@ function ConsoleLink({ to, children }: { to: string; children: ReactNode }) {
       to={to}
       style={{
         flex: 'none', height: 40, padding: '0 18px 0 20px', borderRadius: 12, border: '1px solid var(--ya-sand-200)',
-        background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center',
+        background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center',
         gap: 8, textDecoration: 'none', boxSizing: 'border-box', transition: `translate 240ms ${EASE},box-shadow 240ms,background 160ms`,
       }}
       hover={{ translate: '0 -2px', boxShadow: 'var(--ya-shadow-md)', color: 'var(--ya-ink)', textDecoration: 'none' }}
@@ -283,8 +283,8 @@ function ListsCard({ d, T, p, style }: { d: GL; T: T; p: number; style?: CSSProp
           return (
             <div key={`${l.name}-${l.kind}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr) auto', gap: 14, alignItems: 'center' }}>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                <b style={{ fontSize: 14.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name ?? t('ya.gl.lists.unnamed')}</b>
-                <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--ya-sand-500)' }}>
+                <b style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name ?? t('ya.gl.lists.unnamed')}</b>
+                <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>
                   <KindPill kind={l.kind} T={T} />
                   {l.first > 0 && <span>{t('ya.gl.lists.first', { n: n(l.first) })}</span>}
                   {l.conv !== null && l.conv > 0 && <span style={{ color: 'var(--ya-green-700)', fontWeight: 600 }}>{t('ya.gl.lists.conv', { n: n(l.conv) })}</span>}
@@ -293,7 +293,7 @@ function ListsCard({ d, T, p, style }: { d: GL; T: T; p: number; style?: CSSProp
               <div title={known ? t('ya.gl.lists.barKnown') : t('ya.gl.lists.barEntries')} style={{ height: 10, borderRadius: 99, background: 'var(--ya-sand-100)', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${(w * 100 * p).toFixed(1)}%`, borderRadius: 99, background: l.kind === 'free' ? GL_COLORS.free : 'var(--ya-ink)' }} />
               </div>
-              <span style={{ fontSize: 13.5, color: 'var(--ya-sand-600)', fontVariantNumeric: 'tabular-nums', textAlign: 'right', minWidth: 104 }}>
+              <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-600)', fontVariantNumeric: 'tabular-nums', textAlign: 'right', minWidth: 104 }}>
                 {known
                   ? <><b style={{ color: 'var(--ya-ink)', fontWeight: 600 }}>{n(l.came)}</b> / {n(l.entries)}{l.showup !== null ? ` · ${pct(l.showup)}` : ''}</>
                   : t('ya.gl.lists.entries', { n: n(l.entries) })}
@@ -303,7 +303,7 @@ function ListsCard({ d, T, p, style }: { d: GL; T: T; p: number; style?: CSSProp
         })}
       </div>
       {best && worst && (best.showup ?? 0) - (worst.showup ?? 0) >= 10 && (
-        <div style={{ padding: '12px 14px', borderRadius: 14, background: 'var(--ya-sand-50)', fontSize: 13.5, lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>
+        <div style={{ padding: '12px 14px', borderRadius: 14, background: 'var(--ya-sand-50)', fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>
           {t('ya.gl.lists.tip', { best: best.name ?? '—', a: pct(best.showup ?? 0), worst: worst.name ?? '—', b: pct(worst.showup ?? 0) })}
         </div>
       )}
@@ -313,7 +313,7 @@ function ListsCard({ d, T, p, style }: { d: GL; T: T; p: number; style?: CSSProp
 
 export function KindPill({ kind, T }: { kind: 'inv' | 'free' | 'mix'; T: T }) {
   const c = kind === 'free' ? ['var(--ya-red-50)', 'var(--ya-red-700)'] : kind === 'inv' ? ['var(--ya-sand-100)', 'var(--ya-sand-700)'] : ['var(--ya-amber-50)', 'var(--ya-amber-700)'];
-  return <span style={{ height: 20, padding: '0 8px', borderRadius: 99, background: c[0], color: c[1], fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>{T.t(`ya.gl.kindShort.${kind}`)}</span>;
+  return <span style={{ height: 20, padding: '0 8px', borderRadius: 99, background: c[0], color: c[1], fontSize: 'var(--ya-fs-label)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>{T.t(`ya.gl.kindShort.${kind}`)}</span>;
 }
 
 // ── Heures d'arrivée ───────────────────────────────────────────────────────
@@ -347,9 +347,9 @@ export function ArrivalsCard({ a, T, p, delay, live, style }: { a: GlArrivals; T
         ))}
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: -6 }}>
-        {a.slots.map((x) => <span key={x.h} style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center', fontFamily: 'var(--ya-font-mono)', fontSize: 11, color: 'var(--ya-sand-400)', whiteSpace: 'nowrap', overflow: 'hidden' }}>{hourLabel(x.h, lang)}</span>)}
+        {a.slots.map((x) => <span key={x.h} style={{ flex: '1 1 0', minWidth: 0, textAlign: 'center', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-400)', whiteSpace: 'nowrap', overflow: 'hidden' }}>{hourLabel(x.h, lang)}</span>)}
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 12.5, color: 'var(--ya-sand-600)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-600)' }}>
         <Legend c={GL_COLORS.free}>{t('ya.gl.arr.legGl', { n: n(totGl) })}</Legend>
         <Legend c={GL_COLORS.paid}>{t('ya.gl.arr.legPaid', { n: n(totPaid) })}</Legend>
       </div>
@@ -395,16 +395,16 @@ export function WhoCard({ who, profile, T, p, delay, style, title }: {
               <div key={s.k} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 14, background: 'var(--ya-sand-50)' }}>
                 <i style={{ flex: 'none', width: 10, height: 10, marginTop: 5, borderRadius: 99, background: s.c }} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
-                  <b style={{ fontSize: 14.5, fontWeight: 600 }}>{t(`ya.gl.who.${s.k}`)}</b>
-                  <span style={{ fontSize: 13, color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{tot >= GL_MIN_SAMPLE ? `${n(s.v)} · ${pct((s.v / tot) * 100)}` : n(s.v)}</span>
-                  <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)', marginTop: 2 }}>{t(`ya.gl.who.${s.k}D`)}</span>
+                  <b style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600 }}>{t(`ya.gl.who.${s.k}`)}</b>
+                  <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)', fontVariantNumeric: 'tabular-nums' }}>{tot >= GL_MIN_SAMPLE ? `${n(s.v)} · ${pct((s.v / tot) * 100)}` : n(s.v)}</span>
+                  <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', marginTop: 2 }}>{t(`ya.gl.who.${s.k}D`)}</span>
                 </span>
               </div>
             ))}
           </div>
         </>
       )}
-      {prof.length > 0 && <span style={{ fontSize: 13.5, lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>{prof.join(' · ')}</span>}
+      {prof.length > 0 && <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>{prof.join(' · ')}</span>}
     </section>
   );
 }
@@ -420,21 +420,21 @@ function AfterCard({ d, T, onWrite, style }: { d: GL; T: T; onWrite: () => void;
   const tooSoon = a.converted === 0 && days < 14;
   const stay = a.eligible - a.converted;
   return (
-    <section style={card(400, { background: 'radial-gradient(70% 90% at 100% 0%,rgba(31,166,90,.07),transparent 70%),var(--ya-card)', ...style })}>
+    <section style={card(400, { ...style })}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <h3 style={h3}>{t('ya.gl.after.t')}</h3>
         <span style={sub}>{t('ya.gl.after.s')}</span>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '6px 22px' }}>
-        <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 36, lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>
-          {n(a.converted)}<span style={{ fontSize: 18, color: 'var(--ya-sand-500)', letterSpacing: '-.01em' }}> / {n(a.eligible)}</span>
+        <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 0.95, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>
+          {n(a.converted)}<span style={{ fontSize: 'var(--ya-fs-page)', color: 'var(--ya-sand-500)', letterSpacing: '-.01em' }}> / {n(a.eligible)}</span>
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingBottom: 4 }}>
-          <span style={{ fontSize: 14.5, fontWeight: 600 }}>{tp('ya.gl.after.big', a.converted, { n: n(a.converted) })}{r !== null && !tooSoon ? ` · ${pct(r)}` : ''}</span>
-          {caps.money && a.revenue !== null && a.converted > 0 && <span style={{ fontSize: 13.5, color: 'var(--ya-green-700)', fontWeight: 600 }}>{t('ya.gl.after.rev', { v: eur(a.revenue) })}</span>}
+          <span style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600 }}>{tp('ya.gl.after.big', a.converted, { n: n(a.converted) })}{r !== null && !tooSoon ? ` · ${pct(r)}` : ''}</span>
+          {caps.money && a.revenue !== null && a.converted > 0 && <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-green-700)', fontWeight: 600 }}>{t('ya.gl.after.rev', { v: eur(a.revenue) })}</span>}
         </span>
       </div>
-      <span style={{ fontSize: 13.5, lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>
+      <span style={{ fontSize: 'var(--ya-fs-small)', lineHeight: 1.45, color: 'var(--ya-sand-700)' }}>
         {tooSoon ? (days === 0 ? t('ya.gl.after.soonToday') : tp('ya.gl.after.soon', days, { n: n(days) })) : a.back > 0 ? tp('ya.gl.after.back', a.back, { n: n(a.back) }) : t('ya.gl.after.noBack')}
       </span>
       {caps.write && stay > 0 && (
@@ -443,7 +443,7 @@ function AfterCard({ d, T, onWrite, style }: { d: GL; T: T; onWrite: () => void;
             as="button"
             type="button"
             onClick={onWrite}
-            style={{ height: 40, padding: '0 16px', borderRadius: 12, border: '1px solid var(--ya-sand-300)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+            style={{ height: 40, padding: '0 16px', borderRadius: 12, border: '1px solid var(--ya-sand-300)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
             hover={{ borderColor: 'var(--ya-sand-400)', background: 'var(--ya-sand-50)' }}
           >
             <Icon name="mail" size={15} stroke={2.2} />{tp('ya.gl.after.cta', stay, { n: n(stay) })}
@@ -489,16 +489,16 @@ function PeopleCard({ d, T }: { d: GL; T: T }) {
               style={{ display: 'grid', gridTemplateColumns: '34px minmax(0,1fr) auto', gap: 12, alignItems: 'center', padding: '10px 6px', margin: '0 -6px', borderTop: '1px solid var(--ya-sand-100)', borderRadius: 12, textDecoration: 'none', color: 'inherit', transition: 'background 160ms' }}
               hover={{ background: 'var(--ya-sand-50)', textDecoration: 'none', color: 'inherit' }}
             >
-              <span style={{ width: 34, height: 34, borderRadius: 99, background: 'var(--ya-sand-100)', color: 'var(--ya-sand-700)', display: 'grid', placeItems: 'center', fontSize: 12.5, fontWeight: 600 }}>{initials(parts[0] ?? null, parts[1] ?? null, x.email)}</span>
+              <span style={{ width: 34, height: 34, borderRadius: 99, background: 'var(--ya-sand-100)', color: 'var(--ya-sand-700)', display: 'grid', placeItems: 'center', fontSize: 'var(--ya-fs-cap)', fontWeight: 600 }}>{initials(parts[0] ?? null, parts[1] ?? null, x.email)}</span>
               <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <b style={{ fontSize: 14.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nm}</b>
-                  <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: tc[0], color: tc[1], fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center' }}>{t(`ya.gl.tag.${x.tag}`)}</span>
-                  {x.conv && <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: 'var(--ya-green-50)', color: 'var(--ya-green-700)', fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center' }}>{t('ya.gl.tag.conv')}</span>}
+                  <b style={{ fontSize: 'var(--ya-fs-body)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nm}</b>
+                  <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: tc[0], color: tc[1], fontSize: 'var(--ya-fs-label)', fontWeight: 600, display: 'inline-flex', alignItems: 'center' }}>{t(`ya.gl.tag.${x.tag}`)}</span>
+                  {x.conv && <span style={{ flex: 'none', height: 20, padding: '0 8px', borderRadius: 99, background: 'var(--ya-green-50)', color: 'var(--ya-green-700)', fontSize: 'var(--ya-fs-label)', fontWeight: 600, display: 'inline-flex', alignItems: 'center' }}>{t('ya.gl.tag.conv')}</span>}
                 </span>
-                <span style={{ fontSize: 12.5, color: 'var(--ya-sand-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.list ?? t(`ya.gl.kind.${x.kind}`)}</span>
+                <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.list ?? t(`ya.gl.kind.${x.kind}`)}</span>
               </span>
-              <span style={{ fontSize: 13, fontWeight: x.came ? 600 : 400, color: x.came ? 'var(--ya-green-700)' : 'var(--ya-sand-500)', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ fontSize: 'var(--ya-fs-small)', fontWeight: x.came ? 600 : 400, color: x.came ? 'var(--ya-green-700)' : 'var(--ya-sand-500)', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 {x.came && <Icon name="check" size={13} stroke={2.6} />}{status}
               </span>
             </Hv>
@@ -506,12 +506,12 @@ function PeopleCard({ d, T }: { d: GL; T: T }) {
         })}
       </div>
       {more > 0 && (
-        <Hv as="button" type="button" onClick={() => setLim(lim + 20)} style={{ alignSelf: 'center', height: 40, padding: '0 18px', borderRadius: 12, border: '1px solid var(--ya-sand-300)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }} hover={{ background: 'var(--ya-sand-50)' }}>
+        <Hv as="button" type="button" onClick={() => setLim(lim + 20)} style={{ alignSelf: 'center', height: 40, padding: '0 18px', borderRadius: 12, border: '1px solid var(--ya-sand-300)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, cursor: 'pointer' }} hover={{ background: 'var(--ya-sand-50)' }}>
           {t('ya.gl.people.more', { n: n(Math.min(20, more)) })}
         </Hv>
       )}
       {d.totals.people > d.people.length && lim >= d.people.length && (
-        <span style={{ fontSize: 13, color: 'var(--ya-sand-500)', textAlign: 'center' }}>{t('ya.gl.people.cap', { n: n(d.people.length), total: n(d.totals.people) })}</span>
+        <span style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)', textAlign: 'center' }}>{t('ya.gl.people.cap', { n: n(d.people.length), total: n(d.totals.people) })}</span>
       )}
     </section>
   );

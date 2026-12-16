@@ -61,13 +61,13 @@ export function ClientDoor({ card: c }: { card: ClientCard }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 18, borderRadius: 20, background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 18, borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 16, fontWeight: 600 }}>{t('ya.cli.door.title')}</span>
+        <span style={{ fontSize: 'var(--ya-fs-card)', fontWeight: 600 }}>{t('ya.cli.door.title')}</span>
         {door.banned ? <Badge tone="todo">{t('ya.cli.door.isBanned')}</Badge> : <Badge tone="done">{t('ya.cli.door.ok')}</Badge>}
       </div>
       {door.banned && (
-        <span style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>
+        <span style={{ fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, color: 'var(--ya-sand-600)' }}>
           {door.at ? t('ya.cli.door.since', { date: fd(door.at) }) : t('ya.cli.door.isBanned')}
           {door.reason ? ` · ${door.reason}` : ''}
         </span>
@@ -75,7 +75,7 @@ export function ClientDoor({ card: c }: { card: ClientCard }) {
       {door.incidents.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {door.incidents.map((i, k) => (
-            <div key={`${i.at}-${k}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13.5, lineHeight: 1.4 }}>
+            <div key={`${i.at}-${k}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'var(--ya-fs-small)', lineHeight: 1.4 }}>
               <span style={{ minWidth: 0 }}>
                 <b style={{ fontWeight: 600 }}>{t(`ya.cli.door.type.${KNOWN.includes(i.type) ? i.type : 'other'}`)}</b>
                 {i.reason ? <span style={{ color: 'var(--ya-sand-600)' }}> · {i.reason}</span> : null}
@@ -95,11 +95,11 @@ export function ClientDoor({ card: c }: { card: ClientCard }) {
             rows={2}
             placeholder={t('ya.cli.door.reasonPh')}
             aria-label={t('ya.cli.door.reasonPh')}
-            style={{ width: '100%', resize: 'vertical', padding: '10px 12px', borderRadius: 12, border: '1px solid var(--ya-sand-200)', background: 'var(--ya-paper)', color: 'var(--ya-ink)', fontSize: 14, lineHeight: 1.45, outline: 'none' }}
+            style={{ width: '100%', resize: 'vertical', padding: '10px 12px', borderRadius: 'var(--ya-r-tile)', border: '1px solid var(--ya-sand-200)', background: 'var(--ya-paper)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-body)', lineHeight: 1.45, outline: 'none' }}
           />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <PillButton size="sm" tone="danger" onClick={() => void ban()} disabled={busy || !reason.trim()}>{t('ya.cli.door.confirm')}</PillButton>
-            <Hv as="button" type="button" onClick={() => { setAsking(false); setReason(''); }} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 12, background: 'none', color: 'var(--ya-sand-600)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }} hover={{ color: 'var(--ya-ink)' }}>
+            <Hv as="button" type="button" onClick={() => { setAsking(false); setReason(''); }} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 'var(--ya-r-tile)', background: 'none', color: 'var(--ya-sand-600)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, cursor: 'pointer' }} hover={{ color: 'var(--ya-ink)' }}>
               {t('ya.cli.door.cancel')}
             </Hv>
           </div>
