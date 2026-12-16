@@ -112,3 +112,40 @@ le fichier par `db query` puis insérer la ligne dans `supabase_migrations.schem
 **Reste du plan après les Réglages** : équipe Soirées (E1 guest list, E2 billetterie, E6b Rareté & FOMO, E7b Live
 Night, E4 check-in organisateur à décider), équipe Suivi (A3 En direct, C4 Avertis / Meilleurs clients / Origines),
 puis assemblage (captures clair et téléphone, retouches du registre, aide et CLAUDE.md, recette, OTA).
+
+## État à la coupure du 16/12, 18 h 10 (crédits) : Réglages presque finis, RIEN de commité ni en ligne pour ce lot
+
+**Construit, non commité** (voir `git status`) : R2 frise, R3 deux sous-pages, R7 Assistants IA
+(`src/components/settings/establishment/`, `settings/ai/`), R8b Équipe (`settings/team/`, `OwnerStaff.tsx`,
+`OrgAppTeam.tsx`, `OwnerManagers.tsx` supprimé), R9 Assistance (`settings/support/`, `src/lib/supportJournal.ts`).
+Textes fusionnés dans fr/en/es, menus et aide assemblés (`rapports/R-assemblage.md`).
+Contrôles AVANT les corrections de revue : build OK, lint 0, 2 929 tests. À REFAIRE après les corrections.
+
+**Revue Opus** : `revues/vague-3-reglages.md`. Bloquant B1 (fusion du journal) CORRIGÉ et répété à blanc OK
+(3 lignes, SMOKE_OK). Migration `20270116100000_support_audit_detail.sql` prête, NON appliquée.
+
+**Décisions de Paul (16/12, 17 h 50)** :
+1. Un manager ne donne jamais un droit qu'il n'a pas : fermer côté serveur.
+2. Accès assisté : interdit de créer / modifier manager, admin, éditeur.
+3. Étape « Billetterie » de la frise renommée « Vente » (billets OU guest list OU tables ouverts).
+4. `delete-employee` : tout rôle retirable, par propriétaire ou manager « Gérer le staff ».
+5. La page Hype n'existe plus : retirer ce droit de l'éditeur, vérifier chaque droit ; premier alignement de la
+   Console Manager sur le menu du club (sans refonte ni nouveau droit), lister ce qui manque.
+6. Bannière de l'éditeur au VRAI format client : 4/3, logo carré arrondi à cheval (fait par l'agent, non vu à l'écran).
+
+**Quatre agents Opus en cours au moment de la coupure (peuvent être à moitié écrits)** :
+- établissement (a682…) : corrections de revue (I6, description, nom propriétaire seul, orphelins) + étape « Vente ».
+- équipe (aa5b…) : corrections de revue (CRM = manager seul, Barman masqué) + décisions 1, 4, 5 côté écran.
+- serveur (ae23…) : migration NON appliquée `20270117100000_team_rights_guards.sql`, edge `invite-staff`,
+  `accept-staff-invitation`, `invite-org-member`, `delete-employee`, smoke `scripts/demo/smoke-team-rights.sql`,
+  rapport `rapports/R-equipe-serveur.md`.
+Les relancer par SendMessage (« reprends là où tu t'es arrêté, relis git status ») si un rapport manque.
+
+**Reste avant mise en ligne (Paul a dit : publier les Réglages à la fin, puis pause)** :
+build, eslint sur fichiers touchés, vitest ; revue Opus de la partie serveur ; répétitions à blanc des deux
+migrations (`node scripts/crm-bench/rehearse.mjs <smoke> <migration>`, une à la fois) ; captures club + orga
+(profil au format 4/3, Équipe, Assistance, IA, Console Manager) ; commit ; push `v1/socle:main` ; appliquer les
+deux migrations par `supabase db query --linked -f` + ligne dans `schema_migrations` (PAS `db push`) ; déployer
+`owner-assistant`, `invite-staff`, `accept-staff-invitation`, `invite-org-member`, `delete-employee` après
+`python3 scripts/deno-check-edge.py` ; vérifier en ligne ; compte rendu à Paul avec la liste des droits retirés
+et « Console Manager : ce qui manque encore ». Ensuite PAUSE (Paul a un autre sujet urgent).
