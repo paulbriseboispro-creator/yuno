@@ -141,3 +141,20 @@ dans ce test) ; le texte du push est le même module que la bulle.
 carte « Réservations sans table » de l'accueil du serveur VIP passe de 1 à 0 (« Tout le monde a sa
 table ») alors que Thomas Démo n'a toujours pas de table. Soit c'est voulu (une table arrivée se
 traite ailleurs), soit une réservation arrivée sans table disparaît de cette liste.
+
+## Corrigé (16/12) : une table arrivée sans table reste « à placer »
+
+Décision de Paul : « Réservations sans table » de l'accueil du serveur VIP compte une réservation
+ARRIVÉE (premier entré) tant qu'elle n'a pas de table, et la met en tête (le plus urgent).
+
+- Cause : `prepSummary` (`src/vip/server/todo.ts`) ne gardait que l'étape `to_place` ; dès le premier
+  entré, `reservationStage` rend `arrived` et la réservation sortait de la liste. Règle front seule,
+  rien en base.
+- Correction : sans table = pas de `assigned_table_id` ET étape `to_place` ou `arrived`, arrivées
+  d'abord. Le bouton « Les placer » ouvre donc d'abord le groupe qui attend à la porte.
+- Test : `server.test.ts`, « une réservation ARRIVÉE sans table reste à placer, en tête ».
+- Démo (table de 3, Invité 2 scanné sur le site en ligne) : accueil hôte sur le site en ligne
+  « 0 · Tout le monde a sa table », sur cette branche en local « 1 · Thomas D. »
+  (`captures/porte-table-host-sans-table-{avant,apres}.webp`). Table de test supprimée, ainsi que
+  l'ancienne notification « Léa Porte (3 pers.) est arrivé » laissée par le premier test du jour.
+- Lint 0 erreur, vitest 248 fichiers / 2 978 tests verts. Pas poussé, pas déployé (site + OTA Pro).

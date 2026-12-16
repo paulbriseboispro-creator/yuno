@@ -338,6 +338,15 @@ describe('à faire', () => {
     expect(p.tablesReserved).toBe(1);
     expect(p.preorders).toHaveLength(1);
   });
+  it('une réservation ARRIVÉE sans table reste à placer, en tête (16/12)', () => {
+    const p = prepSummary(tonight({ reservations: [
+      resa({ id: 'attendue' }),
+      resa({ id: 'arrivee', entry_scanned: true, checked_in_at: '2026-12-13T00:40:00Z' }),
+      resa({ id: 'arrivee-placee', entry_scanned: true, checked_in_at: '2026-12-13T00:40:00Z', assigned_table_id: 't1' }),
+      resa({ id: 'installee', vip_status: 'active', assigned_table_id: 't2' }),
+    ], orders: [] }), moments);
+    expect(p.toPlace.map((r) => r.id)).toEqual(['arrivee', 'attendue']);
+  });
 });
 
 describe('serverTableLabels', () => {

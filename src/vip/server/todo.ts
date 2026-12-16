@@ -88,7 +88,11 @@ export function prepSummary(t: Pick<VipTonight, 'reservations' | 'orders'>, mome
   const live = t.reservations.filter((r) => !['cancelled', 'no_show', 'done'].includes(reservationStage(r)));
   return {
     tablesReserved: new Set(live.map((r) => r.assigned_table_id).filter(Boolean)).size,
-    toPlace: live.filter((r) => reservationStage(r) === 'to_place'),
+    // Sans table = pas encore placée, OU déjà arrivée à la porte sans table (le premier de la
+    // table est entré) : un groupe arrivé sans table est le plus urgent, il passe en tête (Paul, 16/12).
+    toPlace: live
+      .filter((r) => !r.assigned_table_id && (reservationStage(r) === 'to_place' || reservationStage(r) === 'arrived'))
+      .sort((a, b) => Number(reservationStage(b) === 'arrived') - Number(reservationStage(a) === 'arrived')),
     preorders: t.orders.filter((o) => o.status === 'preorder'),
     moments: moments.filter((m) => m.status === 'scheduled'),
   };
