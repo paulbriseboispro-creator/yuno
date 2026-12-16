@@ -51,3 +51,15 @@ Commandes en liste unique (8), séance Paiements (9), Console Manager (10).
 
 À faire à la mise en ligne, avec l'accord de Paul : redéployer `owner-assistant`, appliquer la migration du
 masquage admin si Xa en a écrit une, mettre `CLAUDE.md` à jour.
+
+## Mise à jour 16/12, 12 h 10 (limite d'usage atteinte, session coupée ici)
+
+- Les six lots sont TERMINÉS et commités : `7ef82d32` (contrôlé : build, lint, 2 862 tests ; PAS relu).
+- Lancés et peut-être coupés avant la fin : passe aide (`rapports/aide-1b.md`), revue retraits
+  (`revues/vague-1b.md`), revue restyle (`revues/vague-2.md`). Un fichier absent = agent à relancer.
+  La passe aide a pu laisser des fichiers modifiés non commités (`git status`).
+- **À CORRIGER EN PREMIER** : `/owner/clients` et `/organizer-app/clients` lèvent une erreur React dans
+  `OverviewSkeleton` (composant `Skel`, `src/tickets/clients/ClientsPage.tsx` ou `src/pages/TicketsClients.tsx`),
+  vue à la capture après le restyle Y2a. La page n'a pas pu être capturée.
+- Captures prises : `captures/vague-2/` (8 écrans sur 10, non regardées).
+- Étapes 3, 5, 6, 7 de la liste ci-dessus restent à faire.
