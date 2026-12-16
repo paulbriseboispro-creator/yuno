@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { applyProTheme, isThemedProPath, useProTheme } from '@/lib/proTheme';
+import { applyProTheme, isConsolePath, isThemedProPath, useProTheme } from '@/lib/proTheme';
 import { isNative } from '@/lib/native';
 
 /**
@@ -13,6 +13,15 @@ export function ProThemeController() {
   const { resolved } = useProTheme();
   const themed = isThemedProPath(pathname);
   const target = themed ? resolved : null;
+  const onConsole = isConsolePath(pathname);
+
+  // Repère des Consoles de gestion : le `<Skeleton>` partagé n'y prend le
+  // reflet de la Console qu'en leur présence (index.css, `.ui-skel`).
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (onConsole) root.setAttribute('data-yuno-console', '');
+    else root.removeAttribute('data-yuno-console');
+  }, [onConsole]);
 
   // Le changement de thème par la personne passe par `setProThemePref`, qui
   // pose déjà l'attribut dans sa transition en cercle : ici on ne fait que

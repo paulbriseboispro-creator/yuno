@@ -400,7 +400,7 @@ export default function OwnerTables() {
 
       <OwnerHeader title={t('tables.title')} />
 
-      <main className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 pt-2 pb-4 space-y-4">
+      <main className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-2 pb-4 space-y-4">
         <CollabReadOnlyBanner action={t('collab.action.manageTables')} />
 
         {/* « Paiements prêts » : le club encaisse les acomptes de ses tables. */}

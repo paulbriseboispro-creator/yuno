@@ -295,7 +295,9 @@ export default function OwnerPromoterTemplates() {
         right={<PromoButton size="sm" onClick={openCreate}><Plus className="h-4 w-4" />{t('promoterTemplates.create')}</PromoButton>}
       />
 
-      <PromoPage maxWidth={640}>
+      <PromoPage>
+        {/* Page pleine largeur ; formulaire / liste en une colonne lisible, à gauche. */}
+        <div className="max-w-3xl space-y-4">
         {templates.length === 0 ? (
           <PromoEmpty
             icon={Gift}
@@ -335,6 +337,7 @@ export default function OwnerPromoterTemplates() {
             })}
           </div>
         )}
+        </div>
       </PromoPage>
 
       {/* ── Unified template editor ─────────────────────────────────────── */}

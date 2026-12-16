@@ -26,7 +26,7 @@ export function OwnerPreviewBanner() {
           <Eye className="h-3 w-3 text-[#E8192C]" />
         </div>
         <span className="text-[11px] font-medium text-white/60 truncate">
-          <span className="text-[#E8192C] font-semibold">Aperçu owner</span>
+          <span className="text-[#E8192C] font-semibold">Aperçu club</span>
           <span className="hidden sm:inline"> · tu vois ta page comme tes clients</span>
         </span>
       </div>

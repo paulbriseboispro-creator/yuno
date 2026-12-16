@@ -1062,11 +1062,11 @@ function Chrome({ isVenue, title, children }: { isVenue: boolean; title: string;
         <OwnerHeader title={title} />
         {/* Pleine largeur : un centre de contrôle se lit d'un coup d'œil, pas dans
             une colonne de 1 024 px entourée de vide. */}
-        <div className="mx-auto w-full max-w-[1680px] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">{children}</div>
+        <div className="w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-8">{children}</div>
       </div>
     );
   }
-  return <OrgPage className="mx-auto w-full max-w-[1680px] sm:px-6 lg:px-8">{children}</OrgPage>;
+  return <OrgPage className="w-full sm:px-6 lg:px-8">{children}</OrgPage>;
 }
 
 /* ── Section wrapper — chapter header (icon + title + subtitle) ─────────────── */

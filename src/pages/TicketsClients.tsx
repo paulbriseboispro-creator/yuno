@@ -34,7 +34,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
 
 function ShellSkeleton() {
   return (
-    <div style={{ width: '100%', maxWidth: 1280, margin: '0 auto', boxSizing: 'border-box', padding: '20px clamp(16px,1.6vw,24px)', display: 'flex', flexDirection: 'column', gap: 22 }}>
+    <div className="ya-page" style={{ paddingTop: 20, paddingBottom: 20, display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div className="ya-skel" style={{ height: 22, width: 'min(320px, 70%)', borderRadius: 8 }} />
       <div className="ya-skel" style={{ height: 240, borderRadius: 18 }} />
       <div className="ya-skel" style={{ height: 420, borderRadius: 18 }} />

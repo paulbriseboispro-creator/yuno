@@ -365,7 +365,9 @@ export default function OwnerPromoterFinance() {
         }
       />
 
-      <PromoPage maxWidth={640}>
+      <PromoPage>
+        {/* Page pleine largeur ; formulaire / liste en une colonne lisible, à gauche. */}
+        <div className="max-w-3xl space-y-4">
         {/* Summary */}
         <div className="grid grid-cols-3 gap-3">
           <StatTile icon={Clock} value={euro(totalDebt)} label={tt('À payer', 'To pay')} tone="red" />
@@ -546,6 +548,7 @@ export default function OwnerPromoterFinance() {
         {debts.length === 0 && payouts.length === 0 && (
           <PromoEmpty icon={Wallet} title={t('promoterPayouts.noPending')} description={tt('Les commissions apparaîtront ici dès que vos promoteurs génèrent des ventes ou valident des entrées.', 'Commissions will appear here as soon as your promoters make sales or validate entries.')} />
         )}
+        </div>
       </PromoPage>
     </>
   );

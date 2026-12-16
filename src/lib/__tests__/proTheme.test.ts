@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isThemedProPath, tint } from '../proTheme';
+import { isConsolePath, isThemedProPath, tint } from '../proTheme';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const CSS = fs.readFileSync(path.join(ROOT, 'src/styles/pro-theme.css'), 'utf8');
@@ -118,5 +118,16 @@ describe('choix du thème / tint', () => {
     expect(tint('#34D399', '1A')).toBe('#34D3991A');
     expect(tint('var(--acc-34d399)', '1A')).toBe('#34d3991A');
     expect(tint('rgb(var(--ink)/0.58)', '80')).toBe('rgb(var(--ink)/0.502)');
+  });
+});
+
+describe('isConsolePath (reflet du <Skeleton> partagé)', () => {
+  it('vaut pour les Consoles Club, Manager, Organisateur', () => {
+    for (const p of ['/owner', '/owner/dashboard', '/manager/orders', '/organizer-app', '/organizer-app/events/'])
+      expect(isConsolePath(p)).toBe(true);
+  });
+  it("ne vaut ni pour l'aperçu, ni pour l'agence, le promoteur, l'admin ou le public", () => {
+    for (const p of ['/owner/preview', '/owner/preview/x', '/agency-app', '/promoter', '/admin', '/affiliate', '/', '/p/agence', '/ownership'])
+      expect(isConsolePath(p)).toBe(false);
   });
 });

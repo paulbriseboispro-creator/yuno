@@ -601,6 +601,66 @@
   to { transform: translateX(100%); }
 }
 
+/* ------------------------------------------------------------
+   Squelette de la Yuno Console — src/components/DashboardSkeleton.tsx
+   ------------------------------------------------------------
+   Même technique que `.yuno-shimmer` (reflet sur un pseudo-élément animé
+   en `transform`, composité), lue dans les DEUX thèmes pro :
+     os     = encre à --skel-bone-a (blanc 6 % en sombre, zinc 6,5 % en clair)
+     reflet = --sheen (blanc dans les deux thèmes) à --skel-sweep-a
+              (7 % en sombre, 75 % en clair : un reflet blanc franc
+              sur un os gris clair, sinon il ne se voit pas).
+   Valeurs déclarées dans les trois blocs de pro-theme.css (repli ici pour
+   une page sans la feuille). Reflet incliné, plus large et un peu plus
+   rapide que le client (1,5 s) : la Console a des os larges, un reflet
+   droit y paraissait figé.
+   `.console-skel`  = os complet (fond + reflet).
+   `.console-sweep` = reflet seul, sur un fond posé par l'appelant
+                      (AnalyticsLoading garde KIT.TRACK). */
+@layer components {
+  /* Dans `@layer components` : une classe utilitaire passée par l'appelant
+     (`absolute`, `overflow-visible`…) l'emporte sur ces règles. */
+  .console-skel {
+    position: relative;
+    overflow: hidden;
+    background: rgb(var(--ink) / var(--skel-bone-a, 0.06));
+  }
+  .console-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  /* `ui/skeleton.tsx` (partagé avec les pages publiques, Madrid, l'agence,
+     l'app promoteur) garde sa pulsation partout, et ne prend le reflet de la
+     Console que sous `html[data-yuno-console]`, posé par ProThemeController
+     sur /owner, /manager, /organizer-app (les deux thèmes). `:where()` garde
+     la spécificité d'une seule classe : les utilitaires de l'appelant gagnent. */
+  :where(html[data-yuno-console]) .ui-skel {
+    position: relative;
+    overflow: hidden;
+  }
+  :where(html[data-yuno-console]) .ui-skel.animate-pulse {
+    animation: none;
+  }
+  .console-skel::after,
+  .console-sweep::after,
+  :where(html[data-yuno-console]) .ui-skel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      rgb(var(--sheen) / 0) 20%,
+      rgb(var(--sheen) / calc(var(--skel-sweep-a, 0.07) * 0.6)) 40%,
+      rgb(var(--sheen) / var(--skel-sweep-a, 0.07)) 50%,
+      rgb(var(--sheen) / calc(var(--skel-sweep-a, 0.07) * 0.6)) 60%,
+      rgb(var(--sheen) / 0) 80%
+    );
+    transform: translateX(-100%);
+    animation: yuno-shimmer-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
 /* Fallback de route (chunk JS en vol) : le squelette n'apparaît qu'après
    90 ms. Un chunk déjà préchauffé se résout en une ou deux frames — on ne
    fait alors clignoter aucun squelette entre deux écrans. */
@@ -618,6 +678,13 @@
   .skeleton::after {
     transform: none;
     background: rgb(var(--ink) / 0.05);
+    animation: yuno-shimmer-breathe 1.8s ease-in-out infinite;
+  }
+  .console-skel::after,
+  .console-sweep::after,
+  :where(html[data-yuno-console]) .ui-skel::after {
+    transform: none;
+    background: rgb(var(--sheen) / calc(var(--skel-sweep-a, 0.07) * 0.5));
     animation: yuno-shimmer-breathe 1.8s ease-in-out infinite;
   }
   .yuno-skel-enter { animation-duration: 0ms; }

@@ -164,7 +164,7 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
   };
 
   return (
-    <div style={{ flex: 1, width: '100%', maxWidth: 1280, boxSizing: 'border-box', margin: '0 auto', padding: '20px clamp(16px,1.6vw,24px) 72px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+    <div className="ya-page" style={{ paddingTop: 20, paddingBottom: 72, display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px 24px' }}>
         <div key={`h-${tab}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, animation: `ya-in-blur 700ms ${EASE} both` }}>
           <h1 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 18, lineHeight: 1.3, letterSpacing: '-.01em' }}>{t(`ya.ana.title.${tab}`)}</h1>
@@ -212,7 +212,7 @@ function AnalyticsView({ tab }: { tab: AnaTab }) {
       </div>
 
       {/* Filtres */}
-      {!live && <div className="ya-filters" style={{ position: 'sticky', zIndex: 21, margin: '0 calc(-1 * clamp(16px,1.6vw,24px))', padding: '10px clamp(16px,1.6vw,24px)', background: 'var(--ya-glass)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid var(--ya-sand-100)' }}>
+      {!live && <div className="ya-filters" style={{ position: 'sticky', zIndex: 21, margin: '0 calc(-1 * var(--ya-page-px))', padding: '10px var(--ya-page-px)', background: 'var(--ya-glass)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid var(--ya-sand-100)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 14px' }}>
           <div style={{ opacity: f.event ? 0.4 : 1, pointerEvents: f.event ? 'none' : 'auto', transition: 'opacity 200ms', maxWidth: '100%', overflowX: 'auto' }} className="ya-noscroll">
             <Segmented

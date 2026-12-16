@@ -105,7 +105,9 @@ export default function OwnerSupportRequest() {
         <h1 className="text-sm font-bold">{t('support.title')}</h1>
       </div>
 
-      <div className="max-w-2xl mx-auto p-4 sm:p-6 pb-24 space-y-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24">
+        {/* Page pleine largeur ; le formulaire garde une colonne lisible, à gauche. */}
+        <div className="max-w-3xl space-y-6">
         {/* Category chips */}
         <div>
           <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">{t('support.categoryLabel')}</label>
@@ -199,6 +201,7 @@ export default function OwnerSupportRequest() {
               })}
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

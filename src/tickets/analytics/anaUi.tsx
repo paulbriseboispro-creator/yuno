@@ -5,12 +5,17 @@
  * par source, l'anneau des segments, la demi-jauge d'objectif et les courbes
  * de vente d'une soirée. Chaque pièce rejoue son entrée quand `go` repasse à
  * vrai (nouveau filtre, nouvelle mesure).
+ *
+ * Lot S3 (2026-12-16) : mêmes props, mêmes pièces, FORME de la Console — carte
+ * OrgCard (fond, bordure, ombre, 18 px), tuiles et infobulles aux coins de la
+ * Console, chiffres plafonnés à 36 px, rouge plat (plus de dégradé
+ * rouge-orange ni de halo), tailles et couleurs lues dans theme.css.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Hv } from '@/crm/ui/Hv';
 import { Icon } from '@/crm/ui/Icon';
-import { EASE, SPRING, prefersReducedMotion } from '@/crm/ui/motion';
+import { EASE, prefersReducedMotion } from '@/crm/ui/motion';
 import { niceTop, COARSE_STEPS } from '@/crm/lib/axis';
 import type { TixFormatters } from '@/tickets/analytics/i18n';
 import type { AnaMeta } from '@/tickets/analytics/data';
@@ -43,17 +48,18 @@ export function fadeIn(rv: boolean, delay = 0): CSSProperties {
 
 // ── Cartes et textes ──────────────────────────────────────────────────────
 
+/** Carte principale de la Console (OrgCard, DESIGN_SYSTEM §3.1), en style en ligne. */
 export const card: CSSProperties = {
-  minWidth: 0, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 18, padding: 24, borderRadius: 18,
-  background: 'var(--ya-card)', boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)',
+  minWidth: 0, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'var(--ya-gap-card)', padding: 'var(--ya-pad-card)', borderRadius: 'var(--ya-r-card)',
+  background: 'var(--ya-card-bg)', border: '1px solid var(--ya-border)', boxShadow: 'var(--ya-card-shadow)',
 };
 
 export function CardHead({ title, sub, right }: { title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px 16px' }}>
       <div style={{ minWidth: 0 }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 16, letterSpacing: '-.01em', lineHeight: 1.3 }}>{title}</h2>
-        {sub && <div style={{ fontSize: 13.5, color: 'var(--ya-sand-500)', marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}
+        <h2 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 'var(--ya-fs-card)', letterSpacing: '-.01em', lineHeight: 1.3 }}>{title}</h2>
+        {sub && <div style={{ fontSize: 'var(--ya-fs-small)', color: 'var(--ya-sand-500)', marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}
       </div>
       {right}
     </div>
@@ -65,9 +71,9 @@ export function Sk({ h, w = '100%', r = 8, style }: { h: number | string; w?: nu
 }
 
 /** Bandeau « à retenir » : point rouge, phrase, bouton facultatif. */
-export function Takeaway({ children, cta, onCta, size = 15 }: { children: ReactNode; cta?: string; onCta?: () => void; size?: number }) {
+export function Takeaway({ children, cta, onCta, size = 14 }: { children: ReactNode; cta?: string; onCta?: () => void; size?: number }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 16px', padding: '14px 18px', borderRadius: 16, background: 'var(--ya-red-50)' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 16px', padding: '12px 16px', borderRadius: 'var(--ya-r-inner)', background: 'var(--ya-red-50)', border: '1px solid var(--ya-red-100)' }}>
       <span style={{ flex: 'none', width: 8, height: 8, borderRadius: 99, background: 'var(--ya-red-500)', alignSelf: cta ? 'center' : 'flex-start', marginTop: cta ? 0 : 7 }} />
       <span style={{ flex: '1 1 300px', fontSize: size, lineHeight: 1.45, fontWeight: 500, textWrap: 'pretty' }}>{children}</span>
       {cta && onCta && (
@@ -75,11 +81,11 @@ export function Takeaway({ children, cta, onCta, size = 15 }: { children: ReactN
           as="button"
           type="button"
           onClick={onCta}
-          style={{ flex: 'none', height: 36, padding: '0 4px 0 14px', border: 0, borderRadius: 12, background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', boxShadow: 'inset 0 0 0 1px var(--ya-red-200)', transition: 'color 140ms' }}
-          hover={{ color: 'var(--ya-red-600)' }}
+          style={{ flex: 'none', height: 32, padding: '0 12px', border: '1px solid var(--ya-red-100)', borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-card)', color: 'var(--ya-ink)', fontSize: 'var(--ya-fs-small)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', transition: 'color 150ms,border-color 150ms' }}
+          hover={{ color: 'var(--ya-red-600)', borderColor: 'var(--ya-red-200)' }}
         >
           {cta}
-          <span style={{ width: 28, height: 28, borderRadius: 99, background: 'var(--ya-red-50)', color: 'var(--ya-red-600)', display: 'grid', placeItems: 'center' }}><Icon name="arrowRight" size={14} stroke={2.4} /></span>
+          <Icon name="arrowRight" size={14} stroke={2.4} />
         </Hv>
       )}
     </div>
@@ -89,11 +95,11 @@ export function Takeaway({ children, cta, onCta, size = 15 }: { children: ReactN
 export type NightState = 'tonight' | 'presale' | 'past';
 export function StatePill({ state, label }: { state: NightState; label: string }) {
   const c = state === 'tonight' ? ['var(--ya-red-50)', 'var(--ya-red-700)'] : state === 'presale' ? ['var(--ya-amber-50)', 'var(--ya-amber-700)'] : ['var(--ya-sand-100)', 'var(--ya-sand-600)'];
-  return <span style={{ flex: 'none', height: 22, padding: '0 9px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', fontSize: 12, fontWeight: 600, background: c[0], color: c[1], whiteSpace: 'nowrap' }}>{label}</span>;
+  return <span style={{ flex: 'none', height: 22, padding: '0 8px', borderRadius: 'var(--ya-r-pill)', display: 'inline-flex', alignItems: 'center', fontSize: 'var(--ya-fs-label)', fontWeight: 600, background: c[0], color: c[1], whiteSpace: 'nowrap' }}>{label}</span>;
 }
 
 /** Barre de remplissage qui pousse de gauche à droite. */
-export function Fill({ pct, go, delay = 0, h = 8, bg = 'var(--ya-gradient-brand)', dur = 900 }: { pct: number; go: boolean; delay?: number; h?: number; bg?: string; dur?: number }) {
+export function Fill({ pct, go, delay = 0, h = 8, bg = 'var(--ya-fill)', dur = 900 }: { pct: number; go: boolean; delay?: number; h?: number; bg?: string; dur?: number }) {
   return (
     <span style={{ display: 'block', height: h, borderRadius: 99, background: 'var(--ya-sand-100)', overflow: 'hidden' }}>
       <span style={{ display: 'block', height: '100%', width: go ? `${Math.max(0, Math.min(100, pct))}%` : '0%', borderRadius: 99, background: bg, transition: go ? `width ${dur}ms ${EASE} ${delay}ms` : 'none' }} />
@@ -123,12 +129,12 @@ export function Tile({ t, i, go, rv }: { t: TileSpec; i: number; go: boolean; rv
   const dl = i * 90;
   return (
     <Hv
-      style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '20px 22px', borderRadius: 20, background: 'var(--ya-card)', border: '1px solid var(--ya-sand-200)', minWidth: 0, ...fadeIn(rv, dl), transition: `${fadeIn(rv, dl).transition},box-shadow 160ms,border-color 160ms` }}
-      hover={{ borderColor: 'var(--ya-sand-300)', boxShadow: 'var(--ya-shadow-sm)' }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '18px 20px', borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card-bg)', border: '1px solid var(--ya-border)', boxShadow: 'var(--ya-card-shadow)', minWidth: 0, ...fadeIn(rv, dl), transition: `${fadeIn(rv, dl).transition},border-color 150ms` }}
+      hover={{ borderColor: 'var(--ya-sand-300)' }}
     >
-      <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--ya-sand-600)' }}>{t.label}</span>
+      <span className="ya-label">{t.label}</span>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minWidth: 0 }}>
-        <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: t.kind === 'txt' ? 24 : 32, lineHeight: 1.15, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{t.value}</span>
+        <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: t.kind === 'txt' ? 'var(--ya-fs-num)' : 'var(--ya-fs-num-lg)', lineHeight: 1.15, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{t.value}</span>
         {t.kind === 'ring' && (
           <svg viewBox="0 0 42 42" width={58} height={58} style={{ flex: 'none', transform: 'rotate(-90deg)' }} aria-hidden>
             <circle cx={21} cy={21} r={15.9155} fill="none" stroke="var(--ya-red-100)" strokeWidth={5} />
@@ -136,7 +142,7 @@ export function Tile({ t, i, go, rv }: { t: TileSpec; i: number; go: boolean; rv
           </svg>
         )}
       </div>
-      <span style={{ fontSize: 13, fontWeight: 600, color: t.dc ?? 'var(--ya-green-700)', minHeight: 18 }}>{t.delta ?? ''}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', fontWeight: 600, color: t.dc ?? 'var(--ya-green-700)', minHeight: 18 }}>{t.delta ?? ''}</span>
       {t.kind === 'spark' && (() => {
         const p = sparkPaths(t.values);
         return (
@@ -153,25 +159,25 @@ export function Tile({ t, i, go, rv }: { t: TileSpec; i: number; go: boolean; rv
           <div style={{ display: 'flex', height: 12, gap: 2, borderRadius: 99, overflow: 'hidden', clipPath: `inset(0 ${go ? '0%' : '101%'} 0 0)`, transition: go ? `clip-path 1100ms ${EASE} ${dl + 200}ms` : 'none' }}>
             {t.parts.filter((p) => p.w > 0).map((p, k) => <div key={k} style={{ width: `${p.w}%`, background: p.c }} />)}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 6, fontSize: 12, color: 'var(--ya-sand-500)' }}><span>{t.legL}</span><span>{t.legR}</span></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 6, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}><span>{t.legL}</span><span>{t.legR}</span></div>
         </div>
       )}
       {t.kind === 'hb' && (
         <div style={{ marginTop: 8 }}>
           <Fill pct={t.hb} go={go} delay={dl + 200} h={12} />
-          <div style={{ marginTop: 6, fontSize: 12, color: 'var(--ya-sand-500)' }}>{t.hbL}</div>
+          <div style={{ marginTop: 6, fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{t.hbL}</div>
         </div>
       )}
       {t.kind === 'txt' && <div style={{ marginTop: 8, height: 12, borderRadius: 99, background: t.color, boxShadow: 'inset 0 0 0 1px var(--ya-sand-200)' }} />}
-      <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--ya-sand-500)', marginTop: 6 }}>{t.cap}</span>
+      <span style={{ fontSize: 'var(--ya-fs-cap)', lineHeight: '17px', color: 'var(--ya-sand-500)', marginTop: 6 }}>{t.cap}</span>
     </Hv>
   );
 }
 
 export function TileSkeleton() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '20px 22px', borderRadius: 20, background: 'var(--ya-card)', border: '1px solid var(--ya-sand-200)' }}>
-      <Sk h={14} w="45%" /><Sk h={44} w="70%" r={12} /><Sk h={13} w="55%" /><Sk h={44} /><Sk h={12} w="80%" />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '18px 20px', borderRadius: 'var(--ya-r-card)', background: 'var(--ya-card-bg)', border: '1px solid var(--ya-border)', boxShadow: 'var(--ya-card-shadow)' }}>
+      <Sk h={12} w="45%" /><Sk h={36} w="70%" r={10} /><Sk h={13} w="55%" /><Sk h={44} /><Sk h={12} w="80%" />
     </div>
   );
 }
@@ -226,7 +232,7 @@ export function XAxis({ labels, left }: { labels: string[]; left: number }) {
   }, []);
   const shown = narrow && labels.length === 5 ? [labels[0], labels[2], labels[4]] : labels;
   return (
-    <div ref={ref} style={{ marginLeft: left, display: 'flex', justifyContent: 'space-between', gap: 8, fontFamily: 'var(--ya-font-mono)', fontSize: 11.5, color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>
+    <div ref={ref} style={{ marginLeft: left, display: 'flex', justifyContent: 'space-between', gap: 8, fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-500)', whiteSpace: 'nowrap' }}>
       {shown.map((x, i) => <span key={i}>{x}</span>)}
     </div>
   );
@@ -263,7 +269,7 @@ export function TrendChart({
       <div onMouseLeave={() => setHov(null)} style={{ position: 'relative', height, marginLeft: 60 }}>
         {[0, 0.5, 1].map((q) => (
           <div key={q} style={{ position: 'absolute', left: -60, right: 0, bottom: `${q * 100}%`, height: 0, borderTop: '1px solid var(--ya-sand-100)', pointerEvents: 'none' }}>
-            <span style={{ position: 'absolute', left: 0, top: -9, width: 52, whiteSpace: 'nowrap', textAlign: 'right', fontFamily: 'var(--ya-font-mono)', fontSize: 11, color: 'var(--ya-sand-400)', background: 'var(--ya-card)', paddingRight: 4, boxSizing: 'border-box' }}>
+            <span style={{ position: 'absolute', left: 0, top: -9, width: 52, whiteSpace: 'nowrap', textAlign: 'right', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-400)', background: 'var(--ya-card)', paddingRight: 4, boxSizing: 'border-box' }}>
               {q === 0 && !lo ? '0' : fy(lo + (hi - lo) * q)}
             </span>
           </div>
@@ -272,7 +278,7 @@ export function TrendChart({
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'flex-end', gap, pointerEvents: 'none' }}>
             {cur.map((v, i) => (
               <div key={i} style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', alignItems: 'flex-end' }}>
-                <div style={{ width: '100%', height: `${Math.max(0, ((v - lo) / (hi - lo)) * 100).toFixed(1)}%`, borderRadius: '3px 3px 0 0', background: hov === i ? 'var(--ya-red-700)' : 'linear-gradient(180deg,var(--ya-tangerine-500),var(--ya-red-500))', transform: `scaleY(${go ? 1 : 0})`, transformOrigin: 'bottom', transition: go ? `transform 650ms ${EASE} ${Math.min(i * (n > 40 ? 5 : 16), 700)}ms,background 120ms` : 'none' }} />
+                <div style={{ width: '100%', height: `${Math.max(0, ((v - lo) / (hi - lo)) * 100).toFixed(1)}%`, borderRadius: '3px 3px 0 0', background: hov === i ? 'var(--ya-red-700)' : 'var(--ya-red-500)', transform: `scaleY(${go ? 1 : 0})`, transformOrigin: 'bottom', transition: go ? `transform 650ms ${EASE} ${Math.min(i * (n > 40 ? 5 : 16), 700)}ms,background 120ms` : 'none' }} />
               </div>
             ))}
           </div>
@@ -280,7 +286,7 @@ export function TrendChart({
         {kind === 'area' && (
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', ...clip }}>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
-              <defs><linearGradient id="ya-ana-ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E8192C" stopOpacity=".22" /><stop offset="1" stopColor="#E8192C" stopOpacity="0" /></linearGradient></defs>
+              <defs><linearGradient id="ya-ana-ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--ya-red-500)', stopOpacity: 0.16 }} /><stop offset="1" style={{ stopColor: 'var(--ya-red-500)', stopOpacity: 0 }} /></linearGradient></defs>
               <path d={area} fill="url(#ya-ana-ag)" />
               <path d={line} fill="none" stroke="var(--ya-red-500)" strokeWidth={2.6} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
             </svg>
@@ -308,11 +314,11 @@ export function TrendChart({
           {cur.map((_, i) => <div key={i} onMouseEnter={() => setHov(i)} style={{ flex: 1, minWidth: 0, height: '100%', cursor: 'crosshair' }} />)}
         </div>
         {hov !== null && hov < n && (
-          <div style={{ position: 'absolute', top: 6, left: `${cx.toFixed(1)}%`, transform: cx < 55 ? 'translateX(22px)' : 'translateX(calc(-100% - 22px))', pointerEvents: 'none', background: 'var(--ya-tip-bg)', color: 'var(--ya-tip-fg)', borderRadius: 14, padding: '10px 14px', boxShadow: 'var(--ya-shadow-md)', display: 'flex', flexDirection: 'column', gap: 2, whiteSpace: 'nowrap', zIndex: 3 }}>
-            <span style={{ fontSize: 12, color: 'var(--ya-text-on-night-2)' }}>{tipTitle(hov)}</span>
-            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 22, letterSpacing: '-.025em' }}>{tipValue(cur[hov])}</span>
-            {showPrev && tipPrev && prev.length > hov && <span style={{ fontSize: 12, color: 'var(--ya-text-on-night-2)' }}>{tipPrev(prev[hov])}</span>}
-            {mk.get(hov) && <span style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: 'var(--ya-red-300)' }}>● {mk.get(hov)}</span>}
+          <div style={{ position: 'absolute', top: 6, left: `${cx.toFixed(1)}%`, transform: cx < 55 ? 'translateX(22px)' : 'translateX(calc(-100% - 22px))', pointerEvents: 'none', background: 'var(--ya-tip-bg)', color: 'var(--ya-tip-fg)', borderRadius: 'var(--ya-r-tile)', padding: '10px 14px', boxShadow: 'var(--ya-shadow-md)', display: 'flex', flexDirection: 'column', gap: 2, whiteSpace: 'nowrap', zIndex: 3 }}>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-text-on-night-2)' }}>{tipTitle(hov)}</span>
+            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-sm)', letterSpacing: '-.025em' }}>{tipValue(cur[hov])}</span>
+            {showPrev && tipPrev && prev.length > hov && <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-text-on-night-2)' }}>{tipPrev(prev[hov])}</span>}
+            {mk.get(hov) && <span style={{ marginTop: 4, fontSize: 'var(--ya-fs-cap)', fontWeight: 600, color: 'var(--ya-red-300)' }}>● {mk.get(hov)}</span>}
           </div>
         )}
       </div>
@@ -353,12 +359,12 @@ export function StackChart({
       <div onMouseLeave={() => setHov(null)} style={{ position: 'relative', height, marginLeft: 60 }}>
         {[0, 0.5, 1].map((q) => (
           <div key={q} style={{ position: 'absolute', left: -60, right: 0, bottom: `${q * 100}%`, height: 0, borderTop: '1px solid var(--ya-sand-100)', pointerEvents: 'none' }}>
-            <span style={{ position: 'absolute', left: 0, top: -9, width: 52, whiteSpace: 'nowrap', textAlign: 'right', fontFamily: 'var(--ya-font-mono)', fontSize: 11, color: 'var(--ya-sand-400)', background: 'var(--ya-card)', paddingRight: 4, boxSizing: 'border-box' }}>{q ? fy(top * q) : '0'}</span>
+            <span style={{ position: 'absolute', left: 0, top: -9, width: 52, whiteSpace: 'nowrap', textAlign: 'right', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-400)', background: 'var(--ya-card)', paddingRight: 4, boxSizing: 'border-box' }}>{q ? fy(top * q) : '0'}</span>
           </div>
         ))}
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'flex-end', gap }}>
           {stack.map((_, i) => (
-            <div key={i} onMouseEnter={() => setHov(i)} style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', alignItems: 'flex-end', background: hov === i ? 'rgb(var(--ink) / .05)' : 'transparent', cursor: 'crosshair' }}>
+            <div key={i} onMouseEnter={() => setHov(i)} style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', alignItems: 'flex-end', background: hov === i ? 'var(--ya-sand-50)' : 'transparent', cursor: 'crosshair' }}>
               <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column-reverse', transform: `scaleY(${go ? 1 : 0})`, transformOrigin: 'bottom', transition: go ? `transform 650ms ${EASE} ${Math.min(i * (n > 40 ? 5 : 16), 700)}ms` : 'none' }}>
                 {vis.map((s) => <div key={s.k} style={{ flex: 'none', width: '100%', height: `${((s.v[i] / top) * 100).toFixed(2)}%`, background: s.c, opacity: focus && focus !== s.k ? 0.18 : 1, transition: 'opacity 160ms' }} />)}
               </div>
@@ -371,17 +377,17 @@ export function StackChart({
           </div>
         ))}
         {hov !== null && hov < n && (
-          <div style={{ position: 'absolute', top: 6, left: `${cx.toFixed(1)}%`, transform: cx < 55 ? 'translateX(22px)' : 'translateX(calc(-100% - 22px))', pointerEvents: 'none', background: 'var(--ya-tip-bg)', color: 'var(--ya-tip-fg)', borderRadius: 14, padding: '12px 14px', boxShadow: 'var(--ya-shadow-md)', display: 'flex', flexDirection: 'column', gap: 4, whiteSpace: 'nowrap', zIndex: 3, minWidth: 190 }}>
-            <span style={{ fontSize: 12, color: 'var(--ya-text-on-night-2)' }}>{tipTitle(hov)}</span>
-            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 22, letterSpacing: '-.025em' }}>{tipValue(stack[hov])}</span>
+          <div style={{ position: 'absolute', top: 6, left: `${cx.toFixed(1)}%`, transform: cx < 55 ? 'translateX(22px)' : 'translateX(calc(-100% - 22px))', pointerEvents: 'none', background: 'var(--ya-tip-bg)', color: 'var(--ya-tip-fg)', borderRadius: 'var(--ya-r-tile)', padding: '12px 14px', boxShadow: 'var(--ya-shadow-md)', display: 'flex', flexDirection: 'column', gap: 4, whiteSpace: 'nowrap', zIndex: 3, minWidth: 190 }}>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-text-on-night-2)' }}>{tipTitle(hov)}</span>
+            <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-sm)', letterSpacing: '-.025em' }}>{tipValue(stack[hov])}</span>
             {vis.filter((s) => s.v[hov] > 0).map((s) => (
-              <span key={s.k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
-                <i style={{ width: 8, height: 8, borderRadius: 2, background: s.c, boxShadow: '0 0 0 1px rgba(255,255,255,.4)' }} />
+              <span key={s.k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--ya-fs-cap)' }}>
+                <i style={{ width: 8, height: 8, borderRadius: 2, background: s.c, boxShadow: '0 0 0 1px var(--ya-tip-swatch-ring)' }} />
                 <span style={{ flex: 1, color: 'var(--ya-text-on-night-2)' }}>{s.label}</span>
                 <b style={{ fontVariantNumeric: 'tabular-nums' }}>{tipValue(s.v[hov])}</b>
               </span>
             ))}
-            {mk.get(hov) && <span style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: 'var(--ya-red-300)' }}>● {mk.get(hov)}</span>}
+            {mk.get(hov) && <span style={{ marginTop: 4, fontSize: 'var(--ya-fs-cap)', fontWeight: 600, color: 'var(--ya-red-300)' }}>● {mk.get(hov)}</span>}
           </div>
         )}
       </div>
@@ -422,8 +428,8 @@ export function Donut({ items, active, go, onEnter, onLeave, big, small }: {
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center', pointerEvents: 'none' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 28, letterSpacing: '-.025em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{big}</span>
-          <span style={{ fontSize: 13, color: 'var(--ya-sand-500)' }}>{small}</span>
+          <span style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-lg)', letterSpacing: '-.025em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{big}</span>
+          <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)' }}>{small}</span>
         </div>
       </div>
     </div>
@@ -436,9 +442,8 @@ export function Gauge({ pct, mark, go, big, cap, label }: { pct: number; mark: n
   return (
     <div style={{ position: 'relative', width: '100%', maxWidth: 290, alignSelf: 'center', aspectRatio: '260/150' }}>
       <svg viewBox="0 0 260 150" width="100%" height="100%" style={{ display: 'block', overflow: 'visible' }} aria-hidden>
-        <defs><linearGradient id="ya-ana-gg" x1="0" x2="1"><stop offset="0" stopColor="#E8192C" /><stop offset="1" stopColor="#FF6B35" /></linearGradient></defs>
         <path d="M20 135 A110 110 0 0 1 240 135" fill="none" stroke="var(--ya-sand-100)" strokeWidth={18} strokeLinecap="round" />
-        <path d="M20 135 A110 110 0 0 1 240 135" fill="none" stroke="url(#ya-ana-gg)" strokeWidth={18} strokeLinecap="round" pathLength={100} strokeDasharray={`${go ? Math.min(100, Math.max(0, pct)).toFixed(1) : '0'} 100`} style={{ transition: `stroke-dasharray 1400ms ${EASE}` }} />
+        <path d="M20 135 A110 110 0 0 1 240 135" fill="none" stroke="var(--ya-red-500)" strokeWidth={18} strokeLinecap="round" pathLength={100} strokeDasharray={`${go ? Math.min(100, Math.max(0, pct)).toFixed(1) : '0'} 100`} style={{ transition: `stroke-dasharray 1400ms ${EASE}` }} />
         {mark !== null && (
           <g transform={`rotate(${(Math.min(100, Math.max(0, mark)) * 1.8).toFixed(1)} 130 135)`}>
             <line x1={12} y1={135} x2={36} y2={135} stroke="var(--ya-ink)" strokeWidth={2.5} strokeLinecap="round" />
@@ -446,8 +451,8 @@ export function Gauge({ pct, mark, go, big, cap, label }: { pct: number; mark: n
         )}
       </svg>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 4, textAlign: 'center' }}>
-        <div style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 36, lineHeight: 1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{big}<span style={{ fontSize: 18, color: 'var(--ya-sand-500)' }}>{cap ? ` ${cap}` : ''}</span></div>
-        <div style={{ fontSize: 12.5, color: 'var(--ya-sand-500)', marginTop: 2 }}>{label}</div>
+        <div style={{ fontFamily: 'var(--ya-font-num)', fontWeight: 650, fontSize: 'var(--ya-fs-num-xl)', lineHeight: 1, letterSpacing: '-.025em', fontVariantNumeric: 'tabular-nums' }}>{big}<span style={{ fontSize: 'var(--ya-fs-page)', color: 'var(--ya-sand-500)' }}>{cap ? ` ${cap}` : ''}</span></div>
+        <div style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-sand-500)', marginTop: 2 }}>{label}</div>
       </div>
     </div>
   );
@@ -474,7 +479,7 @@ export function MultiLine({ lines, top, go, fy, tipTitle, tipValue, xl, height =
       <div ref={ref} onMouseLeave={() => setHov(null)} style={{ position: 'relative', height, marginLeft: 50 }}>
         {[0, 0.5, 1].map((q) => (
           <div key={q} style={{ position: 'absolute', left: -50, right: 0, bottom: `${q * 100}%`, height: 0, borderTop: '1px solid var(--ya-sand-100)', pointerEvents: 'none' }}>
-            <span style={{ position: 'absolute', left: 0, top: -9, width: 44, textAlign: 'right', fontFamily: 'var(--ya-font-mono)', fontSize: 11, color: 'var(--ya-sand-400)', background: 'var(--ya-card)', paddingRight: 4, boxSizing: 'border-box', whiteSpace: 'nowrap' }}>{fy(top * q)}</span>
+            <span style={{ position: 'absolute', left: 0, top: -9, width: 44, textAlign: 'right', fontFamily: 'var(--ya-font-mono)', fontSize: 'var(--ya-fs-label)', color: 'var(--ya-sand-400)', background: 'var(--ya-card)', paddingRight: 4, boxSizing: 'border-box', whiteSpace: 'nowrap' }}>{fy(top * q)}</span>
           </div>
         ))}
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', clipPath: `inset(0 ${go ? '0%' : '101%'} 0 0)`, transition: go ? `clip-path 1300ms ${EASE}` : 'none' }}>
@@ -491,11 +496,11 @@ export function MultiLine({ lines, top, go, fy, tipTitle, tipValue, xl, height =
           {Array.from({ length: n }, (_, i) => <div key={i} onMouseEnter={() => setHov(i)} style={{ flex: 1, minWidth: 0, height: '100%', cursor: 'crosshair' }} />)}
         </div>
         {hov !== null && (
-          <div style={{ position: 'absolute', top: 6, left: `${cx.toFixed(1)}%`, transform: cx < 55 ? 'translateX(20px)' : 'translateX(calc(-100% - 20px))', pointerEvents: 'none', background: 'var(--ya-tip-bg)', color: 'var(--ya-tip-fg)', borderRadius: 14, padding: '10px 14px', boxShadow: 'var(--ya-shadow-md)', display: 'flex', flexDirection: 'column', gap: 4, whiteSpace: 'nowrap', zIndex: 3 }}>
-            <span style={{ fontSize: 12, color: 'var(--ya-text-on-night-2)' }}>{tipTitle(hov)}</span>
+          <div style={{ position: 'absolute', top: 6, left: `${cx.toFixed(1)}%`, transform: cx < 55 ? 'translateX(20px)' : 'translateX(calc(-100% - 20px))', pointerEvents: 'none', background: 'var(--ya-tip-bg)', color: 'var(--ya-tip-fg)', borderRadius: 'var(--ya-r-tile)', padding: '10px 14px', boxShadow: 'var(--ya-shadow-md)', display: 'flex', flexDirection: 'column', gap: 4, whiteSpace: 'nowrap', zIndex: 3 }}>
+            <span style={{ fontSize: 'var(--ya-fs-cap)', color: 'var(--ya-text-on-night-2)' }}>{tipTitle(hov)}</span>
             {lines.filter((l) => l.vals[hov] !== null && l.vals[hov] !== undefined).map((l, k) => (
-              <span key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
-                <i style={{ width: 8, height: 8, borderRadius: 99, background: l.c, boxShadow: '0 0 0 1px rgba(255,255,255,.5)' }} />
+              <span key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--ya-fs-cap)' }}>
+                <i style={{ width: 8, height: 8, borderRadius: 99, background: l.c, boxShadow: '0 0 0 1px var(--ya-tip-swatch-ring)' }} />
                 <span style={{ color: 'var(--ya-text-on-night-2)' }}>{l.name}</span>
                 <b style={{ marginLeft: 'auto', paddingLeft: 12, fontVariantNumeric: 'tabular-nums' }}>{tipValue(l.vals[hov] as number)}</b>
               </span>
@@ -510,10 +515,11 @@ export function MultiLine({ lines, top, go, fy, tipTitle, tipValue, xl, height =
 
 // ── Bandeau sombre (« Ce qui a fait vendre », « À réveiller ») ───────────
 
+/** Bandeau sombre : la carte de la Console sur le fond nuit, sans halo rouge ni grain. */
 export const nightCard: CSSProperties = {
-  position: 'relative', overflow: 'hidden', isolation: 'isolate', boxSizing: 'border-box', borderRadius: 18, color: 'var(--ya-text-on-night)',
-  background: 'radial-gradient(90% 120% at 100% 110%,rgba(232,25,44,.4),transparent 65%),radial-gradient(60% 80% at 0% 0%,rgba(232,25,44,.14),transparent 70%),var(--ya-noise-night),var(--ya-night)',
-  boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.06)',
+  position: 'relative', overflow: 'hidden', isolation: 'isolate', boxSizing: 'border-box', borderRadius: 'var(--ya-r-card)', color: 'var(--ya-text-on-night)',
+  background: 'var(--ya-night-bg)',
+  border: '1px solid var(--ya-night-border)',
 };
 
 export function BrandArrowButton({ label, onClick, h = 44 }: { label: string; onClick: () => void; h?: number }) {
@@ -522,12 +528,12 @@ export function BrandArrowButton({ label, onClick, h = 44 }: { label: string; on
       as="button"
       type="button"
       onClick={onClick}
-      style={{ flex: 'none', height: h, padding: '0 5px 0 18px', border: 0, borderRadius: 99, background: 'var(--ya-gradient-brand)', color: '#fff', fontSize: h > 40 ? 15 : 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 10, boxShadow: 'var(--ya-shadow-cta)', cursor: 'pointer', transition: `transform 200ms ${SPRING},filter 160ms` }}
-      hover={{ filter: 'brightness(1.05)', transform: 'translateY(-1px)' }}
-      active={{ transform: 'scale(.97)' }}
+      style={{ flex: 'none', height: Math.min(h, 40), padding: '0 16px', border: 0, borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', fontSize: 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', transition: 'filter 150ms,transform 150ms' }}
+      hover={{ filter: 'brightness(1.08)' }}
+      active={{ transform: 'scale(.98)' }}
     >
       {label}
-      <span style={{ width: h - 10, height: h - 10, borderRadius: 99, background: 'var(--ya-card)', color: 'var(--ya-red-500)', display: 'grid', placeItems: 'center' }}><Icon name="arrowRight" size={15} stroke={2.4} /></span>
+      <Icon name="arrowRight" size={15} stroke={2.4} />
     </Hv>
   );
 }

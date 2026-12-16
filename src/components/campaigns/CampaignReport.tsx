@@ -463,7 +463,8 @@ export default function CampaignReport({ scope, basePath }: Props) {
 
   return (
     <div className="min-h-screen pb-24" style={{ background: 'var(--sf-000000)' }}>
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      {/* Console : pleine largeur ; le super admin (portée plateforme) garde sa colonne. */}
+      <div className={scope.kind === 'platform' ? 'max-w-4xl mx-auto px-4 py-6' : 'w-full px-4 sm:px-6 lg:px-8 py-6'}>
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">

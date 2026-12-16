@@ -1,0 +1,74 @@
+# Registre V1 de la Console
+
+Un point = une ligne. L'état n'avance que si la pièce de l'étape est dans ce dossier
+(`fiches/`, `maquettes/`, `revues/`, `captures/`). Méthode : `PLAN.md` § 3.
+
+États : À faire · Fiche · Maquette validée · Construit · Contrôlé · Revu · Prouvé · Validé.
+
+| Code | Point | Lot | Modèle | État | Pièce |
+|---|---|---|---|---|---|
+| T4 | Pleine largeur partout | S1 | Sonnet | Prouvé | `rapports/S1.md`, `revues/vague-0.md`, `captures/vague-0/` |
+| V2 | Compta pleine largeur | S1 | Sonnet | Prouvé | `captures/vague-0/own-compta-charge.png` |
+| T3 | Squelettes animés, pleine taille | S2 | Opus | Prouvé | `rapports/S2.md`, `rapports/S2-captures/` |
+| S3 | Kit de style Tickets pour Analyses et Clients | S3 | Opus | Prouvé | `rapports/S3.md`, `GUIDE-STYLE-TICKETS.md` |
+| T1 | « Owner » devient « Club » (texte) | S4 | Sonnet | Revu | `rapports/S4.md` ; reste les textes des fonctions serveur (Z1) |
+| R1 | Retirer « Aperçu de la page client » | X1 | Sonnet | À faire | |
+| R4 | Tri de « Mon établissement » | X1 | Sonnet | À faire | |
+| R5 | Retirer « Documents d'accès » | X1 | Sonnet | À faire | |
+| R6 | Retirer marque blanche et commission (club + orga) | X1 | Sonnet | Décision 6 | |
+| R8a | Retirer le Briefing | X2 | Sonnet | Décision 5 | |
+| E7a | Retirer radio staff et appels de poste | X2 | Opus | Décision 4 | |
+| E5 | Line-up sans DJ Yuno | X3 | Opus | À faire | |
+| E3 | Retirer la Liste privée | X3 | Sonnet | Décision 7 | |
+| E6a | Retirer le seuil mort du billet | X3 | Sonnet | À faire | |
+| A2 | Supprimer « Parcours client » | X4 | Sonnet | À faire | |
+| V3 | Ordre des onglets, ligne billets aérée | X4 | Sonnet | À faire | |
+| A1 | Analyses au style Tickets | Y1 | Sonnet + revue Opus | À faire | |
+| C1 | Tous les clients au style Tickets | Y2 | Sonnet + revue Opus | À faire | |
+| C2 | Fiche client au style Tickets | Y2 | Sonnet + revue Opus | À faire | |
+| C3 | Segments au style Tickets, vide du haut corrigé | Y2 | Sonnet + revue Opus | À faire | |
+| C5 | Carte Joignables inchangée dans ses éléments | Y2 | revue Opus | À faire | |
+| R2 | Frise des étapes avant la vente | Réglages | Opus | À faire | |
+| R3 | Établissement / organisation : une page, deux sous-pages | Réglages | Opus | Décision 2 | |
+| R7 | Assistants IA repris de zéro | Réglages | Opus | À faire | |
+| R8b | Manager ajouté depuis Équipe | Réglages | Opus | À faire | |
+| R9 | Assistance Yuno : largeur, style, journal complet | Réglages | Opus | Décision 3 | |
+| V1 | Paiements repris de zéro, page commune | Ventes | Opus | Décision 9 | |
+| V4 | Une liste de commandes avec filtres | Ventes | Opus | Décision 8 | |
+| V5 | Remboursement guidé depuis la commande | Ventes | Opus | Décision 8 | |
+| E2 | Billetterie simplifiée, guide amélioré | Soirées | Opus | À faire | |
+| E1 | Guest list organisée, pleine largeur | Soirées | Opus | À faire | |
+| E6b | Rareté & FOMO repris de zéro, seul endroit | Soirées | Opus | À faire | |
+| E7b | Live Night club + orga, chiffre renommé | Suivi | Opus | À faire | |
+| A3 | En direct : lieux, étapes, périmètre | Suivi | Opus | À faire | |
+| C4 | Meilleurs clients, Avertis, Origines | Suivi | Opus | À faire | |
+| E4 | Check-in organisateur | Soirées | Sonnet | Décision 1 | |
+| T2 | Pages communes : bilan final des doublons | Assemblage | Fable | À faire | |
+| T5 | Aucun élément perdu : bilan des inventaires | Assemblage | Fable | À faire | |
+| Z1 | Mode d'emploi, assistants IA, CLAUDE.md | Assemblage | Sonnet + Fable | À faire | |
+| Z2 | Recette complète, bêta, mise en ligne | Assemblage | Fable | À faire | |
+
+## Trouvé en chemin (hors PDF)
+
+| Constat | Où | Suite |
+|---|---|---|
+| La pièce jointe « Documents d'accès » promise à l'écran n'a jamais existé dans l'e-mail | `OwnerVenue`, `send-ticket-confirmation` | Réglé par R5 |
+| « Seuil dernières entrées » d'un billet : aucun écran public ne le lit | `RoundDialog`, `ticket_rounds.last_tickets_threshold` | E6a |
+| La Liste privée est vide pour un club (droit de lecture retiré en mai) | `OwnerWaitlist`, `launch_waitlist` | E3 |
+| L'app Yuno Pro dépend de la page web Check-in organisateur | `ProAppGate.tsx` | Décision 1 |
+| Enregistrer une soirée efface puis réécrit le line-up DJ | `saveLineup`, `OwnerEvents` | E5 |
+| Les taux Stripe et Yuno sont recopiés en dur dans des textes et dans `OwnerRefunds` | `plan.stripeFeesDesc`, `OwnerRefunds` l. 129 | V1, V5 |
+| « CA ce soir » ne déduit pas les remboursements de billets | `useLiveNightData` l. 520 | E7b |
+
+## Reste du socle, rangé dans la suite
+
+| Reste | Où | Lot |
+|---|---|---|
+| Pleine largeur des pages reprises de zéro (Mon établissement, Paiements, Rareté, Remboursements, Guest list, Live Night, Assistance, Assistants IA, Managers, Check-in) | `rapports/S1.md` | Vague 3, avec chaque refonte |
+| Chaque page passe sa forme de squelette (`variant`) | `rapports/S2.md` | Avec chaque lot qui touche la page |
+| Boutons rouges à disque blanc encore présents (« Écrire à des clients », « Nouveau segment ») | `ClientsPage`, `SegmentsPage` | Y2 |
+| 911 tailles de texte, 28 coins, 15 halos encore en dur dans les écrans | `rapports/S3.md` | Y1, Y2 |
+| « Owner » dans les textes des fonctions serveur (aide de l'assistant, e-mails d'invitation) | `rapports/S4.md` | Z1 |
+
+Contrôles de la vague 0 (16/12) : build OK, lint 0 erreur sur les fichiers touchés, 2 851 tests passent.
+Revue indépendante : `revues/vague-0.md`, 7 points importants corrigés le jour même.

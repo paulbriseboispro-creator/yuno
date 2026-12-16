@@ -25,7 +25,7 @@ export default function OrgAppCollabHub() {
   const scope = orgId ? { organizerUserId: orgId } : null;
 
   return (
-    <OrgPage className="mx-auto w-full max-w-[1680px] sm:px-6 lg:px-8">
+    <OrgPage className="w-full sm:px-6 lg:px-8">
       <CollabHub
         side="organizer"
         scope={scope}

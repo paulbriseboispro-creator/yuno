@@ -3,6 +3,11 @@
  * les écrans Clients ont besoin, aux couleurs de Yuno Tickets (variables
  * `--ya-*`, theme.css) : sélecteur segmenté, lien fléché, boutons, pastille,
  * squelette, portail, fenêtre centrée, volet latéral.
+ *
+ * Lot S3 (2026-12-16) : mêmes props, même rendu, FORME de la Console
+ * (src/components/org-ui.tsx, docs/DESIGN_SYSTEM.md) — bouton principal rouge
+ * plat à 12 px de coin, barre d'onglets OrgTabs, fenêtre et volet bordés,
+ * aucun hex en dur (variables de theme.css).
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -10,7 +15,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Hv } from '@/crm/ui/Hv';
 import { Icon } from '@/crm/ui/Icon';
-import { EASE, SPRING } from '@/crm/ui/motion';
+import { EASE } from '@/crm/ui/motion';
 import { nextTrapIndex } from '@/crm/ui/focusTrap';
 
 /**
@@ -38,33 +43,28 @@ function targetProps({ to, href, onClick, disabled, type }: Target): object {
   return { as: 'button', type: type ?? 'button', onClick, disabled };
 }
 
-/** CTA principal : pilule au dégradé Yuno, disque blanc fléché à droite. */
+/** Bouton principal de la Console : rouge plat, 12 px de coin, libellé puis icône. */
 export function CtaButton({
   children, size = 'md', icon = 'arrowRight', style, ...t
 }: Target & { children: ReactNode; size?: 'sm' | 'md' | 'lg'; icon?: 'arrowRight' | 'plus' | 'check' | 'send' | null; style?: CSSProperties }) {
-  const h = size === 'sm' ? 40 : size === 'lg' ? 52 : 46;
-  const disc = h - 10;
+  const h = size === 'sm' ? 36 : size === 'lg' ? 44 : 40;
   return (
     <Hv
       {...targetProps(t)}
       style={{
-        height: h, padding: icon ? `0 5px 0 ${size === 'sm' ? 16 : 20}px` : `0 ${size === 'sm' ? 16 : 22}px`,
-        borderRadius: 99, background: 'var(--ya-gradient-brand)', color: '#fff',
-        fontSize: size === 'sm' ? 14 : 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center',
-        gap: 10, boxShadow: 'var(--ya-shadow-cta)', textDecoration: 'none', whiteSpace: 'nowrap', border: 0,
-        cursor: t.disabled ? 'default' : 'pointer', opacity: t.disabled ? 0.42 : 1,
-        transition: `transform 200ms ${SPRING},filter 160ms`, ...style,
+        height: h, padding: `0 ${size === 'sm' ? 14 : 16}px`,
+        borderRadius: 'var(--ya-r-tile)', background: 'var(--ya-fill)', color: 'var(--ya-on-fill)',
+        fontSize: size === 'sm' ? 'var(--ya-fs-small)' : 'var(--ya-fs-body)', fontWeight: 600, display: 'inline-flex', alignItems: 'center',
+        justifyContent: 'center', gap: 8, boxShadow: 'none', textDecoration: 'none', whiteSpace: 'nowrap', border: 0,
+        cursor: t.disabled ? 'not-allowed' : 'pointer', opacity: t.disabled ? 0.5 : 1,
+        transition: 'filter 150ms,transform 150ms', ...style,
       }}
-      hover={{ filter: 'brightness(1.05)', transform: 'translateY(-1px)', color: '#fff', textDecoration: 'none' }}
-      active={{ transform: 'scale(.97)' }}
+      hover={{ filter: 'brightness(1.08)', color: 'var(--ya-on-fill)', textDecoration: 'none' }}
+      active={{ transform: 'scale(.98)' }}
       disabled={t.disabled}
     >
       {children}
-      {icon && (
-        <span style={{ width: disc, height: disc, borderRadius: 99, background: '#fff', color: 'var(--ya-red-500)', display: 'grid', placeItems: 'center', flex: 'none' }}>
-          <Icon name={icon} size={size === 'sm' ? 15 : 16} stroke={2.4} />
-        </span>
-      )}
+      {icon && <Icon name={icon} size={size === 'sm' ? 14 : 15} stroke={2.4} />}
     </Hv>
   );
 }
@@ -89,7 +89,7 @@ export function Segmented<T extends string>({
   value, options, onChange, size = 'md', ariaLabel,
 }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; size?: 'sm' | 'md'; ariaLabel?: string }) {
   return (
-    <div role="group" aria-label={ariaLabel} style={{ display: 'inline-flex', padding: 3, gap: 2, background: 'var(--ya-sand-100)', borderRadius: 99, flex: 'none' }}>
+    <div role="group" aria-label={ariaLabel} style={{ display: 'inline-flex', alignItems: 'center', padding: 2, gap: 4, background: 'var(--ya-inner-bg)', border: '1px solid var(--ya-border)', borderRadius: 'var(--ya-r-tile)', flex: 'none' }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -99,10 +99,10 @@ export function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             aria-pressed={on}
             style={{
-              height: size === 'sm' ? 30 : 34, padding: size === 'sm' ? '0 12px' : '0 16px', border: 0, borderRadius: 99,
-              background: on ? 'var(--ya-seg-on)' : 'transparent', boxShadow: on ? 'var(--ya-shadow-xs)' : 'none',
-              fontSize: size === 'sm' ? 13 : 14, fontWeight: 600, color: on ? 'var(--ya-ink)' : 'var(--ya-sand-600)',
-              cursor: 'pointer', transition: 'background 160ms,color 160ms', whiteSpace: 'nowrap',
+              height: size === 'sm' ? 28 : 32, padding: size === 'sm' ? '0 12px' : '0 16px', border: 0, borderRadius: 'var(--ya-r-tab)',
+              background: on ? 'var(--ya-tab-on)' : 'transparent', boxShadow: 'none',
+              fontSize: size === 'sm' ? 'var(--ya-fs-cap)' : 'var(--ya-fs-small)', fontWeight: 600, color: on ? 'var(--ya-ink)' : 'var(--ya-sand-500)',
+              cursor: 'pointer', transition: 'background 150ms,color 150ms', whiteSpace: 'nowrap',
             }}
           >
             {o.label}
@@ -117,27 +117,31 @@ export function Skel({ w = '100%', h = 16, r = 8, style }: { w?: number | string
   return <span className="ya-skel" style={{ display: 'inline-block', verticalAlign: 'middle', width: w, height: h, borderRadius: r, ...style }} />;
 }
 
-/** Pilule pleine : encre (`dark`), carte bordée (`light`), transparente (`ghost`) ou rouge (`danger`). */
+/**
+ * Bouton de la Console (OrgButton) : principal rouge (`dark`), secondaire
+ * bordé (`light`), transparent (`ghost`) ou destructif adouci (`danger`).
+ * Le nom reste « Pill » pour ne rien changer chez les écrans qui l'appellent.
+ */
 export function PillButton({
   children, tone = 'light', size = 'md', icon, style, ...t
 }: Target & { children: ReactNode; tone?: 'dark' | 'light' | 'ghost' | 'danger'; size?: 'sm' | 'md'; icon?: Parameters<typeof Icon>[0]['name']; style?: CSSProperties }) {
-  const h = size === 'sm' ? 36 : 44;
+  const h = size === 'sm' ? 32 : 40;
   const base: CSSProperties = {
-    height: h, padding: `0 ${size === 'sm' ? 14 : 20}px`, borderRadius: 99, fontSize: size === 'sm' ? 14 : 15,
-    fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none',
-    whiteSpace: 'nowrap', cursor: t.disabled ? 'default' : 'pointer', opacity: t.disabled ? 0.42 : 1,
-    transition: 'background 160ms, border-color 160ms, box-shadow 200ms, translate 240ms', boxSizing: 'border-box',
+    height: h, padding: `0 ${size === 'sm' ? 12 : 16}px`, borderRadius: 'var(--ya-r-tile)', fontSize: size === 'sm' ? 'var(--ya-fs-small)' : 'var(--ya-fs-body)',
+    fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, textDecoration: 'none',
+    whiteSpace: 'nowrap', cursor: t.disabled ? 'not-allowed' : 'pointer', opacity: t.disabled ? 0.5 : 1,
+    transition: 'background 150ms, border-color 150ms, color 150ms, filter 150ms', boxSizing: 'border-box',
   };
   const tones: Record<string, [CSSProperties, CSSProperties]> = {
-    dark: [{ background: 'var(--ya-fill)', color: '#fff', border: 0 }, { background: 'var(--ya-red-600)', color: '#fff', textDecoration: 'none' }],
-    light: [{ background: 'var(--ya-card)', color: 'var(--ya-ink)', border: '1px solid var(--ya-sand-200)', boxShadow: 'var(--ya-shadow-xs)' }, { borderColor: 'var(--ya-sand-300)', background: 'var(--ya-paper)', color: 'var(--ya-ink)', textDecoration: 'none' }],
-    ghost: [{ background: 'transparent', color: 'var(--ya-ink)', border: 0 }, { background: 'var(--ya-sand-50)', color: 'var(--ya-ink)', textDecoration: 'none' }],
-    danger: [{ background: 'var(--ya-red-500)', color: '#fff', border: 0 }, { background: 'var(--ya-red-600)', color: '#fff', textDecoration: 'none' }],
+    dark: [{ background: 'var(--ya-fill)', color: 'var(--ya-on-fill)', border: 0 }, { filter: 'brightness(1.08)', color: 'var(--ya-on-fill)', textDecoration: 'none' }],
+    light: [{ background: 'var(--ya-sand-50)', color: 'var(--ya-sand-700)', border: '1px solid var(--ya-border)' }, { borderColor: 'var(--ya-sand-300)', background: 'var(--ya-sand-100)', color: 'var(--ya-ink)', textDecoration: 'none' }],
+    ghost: [{ background: 'transparent', color: 'var(--ya-sand-700)', border: 0 }, { background: 'var(--ya-sand-50)', color: 'var(--ya-ink)', textDecoration: 'none' }],
+    danger: [{ background: 'var(--ya-red-50)', color: 'var(--ya-red-600)', border: '1px solid var(--ya-red-100)' }, { background: 'var(--ya-red-100)', color: 'var(--ya-red-600)', textDecoration: 'none' }],
   };
   const [s, h2] = tones[tone];
   return (
-    <Hv {...targetProps(t)} style={{ ...base, ...s, ...style }} hover={h2} active={{ transform: 'scale(.97)' }} disabled={t.disabled}>
-      {icon && <Icon name={icon} size={17} stroke={2.2} />}
+    <Hv {...targetProps(t)} style={{ ...base, ...s, ...style }} hover={h2} active={{ transform: 'scale(.98)' }} disabled={t.disabled}>
+      {icon && <Icon name={icon} size={size === 'sm' ? 14 : 15} stroke={2.2} />}
       {children}
     </Hv>
   );
@@ -150,9 +154,9 @@ const TONES: Record<Tone, { bg: string; fg: string }> = {
   warn: { bg: 'var(--ya-amber-50)', fg: 'var(--ya-amber-700)' },
   wait: { bg: 'var(--ya-sand-100)', fg: 'var(--ya-sand-600)' },
   done: { bg: 'var(--ya-green-50)', fg: 'var(--ya-green-700)' },
-  live: { bg: 'var(--ya-red-500)', fg: '#fff' },
-  brand: { bg: 'var(--ya-gradient-brand)', fg: '#fff' },
-  night: { bg: 'rgba(255,255,255,.08)', fg: 'var(--ya-text-on-night)' },
+  live: { bg: 'var(--ya-red-500)', fg: 'var(--ya-on-fill)' },
+  brand: { bg: 'var(--ya-fill)', fg: 'var(--ya-on-fill)' },
+  night: { bg: 'var(--ya-chip-night)', fg: 'var(--ya-text-on-night)' },
 };
 
 /** Pastille d'état (point + libellé). */
@@ -160,8 +164,8 @@ export function Badge({ tone = 'wait', children, dot = true, style }: { tone?: T
   const c = TONES[tone];
   return (
     <span style={{
-      height: 24, padding: '0 10px', borderRadius: 99, display: 'inline-flex', alignItems: 'center', gap: 6,
-      fontSize: 12, fontWeight: 600, background: c.bg, color: c.fg, whiteSpace: 'nowrap', flex: 'none', ...style,
+      height: 22, padding: '0 8px', borderRadius: 'var(--ya-r-pill)', display: 'inline-flex', alignItems: 'center', gap: 5,
+      fontSize: 'var(--ya-fs-label)', fontWeight: 600, background: c.bg, color: c.fg, whiteSpace: 'nowrap', flex: 'none', ...style,
     }}>
       {dot && <span style={{ width: 6, height: 6, borderRadius: 99, background: 'currentColor', animation: tone === 'live' ? 'ya-pulse 1.4s ease-in-out infinite' : undefined }} />}
       {children}
@@ -207,9 +211,9 @@ function useFocusTrap(ref: { current: HTMLElement | null }, open: boolean) {
   }, [open, ref]);
 }
 
-/** Fenêtre centrée (voile sombre, carte qui « pop »). */
+/** Fenêtre centrée (voile sombre, carte qui « pop »). Coin plafonné à celui d'une carte de la Console. */
 export function Modal({
-  open, onClose, children, width = 520, label, blur = false, radius = 28,
+  open, onClose, children, width = 520, label, blur = false, radius = 18,
 }: { open: boolean; onClose: () => void; children: ReactNode; width?: number; label?: string; blur?: boolean; radius?: number }) {
   useEscape(open, onClose);
   const box = useRef<HTMLDivElement>(null);
@@ -220,7 +224,7 @@ export function Modal({
       <div
         onClick={onClose}
         style={{
-          position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(9,9,11,.55)', display: 'grid', placeItems: 'center',
+          position: 'fixed', inset: 0, zIndex: 100, background: 'var(--ya-scrim)', display: 'grid', placeItems: 'center',
           padding: 16, animation: 'ya-fade 240ms both', backdropFilter: blur ? 'blur(3px)' : undefined, WebkitBackdropFilter: blur ? 'blur(3px)' : undefined,
         }}
       >
@@ -233,8 +237,8 @@ export function Modal({
           onClick={(e) => e.stopPropagation()}
           style={{
             outline: 'none',
-            width: `min(${width}px, 100%)`, maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', borderRadius: radius,
-            background: 'var(--ya-card)', boxShadow: 'var(--ya-shadow-md), 0 0 0 1px var(--ya-sand-200)', animation: `ya-pop 280ms ${EASE} both`,
+            width: `min(${width}px, 100%)`, maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', borderRadius: Math.min(radius, 18),
+            background: 'var(--ya-card)', border: '1px solid var(--ya-border)', boxShadow: 'var(--ya-shadow-md)', animation: `ya-pop 220ms ${EASE} both`,
           }}
         >
           {children}
@@ -264,14 +268,14 @@ export function Sheet({
   if (!shown) return null;
   return (
     <Portal>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(9,9,11,.45)', opacity: entered ? 1 : 0, transition: 'opacity 320ms ease' }} />
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'var(--ya-scrim-soft)', opacity: entered ? 1 : 0, transition: 'opacity 320ms ease' }} />
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={label}
         style={{
           position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 91, width: `min(${width}px, 100vw)`,
-          display: 'flex', flexDirection: 'column', background: 'rgb(var(--page))', boxShadow: '-24px 0 60px -20px rgba(0,0,0,.45)',
+          display: 'flex', flexDirection: 'column', background: 'rgb(var(--page))', borderLeft: '1px solid var(--ya-border)', boxShadow: 'var(--ya-sheet-shadow)',
           transform: entered ? 'none' : 'translateX(100%)', transition: `transform 380ms ${EASE}`,
         }}
       >

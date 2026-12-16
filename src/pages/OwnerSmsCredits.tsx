@@ -181,7 +181,7 @@ export default function OwnerSmsCredits() {
     <div className="min-h-[100dvh] bg-background pb-24">
       <OwnerHeader title={t('sms.title')} />
 
-      <main className="mx-auto max-w-5xl px-4 py-6 space-y-6">
+      <main className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {!SMS_MARKETING_LIVE && (
           <ComingSoonBanner
             title={t('sms.comingSoonTitle')}

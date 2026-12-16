@@ -1286,7 +1286,7 @@ export default function OwnerEvents() {
 
       {!isOrganizerScope && <OwnerHeader title={t('owner.eventsTitle')} />}
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 pt-2 space-y-4">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-2 space-y-4">
         {isOrganizerScope && (
           <h1 style={{ color: T1, fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em', marginTop: 4 }}>{t('owner.eventsTitle')}</h1>
         )}

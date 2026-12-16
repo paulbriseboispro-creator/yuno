@@ -27,10 +27,10 @@ export function CollabNightRoute({ side }: { side: Side }) {
     ? (
       <div className="min-h-screen dashboard-gradient-bg">
         <OwnerHeader title="Collaboration" />
-        <div className="mx-auto w-full max-w-[1680px] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">{child}</div>
+        <div className="w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-8">{child}</div>
       </div>
     )
-    : <OrgPage className="mx-auto w-full max-w-[1680px] sm:px-6 lg:px-8">{child}</OrgPage>;
+    : <OrgPage className="w-full sm:px-6 lg:px-8">{child}</OrgPage>;
 
   // Anciens liens (`?tab=tickets|tables|guestlist|invoices`, alertes déjà émises) : les listes vivent dans « Ventes ».
   const legacyTab = params.get('tab');

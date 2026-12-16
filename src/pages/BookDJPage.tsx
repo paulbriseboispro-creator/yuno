@@ -23,13 +23,13 @@ export default function BookDJPage() {
   return (
     <div className="min-h-screen bg-background">
       {isOrganizerScope ? (
-        <header className="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+        <header className="w-full px-4 pt-6 sm:px-6 lg:px-8">
           <h1 className="text-xl font-semibold">{title}</h1>
         </header>
       ) : (
         <OwnerHeader title={title} />
       )}
-      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+      <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
         <p className="mb-5 text-sm text-muted-foreground">
           {tt(
             'Trouve un DJ, vérifie ses dispos et envoie une demande de booking. Les profils les mieux tenus remontent en premier.',

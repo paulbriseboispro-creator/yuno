@@ -228,7 +228,7 @@ export default function ContactBasePanel({ scope, basePath }: {
   return (
     <div className="min-h-screen pb-24" style={{ background: 'var(--sf-000000)', position: 'relative' }}>
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(120% 60% at 50% -10%,rgb(var(--ink)/.025),transparent 55%)' }} />
-      <div className="max-w-[1340px] mx-auto px-4 sm:px-6 py-8" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 18 }}>
 
         {/* ── En-tête ── */}
         <div className="flex flex-wrap items-end gap-3">

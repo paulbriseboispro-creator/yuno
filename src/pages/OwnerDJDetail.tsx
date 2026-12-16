@@ -490,7 +490,7 @@ export default function OwnerDJDetail() {
         backTo={`${basePath}/djs`}
       />
 
-      <div className="mx-auto max-w-4xl p-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
         {/* Summary cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card className="p-4">

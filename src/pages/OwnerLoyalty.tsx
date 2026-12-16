@@ -217,7 +217,7 @@ export default function OwnerLoyalty() {
     <div className="min-h-screen pb-24" style={{ background: 'var(--sf-000000)' }}>
       <OwnerHeader title={t('loyalty.title')} showBackButton backTo="/owner" />
 
-      <div className="mx-auto max-w-4xl p-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
 
         <AnimatePresence mode="wait">
           <motion.div key="loyalty" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-5">

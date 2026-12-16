@@ -24,7 +24,7 @@ export default function OwnerSmsCampaigns() {
   return (
     <div className="min-h-screen bg-background pb-20">
       <OwnerHeader title={t('smsCampaigns.title')} backTo={id ? '/owner/sms-campaigns' : undefined} />
-      <div className="mx-auto max-w-5xl px-4 py-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
         <SmsCampaignsPanel scope={scope} basePath="/owner/sms-campaigns" selectedId={id ?? null} presetEventId={searchParams.get('event')} presetTixSegmentId={searchParams.get('tixseg')} />
       </div>
     </div>

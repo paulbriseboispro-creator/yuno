@@ -23,7 +23,7 @@ export default function OrgAppSms() {
   if (!scope) return null;
 
   return (
-    <OrgPage className="mx-auto max-w-5xl">
+    <OrgPage className="w-full sm:px-6 lg:px-8">
       <div className="mb-4 flex items-center gap-2">
         <button onClick={() => navigate(id ? '/organizer-app/sms' : '/organizer-app')} className="inline-flex h-8 w-8 items-center justify-center rounded-lg" style={{ color: T3 }}>
           <ArrowLeft className="h-4 w-4" />

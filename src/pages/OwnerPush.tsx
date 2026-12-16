@@ -464,7 +464,7 @@ export default function OwnerPush() {
           profil). L'organisateur a déjà la barre de son layout. */}
       {!isOrg && <OwnerHeader title={t('ownerPush.title')} />}
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 py-6 space-y-6">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-3">

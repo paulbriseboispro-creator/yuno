@@ -320,7 +320,7 @@ export default function OwnerDJs() {
     <div className="min-h-screen pb-24" style={{ background: 'var(--sf-000000)' }}>
       {!isOrganizerScope && <OwnerHeader title={t('owner.djManagement')} />}
 
-      <div className="mx-auto max-w-7xl p-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
         <CollabReadOnlyBanner action={t('collab.action.inviteDjs')} />
 
         {/* Tabs + Add button */}

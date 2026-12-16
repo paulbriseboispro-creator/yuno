@@ -637,7 +637,7 @@ export default function OwnerCustomers() {
         rightContent={hasExportCsv ? <div className="hidden lg:flex items-center gap-2">{exportButtons}</div> : undefined}
       />
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 pt-2 space-y-5">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-2 space-y-5">
         {hasExportCsv && <div className="flex flex-wrap items-center gap-2 lg:hidden">{exportButtons}</div>}
 
         {/* Stats strip */}

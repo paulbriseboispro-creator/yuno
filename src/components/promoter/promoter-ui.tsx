@@ -41,7 +41,7 @@ export function PromoHeader({
         paddingTop: 'max(0.25rem, env(safe-area-inset-top, 0.25rem))',
       }}
     >
-      <div className="mx-auto flex items-center gap-3 px-4" style={{ height: 56, maxWidth: 960 }}>
+      <div className="flex w-full items-center gap-3 px-4 sm:px-6 lg:px-8" style={{ height: 56 }}>
         {backTo !== undefined && (
           <button
             onClick={() => navigate(backTo)}
@@ -62,10 +62,16 @@ export function PromoHeader({
   );
 }
 
-export function PromoPage({ children, maxWidth = 960 }: { children: ReactNode; maxWidth?: number }) {
+/** Pleine largeur par défaut (Console). Un `maxWidth` passé explicitement garde
+ *  l'ancienne colonne centrée — c'est ce qu'utilise l'agence (AgencyStart). */
+export function PromoPage({ children, maxWidth }: { children: ReactNode; maxWidth?: number }) {
   return (
     <div className="min-h-screen pb-24" style={{ background: 'var(--sf-000000)' }}>
-      <div className="p-4 space-y-4 mx-auto" style={{ maxWidth }}>{children}</div>
+      {maxWidth ? (
+        <div className="p-4 space-y-4 mx-auto" style={{ maxWidth }}>{children}</div>
+      ) : (
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-4 space-y-4">{children}</div>
+      )}
     </div>
   );
 }

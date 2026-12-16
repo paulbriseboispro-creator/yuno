@@ -602,7 +602,7 @@ export default function OwnerInvoices() {
     <div className={isOrganizerScope ? 'pb-12' : 'min-h-screen pb-24'} style={isOrganizerScope ? undefined : { background: 'var(--sf-000000)' }}>
       {!isOrganizerScope && <OwnerHeader title={t('invoices.title')} showBackButton />}
 
-      <div className="mx-auto max-w-7xl p-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
 
         {/* Organizer scope renders inside the org shell (which already has a header),
             so we surface the page title in-body instead of via OwnerHeader. */}

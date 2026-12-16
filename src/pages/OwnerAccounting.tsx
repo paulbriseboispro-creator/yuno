@@ -462,7 +462,7 @@ export default function OwnerAccounting() {
       {/* Sous lg, l'en-tête n'a pas la place des deux sélecteurs : ils passent dans le corps. */}
       {!isOrganizerScope && <OwnerHeader title={t('acct.title')} rightContent={<div className="hidden lg:block">{periodVatControls}</div>} />}
 
-      <div className="mx-auto max-w-5xl px-4 pb-16">
+      <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-16">
         {!isOrganizerScope && <div className="mb-4 lg:hidden">{periodVatControls}</div>}
         {isOrganizerScope && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

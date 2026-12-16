@@ -37,7 +37,7 @@ export default function CoorgEventPage() {
   return (
     <>
       {!isOrg && <OwnerHeader title={title} backTo={back} />}
-      <OrgPage className="mx-auto w-full max-w-[1680px] pt-4 sm:px-6 lg:px-8">
+      <OrgPage className="w-full pt-4 sm:px-6 lg:px-8">
         {isOrg && (
           <Link to={back} className="mb-3 inline-flex items-center gap-1.5" style={{ color: T3, fontSize: 12.5 }}>
             <ArrowLeft className="h-3.5 w-3.5" /> {t('Collaborations', 'Collaborations', 'Colaboraciones')}

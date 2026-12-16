@@ -206,7 +206,7 @@ export function JourneyPage() {
   const drawerC = drawer && d ? d.campaigns.find((c) => c.id === drawer) ?? null : null;
 
   return (
-    <div style={{ flex: 1, width: '100%', maxWidth: 1280, boxSizing: 'border-box', margin: '0 auto', padding: '20px clamp(16px,1.6vw,24px) 96px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className="ya-page" style={{ paddingTop: 20, paddingBottom: 96, display: 'flex', flexDirection: 'column', gap: 24 }}>
       {pop && <div onClick={() => setPop(null)} style={{ position: 'fixed', inset: 0, zIndex: 19 }} />}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px 24px' }}>
@@ -259,7 +259,7 @@ export function JourneyPage() {
 
       {d && d.has_campaigns && (
         <>
-          <div className={narrow ? undefined : 'ya-filters'} style={{ position: narrow ? 'relative' : 'sticky', zIndex: 21, margin: '0 calc(-1 * clamp(16px,1.6vw,24px))', padding: '10px clamp(16px,1.6vw,24px)', background: 'var(--ya-glass)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid var(--ya-sand-100)', ...reveal(intro, 340) }}>
+          <div className={narrow ? undefined : 'ya-filters'} style={{ position: narrow ? 'relative' : 'sticky', zIndex: 21, margin: '0 calc(-1 * var(--ya-page-px))', padding: '10px var(--ya-page-px)', background: 'var(--ya-glass)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: '1px solid var(--ya-sand-100)', ...reveal(intro, 340) }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 12px' }}>
               <div role="group" aria-label={t('ya.ana.f.period')} style={{ display: 'inline-flex', padding: 3, gap: 2, background: 'var(--ya-sand-100)', borderRadius: 99, opacity: f.campaign ? 0.4 : 1, pointerEvents: f.campaign ? 'none' : 'auto', transition: 'opacity 200ms' }}>
                 {JR_PERIODS.map((p) => {

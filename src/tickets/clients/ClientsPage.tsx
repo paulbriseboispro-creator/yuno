@@ -221,7 +221,7 @@ export default function ClientsPage() {
   const bothDown = overview.isError && !ov && !!listError;
 
   return (
-    <main style={{ flex: 1, width: '100%', maxWidth: 1280, margin: '0 auto', padding: '20px clamp(16px,1.6vw,24px) 96px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <main className="ya-page" style={{ paddingTop: 20, paddingBottom: 96, display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px 24px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
           <h1 style={{ margin: 0, fontFamily: 'var(--ya-font-display)', fontWeight: 600, fontSize: 18, lineHeight: 1.3, letterSpacing: '-.01em', ...reveal(intro, 190) }}>

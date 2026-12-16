@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { AppSkeleton } from '@/components/DashboardSkeleton';
+import { consoleShellFor, consoleSkeletonVariant, isConsoleClubHome } from '@/lib/consoleSkeleton';
 import { shouldShowLanding } from '@/lib/webHome';
 import { ClientPageSkeleton } from './ClientPageSkeleton';
 import { ExploreSkeleton } from './ExploreSkeleton';
@@ -75,7 +76,17 @@ function eventLeaf(rest: string[]): JSX.Element {
 
 function pickRouteSkeleton(pathname: string): JSX.Element {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (isProPath(path)) return <AppSkeleton />;
+  if (isProPath(path)) {
+    // Yuno Console : la forme de la page demandée (liste, chiffres, formulaire,
+    // fiche) et l'en-tête de SA Console, pour qu'aucun bloc ne saute à l'arrivée.
+    return (
+      <AppSkeleton
+        variant={consoleSkeletonVariant(path)}
+        shell={consoleShellFor(path)}
+        home={isConsoleClubHome(path)}
+      />
+    );
+  }
   // Consentement d'une IA (OAuth du MCP) : l'écran est à la DA claire de Yuno
   // CRM, jamais la silhouette sombre d'une page client — le pro arrive d'une
   // autre application et ne doit voir ni noir ni fond d'une autre marque.

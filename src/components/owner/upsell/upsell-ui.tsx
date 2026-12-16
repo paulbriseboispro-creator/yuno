@@ -28,16 +28,24 @@ export const TILE_BG  = 'rgb(var(--ink)/0.025)';
 export const CARD_SHADOW = '0 1px 0 rgb(var(--sheen)/.05) inset,0 18px 40px -28px rgb(0 0 0/calc(.9*var(--pro-shadow-a)))';
 
 // ─── Page shell ──────────────────────────────────────────────────────────────
-export function UPage({ children, maxWidth = 960 }: { children: ReactNode; maxWidth?: number }) {
+/** Pleine largeur par défaut (Console). Un `maxWidth` passé explicitement garde
+ *  l'ancienne colonne centrée. */
+export function UPage({ children, maxWidth }: { children: ReactNode; maxWidth?: number }) {
   return (
     <div className="min-h-screen pb-28" style={{ background: 'var(--sf-000000)' }}>
       <div
         className="fixed inset-0 pointer-events-none z-0"
         style={{ background: 'radial-gradient(120% 60% at 50% -10%,rgb(var(--ink)/.025),transparent 55%)' }}
       />
-      <div className="relative z-10 mx-auto px-4 sm:px-6 pt-3 space-y-4" style={{ maxWidth }}>
-        {children}
-      </div>
+      {maxWidth ? (
+        <div className="relative z-10 mx-auto px-4 sm:px-6 pt-3 space-y-4" style={{ maxWidth }}>
+          {children}
+        </div>
+      ) : (
+        <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-3 space-y-4">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

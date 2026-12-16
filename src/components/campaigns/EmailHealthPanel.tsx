@@ -47,7 +47,7 @@ export default function EmailHealthPanel({ scope, basePath }: { scope: StudioSco
 
   return (
     <div className="min-h-screen pb-24" style={{ background: 'var(--sf-000000)' }}>
-      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-8 w-full" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => navigate(basePath)} aria-label="back" className="cursor-pointer"
             style={{ width: 36, height: 36, borderRadius: 10, border: `1px solid ${BORDER}`, background: INNER_BG, display: 'grid', placeItems: 'center' }}>

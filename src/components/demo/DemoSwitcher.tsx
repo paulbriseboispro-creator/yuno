@@ -73,7 +73,7 @@ type DemoAccount = {
 const DEMO_PLAN_TIERS: PlanCode[] = ['core', 'essential', 'pro'];
 
 const ACCOUNTS: DemoAccount[] = [
-  { email: 'owner@womber.fr',     label: 'Club Yuno (Owner)',   sub: 'Club Yuno',      route: '/owner/dashboard', icon: Building2 },
+  { email: 'owner@womber.fr',     label: 'Console Club',        sub: 'Club Yuno',      route: '/owner/dashboard', icon: Building2 },
   { email: 'organizer@womber.fr', label: 'Orga Yuno',           sub: 'Yuno Events',    route: '/organizer-app',   icon: CalendarDays },
   { email: 'bde@womber.fr',       label: 'Asso Yuno',           sub: 'Association (loi 1901)', route: '/organizer-app', icon: GraduationCap },
   { email: 'promoter@womber.fr',  label: 'Promoteur',           sub: 'Alex Rivière',   route: '/promoter',        icon: Megaphone,   session: 'pin',   role: 'promoter' },

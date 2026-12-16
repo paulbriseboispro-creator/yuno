@@ -422,7 +422,7 @@ export default function OwnerStaff() {
 
       <OwnerHeader title={t('owner.staffManagement')} />
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 pt-2 space-y-4">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-2 space-y-4">
         <CollabReadOnlyBanner action={t('collab.action.addStaff')} />
 
         {/* Header */}

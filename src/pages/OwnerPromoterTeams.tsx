@@ -228,7 +228,9 @@ export default function OwnerPromoterTeams() {
         right={<PromoButton size="sm" onClick={openCreate}><Plus className="h-4 w-4" />{t('promoterTeams.create')}</PromoButton>}
       />
 
-      <PromoPage maxWidth={720}>
+      <PromoPage>
+        {/* Page pleine largeur ; formulaire / liste en une colonne lisible, à gauche. */}
+        <div className="max-w-3xl space-y-4">
         {teams.length === 0 ? (
           <PromoEmpty
             icon={Users}
@@ -357,6 +359,7 @@ export default function OwnerPromoterTeams() {
             })}
           </div>
         )}
+        </div>
       </PromoPage>
 
       {/* Create / Edit Dialog */}

@@ -82,7 +82,7 @@ export function VipPageShell({ page, withEvent: withEventProp = false, actions: 
   return (
     <div className="min-h-screen">
       <OwnerHeader title={title} rightContent={<div className="hidden items-center gap-2 md:flex">{actions}</div>} />
-      <div className="mx-auto w-full max-w-[1400px] space-y-4 px-3 pb-24 pt-4 sm:px-4">
+      <div className="w-full space-y-4 px-4 pb-24 pt-4 sm:px-6 lg:px-8">
         {scope.mode === 'manager' && ready && <VipSubNav prefix={scope.prefix} current={page} />}
         {(picker || actions) && (
           <div className="flex flex-wrap items-center justify-between gap-2">

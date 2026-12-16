@@ -45,7 +45,9 @@ export default function OwnerUpsell() {
         rightContent={<LanguageSelector />}
       />
 
-      <UPage maxWidth={960}>
+      <UPage>
+        {/* Page pleine largeur ; formulaire / liste en une colonne lisible, à gauche. */}
+        <div className="max-w-3xl space-y-4">
         <CollabReadOnlyBanner action={t('collab.action.editUpsells')} />
 
         <motion.p
@@ -96,6 +98,7 @@ export default function OwnerUpsell() {
             {activeTab === 'promos' && <OwnerUpsellPromos venueId={venueId} />}
           </motion.div>
         </AnimatePresence>
+        </div>
       </UPage>
     </div>
   );

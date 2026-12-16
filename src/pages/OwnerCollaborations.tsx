@@ -51,7 +51,7 @@ export default function OwnerCollaborations() {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--sf-000000)' }}>
         <OwnerHeader title="Collaborations" />
-        <div className="container mx-auto p-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-6">
           <div style={{ background: CARD_BG, border: `1px solid ${BORDER}`, borderRadius: 18, padding: '32px', textAlign: 'center' }}>
             <p style={{ color: T3, fontSize: 13 }}>
               {venueLookupError ? t('collab.loadError') : t('collab.loading')}
@@ -75,7 +75,7 @@ export default function OwnerCollaborations() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--sf-000000)' }}>
       <OwnerHeader title="Collaborations" />
-      <div className="mx-auto w-full max-w-[1680px] px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
+      <div className="w-full px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
         <CollabHub
           side="venue"
           scope={scope}

@@ -90,7 +90,7 @@ export default function OrgAppCampaigns() {
   const fromAddr = `${slugifyVenueName(orgName)}@yunoapp.eu`;
 
   return (
-    <OrgPage className="mx-auto max-w-6xl">
+    <OrgPage className="w-full sm:px-6 lg:px-8">
       <div className="mb-4 flex items-center gap-2">
         <button onClick={() => navigate('/organizer-app')} className="inline-flex h-8 w-8 items-center justify-center rounded-lg" style={{ color: T3 }}>
           <ArrowLeft className="h-4 w-4" />

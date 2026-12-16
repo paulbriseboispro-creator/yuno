@@ -139,6 +139,11 @@
   --glass-20-20-20: 20 20 20;
   --glass-20-20-24: 20 20 24;
   --glass-30-30-32: 30 30 32;
+
+  /* Squelettes de chargement de la Console (index.css, `.console-skel`) :
+     opacité de l'os (encre) et du reflet qui le balaie (--sheen, blanc). */
+  --skel-bone-a: 0.06;
+  --skel-sweep-a: 0.07;
 }
 
 html[data-pro-theme="light"] {
@@ -303,6 +308,10 @@ html[data-pro-theme="light"] {
   --glass-20-20-20: 255 255 255;
   --glass-20-20-24: 255 255 255;
   --glass-30-30-32: 244 244 245;
+
+  /* Squelettes : os gris clair sur carte blanche, reflet blanc franc. */
+  --skel-bone-a: 0.065;
+  --skel-sweep-a: 0.75;
 
   /* Hiérarchie de l'encre : les textes translucides (≥ 20 %) gagnent un
      cinquième de l'écart vers l'opaque — T3 (36 %) passe à 49 %, sinon un
@@ -496,6 +505,8 @@ html[data-pro-theme="light"] [data-theme-island="dark"] {
   --glass-20-20-20: 20 20 20;
   --glass-20-20-24: 20 20 24;
   --glass-30-30-32: 30 30 32;
+  --skel-bone-a: 0.06;
+  --skel-sweep-a: 0.07;
   --ink-a20: 0.20;
   --ink-a22: 0.22;
   --ink-a24: 0.24;

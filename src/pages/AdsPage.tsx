@@ -586,7 +586,7 @@ export default function AdsPage() {
         <div className="min-h-screen pb-28" style={{ background: 'var(--sf-000000)' }}>
           <div className="fixed inset-0 pointer-events-none z-0" style={{ background: 'radial-gradient(120% 60% at 50% -10%,rgb(var(--ink)/.025),transparent 55%)' }} />
           {header}
-          <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 pt-2 space-y-5">
+          <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-2 space-y-5">
             <p style={{ color: T2, fontSize: 13.5, maxWidth: 720 }}>{t('ads.subtitle')}</p>
             {body}
           </div>

@@ -139,7 +139,7 @@ export default function PromoCodes() {
       {/* Club : l'en-tête collant de ses autres pages (titre, cloche, langue,
           profil). L'organisateur a déjà la barre de son layout. */}
       {!isOrg && <OwnerHeader title={t('pc.title')} />}
-      <div className="relative z-10 mx-auto max-w-[1340px] space-y-5 px-4 py-6 sm:px-6">
+      <div className="relative z-10 w-full space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {isOrg && (

@@ -142,7 +142,9 @@ export default function OwnerPromoterAnnouncements() {
         right={<PromoButton size="sm" onClick={() => { resetForm(); setDialogOpen(true); }}><Plus className="h-4 w-4" />{t('promoAnnounce.newShort')}</PromoButton>}
       />
 
-      <PromoPage maxWidth={720}>
+      <PromoPage>
+        {/* Page pleine largeur ; formulaire / liste en une colonne lisible, à gauche. */}
+        <div className="max-w-3xl space-y-4">
         {announcements.length === 0 ? (
           <PromoEmpty
             icon={Megaphone}
@@ -184,6 +186,7 @@ export default function OwnerPromoterAnnouncements() {
             </div>
           </>
         )}
+        </div>
       </PromoPage>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>

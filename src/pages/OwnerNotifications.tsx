@@ -351,7 +351,9 @@ export default function OwnerNotifications() {
         }
       />
 
-      <div className="mx-auto max-w-2xl px-3 sm:px-4 pt-4 space-y-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 pt-4">
+        {/* Page pleine largeur ; la liste garde une longueur de ligne lisible, à gauche. */}
+        <div className="max-w-3xl space-y-4">
 
         {/* Top stats */}
         <div className="grid grid-cols-3 gap-2">
@@ -449,6 +451,7 @@ export default function OwnerNotifications() {
             </AnimatePresence>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

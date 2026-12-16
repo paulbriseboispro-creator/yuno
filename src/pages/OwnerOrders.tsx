@@ -115,7 +115,7 @@ export default function OwnerOrders() {
 
       {!isOrganizerScope && <OwnerHeader title={t('owner.ordersManagement')} />}
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 pt-4 sm:pt-2">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-2">
         {/* Org scope has no OwnerHeader — give the page its own title. */}
         {isOrganizerScope && (
           <h1 className="mb-5 text-[20px] font-semibold tracking-[-0.01em]" style={{ color: T1 }}>

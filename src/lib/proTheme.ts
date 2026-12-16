@@ -47,6 +47,17 @@ export function isThemedProPath(pathname: string): boolean {
   return THEMED_PRO_PREFIXES.some((p) => clean === p || clean.startsWith(p + '/'));
 }
 
+/** Consoles de gestion (Club, Manager, Organisateur) : `html[data-yuno-console]`
+ *  y donne au `<Skeleton>` partagé le reflet des squelettes de la Console
+ *  (index.css). Ni l'agence, ni le promoteur, ni le super admin, ni l'aperçu. */
+export const CONSOLE_PREFIXES = ['/owner', '/manager', '/organizer-app'] as const;
+
+export function isConsolePath(pathname: string): boolean {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/owner/preview' || clean.startsWith('/owner/preview/')) return false;
+  return CONSOLE_PREFIXES.some((p) => clean === p || clean.startsWith(p + '/'));
+}
+
 /** Toute valeur autre que `light` (absente, ancienne valeur `system`…) = sombre. */
 export function getProThemePref(): ProThemePref {
   try {

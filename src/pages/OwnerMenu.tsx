@@ -422,7 +422,7 @@ export default function OwnerMenu() {
 
       <OwnerHeader title={t('owner.menuManagement')} />
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 pt-2 space-y-4">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-2 space-y-4">
         {/* Stats strip */}
         <div style={{ background: CARD_BG, border: `1px solid ${BORDER}`, borderRadius: 18, boxShadow: CARD_SHADOW, padding: '16px 22px' }}>
           <div className="flex items-center justify-between flex-wrap gap-4">

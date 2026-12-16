@@ -76,9 +76,9 @@ export function CollabEventSubPage({ title, question, sub, children }: {
     return (
       <div className="min-h-screen dashboard-gradient-bg">
         <OwnerHeader title={title} />
-        <div className="mx-auto w-full max-w-[1680px] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">{body}</div>
+        <div className="w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-8">{body}</div>
       </div>
     );
   }
-  return <OrgPage className="mx-auto w-full max-w-[1680px] pt-4 sm:px-6 lg:px-8">{body}</OrgPage>;
+  return <OrgPage className="w-full pt-4 sm:px-6 lg:px-8">{body}</OrgPage>;
 }
