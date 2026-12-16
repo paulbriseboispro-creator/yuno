@@ -76,3 +76,39 @@ Reste de ces vagues : captures en thème clair, Console Organisateur et téléph
 Commandes (liste unique, tiroir, remboursement en 3 étapes) et Paiements (direction B) sont commités sur
 `v1/socle`. Détail et restes : section « Vague 3, équipe Ventes » de `REGISTRE.md`.
 Équipes suivantes de la vague 3 : Réglages, Soirées, Suivi (une maquette validée par Paul avant tout code).
+
+## État à la coupure du 16/12, 17 h 10 (crédits)
+
+**En ligne** (main = 820873b0) : vagues 0, 1, 1b, 2, et vague 3 Ventes (Commandes, remboursement, Paiements).
+Migration `20270115100000` appliquée (masquage admin). `owner-assistant` redéployé. Remboursement vérifié en
+ligne sur la démo jusqu'à l'étape 3, sans cliquer le bouton final. Apps iPhone (OTA) NON mises à jour.
+
+**Maquette Réglages validée** (`maquettes/reglages.html`) avec ces décisions de Paul :
+- Profil public : bannière et logo superposés comme chez l'organisateur, UNE seule description.
+- Assistants IA : connexion simple + ce qu'on peut demander ; pas de suivi ; « Créer une soirée » et
+  « Mettre en vente » en « Bientôt ».
+- Équipe : page Managers supprimée, tout par « Inviter quelqu'un », trois préréglages de droits. Accordé.
+- Journal d'Assistance : migration accordée (détail de chaque changement, billets, profil, campagnes).
+- Par défaut, non contesté : « Publier » reste possible avant la fin des 4 étapes ; pas de « Retirer ma page » ;
+  2e sous-page nommée « Adresse et informations légales » (une clé i18n).
+
+**Trois agents Opus lancés, NON commités, fichiers peut-être à moitié écrits** :
+1. R2 + R3 + R7 → `src/components/settings/establishment/`, `settings/ai/`, enveloppes `OwnerVenue.tsx`,
+   `OrgAppProfile.tsx`, menus, `App.tsx`, i18n, aide. Rapport attendu : `rapports/R2-R3-R7-reglages.md`.
+2. R8b Équipe → `src/components/settings/team/`, `OwnerStaff.tsx`, `OrgAppTeam.tsx`. N'édite ni i18n ni menus :
+   textes dans `rapports/R8b-i18n.json`, section « À appliquer par le pilote » dans `rapports/R8b-equipe.md`.
+3. R9 Assistance → `src/components/settings/support/`, `src/lib/supportJournal.ts`, migration NON appliquée
+   `supabase/migrations/20270116100000_support_audit_detail.sql`, smoke `scripts/demo/smoke-support-journal.sql`.
+   Textes dans `rapports/R9-i18n.json`, rapport `rapports/R9-assistance.md`.
+
+**Pour reprendre** : `git status` ; si un rapport d'agent manque, son travail est incomplet (relancer l'agent avec
+le même brief, il est dans la conversation, ou repartir de `git checkout -- <fichiers>` pour ce lot). Puis :
+fusionner les deux JSON de textes dans fr/en/es, appliquer les sections « À appliquer par le pilote », build,
+eslint sur les fichiers touchés, vitest, revue Opus indépendante, répéter la migration à blanc
+(`supabase db query --linked -f` : BEGIN + migration + smoke + ROLLBACK), captures club et organisateur, commit.
+Ne PAS utiliser `supabase db push` (l'historique local diffère : 20261219100000 n'existe qu'en base) : appliquer
+le fichier par `db query` puis insérer la ligne dans `supabase_migrations.schema_migrations`.
+
+**Reste du plan après les Réglages** : équipe Soirées (E1 guest list, E2 billetterie, E6b Rareté & FOMO, E7b Live
+Night, E4 check-in organisateur à décider), équipe Suivi (A3 En direct, C4 Avertis / Meilleurs clients / Origines),
+puis assemblage (captures clair et téléphone, retouches du registre, aide et CLAUDE.md, recette, OTA).
