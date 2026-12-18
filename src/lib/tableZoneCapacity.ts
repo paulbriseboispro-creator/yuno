@@ -11,3 +11,14 @@ export function zoneTablesLeft(tablesCount: number | null | undefined, reserved:
   if (max <= 0) return null;
   return Math.max(0, max - (Number(reserved) || 0));
 }
+
+/**
+ * Réservations actives par catégorie, depuis la lecture publique `get_event_table_availability` : une ligne par
+ * réservation qui tient une place (les lignes de blocage et de tables voisines n'ont pas de catégorie). Même compte que
+ * la garde du paiement. Lu par la page Billets (`useTableAvailability`) et l'aperçu 3D de la Console.
+ */
+export function reservationsByZoneOf(rows: readonly { zone_id?: string | null }[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of rows) if (r.zone_id) out[r.zone_id] = (out[r.zone_id] ?? 0) + 1;
+  return out;
+}

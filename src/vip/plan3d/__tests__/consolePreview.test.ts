@@ -18,7 +18,7 @@ const cat = (over: Partial<VipCategory>): VipCategory => ({
 describe('aperçu de la Console', () => {
   it('tire zones et formules actives des catégories, sans table prise', () => {
     const page = consolePageInput([cat({}), cat({ zone_id: 'z2', is_active: false })]);
-    expect(page.zones).toEqual([{ id: 'z1', name: 'Cabina', color: '#B8862E' }]);
+    expect(page.zones).toEqual([{ id: 'z1', name: 'Cabina', color: '#B8862E', tablesCount: 2 }]);
     expect(page.packs).toHaveLength(1);
     expect(page.packs[0]).toMatchObject({ id: 'p1', zoneId: 'z1', basePrice: 1000, maxExtraPersons: 2, tablesCount: 2 });
     expect(page.taken.size).toBe(0);

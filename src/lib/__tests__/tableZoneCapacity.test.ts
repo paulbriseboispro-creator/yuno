@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zoneTablesLeft } from '../tableZoneCapacity';
+import { reservationsByZoneOf, zoneTablesLeft } from '../tableZoneCapacity';
 
 describe('zoneTablesLeft (miroir de la garde de capacité de create-table-checkout)', () => {
   it('places restantes = tables annoncées − réservations actives, jamais négatif', () => {
@@ -11,5 +11,14 @@ describe('zoneTablesLeft (miroir de la garde de capacité de create-table-checko
   it('sans nombre de tables annoncé : pas de plafond', () => {
     expect(zoneTablesLeft(0, 4)).toBeNull();
     expect(zoneTablesLeft(null, 0)).toBeNull();
+  });
+});
+
+describe('reservationsByZoneOf', () => {
+  it('une réservation = une place ; blocages et tables voisines (sans catégorie) ne comptent pas', () => {
+    expect(reservationsByZoneOf([
+      { zone_id: 'salon' }, { zone_id: 'salon' }, { zone_id: 'piste' },
+      { zone_id: null }, {},
+    ])).toEqual({ salon: 2, piste: 1 });
   });
 });

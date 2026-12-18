@@ -3,6 +3,7 @@
  * l'onglet, sa pastille et la garde de l'éditeur) et l'exemple « Casanova » lu dans le seau `vip-3d` (jamais un
  * fichier du dépôt : le bundle OTA ne grossit pas).
  */
+import { reservationsByZoneOf } from '@/lib/tableZoneCapacity';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { vipRpc, VipRpcError } from '../../lib/rpc';
@@ -177,7 +178,9 @@ export function useEventTableSplit(eventId: string | null) {
     retry: false,
     queryFn: async () => {
       try {
-        return splitAvailability(await vipRpc<AvailabilityRow[]>('get_event_table_availability', { p_event_id: eventId }) ?? []);
+        const rows = await vipRpc<AvailabilityRow[]>('get_event_table_availability', { p_event_id: eventId }) ?? [];
+        // Places prises par catégorie : l'aperçu dit « Complet » exactement comme la page Billets et le paiement.
+        return { ...splitAvailability(rows), byZone: reservationsByZoneOf(rows) };
       } catch {
         return null;
       }
