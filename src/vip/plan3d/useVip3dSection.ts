@@ -4,12 +4,13 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { marketProps } from '@/lib/geo';
 import type { SoldOutFlags } from '@/lib/soldOut';
 import type { TablePack, TableZone } from '@/types/ticketing';
 import type { EventVip3d } from './types';
 import { resumeKey, unparkRoom } from './park';
-import { prefersReducedMotion } from './assets';
+import { preloadVip3dPreview, prefersReducedMotion } from './assets';
 import type { Vip3dFallbackReason, Vip3dTablesProps } from './Vip3dTables';
 
 /** La section 3D remplace la section 2D seulement avec un paquet et sans repli. Pur, testé. */
@@ -63,6 +64,15 @@ export function useVip3dSection(i: Input) {
     const back = st.vip3d || new URLSearchParams(window.location.search).has('table');
     if (back && sessionStorage.getItem(resumeKey(i.eventId))) unparkRoom(i.eventId, prefersReducedMotion());
   }, [i.eventId]);
+  // L'aperçu et le texte de la 3D (section `vip`, ~70 Ko) partent dès que le paquet est lu, sans attendre que la page
+  // ait fini ses autres lectures (formules, plan, guest list) et monte la section : mesuré le 18/12, ~8 s de gagnées
+  // sur un réseau de salle.
+  const { ensureSection } = useLanguage();
+  useEffect(() => {
+    if (!i.vip3d) return;
+    preloadVip3dPreview(i.vip3d);
+    void ensureSection('vip').catch(() => undefined);
+  }, [i.vip3d, ensureSection]);
   const ed = i.eventData;
   // Le sous-titre du calque nomme le lieu (« Mer 18 nov · Tía Felisa ») : lu seulement quand un paquet 3D existe, la ville en repli.
   const [venueName, setVenueName] = useState<string | null>(null);

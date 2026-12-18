@@ -1,0 +1,26 @@
+# Réservation de table en 3D : le repli 2D sur un réseau moyen (18/12)
+
+Page Billets de « No more Fridays » (club démo), téléphone émulé (iPhone, CPU ÷4), cache vidé, réseau bridé par CDP
+(`Network.emulateNetworkConditions`, service worker contourné).
+
+## Ce qui faisait tomber la 3D
+
+L'aperçu ne pèse que 113 Ko (`top.webp` 89 Ko + `top_light.webp` 25 Ko, Supabase Storage, `cache-control: private,
+no-cache`). Mais il ne partait qu'au **montage** de la section, ~8 s après la lecture du paquet (la page attend ses
+autres lectures), en même temps que l'affiche, le texte de la 3D (section `vip`, 67 Ko) et le code du calque (16 Ko).
+Le délai de 4 s comptait depuis ce montage.
+
+| Réseau | Avant (yunoapp.eu) | Après (cette branche) |
+|---|---|---|
+| Normal | 3D, aperçu en 0,1 s | — |
+| 3G rapide (562 ms, 180 Ko/s) | 3D, aperçu en 2,1 s après montage (limite) | 3D, aperçu prêt **3,4 s avant** le montage |
+| Salle (900 ms, 90 Ko/s) | **plan 2D** : aperçu en 4,07 s, délai 4 s (`before-club.jpg`) | 3D, aperçu prêt 4,9 s avant le montage (`after-club.jpg`) |
+| 3G lente (2 s, 50 Ko/s) | **plan 2D** | 3D, aperçu prêt 11 s avant le montage (`after-slow3g.jpg`) |
+
+## Ce qui a changé
+
+- L'aperçu et la section `vip` se préchargent dès que le paquet est lu (page Billets) et dès la page de la soirée.
+- Patience 15 s au lieu de 4 s, avec un squelette animé (rien en « réduire les animations ») ; une image en échec est
+  redemandée une fois.
+- Le code du calque se précharge après l'aperçu, plus en même temps.
+- Inchangé : contrat de `get_event_vip_3d`, chemin de paiement, repli « économie de données ».

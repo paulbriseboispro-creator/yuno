@@ -3,15 +3,20 @@
  * plan à l'horizontale, la liste des zones, un seul bouton « Réserver une table · dès … ». Le plan et le bouton font la
  * même chose : ils ouvrent le calque plein écran (chargé à la demande) par le pivot.
  *
- * Seules la vue de haut et son masque se chargent avec la page. Vue de haut pas chargée en 4 s, « économie de
- * données », paquet vide : `onFallback`, la page rend la section 2D d'aujourd'hui (SPEC 2.5). La 3D n'est jamais une
- * condition pour réserver.
+ * Seules la vue de haut et son masque se chargent avec la page (préchargés dès que le paquet est connu : page de la
+ * soirée, puis lecture du paquet sur la page Billets). Tant qu'ils arrivent, la carte montre son squelette ; une image
+ * en échec est redemandée une fois. Vue de haut toujours absente après `PREVIEW_PATIENCE_MS`, « économie de données »,
+ * paquet vide : `onFallback`, la page rend la section 2D (SPEC 2.5). La 3D n'est jamais une condition pour réserver.
+ *
+ * Mesure du 18/12 (club démo, téléphone, 3G rapide) : l'aperçu pèse 113 Ko (vue 89 Ko + masque 25 Ko) mais ne partait
+ * qu'au montage de la section, en même temps que l'affiche, le texte de la 3D et le code du calque ; sur un réseau de
+ * salle (900 ms, 90 Ko/s) il arrivait en 4,07 s, juste après l'ancien délai de 4 s : d'où le plan 2D.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useLanguage, useLocaleSection } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { capturePosthog } from '@/lib/posthog';
-import { loadView, prefersSaveData } from './assets';
+import { loadViewWithRetry, prefersSaveData } from './assets';
 import { drawView, sizeCanvas, type ViewImages } from './draw';
 import {
   buildModel, catFull, contextOf, formatEur, landView, minPrice, statesOf, toScreen, zoneRows, type PageTablesInput,
@@ -45,7 +50,8 @@ export interface Vip3dTablesProps {
   onFallback: (reason: Vip3dFallbackReason) => void;
 }
 
-const PREVIEW_TIMEOUT_MS = 4000;
+/** Attente maximale de l'aperçu (squelette affiché pendant ce temps) avant de rendre la section 2D. */
+export const PREVIEW_PATIENCE_MS = 15000;
 const groupKey = (eventId: string) => `yuno.vip3d.group.${eventId}`;
 
 /** Lecture publique de l'occupation, séparée en tables PRISES et tables BLOQUÉES ce soir (croix ou hachures). */
@@ -109,8 +115,8 @@ export function Vip3dTables(props: Vip3dTablesProps) {
   const [imgs, setImgs] = useState<ViewImages | null>(null);
   useEffect(() => {
     let done = false;
-    const timer = window.setTimeout(() => { if (!done) fallback('timeout'); }, PREVIEW_TIMEOUT_MS);
-    loadView(vip3d, 'top').then((v) => { done = true; window.clearTimeout(timer); setImgs(v); }).catch(() => { done = true; window.clearTimeout(timer); fallback('image'); });
+    const timer = window.setTimeout(() => { if (!done) fallback('timeout'); }, PREVIEW_PATIENCE_MS);
+    loadViewWithRetry(vip3d, 'top').then((v) => { done = true; window.clearTimeout(timer); setImgs(v); }).catch(() => { done = true; window.clearTimeout(timer); fallback('image'); });
     return () => window.clearTimeout(timer);
   }, [vip3d, fallback]);
 
@@ -148,11 +154,12 @@ export function Vip3dTables(props: Vip3dTablesProps) {
   const [groupDone, setGroupDone] = useState<number>(() => Number(sessionStorage.getItem(groupKey(eventId))) || 0);
   const loadChooser = useCallback(() => import('./Vip3dChooser').then((m) => { setChooser(() => m.default); return m.default; }), []);
   useEffect(() => {
-    // Le code du calque se précharge au repos (pas ses images).
+    // Le code du calque se précharge au repos (pas ses images), une fois l'aperçu arrivé : il ne lui dispute pas le réseau.
+    if (!imgs) return;
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
     const id = idle ? idle(() => void loadChooser().catch(() => undefined)) : window.setTimeout(() => void loadChooser().catch(() => undefined), 1500);
     return () => { if (!idle) window.clearTimeout(id); };
-  }, [loadChooser]);
+  }, [loadChooser, imgs]);
 
   const openChooser = useCallback((source: 'section' | 'link' | 'checkout_change', opts: { startTable?: string | null; sharedTaken?: string | null; reuse?: boolean; askGroup?: boolean } = {}) => {
     if (!imgs) return;
@@ -207,13 +214,14 @@ export function Vip3dTables(props: Vip3dTablesProps) {
   const onKey = (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChooser('section'); } };
   const eventHref = `${typeof window !== 'undefined' ? window.location.origin : ''}${props.basePath}`;
 
-  if (!ready) return <div className="v3d"><div className="v3d-card"><div className="pimg" /></div></div>;
+  if (!ready) return <div className="v3d"><div className="v3d-card"><div className="pimg wait" aria-busy /></div></div>;
 
   return (
     <div className="v3d" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div className="v3d-card">
         <div
-          className={`pimg${hidden ? ' hid' : ''}`}
+          className={`pimg${hidden ? ' hid' : ''}${imgs ? '' : ' wait'}`}
+          aria-busy={!imgs}
           role="button"
           tabIndex={0}
           aria-label={t('vip.res3d.openAria')}

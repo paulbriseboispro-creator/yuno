@@ -16,6 +16,11 @@
 .v3d .pimg .tag { position: absolute; left: 10px; top: 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .025em; padding: 3px 8px; border-radius: 2px; background: rgba(10,10,10,.7); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .v3d .pimg .mk { font-size: 8px; padding: 3px 6px; }
 .v3d .pimg.hid { visibility: hidden; }
+/* Squelette tant que l'aperçu arrive (réseau de salle) : un reflet lent, jamais le plan 2D. */
+.v3d .pimg.wait { cursor: progress; background: #0d0d0f; }
+.v3d .pimg.wait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.06) 50%, transparent 70%); background-size: 220% 100%; animation: v3d-wait 1.6s ease-in-out infinite; }
+@keyframes v3d-wait { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .v3d .pimg.wait::after { animation: none; background: rgba(255,255,255,.03); } }
 .v3d .pimg:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .v3d .zl { position: absolute; transform: translate(-50%,-50%); pointer-events: none; white-space: nowrap; display: flex; align-items: center; gap: 5px; padding: 4px 8px 4px 7px; border-radius: 2px; background: rgba(8,8,10,.82); border: 1px solid rgba(var(--c),.5); font: 700 9.5px 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: #fff; }
 .v3d .zl i { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--c)); }
