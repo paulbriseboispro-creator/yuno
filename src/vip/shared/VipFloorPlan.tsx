@@ -355,10 +355,11 @@ export function VipFloorPlan({
                   fontWeight={700} fill={col.text} style={{ pointerEvents: 'none' }}>{num}</text>
               )}
               {col.seatedMark && (
-                // Installée : petite coche verte en bas à droite (la couleur de la table reste celle de sa catégorie).
-                <g transform={`translate(${cx + r * 0.74} ${cy + r * 0.74}) scale(${Math.max(0.5, r / 14)})`} style={{ pointerEvents: 'none' }}>
-                  <circle r={4.6} fill={VIP_STATE_COLORS.seated} stroke="#0A0A0A" strokeWidth={1.2} />
-                  <path d="M-2.2 0.1 L-0.6 1.7 L2.3 -1.4" fill="none" stroke="#04130A" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+                // Installée : coche verte en bas à droite, grosse (la moitié du rayon de la table, choix de Paul du 18/12)
+                // pour se lire d'un coup d'œil sur un téléphone en service. La table garde la couleur de sa catégorie.
+                <g transform={`translate(${cx + r * 0.68} ${cy + r * 0.68}) scale(${r / 10})`} style={{ pointerEvents: 'none' }}>
+                  <circle r={5} fill={VIP_STATE_COLORS.seated} stroke="#0A0A0A" strokeWidth={1} />
+                  <path d="M-2.4 0.1 L-0.7 1.8 L2.5 -1.5" fill="none" stroke="#04130A" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
                 </g>
               )}
               {/* Pastille rouge cerclée de blanc : lisible aussi sur une table pleine de couleur rouge. */}
@@ -406,7 +407,7 @@ export function VipPlanLegend({ className = '' }: { className?: string }) {
     { key: 'arrived', swatch: <span className="h-3 w-3 rounded-full" style={{ background: LEGEND_INK, boxShadow: '0 0 0 1.5px #141416, 0 0 0 2.5px #FFFFFF' }} /> },
     { key: 'seated', swatch: (
       <span className="relative h-3 w-3 rounded-full" style={{ background: LEGEND_INK }}>
-        <span className="absolute -bottom-[3px] -right-[3px] h-[7px] w-[7px] rounded-full" style={{ background: VIP_STATE_COLORS.seated, border: '1px solid #0A0A0A' }} />
+        <span className="absolute -bottom-[4px] -right-[4px] h-[9px] w-[9px] rounded-full" style={{ background: VIP_STATE_COLORS.seated, border: '1px solid #0A0A0A' }} />
       </span>
     ) },
     { key: 'blocked', swatch: <span className="h-3 w-3 rounded-full" style={{ background: 'repeating-linear-gradient(45deg,#52525B 0 2px,#18181B 2px 4px)' }} /> },
