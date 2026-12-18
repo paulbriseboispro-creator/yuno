@@ -21,6 +21,8 @@ import { TicketRound, TableZone, TablePack, EventWithTicketing, TicketSellingMod
 import { normalizeChainVisibility, publicFreeTickets } from '@/lib/freeTicketing';
 import { EventSalesStatus } from '@/components/ticketing/EventSalesStatus';
 import { useQueryClient } from '@tanstack/react-query';
+import { useEventVip3d } from '@/vip/plan3d/api';
+import { preloadVip3dPreview } from '@/vip/plan3d/assets';
 import { WaitlistSheet } from '@/components/ticketing/WaitlistSheet';
 // EventWaitlistForm moved to dedicated page
 import { getOptimizedImageUrl } from '@/lib/imageOptimization';
@@ -88,7 +90,7 @@ export default function EventDetails() {
   // Ce drapeau n'ouvre RIEN : la lecture d'un brouillon reste décidée par la
   // RLS d'`events` (organisateur, son équipe, owner du club).
   const proPreview = isPreview || searchParams.get('preview') === '1';
-  const { t, language } = useLanguage();
+  const { t, language, ensureSection: ensureLocaleSection } = useLanguage();
   const { isFavorite, toggleFavorite, refetch: refetchFavorites } = useFavorites();
   usePromoterTracking(undefined, eventId); // Capture promoter ref + bind tracking to this event
   useResolvePurchaseSource(eventId); // Capture purchase source for collab analytics
@@ -125,6 +127,14 @@ export default function EventDetails() {
   const [isOnWaitlist, setIsOnWaitlist] = useState(false);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const queryClient = useQueryClient();
+  // Soirée à la salle en 3D : le paquet et l'aperçu (~113 Ko) se préchargent ici, la page Billets les trouve en mémoire
+  // (même clé de requête, mêmes images). Rien sans paquet, rien en « économie de données ».
+  const { vip3d: vip3dPreload } = useEventVip3d(event?.id, { enabled: !!event?.tablesEnabled });
+  useEffect(() => {
+    if (!vip3dPreload) return;
+    preloadVip3dPreview(vip3dPreload);
+    void ensureLocaleSection('vip').catch(() => undefined);
+  }, [vip3dPreload, ensureLocaleSection]);
   // Anciens liens (e-mails, partages) /…/waitlist : redirigés ici avec ?waitlist=1.
   useEffect(() => {
     if (searchParams.get('waitlist') === '1') setWaitlistOpen(true);

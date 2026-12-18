@@ -4,6 +4,7 @@
  * et les étiquettes des autres tables sont des éléments du DOM que ce module place à chaque image ; leur contenu est
  * dessiné par React, dans le même ordre que `marks`.
  */
+import { arrivalPanMs, easeInOutSine } from './model';
 import type { Manifest3dSeat } from './types';
 
 export interface PanoMark {
@@ -89,7 +90,7 @@ export class Panorama {
   private LAT0 = -65;
   private LAT1 = 40;
   private Y0 = 0;
-  private turn: { a: number; b: number; t0: number } | null = null;
+  private turn: { a: number; b: number; t0: number; ms?: number; soft?: boolean } | null = null;
   private marks: PanoMark[] = [];
   private img: HTMLImageElement | null = null;
   /** Repère de l'image plate (0 à 100 %), sans WebGL. */
@@ -223,6 +224,22 @@ export class Panorama {
     this.clampAll(); this.dirty = true;
   }
 
+  /**
+   * Raccord de la descente : depuis là où la vidéo finit, un panoramique DOUX et lent vers `u` (le DJ), durée
+   * proportionnelle à l'angle (model.arrivalPanMs). Aucun mouvement si l'écart est nul.
+   */
+  panTo(u: number, reduced: boolean) {
+    if (this.flat || reduced) { this.lookAt(u, { instant: true }); return; }
+    const b = this.yawOf(u);
+    const ms = arrivalPanMs(b - this.yaw);
+    if (!ms) return;
+    this.tYaw = b;
+    this.wantPitch = this.tPitch;
+    this.clampAll(); // le regard reste dans les bornes du panorama : on vise la borne si le DJ est au-delà
+    this.turn = { a: this.yaw, b: this.tYaw, t0: performance.now(), ms: arrivalPanMs(this.tYaw - this.yaw) || ms, soft: true };
+    this.dirty = true;
+  }
+
   /** Regarder vers `u` (bouton « Voir le DJ », « Le bar », « Recentrer »). */
   lookAt(u: number, opts: { instant?: boolean; reduced?: boolean } = {}) {
     if (this.flat) {
@@ -340,8 +357,8 @@ export class Panorama {
     let ny = this.yaw + (this.tYaw - this.yaw) * 0.22;
     const np = this.pitch + (this.tPitch - this.pitch) * 0.22;
     if (this.turn) {
-      const k = Math.max(0, Math.min(1, (performance.now() - this.turn.t0) / 1400));
-      ny = this.turn.a + (this.turn.b - this.turn.a) * ease(k);
+      const k = Math.max(0, Math.min(1, (performance.now() - this.turn.t0) / (this.turn.ms ?? 1400)));
+      ny = this.turn.a + (this.turn.b - this.turn.a) * (this.turn.soft ? easeInOutSine(k) : ease(k));
       this.dirty = true;
       if (k >= 1) { ny = this.turn.b; this.turn = null; }
     }

@@ -76,6 +76,12 @@ function fitView(plan: PlanV2, focusZones: ReadonlySet<string>, aspect: number):
 }
 
 const ELEMENT_FILLED = new Set(['dj', 'stage']);
+/** Rayon de l'anneau blanc « arrivé », en fraction du rayon de la table. */
+const HALO_R = 1.26;
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 
 export function VipFloorPlan({
@@ -86,6 +92,7 @@ export function VipFloorPlan({
   const { t } = useLanguage();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const plan = useMemo(() => toPlanV2(layout), [layout]);
+  const reducedMotion = useMemo(prefersReducedMotion, []);
   const focusKey = [...new Set([...(focusZoneIds ?? []), ...(focusZoneId ? [focusZoneId] : [])])].sort().join(',');
   const focusZones = useMemo(() => new Set(focusKey ? focusKey.split(',') : []), [focusKey]);
   const colorOf = useMemo(() => new Map(categories.map((c) => [c.zone_id, c.color])), [categories]);
@@ -329,14 +336,21 @@ export function VipFloorPlan({
               onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTableClick?.(tb, state); } } : undefined}
             >
               {col.pulse && (
-                <circle cx={cx} cy={cy} r={r} fill="none" stroke="#FFFFFF" strokeWidth={2}>
-                  <animate attributeName="r" values={`${r};${r * 1.7}`} dur="1.6s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.7;0" dur="1.6s" repeatCount="indefinite" />
-                </circle>
+                // Arrivé : un anneau BLANC franc, fixe (lisible à l'arrêt, « réduire les animations » compris), plus une
+                // onde qui pulse au-delà quand les animations sont permises. Le plan est toujours sur fond sombre.
+                <>
+                  <circle cx={cx} cy={cy} r={r * HALO_R} fill="none" stroke="#FFFFFF" strokeWidth={Math.max(1.6, r * 0.11)} />
+                  {!reducedMotion && (
+                    <circle cx={cx} cy={cy} r={r * HALO_R} fill="none" stroke="#FFFFFF" strokeWidth={Math.max(1.2, r * 0.07)}>
+                      <animate attributeName="r" values={`${r * HALO_R};${r * 1.85}`} dur="1.6s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="0.8;0" dur="1.6s" repeatCount="indefinite" />
+                    </circle>
+                  )}
+                </>
               )}
               {ring && (
                 round
-                  ? <circle cx={cx} cy={cy} r={r + 4} fill="none" stroke="#FFFFFF" strokeWidth={tb.id === selectedId ? 2.2 : 1.4} strokeDasharray={tb.id === selectedId ? undefined : '3 2'} />
+                  ? <circle cx={cx} cy={cy} r={col.pulse ? r * HALO_R + 5 : r + 4} fill="none" stroke="#FFFFFF" strokeWidth={tb.id === selectedId ? 2.2 : 1.4} strokeDasharray={tb.id === selectedId ? undefined : '3 2'} />
                   : <rect x={tb.x - 4} y={tb.y - 4} width={tb.width + 8} height={tb.height + 8} rx={6} fill="none" stroke="#FFFFFF" strokeWidth={tb.id === selectedId ? 2.2 : 1.4} strokeDasharray={tb.id === selectedId ? undefined : '3 2'} />
               )}
               <g transform={tb.rotation ? `rotate(${tb.rotation} ${cx} ${cy})` : undefined}>
@@ -355,9 +369,9 @@ export function VipFloorPlan({
                   fontWeight={700} fill={col.text} style={{ pointerEvents: 'none' }}>{num}</text>
               )}
               {col.seatedMark && (
-                // Installée : coche verte en bas à droite, grosse (la moitié du rayon de la table, choix de Paul du 18/12)
-                // pour se lire d'un coup d'œil sur un téléphone en service. La table garde la couleur de sa catégorie.
-                <g transform={`translate(${cx + r * 0.68} ${cy + r * 0.68}) scale(${r / 10})`} style={{ pointerEvents: 'none' }}>
+                // Installée : coche verte en HAUT À GAUCHE, grosse (la moitié du rayon de la table, choix de Paul du 18/12),
+                // hors du numéro et du nom écrit dessous ; la pastille « à traiter » garde le haut à droite.
+                <g transform={`translate(${cx - r * 0.68} ${cy - r * 0.68}) scale(${r / 10})`} style={{ pointerEvents: 'none' }}>
                   <circle r={5} fill={VIP_STATE_COLORS.seated} stroke="#0A0A0A" strokeWidth={1} />
                   <path d="M-2.4 0.1 L-0.7 1.8 L2.5 -1.5" fill="none" stroke="#04130A" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
                 </g>
@@ -365,7 +379,7 @@ export function VipFloorPlan({
               {/* Pastille rouge cerclée de blanc : lisible aussi sur une table pleine de couleur rouge. */}
               {alert && <circle cx={cx + r * 0.78} cy={cy - r * 0.78} r={Math.max(3, r * 0.26)} fill={VIP_STATE_COLORS.alert} stroke="#FFFFFF" strokeWidth={Math.max(1, r * 0.09)} />}
               {name && (
-                <text x={cx} y={cy + r + Math.max(7, 9 * unit)} textAnchor="middle" fontSize={Math.max(6, 8.5 * unit)}
+                <text x={cx} y={cy + (col.pulse ? r * HALO_R + Math.max(1.6, r * 0.11) / 2 : r) + Math.max(7, 9 * unit)} textAnchor="middle" fontSize={Math.max(6, 8.5 * unit)}
                   fontWeight={600} fill="#FFFFFF" style={{ pointerEvents: 'none' }}>{name}</text>
               )}
             </g>
@@ -404,10 +418,10 @@ export function VipPlanLegend({ className = '' }: { className?: string }) {
   const items: { key: TableState; swatch: ReactNode }[] = [
     { key: 'free', swatch: <span className="h-3 w-3 rounded-full" style={{ border: `1.5px solid ${LEGEND_INK}` }} /> },
     { key: 'reserved', swatch: <span className="h-3 w-3 rounded-full" style={{ background: LEGEND_INK }} /> },
-    { key: 'arrived', swatch: <span className="h-3 w-3 rounded-full" style={{ background: LEGEND_INK, boxShadow: '0 0 0 1.5px #141416, 0 0 0 2.5px #FFFFFF' }} /> },
+    { key: 'arrived', swatch: <span className="h-3 w-3 rounded-full" style={{ background: LEGEND_INK, boxShadow: '0 0 0 1.5px #141416, 0 0 0 3px #FFFFFF' }} /> },
     { key: 'seated', swatch: (
       <span className="relative h-3 w-3 rounded-full" style={{ background: LEGEND_INK }}>
-        <span className="absolute -bottom-[4px] -right-[4px] h-[9px] w-[9px] rounded-full" style={{ background: VIP_STATE_COLORS.seated, border: '1px solid #0A0A0A' }} />
+        <span className="absolute -left-[4px] -top-[4px] h-[9px] w-[9px] rounded-full" style={{ background: VIP_STATE_COLORS.seated, border: '1px solid #0A0A0A' }} />
       </span>
     ) },
     { key: 'blocked', swatch: <span className="h-3 w-3 rounded-full" style={{ background: 'repeating-linear-gradient(45deg,#52525B 0 2px,#18181B 2px 4px)' }} /> },

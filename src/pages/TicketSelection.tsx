@@ -44,6 +44,7 @@ import { TicketPackSection } from '@/components/ticketing/TicketPackSection';
 import { useEventVip3d } from '@/vip/plan3d/api';
 import { Vip3dTables } from '@/vip/plan3d/Vip3dTables';
 import { useVip3dSection } from '@/vip/plan3d/useVip3dSection';
+import { zoneTablesLeft } from '@/lib/tableZoneCapacity';
 
 type SelectionType = 'ticket' | 'table' | 'guestlist';
 type Selection = {
@@ -507,7 +508,7 @@ export default function TicketSelection() {
   // Réservation en 3D : sans paquet rendu par le serveur (interrupteur éteint, pas de 3D, panne), la section Tables VIP
   // reste EXACTEMENT celle d'aujourd'hui (test vip3dSection.test.ts).
   const { vip3d } = useEventVip3d(eventId, { enabled: !!eventData?.tablesEnabled });
-  const vip3dSection = useVip3dSection({ vip3d, eventData, language, basePath, eventId, zones, sellablePacks, soldOut: soldOutFlagsEv, reservationsByPack, unavailableTableIds, searchParams });
+  const vip3dSection = useVip3dSection({ vip3d, eventData, language, basePath, eventId, zones, sellablePacks, soldOut: soldOutFlagsEv, reservationsByPack, reservationsByZone, unavailableTableIds, searchParams });
   const showSectionTabs = ticketsExist && tablesExist;
 
   const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
@@ -1025,8 +1026,8 @@ export default function TicketSelection() {
                 <div className="-mx-4 overflow-x-auto scrollbar-hide">
                   <div className="flex gap-1.5 px-4 pb-0.5">
                     {sortedZones.map(zone => {
-                      const reserved = reservationsByZone[zone.id] || 0;
-                      const remaining = zone.tablesCount - reserved;
+                      // Même règle que le paiement et la 3D (src/lib/tableZoneCapacity.ts) ; sans nombre de tables annoncé, « Complet » comme avant.
+                      const remaining = zoneTablesLeft(zone.tablesCount, reservationsByZone[zone.id]) ?? 0;
                       // Zone complète : plus de table libre, OU toutes ses formules
                       // sont marquées complètes à la main pour cette soirée.
                       const zonePackIds = sellablePacks.filter(p => p.zoneId === zone.id).map(p => p.id);
@@ -1064,8 +1065,7 @@ export default function TicketSelection() {
                 const zonePacks = sellablePacks
                   .filter(p => p.zoneId === selectedZoneId)
                   .sort((a, b) => a.basePrice - b.basePrice);
-                const reserved = reservationsByZone[selectedZoneId] || 0;
-                const remaining = (zone?.tablesCount || 0) - reserved;
+                const remaining = zoneTablesLeft(zone?.tablesCount, reservationsByZone[selectedZoneId]) ?? 0;
                 const isSoldOut = remaining <= 0;
                 return zonePacks.map(pack => {
                   // Formule plafonnée : son propre reste, en plus de celui de la zone.

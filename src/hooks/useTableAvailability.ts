@@ -1,5 +1,6 @@
 import { useState, useEffect, useId } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { reservationsByZoneOf } from '@/lib/tableZoneCapacity';
 
 /** Une ligne d'occupation : même forme que la lecture directe historique de
  *  table_reservations — la RPC get_event_table_availability renvoie exactement
@@ -47,7 +48,6 @@ export function useTableAvailability(eventId: string | undefined) {
     // (mêmes colonnes) — toute divergence rendrait les deux chemins incohérents.
     const applyRows = (rows: AvailabilityRow[]) => {
       const ids = new Set<string>();
-      const byZone: Record<string, number> = {};
       const byPack: Record<string, number> = {};
       let unplaced = 0;
 
@@ -63,10 +63,6 @@ export function useTableAvailability(eventId: string | undefined) {
         if (r.placement_status === 'assign_on_arrival' && !r.assigned_table_id) {
           unplaced++;
         }
-        // Zone occupancy tracking — every active reservation eats one slot.
-        if (r.zone_id) {
-          byZone[r.zone_id] = (byZone[r.zone_id] || 0) + 1;
-        }
         if (r.pack_id) {
           byPack[r.pack_id] = (byPack[r.pack_id] || 0) + 1;
         }
@@ -74,7 +70,8 @@ export function useTableAvailability(eventId: string | undefined) {
 
       setUnavailableTableIds(ids);
       setUnplacedReservationCount(unplaced);
-      setReservationsByZone(byZone);
+      // Occupation par catégorie : une réservation active = une place (même compte que le paiement).
+      setReservationsByZone(reservationsByZoneOf(rows));
       setReservationsByPack(byPack);
       setLoading(false);
     };

@@ -86,7 +86,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
   // L'aperçu en direct montre une soirée : celle de l'en-tête (organisateur), sinon la prochaine qui a des tables (club).
   const liveEvent = isOrg ? eventOption : previewEventOf(p.events);
   const tableSplit = useEventTableSplit(view === 'active' ? liveEvent?.id ?? null : null);
-  const livePage = useMemo(() => (tableSplit.data ? { ...consolePage, taken: tableSplit.data.taken, blockedTonight: tableSplit.data.blocked } : consolePage), [consolePage, tableSplit.data]);
+  const livePage = useMemo(() => (tableSplit.data ? { ...consolePage, taken: tableSplit.data.taken, blockedTonight: tableSplit.data.blocked, reservationsByZone: tableSplit.data.byZone } : consolePage), [consolePage, tableSplit.data]);
 
   const [askOpen, setAskOpen] = useState(!!p.askOnOpen);
   const [cancelOpen, setCancelOpen] = useState(false);

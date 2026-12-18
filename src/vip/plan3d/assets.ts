@@ -51,6 +51,36 @@ export async function loadView(vip3d: EventVip3d, key: string): Promise<{ image:
   return { image, light };
 }
 
+/** Attente entre deux essais d'une image qui a échoué (réseau de salle : une coupure courte n'est pas une panne). */
+export const RETRY_DELAY_MS = 1200;
+
+/**
+ * Une vue fixe, avec un nouvel essai si l'image échoue (une image en échec sort du cache : le second appel la redemande).
+ * Le masque des lumières reste facultatif : sans lui la vue se dessine quand même.
+ */
+export async function loadViewWithRetry(
+  vip3d: EventVip3d, key: string, tries = 2, wait = RETRY_DELAY_MS, load: typeof loadView = loadView,
+): Promise<{ image: HTMLImageElement; light: HTMLImageElement | null }> {
+  for (let k = 1; ; k++) {
+    try {
+      return await load(vip3d, key);
+    } catch (e) {
+      if (k >= tries || (e instanceof Error && e.message === 'vip3d_view')) throw e;
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+}
+
+/**
+ * Précharge l'aperçu de la page Billets (vue de haut + masque) dès qu'on sait que la soirée a un paquet : depuis la page
+ * de la soirée, ou dès la lecture du paquet sur la page Billets, avant même que la section s'affiche. Les images restent
+ * en mémoire pour toute la visite. Jamais en « économie de données ». Ne lève jamais.
+ */
+export function preloadVip3dPreview(vip3d: EventVip3d | null | undefined): void {
+  if (!vip3d || prefersSaveData() || !vip3d.manifest?.views?.top) return;
+  void loadViewWithRetry(vip3d, 'top').catch(() => undefined);
+}
+
 /** « Économie de données » du téléphone : la page garde alors le plan 2D (SPEC 2.5). */
 export function prefersSaveData(): boolean {
   const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

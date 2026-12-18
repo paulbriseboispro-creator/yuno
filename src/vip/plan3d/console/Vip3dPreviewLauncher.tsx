@@ -34,7 +34,7 @@ export function consolePageInput(categories: readonly VipCategory[]): PageTables
   const packs: Pack3dInput[] = [];
   for (const c of categories) {
     if (!c.is_active) continue;
-    zones.push({ id: c.zone_id, name: c.name, color: c.color });
+    zones.push({ id: c.zone_id, name: c.name, color: c.color, tablesCount: c.tables_count });
     for (const p of c.packs) {
       if (!p.is_active) continue;
       packs.push({

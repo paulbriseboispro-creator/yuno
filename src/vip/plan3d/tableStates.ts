@@ -48,6 +48,7 @@ export interface AvailabilityRow {
   assigned_table_id: string | null;
   placement_status: string | null;
   status: string | null;
+  zone_id?: string | null;
 }
 
 /**

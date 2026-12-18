@@ -12,6 +12,7 @@
  * formules (model.ts).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { capturePosthog } from '@/lib/posthog';
 import { loadImage, loadView, fileUrl, prefersReducedMotion } from './assets';
@@ -19,12 +20,12 @@ import { drawView, type ViewImages } from './draw';
 import { hideFlight, playFlight } from './flight';
 import { dropParked, parkRoom } from './park';
 import {
-  catCards, catFull, catTableIds, clampView, contextOf, easeOutCubic, easePivot, fitCount, fitView, formatEur, framesOf,
-  freeIn, landView, lerpView, perPerson, ringOf, sectorCards, statesOf, tagOf, toScreen, topMatch, inPoly,
+  arrivalU, catCards, catFull, catTableIds, clampView, contextOf, fitBand, easeOutCubic, easePivot, fitCount, fitView, formatEur, framesOf,
+  freeIn, landView, lerpView, perPerson, ringOf, sectorCards, statesOf, tagOf, toScreen, topMatch, inPoly, zoneKeyOf, zoneLabels, zoneView,
   type Deposit3d, type Model3d, type PageTablesInput, type View2d,
 } from './model';
+import { navStep, ROOM, type Nav, type NavEvent, type NavResult, type OpenVia } from './nav';
 import { Panorama, type PanoMark } from './panorama';
-import { zoneStates } from './tableStates';
 import type { EventVip3d, Manifest3dMarkKind } from './types';
 import './vip3d.css';
 
@@ -78,7 +79,7 @@ export interface Vip3dChooserProps {
   onLoadError?: () => void;
 }
 
-type Mode = 'group' | 'top' | 'zoom' | 'peek' | 'seat' | 'where';
+type Mode = 'group' | 'top' | 'zoom' | 'seat' | 'where';
 
 interface Anim {
   a: View2d;
@@ -165,6 +166,15 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   const sizeRef = useRef({ W: 0, H: 0, dpr: 1 });
   const imgsRef = useRef<Record<string, ViewImages>>({});
   const aliveRef = useRef(true);
+  /** Où l'on est : salle, zone ou table (nav.ts). */
+  const navRef = useRef<Nav>(ROOM);
+  /** Zone affichée (mode `zoom`), lue par la boucle sans attendre un rendu React. */
+  const zoneRef = useRef<string | null>(null);
+  /** Cadrage suivi tant que le client n'a pas zoomé : celui d'une zone, sinon la vue entière. */
+  const fitZoneRef = useRef<string | null>(null);
+  /** Ce que la boucle a DESSINÉ (clé de l'image, zone) : la seule source des étiquettes et des numéros (C2). */
+  const [scene, setScene] = useState<{ key: string; zone: string | null }>({ key: 'top', zone: null });
+  const sceneRef = useRef(scene);
 
   const guestsForStates = mode === 'group' ? group : groupDone;
   const ctx = useMemo(() => contextOf(model, page, guestsForStates || undefined), [model, page, guestsForStates]);
@@ -173,6 +183,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   live.current = { mode, focusCat, focusSector, curT, states, onMode: mode };
 
   const setMode = (m: Mode) => { live.current.mode = m; setModeState(m); };
+  const setZone = (z: string | null) => { zoneRef.current = z; setZoomSector(z); };
   const showToast = useCallback((s: string) => setToast(s), []);
   useEffect(() => { if (!toast) return; const id = window.setTimeout(() => setToast(null), 2000); return () => window.clearTimeout(id); }, [toast]);
 
@@ -182,18 +193,35 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
 
   // ── Géométrie ──
   const sheetH = () => sheetRef.current?.offsetHeight ?? 0;
+  const obarRef = useRef<HTMLDivElement>(null);
   const imgSize = (key: string) => {
     const im = imgsRef.current[key]?.image;
     const sz = model.manifest.views[key]?.size;
     return im ? { width: im.naturalWidth, height: im.naturalHeight } : { width: sz?.[0] || 1, height: sz?.[1] || 1 };
   };
+  // Bas du titre (intégré dans la Console) : la salle se cadre dessous, jamais derrière.
+  const titleBottom = () => { const b = obarRef.current; return b ? b.offsetTop + b.offsetHeight : 0; };
+  const band = () => fitBand(sizeRef.current.H, sheetH(), { embed: props.embed, bar: BAR, titleBottom: titleBottom() });
   const fit = useCallback((key: string): View2d => {
-    const { W, H } = sizeRef.current;
-    return fitView(key, imgSize(key), W, BAR, H - sheetH() + 26);
+    const { W } = sizeRef.current;
+    const { top, bot } = band();
+    return fitView(key, imgSize(key), W, top, bot);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model]);
-  const clamp = (v: View2d) => { const { W, H } = sizeRef.current; return clampView(v, imgSize(v.key), W, BAR, H - sheetH() + 26); };
-  const setFitted = (key: string) => { fittedRef.current = true; viewRef.current = fit(key); };
+  const clamp = (v: View2d) => { const { W } = sizeRef.current; const { top, bot } = band(); return clampView(v, imgSize(v.key), W, top, bot); };
+  const setFitted = (key: string) => { fittedRef.current = true; fitZoneRef.current = null; viewRef.current = fit(key); };
+  /**
+   * Cadrage d'une zone (model.zoneView, règle C5) : ses tables et ses étiquettes entières sous la barre (ou le titre dans la
+   * Console) et AU-DESSUS des cartes du bas (pas les 26 points sous la feuille que s'accorde la salle entière).
+   */
+  const zoneFit = (zone: string, key: string): View2d => {
+    const { W, H } = sizeRef.current;
+    const { top } = band();
+    return zoneView(model, zone, key, imgSize(key), W, top, H - sheetH()) ?? fit(key);
+  };
+  const setZoneFitted = (zone: string, key: string) => { fittedRef.current = true; fitZoneRef.current = zone; viewRef.current = zoneFit(zone, key); };
+  /** La vue que suit l'écran au repos (taille de l'écran, hauteur de la feuille). */
+  const restView = (key: string): View2d => (fitZoneRef.current ? zoneFit(fitZoneRef.current, key) : fit(key));
 
   const tableNumber = (id: string | null) => (id ? model.tables.get(id)?.number || '' : '');
   const catOfTable = (id: string | null) => (id ? model.tables.get(id)?.catId ?? null : null);
@@ -208,7 +236,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       raf = requestAnimationFrame(loop);
       const canvas = planRef.current;
       const L = live.current;
-      const plan = L.mode === 'top' || L.mode === 'zoom' || L.mode === 'peek' || L.mode === 'group' || L.mode === 'where';
+      const plan = L.mode === 'top' || L.mode === 'zoom' || L.mode === 'group' || L.mode === 'where';
       if (canvas && plan) {
         const anim = animRef.current;
         if (anim) {
@@ -232,7 +260,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
             anim.done?.();
           }
         } else if (fittedRef.current && viewRef.current) {
-          viewRef.current = fit(viewRef.current.key);
+          viewRef.current = restView(viewRef.current.key);
         }
         const v = viewRef.current;
         const imgs = v ? imgsRef.current[v.key] : undefined;
@@ -242,12 +270,15 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
           g.setTransform(dpr, 0, 0, dpr, 0, 0);
           g.clearRect(0, 0, W, H);
           const fl = Math.max(0, 1 - (performance.now() - flashRef.current) / 1300);
+          const zone = L.mode === 'zoom' ? zoneRef.current : null;
           drawView(g, v, model, imgs, L.states, L.mode === 'where'
             ? { only: L.curT, reduced }
-            : { focusCat: L.focusCat, focusSector: L.focusSector, flash: flashRef.current ? fl * fl : 0, reduced });
+            : { focusCat: L.focusCat, focusSector: L.focusSector, flash: flashRef.current ? fl * fl : 0, reduced, zone });
+          // Étiquettes et numéros : ceux de l'image qu'on vient de dessiner, jamais ceux d'un mode (C2).
+          if (sceneRef.current.key !== v.key || sceneRef.current.zone !== zone) { sceneRef.current = { key: v.key, zone }; setScene(sceneRef.current); }
           placeLabels(v);
           if (!animRef.current) {
-            const zoomed = v.s > fit(v.key).s * 1.04;
+            const zoomed = v.s > restView(v.key).s * 1.04;
             setRefitOn((r) => (r === zoomed ? r : zoomed));
           }
         }
@@ -263,6 +294,8 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   const placeLabels = (v: View2d) => {
     const root = labelsRef.current;
     if (!root) return;
+    // Le temps qu'un rendu suive l'image, les étiquettes d'une autre vue restent cachées.
+    root.style.visibility = root.dataset.k === v.key ? '' : 'hidden';
     const im = imgSize(v.key);
     root.querySelectorAll<HTMLElement>('[data-ax]').forEach((el) => {
       const [x, y] = toScreen(v, im, [Number(el.dataset.ax), Number(el.dataset.ay)]);
@@ -278,7 +311,9 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     const stage = stageRef.current;
     const canvas = planRef.current;
     if (!stage || !canvas) return;
-    const r = stage.getBoundingClientRect();
+    // Taille de MISE EN PAGE (avant toute réduction d'un parent : la fenêtre « Voir la simulation » est réduite à
+    // l'échelle de l'écran) : tout ce que le calque pose (étiquettes, numéros) est dans ce repère.
+    const r = { width: stage.clientWidth || stage.getBoundingClientRect().width, height: stage.clientHeight || stage.getBoundingClientRect().height };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     sizeRef.current = { W: r.width, H: r.height, dpr };
     canvas.width = Math.round(r.width * dpr);
@@ -291,10 +326,11 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   useEffect(() => {
     window.addEventListener('resize', resize);
     const stage = stageRef.current;
-    const ro = contained && stage && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { resize(); if (fittedRef.current && live.current.mode === 'top') setFitted('top'); }) : null;
+    // Tous les modes : la scène peut changer de taille sans que la fenêtre change (ouverte pendant que la page glisse,
+    // barre d'adresse, cadre de la Console). Sa taille est relue à chaque changement (audit du 18/12, C1).
+    const ro = stage && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resize()) : null;
     if (ro && stage) ro.observe(stage);
     return () => { window.removeEventListener('resize', resize); ro?.disconnect(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resize]);
 
   // Le panorama se cadre sur la partie visible au-dessus de la carte (panorama.ts, REF_CENTER).
@@ -394,10 +430,9 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         setFitted('top');
       }
       backRef.current?.focus({ preventScroll: true });
-      if (start) {
-        if (states.get(start)?.state === 'free' && model.clientPicks) void goSeat(start, true);
-        else if (props.sharedTakenNumber) showToast(t('vip.res3d.toast.sharedTaken', { n: props.sharedTakenNumber }));
-      } else if (props.sharedTakenNumber) showToast(t('vip.res3d.toast.sharedTaken', { n: props.sharedTakenNumber }));
+      // Lien partagé ou retour du paiement : la même porte que tout le reste (une table prise ne s'ouvre jamais, D12).
+      if (start) dispatch({ type: 'open', table: start, via: reuseHistoryRef.current ? 'resume' : 'link' });
+      else if (props.sharedTakenNumber) showToast(t('vip.res3d.toast.sharedTaken', { n: props.sharedTakenNumber }));
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -435,7 +470,8 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   // ── Étape 1 : « Vous serez combien ? » ──
   const groupFit = useMemo(() => fitCount(model, statesOf(model, contextOf(model, page, group))), [model, page, group]);
   const openGroupStep = () => {
-    if (live.current.mode === 'zoom') { setZoomSector(null); }
+    setZone(null);
+    navRef.current = ROOM;
     setCompare(null);
     setMode('group');
     setFitted('top');
@@ -457,43 +493,70 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     setSwap(false);
   };
 
-  // ── Vues ──
-  const zoomInto = async (sectorId: string, instant = false) => {
-    const s = model.sectors.find((x) => x.id === sectorId);
-    if (!s?.zoomKey) return;
-    const key = s.zoomKey;
-    if (!imgsRef.current[key]) {
-      try { imgsRef.current[key] = await loadView(vip3d, key); } catch { return; }
+  // ── Vues d'une zone ──
+  /** Vue d'écran d'une zone : sa vue rapprochée si elle est chargée, sinon la vue de haut (zoom calculé). */
+  const keyForZone = (zone: string) => { const zk = zoneKeyOf(model, zone); return zk !== 'top' && imgsRef.current[zk] ? zk : 'top'; };
+
+  /** Salle → zone : la salle s'agrandit sur la zone (sur la vue rapprochée livrée si elle existe), on s'y arrête. */
+  const zoomTo = async (zone: string) => {
+    const zk = zoneKeyOf(model, zone);
+    if (zk !== 'top' && !imgsRef.current[zk]) {
+      try { imgsRef.current[zk] = await loadView(vip3d, zk); } catch { /* repli : zoom calculé sur la vue de haut */ }
     }
-    track('vip_3d_sector_opened', { sector_id: s.id });
-    setZoomSector(s.id);
+    const key = keyForZone(zone);
+    track('vip_3d_sector_opened', { sector_id: zone });
+    setFocusSector(null);
+    setFocusCat(null);
+    setCompare(null);
+    setZone(zone);
     setMode('zoom');
-    const top = viewRef.current ?? fit('top');
-    const zv = fit(key);
-    const m = topMatch(model.manifest, key, zv, imgSize('top'), imgSize(key));
-    if (!instant && !reduced && m) {
-      setFlying(true);
-      fittedRef.current = false;
-      await new Promise<void>((done) => { animRef.current = { a: { ...top, key: 'top' }, b: m, t0: performance.now(), ms: 1350, smooth: true, done }; });
-      setFlying(false);
+    const from = viewRef.current;
+    if (!reduced && from && from.key === 'top') {
+      // L'arrivée suit la feuille du bas pendant le mouvement (ses cartes changent) : cible recalculée à chaque image.
+      const to = (): View2d => {
+        const zv = zoneFit(zone, key);
+        return key === 'top' ? zv : topMatch(model.manifest, key, zv, imgSize('top'), imgSize(key)) ?? zv;
+      };
+      if (key === 'top' || topMatch(model.manifest, key, zoneFit(zone, key), imgSize('top'), imgSize(key))) {
+        setFlying(true);
+        fittedRef.current = false;
+        await new Promise<void>((done) => { animRef.current = { a: { ...from, key: 'top' }, b: to, t0: performance.now(), ms: key === 'top' ? 1000 : 1350, smooth: true, done }; });
+        setFlying(false);
+      }
     }
-    setFitted(key);
+    setZoneFitted(zone, key);
   };
 
+  /** Zone → salle : le chemin inverse. */
   const unzoom = async () => {
-    const key = viewRef.current?.key;
+    const v = viewRef.current;
     setMode('top');
-    setZoomSector(null);
+    setZone(null);
     setFocusCat(null);
-    if (!key || key === 'top' || reduced) { setFitted('top'); return; }
-    const m = topMatch(model.manifest, key, fit(key), imgSize('top'), imgSize(key));
-    if (!m) { setFitted('top'); return; }
-    viewRef.current = m;
+    if (!v || reduced) { setFitted('top'); return; }
+    let a = v;
+    if (v.key !== 'top') {
+      const m = topMatch(model.manifest, v.key, v, imgSize('top'), imgSize(v.key));
+      if (!m) { setFitted('top'); return; }
+      a = m;
+      viewRef.current = m;
+    }
     fittedRef.current = false;
+    fitZoneRef.current = null;
     setFlying(true);
-    await new Promise<void>((done) => { animRef.current = { a: m, b: () => fit('top'), t0: performance.now(), ms: 1000, smooth: true, done }; });
+    await new Promise<void>((done) => { animRef.current = { a, b: () => fit('top'), t0: performance.now(), ms: 1000, smooth: true, done }; });
     setFlying(false);
     fittedRef.current = true;
+  };
+
+  /** Table → zone (retour) : la zone de la table, cadrée sur ses tables. */
+  const backToZone = (zone: string) => {
+    setSeatOn(false);
+    setCompare(null);
+    setFocusCat(null);
+    setZone(zone);
+    setMode('zoom');
+    setZoneFitted(zone, keyForZone(zone));
   };
 
   /** Marques et étiquettes d'une vue assise (repères puis autres tables). */
@@ -526,7 +589,6 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     const info = model.tables.get(tid);
     if (!info) return;
     const st = live.current.states.get(tid)?.state;
-    if (st !== 'free' && model.clientPicks) { peek(tid); return; }
     track('vip_3d_table_viewed', { table_id: tid, category_id: info.catId, state: st ?? 'free' });
     if (!info.hasSeat) { goWhere(tid); return; } // table sans vue assise : la carte s'ouvre « Sur le plan » (2.8)
     setCompare(null);
@@ -540,6 +602,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     } catch { goWhere(tid); setFlying(false); setSeatHidden(false); return; }
     setMode('seat');
     const flight = fromV ? model.manifest.flights.find((f) => f.from === fromV.key && f.to === `seat:${tid}`) : undefined;
+    let flown = false;
     try {
       if (instant || reduced || !flight || !fromV || !flyRef.current) throw new Error('no_flight');
       const im = imgSize(fromV.key);
@@ -548,12 +611,17 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       syncWindow();
       const end = panoRef.current?.flightEnd() ?? { h: H / (Math.tan((80 * Math.PI) / 360) / Math.tan((41.5 * Math.PI) / 180)), cx: W / 2, cy: H / 2 };
       await playFlight(flyRef.current, fileUrl(vip3d, flight.video), { h, cx: fromV.tx + (im.width * fromV.s) / 2, cy: fromV.ty + h / 2 }, end);
+      flown = true;
     } catch { /* vol absent ou lent : fondu */ }
+    // L'arrivée regarde TOUJOURS le DJ (C6). Sans vidéo : ouverte directement sur lui. Après une vidéo (qui finit tout
+    // droit), un panoramique doux et lent part PENDANT le fondu de la vidéo : le mouvement ne s'arrête jamais.
+    const look = arrivalU(model.manifest.tables[tid]?.seat);
+    if (!flown) panoRef.current?.lookAt(look, { instant: true });
     setSeatOn(true);
     setSeatHidden(false);
     setFlying(false);
     if (flyRef.current) hideFlight(flyRef.current);
-    panoRef.current?.turnToStart(reduced);
+    if (flown) panoRef.current?.panTo(look, reduced);
   };
 
   const switchSeat = async (tid: string, d: number, via: 'arrow' | 'card' | 'chip') => {
@@ -574,15 +642,6 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     setSeatHidden(false);
   };
 
-  const peek = (tid: string) => {
-    // La salle garde son cadre (maquette) : la carte de la table vient par-dessus, « Toute la salle » recadre.
-    fittedRef.current = false;
-    setCompare(null);
-    setCurT(tid);
-    setFocusCat(catOfTable(tid));
-    setMode('peek');
-  };
-
   const toWhere = (onPlan: boolean) => {
     const tid = live.current.curT;
     if (!tid) return;
@@ -598,55 +657,41 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     }
   };
 
-  // ── Choix d'une zone, d'une catégorie, d'une table ──
-  const pickSector = (sectorId: string) => {
-    const s = model.sectors.find((x) => x.id === sectorId);
-    if (!s) return;
-    setFocusSector(s.id);
-    setFocusCat(null);
-    if (s.catIds.every((c) => catFull(model, c, states))) { showToast(t('vip.res3d.toast.zoneFull', { zone: s.name })); return; }
-    if (s.multi && s.zoomKey) { window.setTimeout(() => { void zoomInto(s.id).then(() => setFocusSector(null)); }, 280); return; }
-    if (s.multi) { pickCat(s.catIds.find((c) => !catFull(model, c, states)) ?? s.catIds[0]); return; }
-    track('vip_3d_sector_opened', { sector_id: s.id });
-    goCat(s.catIds[0]);
-  };
-
-  const goCat = (catId: string) => {
-    if (!model.clientPicks) {
-      const z = zoneStates(model.order.map((id) => model.tables.get(id)!.plan), ctx).find((x) => x.zoneId === catId);
-      if (z?.viewTableId) { window.setTimeout(() => void goSeat(z.viewTableId!), 280); return; }
-      showToast(t('vip.res3d.toast.noneBig'));
-      return;
-    }
-    const f = freeIn(catTableIds(model, catId), states);
-    if (f.length) window.setTimeout(() => void goSeat(f[0]), 280);
+  // ── Navigation : salle → zone → table (nav.ts, la même règle pour toutes les salles) ──
+  const showRefusal = (r: NonNullable<NavResult['refused']>, via?: OpenVia) => {
+    const info = r.table ? model.tables.get(r.table) : undefined;
+    const n = info?.number ?? '';
+    if (r.reason === 'taken') showToast(via === 'link' ? t('vip.res3d.toast.sharedTaken', { n }) : t('vip.res3d.toast.taken', { n }));
+    else if (r.reason === 'blocked') showToast(t('vip.res3d.toast.blocked', { n }));
+    else if (r.reason === 'too_small') showToast(t('vip.res3d.t.tooSmall', { cap: info?.seats ?? '', g: groupDone || group }));
+    else if (r.reason === 'full') showToast(t('vip.res3d.toast.zoneFull', { zone: (r.cat && model.cats.get(r.cat)?.name) || (info?.catId && model.cats.get(info.catId)?.name) || '' }));
     else showToast(t('vip.res3d.toast.noneBig'));
   };
 
-  const pickCat = (catId: string) => {
-    setFocusCat(catId);
-    const cat = model.cats.get(catId);
-    if (catFull(model, catId, states)) { showToast(t('vip.res3d.toast.zoneFull', { zone: cat?.name ?? '' })); return; }
-    const s = model.sectors.find((x) => x.catIds.includes(catId));
-    if (s?.multi && s.zoomKey && live.current.mode === 'top') { window.setTimeout(() => void zoomInto(s.id), 280); return; }
-    goCat(catId);
-  };
-
-  const onTable = (tid: string) => {
-    const info = model.tables.get(tid);
-    if (!info) return;
-    const st = states.get(tid)?.state;
-    if (!model.clientPicks) { if (info.catId) pickCat(info.catId); return; }
-    track('vip_3d_table_viewed', { table_id: tid, category_id: info.catId, state: st });
-    if (st === 'blocked') { showToast(t('vip.res3d.toast.blocked', { n: info.number })); return; }
-    const s = sectorOfTable(tid);
-    if (s?.multi && s.zoomKey && viewRef.current?.key === 'top' && st === 'free') {
-      setFocusCat(info.catId);
-      void zoomInto(s.id).then(() => goSeat(tid));
+  const applyNav = async (r: NavResult, ev: NavEvent, d = 1) => {
+    const via = ev.type === 'open' ? ev.via : undefined;
+    if (r.refused) {
+      showRefusal(r.refused, via);
+      if (r.refused.table) track('vip_3d_table_viewed', { table_id: r.refused.table, category_id: r.refused.cat, state: r.refused.reason });
+    }
+    if (r.close) { void close(); return; }
+    const prev = navRef.current;
+    const next = r.nav;
+    navRef.current = next;
+    if (next.at === 'room') { if (prev.at !== 'room') await unzoom(); return; }
+    if (next.at === 'zone') {
+      if (prev.at === 'table') { backToZone(next.zone); return; }
+      if (prev.at === 'zone' && prev.zone === next.zone) return;
+      await zoomTo(next.zone);
       return;
     }
-    if (st === 'free') { void goSeat(tid); return; }
-    peek(tid);
+    if (prev.at === 'table') { if (prev.table !== next.table) await switchSeat(next.table, d, via === 'arrow' ? 'arrow' : via === 'tag' || via === 'chip' ? 'chip' : 'card'); return; }
+    // Pour la vue de la zone en retour, la zone d'une table ouverte par lien ou par la liste est cadrée d'avance.
+    setZone(next.zone);
+    await goSeat(next.table, via === 'link' || via === 'resume');
+  };
+  const dispatch = (ev: NavEvent, d = 1) => {
+    void applyNav(navStep({ model, states: live.current.states, ctx }, navRef.current, ev), ev, d);
   };
 
   // ── Retour (bouton, geste, Échap) : une étape à la fois ──
@@ -654,21 +699,17 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     const m = live.current.mode;
     if (listOpen) { setListOpen(false); return true; }
     if (compare) { setCompare(null); return true; }
-    if (m === 'seat' || m === 'peek' || m === 'where') {
-      const s = sectorOfTable(live.current.curT);
-      const zk = s?.multi && s.zoomKey && imgsRef.current[s.zoomKey] ? s.zoomKey : null;
-      setSeatOn(false);
-      setMode(zk ? 'zoom' : 'top');
-      setZoomSector(zk ? s!.id : null);
-      setFitted(zk ?? 'top');
-      return true;
+    if (m === 'group') {
+      if (groupDone) { setGroup(groupDone); setMode('top'); navRef.current = ROOM; setFitted('top'); return true; }
+      void close();
+      return false;
     }
-    if (m === 'zoom') { void unzoom(); return true; }
-    if (m === 'group' && groupDone) { setGroup(groupDone); setMode('top'); setFitted('top'); return true; }
-    void close();
-    return false;
+    const r = navStep({ model, states: live.current.states, ctx }, navRef.current, { type: 'back' });
+    if (r.close) { void close(); return false; }
+    void applyNav(r, { type: 'back' });
+    return true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listOpen, compare, groupDone, close]);
+  }, [listOpen, compare, groupDone, close, ctx]);
   backRefFn.current = back;
   const goBack = () => { if (contained) back(); else window.history.back(); };
 
@@ -677,7 +718,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   const stepSeat = useCallback((d: number) => {
     if (live.current.mode !== 'seat' || flying || ring.length < 2 || !curT) return;
     const i = ring.indexOf(curT);
-    void switchSeat(ring[(i + d + ring.length) % ring.length], d, 'arrow');
+    dispatch({ type: 'open', table: ring[(i + d + ring.length) % ring.length], via: 'arrow' }, d);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ring, curT, flying]);
   useEffect(() => {
@@ -718,7 +759,13 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       fittedRef.current = false;
       viewRef.current = clamp({ ...v, s: s1, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k });
     };
-    const rel = (e: PointerEvent | MouseEvent | WheelEvent) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as [number, number]; };
+    // Point touché dans le repère de mise en page de la scène (corrige la réduction d'un parent).
+    const rel = (e: PointerEvent | MouseEvent | WheelEvent) => {
+      const r = stage.getBoundingClientRect();
+      const kx = r.width ? stage.clientWidth / r.width : 1;
+      const ky = r.height ? stage.clientHeight / r.height : 1;
+      return [(e.clientX - r.left) * kx, (e.clientY - r.top) * ky] as [number, number];
+    };
     const onDown = (e: PointerEvent) => {
       down = [e.clientX, e.clientY];
       moved = false;
@@ -754,7 +801,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       if (moved) return; // un glissement n'est jamais pris pour un toucher
       if (props.embed) return; // aperçu de la Console : on regarde la salle, un toucher n'ouvre rien
       const m = live.current.mode;
-      if (!(m === 'top' || m === 'zoom' || m === 'peek') || animRef.current || !viewRef.current) return;
+      if (!(m === 'top' || m === 'zoom') || animRef.current || !viewRef.current) return;
       if (ovRef.current?.classList.contains('flying') || ovRef.current?.classList.contains('entering')) return;
       const [x, y] = rel(e);
       const v = viewRef.current;
@@ -767,21 +814,21 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         const d = Math.hypot(x - cx, y - cy);
         if (d < Math.max(24, at.r * v.s * 1.25) && (!best || d < best.d)) best = { id, d };
       }
-      if (best) { onTable(best.id); return; }
+      if (best) { dispatch({ type: 'tapTable', table: best.id }); return; }
       const nx = (x - v.tx) / (im.width * v.s);
       const ny = (y - v.ty) / (im.height * v.s);
-      if (v.key === 'top') {
+      if (v.key === 'top' && !zoneRef.current) {
         const s = model.sectors.find((sec) => sec.raw.poly?.top && inPoly([nx, ny], sec.raw.poly.top));
-        if (s) pickSector(s.id);
+        if (s) dispatch({ type: 'tapZone', zone: s.id });
       } else {
-        const fr = framesOf(model, v.key, im).find((f) => nx >= f.rect[0] && nx <= f.rect[2] && ny >= f.rect[1] && ny <= f.rect[3]);
-        if (fr) pickCat(fr.catIds[0]);
+        const fr = framesOf(model, v.key, im, zoneRef.current).find((f) => nx >= f.rect[0] && nx <= f.rect[2] && ny >= f.rect[1] && ny <= f.rect[3]);
+        if (fr) dispatch({ type: 'tapCat', cat: fr.catIds[0] });
       }
     };
     const onDbl = (e: MouseEvent) => {
       if (!planMode()) return;
       const v = viewRef.current!;
-      if (v.s > fit(v.key).s * 1.04) { const a = v; animRef.current = { a, b: fit(v.key), t0: performance.now(), ms: reduced ? 1 : 450, done: () => { fittedRef.current = true; } }; return; }
+      if (v.s > restView(v.key).s * 1.04) { const a = v; animRef.current = { a, b: restView(v.key), t0: performance.now(), ms: reduced ? 1 : 450, done: () => { fittedRef.current = true; } }; return; }
       const [x, y] = rel(e);
       zoomAt(2, x, y);
     };
@@ -804,7 +851,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   const refit = () => {
     const v = viewRef.current;
     if (!v || animRef.current) return;
-    animRef.current = { a: v, b: () => fit(v.key), t0: performance.now(), ms: reduced ? 1 : 450, done: () => { fittedRef.current = true; } };
+    animRef.current = { a: v, b: () => restView(v.key), t0: performance.now(), ms: reduced ? 1 : 450, done: () => { fittedRef.current = true; } };
     setRefitOn(false);
   };
 
@@ -840,13 +887,13 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
   const curSector = sectorOfTable(curT);
   const markLabel = (k?: Manifest3dMarkKind) => (k ? t(`vip.res3d.mark.${k}`) : '');
   const lookLabel = (k?: Manifest3dMarkKind) => (k ? t(`vip.res3d.look.${k}`) : '');
-  const viewKey = mode === 'zoom' ? model.sectors.find((s) => s.id === zoomSector)?.zoomKey ?? 'top' : 'top';
 
   const labels = (() => {
     if (mode === 'seat' || !on) return null;
-    const key = viewKey;
+    const key = scene.key;
+    const zone = scene.zone;
     const out: JSX.Element[] = [];
-    if (key === 'top') {
+    if (key === 'top' && !zone) {
       for (const s of model.sectors) {
         const at = s.raw.label_at?.top;
         if (!at) continue;
@@ -864,27 +911,25 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         );
       }
     } else {
-      const s = model.sectors.find((x) => x.zoomKey === key);
-      const im = imgSize(key);
-      // Ancrages posés à la main dans le paquet (`zoom:<secteur>#1`, `#2`… du haut vers le bas), sinon à gauche du cadre.
-      const frames = [...framesOf(model, key, im)].sort((x, y) => x.rect[1] - y.rect[1]);
-      for (const [fi, f] of frames.entries()) {
-        const c = model.cats.get(f.catIds[0]);
+      const zid = zone ?? model.sectors.find((x) => x.zoomKey === key)?.id ?? null;
+      // Ancrages : la même source que le cadrage de la zone (model.zoneLabels).
+      for (const l of zid ? zoneLabels(model, zid, key, imgSize(key)) : []) {
+        const c = model.cats.get(l.catId);
         if (!c) continue;
-        const at = s?.raw.label_at?.[`${key}#${fi + 1}`];
         out.push(
-          <div key={`l-${c.id}`} className="lbl" data-ax={at ? at[0] : Math.max(0.04, f.rect[0] - 0.1)} data-ay={at ? at[1] : f.rect[1] + 0.03} style={{ ['--c' as string]: c.txt }}>
+          <div key={`l-${c.id}`} className={`lbl${l.up ? ' up' : ''}`} data-ax={l.at[0]} data-ay={l.at[1]} style={{ ['--c' as string]: c.txt }}>
             <b>{c.name}</b><small>{c.price != null ? t('vip.res3d.lbl.minimum', { price: eur(c.price) }) : t('vip.res3d.full')}</small>
           </div>,
         );
       }
-      void s;
     }
     for (const [i, m] of (model.manifest.marks[key] ?? []).entries()) out.push(<div key={`m-${i}`} className="mk" data-ax={m.at[0]} data-ay={m.at[1]}>{m.kind === 'entrance' ? edgeArrow(m.at, key === 'top') : ''}{markLabel(m.kind)}</div>);
     if (model.clientPicks) {
       for (const id of model.order) {
         const at = model.manifest.tables[id]?.at?.[key];
-        if (!at || (key !== 'top' && !model.sectors.find((x) => x.zoomKey === key)?.tableIds.includes(id))) continue;
+        // Numéros : ceux de la salle entière, ou ceux de la zone à l'écran seulement.
+        const inZone = zone ? model.sectors.find((x) => x.id === zone)?.tableIds.includes(id) : key === 'top' || model.sectors.find((x) => x.zoomKey === key)?.tableIds.includes(id);
+        if (!at || !inZone) continue;
         out.push(<div key={`n-${id}`} className="tn" data-ax={at.c[0]} data-ay={at.c[1]} data-r={at.r}>{model.tables.get(id)?.number}</div>);
       }
     }
@@ -953,7 +998,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       body = (
         <>
           <div className="warnline">{t('vip.res3d.t.taken')}</div>
-          {freeSibs.length ? <div className="sibs">{freeSibs.map((id) => <button type="button" key={id} className="on" onClick={() => void goSeat(id)}>{t('vip.res3d.t.freeChip', { n: tableNumber(id) })}</button>)}</div> : null}
+          {freeSibs.length ? <div className="sibs">{freeSibs.map((id) => <button type="button" key={id} className="on" onClick={() => dispatch({ type: 'open', table: id, via: 'chip' })}>{t('vip.res3d.t.freeChip', { n: tableNumber(id) })}</button>)}</div> : null}
         </>
       );
     } else if (st === 'category_full') {
@@ -962,16 +1007,12 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       body = (
         <>
           <div className="warnline">{t('vip.res3d.t.tooSmall', { cap: seats ?? '', g: groupDone || group })}</div>
-          <button type="button" className="ghostbtn" onClick={() => { setFocusCat(null); setMode('top'); setFitted('top'); }}>{t('vip.res3d.t.bigger')}</button>
+          <button type="button" className="ghostbtn" onClick={() => { setFocusCat(null); setSeatOn(false); setZone(null); navRef.current = ROOM; setMode('top'); setFitted('top'); }}>{t('vip.res3d.t.bigger')}</button>
         </>
       );
     } else {
-      const others = curInfo.catId ? catTableIds(model, curInfo.catId).filter((id) => id !== curT) : [];
       body = (
         <>
-          {mode === 'peek' && others.length ? (
-            <div className="sibs">{others.map((id) => <button type="button" key={id} disabled={states.get(id)?.state !== 'free'} onClick={() => void goSeat(id)}>{t('vip.res3d.t.title', { n: tableNumber(id) })}</button>)}</div>
-          ) : null}
           {props.embed ? null : <button type="button" className="btn-red" onClick={() => book(curT, curInfo.catId!)}>{t('vip.res3d.t.book', { n: curInfo.number })}</button>}
         </>
       );
@@ -983,7 +1024,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         <div
           className="card"
           onPointerDown={(e) => { if (mode === 'seat') swipeX = e.clientX; }}
-          onPointerUp={(e) => { if (mode === 'seat' && swipeX != null && Math.abs(e.clientX - swipeX) > 50 && ring.length > 1) { const i = ring.indexOf(curT); const d = e.clientX < swipeX ? 1 : -1; void switchSeat(ring[(i + d + ring.length) % ring.length], d, 'card'); } swipeX = null; }}
+          onPointerUp={(e) => { if (mode === 'seat' && swipeX != null && Math.abs(e.clientX - swipeX) > 50 && ring.length > 1) { const i = ring.indexOf(curT); const d = e.clientX < swipeX ? 1 : -1; dispatch({ type: 'open', table: ring[(i + d + ring.length) % ring.length], via: 'arrow' }, d); } swipeX = null; }}
         >
           <div className="hd">
             <div>{k}<h3>{model.clientPicks ? t('vip.res3d.t.title', { n: curInfo.number }) : curCat?.name}</h3>{ringEl}</div>
@@ -1030,7 +1071,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         <div className="cols">{col(curT, curInfo, A, t('vip.res3d.cmp.yours'))}<span className="vs" aria-hidden="true">→</span>{col(compare, other, B, up ? t('vip.res3d.cmp.better') : t('vip.res3d.cmp.cheaper'))}</div>
         <div className="cbtns">
           <button type="button" className="ghostbtn" onClick={() => setCompare(null)}>{t('vip.res3d.cmp.keep', { n: curInfo.number })}</button>
-          <button type="button" className="whitebtn" onClick={() => { track(up ? 'vip_3d_upsell_taken' : 'vip_3d_downsell_taken', { table_id: curT, other_table_id: compare, delta: d }); void switchSeat(compare, 1, 'chip'); }}>{t('vip.res3d.cmp.see', { n: other.number })}</button>
+          <button type="button" className="whitebtn" onClick={() => { track(up ? 'vip_3d_upsell_taken' : 'vip_3d_downsell_taken', { table_id: curT, other_table_id: compare, delta: d }); dispatch({ type: 'open', table: compare, via: 'chip' }); }}>{t('vip.res3d.cmp.see', { n: other.number })}</button>
         </div>
       </div>
     );
@@ -1065,12 +1106,12 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       const g = groupDone || group;
       const zs = model.sectors.find((s) => s.id === zoomSector);
       const head = (
-        <div className="sk"><span>{mode === 'zoom' && zs ? t('vip.res3d.s.prices', { zone: zs.name, n: zs.catIds.length }) : t('vip.res3d.s.zones')}</span><span>{g ? t('vip.res3d.groupN', { n: g }) : ''}</span></div>
+        <div className="sk"><span>{mode === 'zoom' && zs ? (zs.multi ? t('vip.res3d.s.prices', { zone: zs.name, n: zs.catIds.length }) : zs.name) : t('vip.res3d.s.zones')}</span><span>{g ? t('vip.res3d.groupN', { n: g }) : ''}</span></div>
       );
       let cards: JSX.Element[];
       if (mode === 'zoom' && zs) {
         cards = catCards(model, zs, states).map((c) => (
-          <button type="button" key={c.catId} className={`zc${focusCat === c.catId ? ' on' : ''}`} style={{ ['--c' as string]: c.rgb, opacity: c.fit ? undefined : 0.45 }} onClick={() => pickCat(c.catId)}>
+          <button type="button" key={c.catId} className={`zc${focusCat === c.catId ? ' on' : ''}`} style={{ ['--c' as string]: c.rgb, opacity: c.fit ? undefined : 0.45 }} onClick={() => dispatch({ type: 'tapCat', cat: c.catId })}>
             <span className="zk"><i />{c.name}</span>
             <b>{c.price != null ? eur(c.price) : t('vip.res3d.full')}</b>
             <small>{c.fit ? (c.fit > 1 ? t('vip.res3d.z.tablesForN', { n: c.fit, g }) : t('vip.res3d.z.tablesFor1', { n: c.fit, g })) : t('vip.res3d.z.upTo', { n: c.seats ?? '' })}</small>
@@ -1081,7 +1122,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
           const dot = c.multi ? <i style={{ background: `linear-gradient(${c.colors.join(',')})` }} /> : <i />;
           if (c.full) {
             return (
-              <button type="button" key={c.sectorId} className="zc full" style={{ ['--c' as string]: model.cats.get(model.sectors.find((s) => s.id === c.sectorId)!.catIds[0])?.rgb }} onClick={() => pickSector(c.sectorId)}>
+              <button type="button" key={c.sectorId} className="zc full" style={{ ['--c' as string]: model.cats.get(model.sectors.find((s) => s.id === c.sectorId)!.catIds[0])?.rgb }} onClick={() => dispatch({ type: 'tapZone', zone: c.sectorId })}>
                 <span className="zk">{dot}{c.name}</span><b>{t('vip.res3d.full')}</b><small>{model.waitlist ? t('vip.res3d.z.waitlist') : ' '}</small>
               </button>
             );
@@ -1091,7 +1132,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
             ? (c.fit > 1 ? t('vip.res3d.z.pricesTablesN', { p: c.prices, n: c.fit }) : t('vip.res3d.z.pricesTables1', { p: c.prices, n: c.fit }))
             : (c.fit > 1 ? t('vip.res3d.z.tablesForN', { n: c.fit, g }) : t('vip.res3d.z.tablesFor1', { n: c.fit, g }));
           return (
-            <button type="button" key={c.sectorId} className={`zc${focusSector === c.sectorId ? ' on' : ''}`} style={{ ['--c' as string]: c.rgb, opacity: c.fit ? undefined : 0.45 }} onClick={() => pickSector(c.sectorId)}>
+            <button type="button" key={c.sectorId} className={`zc${focusSector === c.sectorId ? ' on' : ''}`} style={{ ['--c' as string]: c.rgb, opacity: c.fit ? undefined : 0.45 }} onClick={() => dispatch({ type: 'tapZone', zone: c.sectorId })}>
               <span className="zk">{dot}{c.name}</span><b>{price}</b><small>{c.fit ? sub : t('vip.res3d.z.tooSmall', { g })}</small>
             </button>
           );
@@ -1114,7 +1155,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
               const st = states.get(id)?.state;
               const lab = st === 'free' ? t('vip.res3d.l.free') : st === 'too_small' ? t('vip.res3d.l.small') : st === 'blocked' ? t('vip.res3d.l.blocked') : st === 'category_full' ? t('vip.res3d.l.full') : t('vip.res3d.l.taken');
               return (
-                <button type="button" key={id} className="lrow" disabled={st === 'blocked'} onClick={() => { setListOpen(false); onTable(id); }}>
+                <button type="button" key={id} className="lrow" disabled={st === 'blocked'} onClick={() => { setListOpen(false); dispatch({ type: 'open', table: id, via: 'list' }); }}>
                   <i style={{ background: cat.hex }} />
                   <span className="t"><b>{t('vip.res3d.t.title', { n: info.number })}</b><small>{cat.name} · {info.price != null ? eur(info.price) : '—'} · {info.seats ?? '—'} pers.</small></span>
                   <span className="s" style={{ color: st === 'free' ? '#4ade80' : '#9A9A9A' }}>{lab}</span>
@@ -1126,7 +1167,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
             const cat = model.cats.get(c)!;
             const full = catFull(model, c, states);
             return (
-              <button type="button" key={c} className="lrow" disabled={full} onClick={() => { setListOpen(false); pickCat(c); }}>
+              <button type="button" key={c} className="lrow" disabled={full} onClick={() => { setListOpen(false); const first = catTableIds(model, c)[0]; if (first) dispatch({ type: 'open', table: first, via: 'list' }); }}>
                 <i style={{ background: cat.hex }} />
                 <span className="t"><b>{cat.name}</b><small>{cat.price != null ? eur(cat.price) : '—'}</small></span>
                 <span className="s" style={{ color: full ? '#9A9A9A' : '#4ade80' }}>{full ? t('vip.res3d.l.full') : t('vip.res3d.l.free')}</span>
@@ -1140,7 +1181,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     .filter(Boolean).join(' ');
   const g = groupDone || 0;
 
-  return (
+  const ov = (
     <div ref={ovRef} className={ovCls} role={contained ? 'region' : 'dialog'} aria-modal={contained ? undefined : true} aria-label={t('vip.res3d.dialog')}>
       <div ref={stageRef} className="stage">
         <canvas ref={planRef} className="plan" aria-hidden="true" />
@@ -1160,7 +1201,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
                   aria-label={t('vip.res3d.tag.aria', { n: other.number, zone: C?.name ?? '', value: val })}
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (tag.tone === 'same') void switchSeat(m.table!, 1, 'chip');
+                    if (tag.tone === 'same') dispatch({ type: 'open', table: m.table!, via: 'tag' });
                     else if (tag.tone !== 'off') openCompare(m.table!);
                     else showToast(tag.off === 'small' ? t('vip.res3d.t.tooSmall', { cap: other.seats ?? '', g: groupDone || group }) : t('vip.res3d.toast.taken', { n: other.number }));
                   }}
@@ -1172,10 +1213,10 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
             );
           })}
         </div>
-        <div ref={labelsRef} className="labels">{labels}</div>
+        <div ref={labelsRef} className="labels" data-k={scene.key}>{labels}</div>
         <video ref={flyRef} className="fly" muted playsInline preload="auto" aria-hidden="true" />
       </div>
-      <div className="obar">
+      <div className="obar" ref={obarRef}>
         <button ref={backRef} type="button" className="ib" aria-label={t('vip.res3d.back')} onClick={goBack}>{ARROW_BACK}</button>
         <div className="ottl"><b>{props.title}</b><small>{props.subtitle}</small></div>
         {props.embed ? null : <button type="button" className={`chip${g ? ' on' : ''}`} aria-label={t('vip.res3d.g.title')} onClick={() => { if (mode === 'top' || mode === 'zoom' || mode === 'group') openGroupStep(); }}>
@@ -1186,7 +1227,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       {mode === 'seat' && seatMarks.some((m) => m.kind) ? (
         <div className="looks">
           {seatMarks.filter((m) => m.kind).map((m, i) => <button type="button" key={i} onClick={() => panoRef.current?.lookAt(m.u, { reduced })}>{lookLabel(m.kind)}</button>)}
-          <button type="button" onClick={() => panoRef.current?.lookAt(model.manifest.tables[curT ?? '']?.seat?.look_u ?? 0.5, { reduced })}>{t('vip.res3d.look.center')}</button>
+          <button type="button" onClick={() => panoRef.current?.lookAt(arrivalU(model.manifest.tables[curT ?? '']?.seat), { reduced })}>{t('vip.res3d.look.center')}</button>
         </div>
       ) : null}
       <div className={`snav${mode === 'seat' && ring.length > 1 && model.clientPicks ? ' has' : ''}`} aria-label={t('vip.res3d.t.switch')}>
@@ -1197,7 +1238,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3.5 12.5 9 7 14.5" /></svg>
         </button>
       </div>
-      <button type="button" className={`refit${refitOn && (mode === 'top' || mode === 'zoom' || mode === 'peek' || mode === 'where') ? ' on' : ''}`} aria-label={t('vip.res3d.refitAria')} onClick={refit}>
+      <button type="button" className={`refit${refitOn && (mode === 'top' || mode === 'zoom' || mode === 'where') ? ' on' : ''}`} aria-label={t('vip.res3d.refitAria')} onClick={refit}>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" /></svg>{t('vip.res3d.refit')}
       </button>
       <div ref={sheetRef} className="sheet" aria-labelledby={mode === 'group' ? 'v3d-gtitle' : undefined}>{sheet}</div>
@@ -1205,4 +1246,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       <div className={`toast${toast ? ' on' : ''}`} role="status" aria-live="polite">{toast}</div>
     </div>
   );
+  // Hors cadre de la Console : à la racine du document, jamais sous la boîte qui glisse de la page (PublicPage), qui ferait
+  // d'un calque « fixe » un calque de la hauteur de la page pendant le glissement (audit du 18/12, C1).
+  return contained || typeof document === 'undefined' ? ov : createPortal(ov, document.body);
 }
