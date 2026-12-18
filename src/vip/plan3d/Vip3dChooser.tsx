@@ -311,7 +311,9 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     const stage = stageRef.current;
     const canvas = planRef.current;
     if (!stage || !canvas) return;
-    const r = stage.getBoundingClientRect();
+    // Taille de MISE EN PAGE (avant toute réduction d'un parent : la fenêtre « Voir la simulation » est réduite à
+    // l'échelle de l'écran) : tout ce que le calque pose (étiquettes, numéros) est dans ce repère.
+    const r = { width: stage.clientWidth || stage.getBoundingClientRect().width, height: stage.clientHeight || stage.getBoundingClientRect().height };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     sizeRef.current = { W: r.width, H: r.height, dpr };
     canvas.width = Math.round(r.width * dpr);
@@ -754,7 +756,13 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       fittedRef.current = false;
       viewRef.current = clamp({ ...v, s: s1, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k });
     };
-    const rel = (e: PointerEvent | MouseEvent | WheelEvent) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as [number, number]; };
+    // Point touché dans le repère de mise en page de la scène (corrige la réduction d'un parent).
+    const rel = (e: PointerEvent | MouseEvent | WheelEvent) => {
+      const r = stage.getBoundingClientRect();
+      const kx = r.width ? stage.clientWidth / r.width : 1;
+      const ky = r.height ? stage.clientHeight / r.height : 1;
+      return [(e.clientX - r.left) * kx, (e.clientY - r.top) * ky] as [number, number];
+    };
     const onDown = (e: PointerEvent) => {
       down = [e.clientX, e.clientY];
       moved = false;
