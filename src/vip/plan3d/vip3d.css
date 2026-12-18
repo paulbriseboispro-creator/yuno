@@ -45,6 +45,8 @@
 .v3d .lbl b { display: block; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .v3d .lbl small { display: block; font: 500 10px/1.35 'JetBrains Mono', monospace; letter-spacing: .02em; color: rgb(var(--c)); }
 .v3d .lbl.full small { color: #ff5a64; }
+/* Étiquette posée au-dessus de son cadre (model.zoneLabels `up`, écart LABEL_GAP). */
+.v3d .lbl.up { transform: translate(-50%, calc(-100% - 4px)); }
 .v3d .mk { font: 500 9px/1 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.14); padding: 4px 7px; border-radius: 999px; }
 .v3d .tn { font: 700 9px/1 'JetBrains Mono', monospace; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; }
 
@@ -75,7 +77,7 @@
 .v3d-ov.seat.flatmode .gl, .v3d-ov.seat.flatmode .looks, .v3d-ov.seat.flatmode .pm:not(.tg) { display: none; }
 .v3d-ov.seat .plan, .v3d-ov.seat .labels { opacity: 0; pointer-events: none; }
 .v3d-ov .labels { position: absolute; inset: 0; pointer-events: none; }
-.v3d-ov .fly { position: absolute; left: 0; top: 0; max-width: none; max-height: none; object-fit: fill; opacity: 0; pointer-events: none; z-index: 2; background: #000; transition: opacity .2s; }
+.v3d-ov .fly { position: absolute; left: 0; top: 0; max-width: none; max-height: none; object-fit: fill; opacity: 0; pointer-events: none; z-index: 2; background: #000; transition: opacity .2s; will-change: transform, opacity; }
 .v3d-ov .fly.on { opacity: 1; }
 .v3d-ov .obar { position: absolute; left: 0; right: 0; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 50px) 12px 10px; background: linear-gradient(#000d, #0000); }
 .v3d-ov .ib { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); display: grid; place-items: center; background: rgba(10,10,12,.6); flex: 0 0 auto; }
