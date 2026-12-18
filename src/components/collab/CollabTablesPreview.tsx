@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, useLocaleSection } from '@/contexts/LanguageContext';
 import { translate } from '@/i18n/orgTranslate';
 import { Eye, Crown, Loader2 } from 'lucide-react';
-import { ServiceFloorPlan } from '@/components/vip-service/ServiceFloorPlan';
-import type { ServiceReservation, TableServiceInfo } from '@/components/vip-service/serviceTypes';
+import { VipFloorPlan, VipPlanLegend } from '@/vip/shared/VipFloorPlan';
+import type { VipReservation } from '@/vip/lib/types';
 import { OwnerVipOrders } from '@/components/owner/OwnerVipOrders';
 import { CollabOperationsPreview } from './CollabOperationsPreview';
-import type { VenueFloorPlan, VipReservation } from '@/types';
+import type { VenueFloorPlan } from '@/types';
 
 const T1 = 'rgb(var(--ink)/var(--ink-a96,0.96))';
 const T3 = 'rgb(var(--ink)/var(--ink-a36,0.36))';
@@ -18,20 +18,19 @@ type ResaRow = {
   event_id: string;
   user_email: string | null;
   full_name: string | null;
-  guest_count: number | null;
-  deposit: number | null;
-  total_price: number | null;
-  minimum_spend: number | null;
   status: string;
   vip_status: string | null;
-  paid_at: string | null;
-  placed_at: string | null;
   assigned_table_id: string | null;
+  extra_table_ids: string[] | null;
   requested_table_id: string | null;
   placement_status: string | null;
-  created_at: string;
   checked_in_at: string | null;
+  entry_scanned: boolean | null;
 };
+
+/** Ce que le plan lit d'une réservation : son état et le PRÉNOM seul (jamais le nom entier, aucun montant). */
+type PlanReservation = Pick<VipReservation, 'id' | 'status' | 'vip_status' | 'assigned_table_id' | 'extra_table_ids'
+  | 'requested_table_id' | 'placement_status' | 'checked_in_at' | 'entry_scanned' | 'full_name' | 'short_name'>;
 
 /**
  * Aperçu LECTURE SEULE des tables VIP, pour la partie qui ne tient pas
@@ -41,8 +40,10 @@ type ResaRow = {
  *    VENUE-scopé (event_id NULL, ouvert par `venues.vip_placement_enabled`), pas
  *    event-scopé : on réplique le fallback event→venue de la réservation cliente,
  *    sinon le plan du club reste invisible et l'aperçu dit « aucune table » à tort.
- *  - sur ce plan, l'état RÉEL de chaque table : réservée/demandée, et le PRÉNOM
- *    de la personne placée (via ServiceFloorPlan en lecture seule).
+ *  - sur ce plan, l'état RÉEL de chaque table et le PRÉNOM de la personne qui la
+ *    tient, avec le MÊME dessin que la Console (VipFloorPlan : table prise pleine à
+ *    la couleur de sa catégorie, halo = arrivé, coche = installée). Le prénom seul,
+ *    jamais le nom entier ni un montant : l'autre partie ne voit rien de plus.
  *  - sinon (mode basic), la liste des packs via CollabOperationsPreview.
  *
  * Puis, en dessous, la liste des réservations VIP. Aucune écriture : on ne fait
@@ -66,7 +67,8 @@ export function CollabTablesPreview({
   const [floorPlan, setFloorPlan] = useState<VenueFloorPlan | null>(null);
   const [placementEnabled, setPlacementEnabled] = useState(false);
   const [mode, setMode] = useState<string | null>(null);
-  const [reservations, setReservations] = useState<ServiceReservation[]>([]);
+  const [reservations, setReservations] = useState<PlanReservation[]>([]);
+  const vipWords = useLocaleSection('vip');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -108,7 +110,7 @@ export function CollabTablesPreview({
       // Réservations actives → placements sur le plan (prénom + état de table).
       const { data: resa } = await supabase
         .from('table_reservations')
-        .select('id, zone_id, event_id, user_email, full_name, guest_count, deposit, total_price, minimum_spend, status, vip_status, paid_at, placed_at, assigned_table_id, requested_table_id, placement_status, created_at, checked_in_at')
+        .select('id, zone_id, event_id, user_email, full_name, status, vip_status, assigned_table_id, extra_table_ids, requested_table_id, placement_status, checked_in_at, entry_scanned')
         .eq('event_id', eventId)
         .in('status', ['pending', 'paid', 'confirmed']);
 
@@ -122,38 +124,31 @@ export function CollabTablesPreview({
         layout: (fp.layout ?? { tables: [] }) as VenueFloorPlan['layout'],
         createdAt: '', updatedAt: '',
       } : null);
-      setReservations(((resa as ResaRow[] | null) ?? []).map((r): ServiceReservation => ({
-        id: r.id,
-        zoneId: r.zone_id ?? '',
-        eventId: r.event_id,
-        userEmail: r.user_email ?? '',
-        fullName: r.full_name || r.user_email?.split('@')[0] || tt('Invité', 'Guest', 'Invitado'),
-        guestCount: r.guest_count ?? 0,
-        deposit: r.deposit ?? 0,
-        totalPrice: r.total_price ?? 0,
-        minimumSpend: r.minimum_spend ?? 0,
-        status: r.status,
-        vipStatus: (r.vip_status || 'waiting') as VipReservation['vipStatus'],
-        paidAt: r.paid_at ?? undefined,
-        placedAt: r.placed_at ?? undefined,
-        assignedTableId: r.assigned_table_id ?? undefined,
-        createdAt: r.created_at,
-        checkedInAt: r.checked_in_at ?? undefined,
-        hasArrived: r.checked_in_at !== null || ['placed', 'active', 'finished'].includes(r.vip_status || ''),
-        placementStatus: r.placement_status || 'none',
-        requestedTableId: r.requested_table_id,
-      })));
+      setReservations(((resa as unknown as ResaRow[] | null) ?? []).map((r): PlanReservation => {
+        // Même prénom qu'avant (premier mot du nom, sinon de l'adresse), jamais le nom entier.
+        const firstName = (r.full_name || r.user_email?.split('@')[0] || tt('Invité', 'Guest', 'Invitado')).split(' ')[0];
+        return {
+          id: r.id,
+          status: r.status,
+          vip_status: r.vip_status,
+          assigned_table_id: r.assigned_table_id,
+          extra_table_ids: r.extra_table_ids ?? [],
+          requested_table_id: r.requested_table_id,
+          placement_status: r.placement_status,
+          checked_in_at: r.checked_in_at,
+          entry_scanned: !!r.entry_scanned,
+          full_name: firstName,
+          short_name: firstName,
+        } as PlanReservation;
+      }));
       setLoading(false);
     })();
     return () => { active = false; };
   }, [eventId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sans données de service (conso/commandes) : les tables placées s'affichent en
-  // vert avec le prénom, les tables demandées en rouge pointillé, le reste libre.
-  const emptyServiceInfo = useMemo(() => new Map<string, TableServiceInfo>(), []);
   const hasInteractive = (floorPlan?.layout?.tables?.length ?? 0) > 0 && placementEnabled && mode !== 'basic';
 
-  if (loading) {
+  if (loading || !vipWords) {
     return (
       <div className="flex justify-center py-6">
         <Loader2 className="h-5 w-5 animate-spin" style={{ color: T3 }} />
@@ -172,14 +167,16 @@ export function CollabTablesPreview({
 
       {hasInteractive && floorPlan ? (
         <>
-          <ServiceFloorPlan
-            floorPlan={floorPlan}
-            reservations={reservations}
-            serviceInfo={emptyServiceInfo}
-            mode="live"
-            readOnly
-            onTableTap={() => {}}
-          />
+          <div className="relative overflow-hidden rounded-[14px]" style={{ height: 'min(60vh, 420px)' }}>
+            <VipFloorPlan
+              layout={floorPlan.layout}
+              reservations={reservations as VipReservation[]}
+              backgroundUrl={floorPlan.backgroundImageUrl}
+              showBackground={!!floorPlan.backgroundImageUrl}
+              showNames
+              overlay={<VipPlanLegend className="absolute bottom-3 left-3 max-w-[calc(100%-70px)]" />}
+            />
+          </div>
           <p style={{ color: T3, fontSize: 11, lineHeight: 1.45 }}>
             {tt(
               'Plan interactif du club — état en direct : tables réservées ou demandées, et le prénom des personnes placées. Vous ne pouvez pas le modifier.',
