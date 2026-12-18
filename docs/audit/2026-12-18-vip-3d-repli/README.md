@@ -32,3 +32,11 @@ le haut de la carte du bas. Sans carte ouverte, la bande finissait 26 px sous le
 décentrée. `fitBand` (`model.ts`, testé) : en intégré, sous le titre mesuré, jusqu'au bas du cadre moins 16 px (ou au-dessus
 de la carte quand elle est là) ; plein écran client inchangé. Captures `console-before-1440.jpg`, `console-after-1440.jpg`,
 `console-after-430.jpg`.
+## « Complet » aligné sur le paiement (oui de Paul, 18/12)
+
+La 3D comptait les tables libres du plan ; le paiement (`create-table-checkout`) refuse une catégorie dès que ses
+réservations actives, placées ou non, atteignent `table_zones.tables_count`. Salon : 2 tables, 2 réservations payées
+dont une sans table : la 2D disait « Complet », la 3D « 1 libre » et le paiement aurait refusé. La 3D applique
+désormais la même règle, depuis une source unique lue aussi par la 2D (`zoneTablesLeft`, `src/lib/tableZoneCapacity.ts`) :
+`after-salon-complet.jpg`. Les compteurs « libres » sont plafonnés aux places restantes : Bord de piste (2 tables, 1
+réservation payée sans table) affiche « 1 libre », plus « 2 libres ».

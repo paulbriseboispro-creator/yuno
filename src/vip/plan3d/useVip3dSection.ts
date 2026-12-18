@@ -39,6 +39,8 @@ interface Input {
   sellablePacks: readonly TablePack[];
   soldOut: SoldOutFlags;
   reservationsByPack: Record<string, number>;
+  /** Réservations actives par catégorie : la 3D dit « Complet » comme la 2D et le paiement. */
+  reservationsByZone: Record<string, number>;
   unavailableTableIds: ReadonlySet<string>;
   searchParams: URLSearchParams;
 }
@@ -47,15 +49,16 @@ export function useVip3dSection(i: Input) {
   const [failed, setFailed] = useState<Vip3dFallbackReason | null>(null);
   const active = vip3dSectionActive(i.vip3d, failed) && !!i.eventData && !!i.eventId;
   const page = useMemo(() => ({
-    zones: i.zones.map((z) => ({ id: z.id, name: z.name, color: z.color })),
+    zones: i.zones.map((z) => ({ id: z.id, name: z.name, color: z.color, tablesCount: z.tablesCount })),
     packs: i.sellablePacks.map((p) => ({
       id: p.id, zoneId: p.zoneId, name: p.name, basePrice: p.basePrice, baseCapacity: p.baseCapacity, maxExtraPersons: p.maxExtraPersons,
       deposit: p.deposit, depositType: p.depositType, paymentMode: p.paymentMode, tablesCount: p.tablesCount, limitTables: p.limitTables,
     })),
     soldOut: i.soldOut,
     reservationsByPack: i.reservationsByPack,
+    reservationsByZone: i.reservationsByZone,
     waitlist: !!i.eventData?.waitlistEnabled,
-  }), [i.zones, i.sellablePacks, i.soldOut, i.reservationsByPack, i.eventData?.waitlistEnabled]);
+  }), [i.zones, i.sellablePacks, i.soldOut, i.reservationsByPack, i.reservationsByZone, i.eventData?.waitlistEnabled]);
   // Retour du paiement : la salle parquée revient tout de suite, pendant que la page se recharge dessous.
   useEffect(() => {
     if (!i.eventId) return;

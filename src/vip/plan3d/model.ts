@@ -11,6 +11,7 @@
  */
 import { isPackSoldOut, type SoldOutFlags } from '@/lib/soldOut';
 import { siblingTables, table3dState, type Table3dContext, type Table3dInfo } from './tableStates';
+import { zoneTablesLeft } from '@/lib/tableZoneCapacity';
 import type { EventVip3d, Manifest3d, Manifest3dSector, Uv, Vip3dPlanTable } from './types';
 
 // ── Entrées de la page ──────────────────────────────────────────────────────────────────────────────
@@ -18,6 +19,8 @@ export interface Zone3dInput {
   id: string;
   name: string;
   color: string;
+  /** Tables annoncées pour la catégorie (`table_zones.tables_count`) : le plafond du paiement. */
+  tablesCount?: number;
 }
 
 export interface Pack3dInput {
@@ -42,6 +45,11 @@ export interface PageTablesInput {
   soldOut: SoldOutFlags;
   /** Réservations actives par formule (plafond `limit_tables`). */
   reservationsByPack: Readonly<Record<string, number>>;
+  /**
+   * Réservations actives par catégorie, placées ou non. Avec `Zone3dInput.tablesCount`, c'est le plafond que le paiement
+   * applique (`create-table-checkout`, garde de capacité de zone) : absent = pas de plafond (aperçus de la Console).
+   */
+  reservationsByZone?: Readonly<Record<string, number>>;
   taken: ReadonlySet<string>;
   blockedTonight: ReadonlySet<string>;
   /** La soirée a une liste d'attente (E8). */
@@ -155,6 +163,8 @@ export interface Model3d {
   /** Tables dans l'ordre de la salle (numéro, puis id). */
   order: string[];
   fullZoneIds: Set<string>;
+  /** Places restantes par catégorie au sens du paiement (`zoneTablesLeft`) ; absente = pas de plafond. */
+  zoneLeft: Map<string, number>;
   waitlist: boolean;
 }
 
@@ -184,8 +194,14 @@ const numCmp = (a: string, b: string) => {
 };
 
 /** Une formule encore en vente ce soir : pas « Complet », plafond de tables non atteint. */
-export function packSellable(pack: Pack3dInput, page: Pick<PageTablesInput, 'soldOut' | 'reservationsByPack'>): boolean {
+/** Catégorie pleine au sens du paiement (`zoneTablesLeft`, source unique avec la section 2D et `create-table-checkout`). */
+export function zoneCapacityReached(zoneId: string, page: Pick<PageTablesInput, 'zones' | 'reservationsByZone'>): boolean {
+  return zoneTablesLeft(page.zones.find((z) => z.id === zoneId)?.tablesCount, page.reservationsByZone?.[zoneId]) === 0;
+}
+
+export function packSellable(pack: Pack3dInput, page: Pick<PageTablesInput, 'soldOut' | 'reservationsByPack'> & Partial<Pick<PageTablesInput, 'zones' | 'reservationsByZone'>>): boolean {
   if (isPackSoldOut(page.soldOut, pack.id)) return false;
+  if (page.zones && zoneCapacityReached(pack.zoneId, { zones: page.zones, reservationsByZone: page.reservationsByZone })) return false;
   if (pack.limitTables && pack.tablesCount > 0 && (page.reservationsByPack[pack.id] ?? 0) >= pack.tablesCount) return false;
   return true;
 }
@@ -300,7 +316,9 @@ export function buildModel(vip3d: EventVip3d, page: PageTablesInput): Model3d {
   let k = 0;
   for (const s of sectors) for (const c of s.catIds) { const cat = cats.get(c); if (cat) cat.order = k++; }
 
-  return { clientPicks: vip3d.client_picks, manifest, cats, sectors, tables, order: ordered.map((t) => t.id), fullZoneIds, waitlist: page.waitlist };
+  const zoneLeft = new Map<string, number>();
+  for (const z of page.zones) { const left = zoneTablesLeft(z.tablesCount, page.reservationsByZone?.[z.id]); if (left != null) zoneLeft.set(z.id, left); }
+  return { clientPicks: vip3d.client_picks, manifest, cats, sectors, tables, order: ordered.map((t) => t.id), fullZoneIds, zoneLeft, waitlist: page.waitlist };
 }
 
 // ── États ───────────────────────────────────────────────────────────────────────────────────────────
@@ -337,7 +355,24 @@ export function sectorFull(model: Model3d, sector: Sector3d, states: Map<string,
 
 /** Combien de tables conviennent au groupe dans toute la salle (« Voir les 5 tables pour 6 »). */
 export function fitCount(model: Model3d, states: Map<string, Table3dInfo>): number {
-  return model.order.filter((id) => isFree(states, id)).length;
+  return freeCount(model, model.order, states);
+}
+
+/**
+ * Combien de tables d'une liste on peut encore réserver : les tables libres du plan, plafonnées catégorie par catégorie
+ * par les places que le paiement laisse (une réservation payée SANS table en prend une aussi). Bord de piste du club
+ * démo : 2 tables libres sur le plan, 1 réservation payée non placée, 2 tables annoncées → 1.
+ */
+export function freeCount(model: Model3d, ids: readonly string[], states: Map<string, Table3dInfo>): number {
+  const byCat = new Map<string, number>();
+  let other = 0;
+  for (const id of freeIn(ids, states)) {
+    const c = model.tables.get(id)?.catId;
+    if (c) byCat.set(c, (byCat.get(c) ?? 0) + 1); else other++;
+  }
+  let n = other;
+  for (const [c, k] of byCat) n += Math.min(k, model.zoneLeft.get(c) ?? k);
+  return n;
 }
 
 /** Prix le plus bas d'une liste de catégories encore en vente. */
@@ -361,7 +396,7 @@ export function zoneRows(model: Model3d, states: Map<string, Table3dInfo>): Zone
   const rows: ZoneRow[] = [];
   for (const s of model.sectors) {
     for (const c of s.catIds) {
-      rows.push({ catId: c, sectorName: s.multi ? s.name : null, full: catFull(model, c, states), free: freeIn(catTableIds(model, c), states).length });
+      rows.push({ catId: c, sectorName: s.multi ? s.name : null, full: catFull(model, c, states), free: freeCount(model, catTableIds(model, c), states) });
     }
   }
   return rows;
@@ -387,7 +422,7 @@ export function sectorCards(model: Model3d, states: Map<string, Table3dInfo>): S
     const cats = s.catIds.map((c) => model.cats.get(c)!).filter(Boolean);
     return {
       sectorId: s.id, name: s.name, multi: s.multi, colors: cats.map((c) => c.hex), rgb: s.multi ? '255,255,255' : cats[0]?.rgb ?? '255,255,255',
-      full: sectorFull(model, s, states), price: minPrice(model, s.catIds, states), fit: freeIn(s.tableIds, states).length, prices: s.catIds.length,
+      full: sectorFull(model, s, states), price: minPrice(model, s.catIds, states), fit: freeCount(model, s.tableIds, states), prices: s.catIds.length,
     };
   });
 }
@@ -406,7 +441,7 @@ export function catCards(model: Model3d, sector: Sector3d, states: Map<string, T
     const cat = model.cats.get(c)!;
     const ids = catTableIds(model, c);
     const seats = Math.max(0, ...ids.map((id) => model.tables.get(id)?.seats ?? 0)) || null;
-    return { catId: c, name: cat.name, rgb: cat.rgb, price: cat.price, fit: freeIn(ids, states).length, seats };
+    return { catId: c, name: cat.name, rgb: cat.rgb, price: cat.price, fit: freeCount(model, ids, states), seats };
   });
 }
 

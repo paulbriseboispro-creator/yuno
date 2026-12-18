@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import pkg from './fixtures/casanova-v1.json';
 import {
-  buildModel, catCards, fitBand, contextOf, tablesOnView, depositOf, easePivot, fitCount, fitView, formatEur, framesOf, landView, perPerson, ringOf,
+  buildModel, catCards, fitBand, freeCount, minPrice, catTableIds, contextOf, tablesOnView, depositOf, easePivot, fitCount, fitView, formatEur, framesOf, landView, perPerson, ringOf,
   sectorCards, statesOf, tableNumberLabel, tagOf, toScreen, withZoomPositions, zoneRows, type Pack3dInput, type PageTablesInput,
 } from '../model';
 import { shortEventDate, vip3dSectionActive } from '../useVip3dSection';
@@ -213,8 +213,10 @@ describe('page Billets sans paquet 3D : la section d\'aujourd\'hui ne change pas
     const src = readFileSync(new URL('../../../pages/TicketSelection.tsx', import.meta.url), 'utf8');
     const k = src.indexOf(') : (\n', src.indexOf('<Vip3dTables')) + ') : (\n'.length;
     const block = src.slice(k, src.indexOf('\n        ))}', k));
-    // Empreinte du bloc tel qu'il était avant la 3D (commit 8d6791c1).
-    expect(createHash('sha256').update(block).digest('hex')).toBe('0b28639e30cbfc98fe01aea46be7bf0b5cc4a57704fff4c082108a8f774520d2');
+    // Empreinte du bloc (avant la 3D : commit 8d6791c1). Seul changement depuis, le 18/12 à la demande de Paul : les places
+    // restantes d'une catégorie viennent de `zoneTablesLeft` (src/lib/tableZoneCapacity.ts, source unique avec la 3D),
+    // même résultat à l'écran : « Complet » dès que les réservations atteignent les tables, ou sans nombre de tables.
+    expect(createHash('sha256').update(block).digest('hex')).toBe('57a8ca4d1e1e61848c6a5e244198e82aede6c0636da5e5822b72f17e06dc3749');
   });
 });
 
@@ -257,5 +259,57 @@ describe('cadrage de la salle (fitBand + fitView)', () => {
     const v = fitView('top', im, 1100, top, bot);
     expect(v.ty + im.height * v.s).toBeLessThanOrEqual(420);
     expect(v.tx + im.width * v.s).toBeLessThanOrEqual(1100);
+  });
+});
+
+describe('catégorie pleine au sens du paiement (create-table-checkout)', () => {
+  // Cas du club démo le 18/12 : Salon, 2 tables annoncées, 2 réservations payées dont une SANS table. La 2D disait
+  // « Complet », la 3D « 1 libre », et le paiement aurait refusé la réservation suivante.
+  const withCaps = (reservationsByZone: Record<string, number>) => page({
+    zones: page().zones.map((z) => ({ ...z, tablesCount: z.id === Z.pasillo ? 2 : 0 })),
+    reservationsByZone,
+    taken: new Set([T(3)]),
+    blockedTonight: new Set(),
+  });
+  const row = (p: PageTablesInput) => { const m = buildModel(vip3d, p); return zoneRows(m, statesOf(m, contextOf(m, p))).find((r) => r.catId === Z.pasillo)!; };
+
+  it('autant de réservations que de tables : complet, même si une table du plan reste libre', () => {
+    const r = row(withCaps({ [Z.pasillo]: 2 }));
+    expect(r.full).toBe(true);
+    expect(r.free).toBe(0);
+  });
+
+  it('sous le plafond, les tables libres du plan restent libres', () => {
+    expect(row(withCaps({ [Z.pasillo]: 1 })).full).toBe(false);
+  });
+
+  it('sans plafond connu (aperçus de la Console), rien ne change', () => {
+    expect(row(page({ taken: new Set([T(3)]), blockedTonight: new Set(), reservationsByZone: { [Z.pasillo]: 9 } })).full).toBe(false);
+  });
+});
+
+describe('cas du club démo le 18/12 : places restantes au sens du paiement', () => {
+  // Salon (Pasillo ici) : 2 tables, 2 réservations payées dont une seule placée (table 3). Bord de piste (Pista) : 2
+  // tables, 1 réservation payée NON placée, ses deux tables libres sur le plan.
+  const demo = page({
+    zones: page().zones.map((z) => ({ ...z, tablesCount: z.id === Z.pasillo || z.id === Z.pista ? 2 : 0 })),
+    reservationsByZone: { [Z.pasillo]: 2, [Z.pista]: 1 },
+    taken: new Set([T(3)]),
+    blockedTonight: new Set(),
+  });
+  const m = buildModel(vip3d, demo);
+  const st = statesOf(m, contextOf(m, demo));
+  const rows = new Map(zoneRows(m, st).map((r) => [r.catId, r]));
+
+  it('Salon complet, ses tables éteintes et non réservables, absent du prix d\'appel', () => {
+    expect(rows.get(Z.pasillo)).toMatchObject({ full: true, free: 0 });
+    for (const id of catTableIds(m, Z.pasillo)) expect(st.get(id)?.state).not.toBe('free');
+    expect(minPrice(m, [Z.pasillo], st)).toBeNull();
+  });
+
+  it('Bord de piste : 1 libre, pas 2 (la réservation sans table prend une place)', () => {
+    expect(catTableIds(m, Z.pista).filter((id) => st.get(id)?.state === 'free').length).toBe(2);
+    expect(rows.get(Z.pista)).toMatchObject({ full: false, free: 1 });
+    expect(freeCount(m, catTableIds(m, Z.pista), st)).toBe(1);
   });
 });
