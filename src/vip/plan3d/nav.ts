@@ -67,9 +67,15 @@ export function tableRefusal(states: Map<string, Table3dInfo>, id: string): Refu
   return 'taken';
 }
 
-/** La table que montre une catégorie quand le club place lui-même (D10). */
+/**
+ * La table que montre une catégorie quand le club place lui-même (D10). Règle de Paul (11/12) : le paquet peut n'avoir
+ * qu'UNE vue (et un vol) par prix. On prend donc d'abord une table de la catégorie qui a sa vue assise (libre de
+ * préférence), sinon la table du milieu de `zoneStates` (paquet à une vue par table).
+ */
 function viewTableOfCat(input: NavInput, cat: string): string | null {
-  const { model, ctx } = input;
+  const { model, ctx, states } = input;
+  const withSeat = catTableIds(model, cat).filter((id) => model.tables.get(id)?.hasSeat);
+  if (withSeat.length) return freeIn(withSeat, states)[0] ?? withSeat[0];
   const z = zoneStates(model.order.map((id) => model.tables.get(id)!.plan), ctx).find((x) => x.zoneId === cat);
   return z?.viewTableId ?? null;
 }

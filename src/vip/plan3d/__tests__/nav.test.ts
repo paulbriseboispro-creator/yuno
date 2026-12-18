@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import pkg from './fixtures/casanova-v1.json';
-import { arrivalU, buildModel, contextOf, fitView, framesOf, LABEL_GAP, LABEL_HALF, statesOf, toScreen, zoneKeyOf, zoneLabels, zoneView, type ImgSize, type Pack3dInput, type PageTablesInput } from '../model';
+import { ARRIVAL_PAN, arrivalPanMs, arrivalU, buildModel, easeInOutSine, contextOf, fitView, framesOf, LABEL_GAP, LABEL_HALF, statesOf, toScreen, zoneKeyOf, zoneLabels, zoneView, type ImgSize, type Pack3dInput, type PageTablesInput } from '../model';
 import { navStep, ROOM, tableRefusal, type Nav, type NavEvent, type NavInput } from '../nav';
 import type { EventVip3d } from '../types';
 import { NEUTRAL, tableHex } from '../draw';
@@ -145,6 +145,46 @@ describe('C4, le club place lui-même (D10) : on choisit une zone, puis sa caté
   });
 });
 
+describe('D10, paquet « une vue et un vol par prix » (règle du 11/12)', () => {
+  // Paquet du club qui place : la vue assise n'existe que pour UNE table par prix (3 pour Pasillo, 1 pour Cabina).
+  const strip = (keep: number[]): EventVip3d => {
+    const tables = Object.fromEntries(Object.entries(vip3d.manifest.tables).map(([id, t]) => [id, keep.some((n) => T(n) === id) ? t : { ...t, seat: undefined }]));
+    return { ...vip3d, client_picks: false, manifest: { ...vip3d.manifest, tables } };
+  };
+  const inp = (keep: number[]): NavInput => {
+    const model = buildModel(strip(keep), page());
+    const ctx = contextOf(model, page());
+    return { model, ctx, states: statesOf(model, ctx) };
+  };
+  it('la vue d\'une catégorie est celle de la table qui a la vue, pas la table du milieu', () => {
+    expect(navStep(inp([1, 4]), zone('backstage'), { type: 'tapCat', cat: Z.pasillo }).nav).toMatchObject({ at: 'table', table: T(4), cat: Z.pasillo });
+    expect(navStep(inp([1, 3]), zone('backstage'), { type: 'tapCat', cat: Z.pasillo }).nav).toMatchObject({ at: 'table', table: T(3), cat: Z.pasillo });
+  });
+  it('même si la seule table qui a la vue est prise ce soir (elle illustre le prix, le club place)', () => {
+    // Table 2 (Cabina) prise : la catégorie a encore la table 1 libre, la vue de la 2 sert d'illustration.
+    expect(navStep(inp([2, 4]), zone('backstage'), { type: 'tapCat', cat: Z.cabina }).nav).toMatchObject({ at: 'table', table: T(2), cat: Z.cabina });
+  });
+});
+
+describe('C4 sans dépendre du nombre de prix : une zone à un seul prix qui a une vue rapprochée se zoome', () => {
+  // Backstage réduit à un seul prix (démo à venir : Backstage 1-4 à un prix).
+  const one = (): NavInput => {
+    const pg = page({ zones: page().zones.map((z) => (z.id === Z.pasillo ? { ...z, id: Z.cabina } : z)) });
+    const plan = vip3d.plan_tables.map((t) => (t.zone_id === Z.pasillo ? { ...t, zone_id: Z.cabina } : t));
+    const model = buildModel({ ...vip3d, plan_tables: plan }, pg);
+    const ctx = contextOf(model, pg);
+    return { model, ctx, states: statesOf(model, ctx) };
+  };
+  it('Backstage à un prix : pas « multi », mais salle → zone → table quand même, sur sa vue rapprochée', () => {
+    const i = one();
+    const bs = i.model.sectors.find((s) => s.id === 'backstage')!;
+    expect(bs.multi).toBe(false);
+    expect(zoneKeyOf(i.model, 'backstage')).toBe('zoom:backstage');
+    expect(navStep(i, ROOM, { type: 'tapTable', table: T(3) }).nav).toEqual(zone('backstage'));
+    expect(navStep(i, zone('backstage'), { type: 'tapTable', table: T(3) }).nav).toMatchObject({ at: 'table', table: T(3) });
+  });
+});
+
 describe('C5 : cadrage d\'une zone à trois hauteurs d\'écran', () => {
   const { model } = input();
   const BAR = 96;
@@ -227,13 +267,34 @@ describe('C7 : dans la vue d\'une zone, les tables des autres zones restent neut
 });
 
 describe('C6 : descente et arrivée', () => {
-  it('après une vidéo, la vue reste où la vidéo finit (tout droit), sans rotation', () => {
-    expect(arrivalU({ look_u: 0.42, marks: [{ kind: 'dj', u: 0.42, v: 0.5 }] }, true)).toBe(0.5);
+  it('l\'arrivée vise TOUJOURS le repère DJ de la table, sinon look_u, sinon tout droit', () => {
+    expect(arrivalU({ look_u: 0.5, marks: [{ kind: 'bar', u: 0.2, v: 0.5 }, { kind: 'dj', u: 0.7, v: 0.5 }] })).toBe(0.7);
+    expect(arrivalU({ look_u: 0.3, marks: [] })).toBe(0.3);
+    expect(arrivalU(undefined)).toBe(0.5);
   });
-  it('sans vidéo, la vue s\'ouvre vers le repère DJ de la table, sinon look_u, sinon tout droit', () => {
-    expect(arrivalU({ look_u: 0.5, marks: [{ kind: 'bar', u: 0.2, v: 0.5 }, { kind: 'dj', u: 0.7, v: 0.5 }] }, false)).toBe(0.7);
-    expect(arrivalU({ look_u: 0.3, marks: [] }, false)).toBe(0.3);
-    expect(arrivalU(undefined, false)).toBe(0.5);
+  it('panoramique de raccord : aucun mouvement si la vidéo finit déjà sur le DJ, lent et proportionnel sinon, borné', () => {
+    expect(arrivalPanMs(0)).toBe(0);
+    expect(arrivalPanMs(0.3)).toBe(0);
+    expect(arrivalPanMs(10)).toBe(ARRIVAL_PAN.min); // petit écart : jamais un coup sec
+    expect(arrivalPanMs(-40)).toBe(1600);
+    expect(arrivalPanMs(60)).toBe(2400);
+    expect(arrivalPanMs(200)).toBe(ARRIVAL_PAN.max);
+  });
+  it('courbe douce : vitesse nulle au départ et à l\'arrivée, symétrique', () => {
+    expect(easeInOutSine(0)).toBe(0);
+    expect(easeInOutSine(1)).toBe(1);
+    expect(easeInOutSine(0.5)).toBeCloseTo(0.5, 10);
+    expect(easeInOutSine(0.01)).toBeLessThan(0.001); // départ doux
+    expect(1 - easeInOutSine(0.99)).toBeLessThan(0.001); // arrivée douce
+  });
+  it('tables 3 à 7 du paquet Casanova : l\'arrivée vise leur repère DJ, plus look_u = 0,5', () => {
+    const { model } = input();
+    for (const n of [3, 4, 6, 7]) {
+      const seat = model.manifest.tables[T(n)].seat!;
+      const dj = seat.marks!.find((m) => m.kind === 'dj')!;
+      expect(arrivalU(seat)).toBe(dj.u);
+      expect(arrivalU(seat)).not.toBe(0.5);
+    }
   });
   it('le cadre de la vidéo ne bouge que par transform : départ posé sur la vue, arrivée = identité', () => {
     const base = { h: 600, cx: 200, cy: 300 };
