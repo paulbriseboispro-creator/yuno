@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planBounds, tableNumber, toPlanV2, isRoundShape } from '../plan';
-import { isExtraTableOf, orderStage, reservationAtTable, reservationStage, tableState, reservationNeedsAttention, tableColors, VIP_STATE_COLORS } from '../states';
+import { isExtraTableOf, orderStage, reservationAtTable, reservationStage, tableState, reservationNeedsAttention, tableColors, VIP_STATE_COLORS, CLIENT_TAKEN_LOOK, readableInkOn } from '../states';
 import { groupReservations, includedLeft, neighborTables, onSiteDue, sortReservations, tablesThatFit, fitsWell } from '../rules';
 import { vipHref, vipLegacyHref, vipLegacyTarget, vipPageOf, consolePrefixOf, vipPagesAllowed } from '../routes';
 import { parseVipError, vipSurfaceFor } from '../rpc';
@@ -98,12 +98,27 @@ describe('états', () => {
     expect(reservationNeedsAttention('r', [{ reservation_id: 'r', status: 'pending' }], [])).toBe(true);
     expect(reservationNeedsAttention('r', [], [{ reservation_id: 'r', status: 'ack' }])).toBe(true);
   });
-  it('couleurs : libre = contour de la catégorie, réservée = blanc, installée = vert', () => {
-    expect(tableColors('free', '#A78BFA').stroke).toBe('#A78BFA');
-    expect(tableColors('reserved', '#A78BFA').fill).toBe(VIP_STATE_COLORS.reserved);
-    expect(tableColors('seated', '#A78BFA').fill).toBe(VIP_STATE_COLORS.seated);
-    expect(tableColors('arrived', '#A78BFA').pulse).toBe(true);
+  it('couleurs : la couleur dit la catégorie, le remplissage dit l’état (décision du 18/12)', () => {
+    expect(tableColors('free', '#A78BFA')).toMatchObject({ fill: VIP_STATE_COLORS.freeFill, stroke: '#A78BFA', seatedMark: false });
+    for (const st of ['reserved', 'arrived', 'seated'] as const) {
+      expect(tableColors(st, '#A78BFA')).toMatchObject({ fill: '#A78BFA', stroke: '#A78BFA' });
+    }
+    expect(tableColors('reserved', '#A78BFA')).toMatchObject({ pulse: false, seatedMark: false });
+    expect(tableColors('arrived', '#A78BFA')).toMatchObject({ pulse: true, seatedMark: false });
+    expect(tableColors('seated', '#A78BFA')).toMatchObject({ pulse: false, seatedMark: true });
     expect(tableColors('blocked', '#A78BFA').hatched).toBe(true);
+    // Page client (D12) : la table prise reste blanche, jamais à la couleur de sa catégorie.
+    expect(CLIENT_TAKEN_LOOK.fill).toBe(VIP_STATE_COLORS.reserved);
+  });
+  it('numéro auto-contrasté sur une table pleine', () => {
+    expect(readableInkOn('#E8192C')).toBe('#FFFFFF');
+    expect(readableInkOn('#7C3AED')).toBe('#FFFFFF');
+    expect(readableInkOn('#2DD4BF')).toBe('#0A0A0A');
+    expect(readableInkOn('#FBBF24')).toBe('#0A0A0A');
+    expect(readableInkOn('#FFFFFF')).toBe('#0A0A0A');
+    expect(readableInkOn('#fff')).toBe('#0A0A0A');
+    expect(readableInkOn('rgb(1,2,3)')).toBe('#FFFFFF');
+    expect(tableColors('reserved', '#2DD4BF').text).toBe('#0A0A0A');
   });
 });
 

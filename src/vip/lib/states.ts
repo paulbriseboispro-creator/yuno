@@ -1,8 +1,10 @@
 /**
  * Une seule règle des états de la refonte VIP, pour la Console, l'app du serveur et la page du client.
  * Réservation : à placer → réservée → arrivé → installée → terminée ; annulée / absent.
- * Table du plan : libre (contour à la couleur de la catégorie) · réservée (blanc) · arrivé (bleu qui pulse) ·
- * installée (vert) · bloquée (hachuré) ; pastille rouge = commande à relire, appel ou addition ouverts.
+ * Table du plan (décision de Paul du 18/12) : la COULEUR dit toujours la catégorie, le REMPLISSAGE dit l'état.
+ * Libre = contour à la couleur de la catégorie ; prise (réservée, arrivé, installée) = pleine à cette couleur, numéro
+ * auto-contrasté ; arrivé = halo blanc qui pulse ; installée = petite coche verte ; bloquée = hachuré ; pastille rouge
+ * cerclée de blanc = commande à relire, appel ou addition ouverts. La page du CLIENT garde le blanc éteint (D12).
  * Commande : précommande · à relire · à livrer · livrée · refusée · annulée.
  */
 import type { VipOrder, VipOrderStatus, VipRequest, VipReservation } from './types';
@@ -108,13 +110,48 @@ export function reservationNeedsAttention(reservationId: string, orders: Pick<Vi
     || requests.some((q) => q.reservation_id === reservationId && (q.status === 'open' || q.status === 'ack'));
 }
 
-/** Couleur du contour / du remplissage d'une table selon son état. */
-export function tableColors(state: TableState, categoryColor: string): { fill: string; stroke: string; text: string; pulse: boolean; hatched: boolean } {
-  switch (state) {
-    case 'reserved': return { fill: VIP_STATE_COLORS.reserved, stroke: VIP_STATE_COLORS.reserved, text: '#0A0A0A', pulse: false, hatched: false };
-    case 'arrived': return { fill: VIP_STATE_COLORS.arrived, stroke: VIP_STATE_COLORS.arrived, text: '#FFFFFF', pulse: true, hatched: false };
-    case 'seated': return { fill: VIP_STATE_COLORS.seated, stroke: VIP_STATE_COLORS.seated, text: '#04130A', pulse: false, hatched: false };
-    case 'blocked': return { fill: VIP_STATE_COLORS.freeFill, stroke: VIP_STATE_COLORS.blocked, text: '#A1A1AA', pulse: false, hatched: true };
-    default: return { fill: VIP_STATE_COLORS.freeFill, stroke: categoryColor, text: '#FFFFFF', pulse: false, hatched: false };
-  }
+/** Couleur hex (#abc ou #aabbcc) → [r, g, b] 0-255, ou null. */
+function hexRgb(color: string): [number, number, number] | null {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].split('').map((c) => c + c).join('') : m[1];
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+
+/**
+ * Numéro lisible sur un fond plein : noir ou blanc, celui qui contraste le plus (rapport WCAG). Le plan est toujours
+ * dessiné sur fond sombre (îlot sombre dans les deux thèmes de la Console), seul le fond de la table compte. Pur, testé.
+ */
+export function readableInkOn(fill: string): '#0A0A0A' | '#FFFFFF' {
+  const rgb = hexRgb(fill);
+  if (!rgb) return '#FFFFFF';
+  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  // Contraste avec le noir #0A0A0A (L ≈ 0,003) contre le blanc (L = 1).
+  return (L + 0.05) / (0.0033 + 0.05) >= 1.05 / (L + 0.05) ? '#0A0A0A' : '#FFFFFF';
+}
+
+export interface TableLook {
+  fill: string;
+  stroke: string;
+  text: string;
+  /** Arrivé : halo blanc qui pulse autour de la table. */
+  pulse: boolean;
+  hatched: boolean;
+  /** Installée : petite coche verte posée sur la table. */
+  seatedMark: boolean;
+}
+
+/** Couleur du contour / du remplissage d'une table selon son état (règle en tête du fichier). */
+export function tableColors(state: TableState, categoryColor: string): TableLook {
+  if (state === 'blocked') return { fill: VIP_STATE_COLORS.freeFill, stroke: VIP_STATE_COLORS.blocked, text: '#A1A1AA', pulse: false, hatched: true, seatedMark: false };
+  if (state === 'free') return { fill: VIP_STATE_COLORS.freeFill, stroke: categoryColor, text: '#FFFFFF', pulse: false, hatched: false, seatedMark: false };
+  return { fill: categoryColor, stroke: categoryColor, text: readableInkOn(categoryColor), pulse: state === 'arrived', hatched: false, seatedMark: state === 'seated' };
+}
+
+/**
+ * Table prise vue d'un CLIENT (page publique, D12) : blanc éteint comme avant, jamais la couleur de sa catégorie —
+ * le client ne lit pas l'état d'une salle, seulement qu'une table n'est pas pour lui.
+ */
+export const CLIENT_TAKEN_LOOK: TableLook = { fill: VIP_STATE_COLORS.reserved, stroke: VIP_STATE_COLORS.reserved, text: '#0A0A0A', pulse: false, hatched: false, seatedMark: false };

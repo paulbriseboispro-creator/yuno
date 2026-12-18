@@ -1,6 +1,7 @@
 /**
  * Plan 2D EN LECTURE de la refonte VIP — le même dessin dans la Console (Vue d'ensemble, Réservations, Ce soir) et
- * dans l'app du serveur. Plan v1 ou v2 (toPlanV2), états de src/vip/lib/states.ts, pastille rouge, noms au besoin,
+ * dans l'app du serveur. Plan v1 ou v2 (toPlanV2), états de src/vip/lib/states.ts (couleur = catégorie, remplissage =
+ * état : une table prise est pleine à la couleur de sa catégorie), pastille rouge, noms au besoin,
  * mode « choisir une table » (les tables qui conviennent sont entourées, les autres s'effacent), zoom et glisser au
  * doigt (un doigt glisse, deux doigts zooment) et à la souris (molette, glisser). Toujours dessiné sur fond sombre
  * (îlot sombre, comme la maquette) dans les deux thèmes.
@@ -10,7 +11,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerE
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { elementLabelSize, isRoundShape, planBounds, tableCenter, tableNumber, toPlanV2 } from '../lib/plan';
-import { isExtraTableOf, isLiveReservation, reservationNeedsAttention, reservationAtTable, tableColors, tableState, VIP_STATE_COLORS, type TableState } from '../lib/states';
+import { CLIENT_TAKEN_LOOK, isExtraTableOf, isLiveReservation, reservationNeedsAttention, reservationAtTable, tableColors, tableState, VIP_STATE_COLORS, type TableState } from '../lib/states';
 import type { PlanTable, PlanV2, VipOrder, VipRequest, VipReservation } from '../lib/types';
 
 export interface VipFloorPlanCategory {
@@ -29,8 +30,8 @@ export interface VipFloorPlanProps {
   /** Tables bloquées pour la soirée (vip_table_blocks). */
   blockedIds?: Iterable<string>;
   /**
-   * Tables prises vues d'un CLIENT (page publique : il n'a pas les réservations) : dessinées « prise » (comme réservée),
-   * jamais cliquables.
+   * Tables prises vues d'un CLIENT (page publique : il n'a pas les réservations) : dessinées « prise » en blanc éteint
+   * (CLIENT_TAKEN_LOOK, jamais la couleur de la catégorie : décision D12), jamais cliquables.
    */
   takenIds?: Iterable<string>;
   /**
@@ -99,15 +100,15 @@ export function VipFloorPlan({
     for (const r of reservations) {
       const main = r.assigned_table_id ? byId.get(r.assigned_table_id) : undefined;
       if (!main || !r.extra_table_ids?.length || !isLiveReservation(r)) continue;
-      const st = tableState(main, ctx);
-      const color = st === 'seated' ? VIP_STATE_COLORS.seated : st === 'arrived' ? VIP_STATE_COLORS.arrived : VIP_STATE_COLORS.reserved;
+      // Le trait qui relie une table voisine prend la couleur de la catégorie de la table principale, comme elle.
+      const color = colorOf.get(main.zoneId ?? '') ?? main.zoneColor ?? '#A1A1AA';
       for (const id of r.extra_table_ids) {
         const other = byId.get(id);
         if (other) out.push({ key: `${r.id}:${id}`, a: tableCenter(main), b: tableCenter(other), color });
       }
     }
     return out;
-  }, [plan, reservations, ctx]);
+  }, [plan, reservations, colorOf]);
 
   const frame = useRef<HTMLDivElement>(null);
   const [aspect, setAspect] = useState(1.5);
@@ -300,9 +301,10 @@ export function VipFloorPlan({
 
         {tables.map((tb) => {
           const base = tableState(tb, ctx);
-          const state: TableState = base === 'free' && taken.has(tb.id) ? 'reserved' : base;
+          const clientTaken = base === 'free' && taken.has(tb.id);
+          const state: TableState = clientTaken ? 'reserved' : base;
           const catColor = colorOf.get(tb.zoneId ?? '') ?? tb.zoneColor ?? '#A1A1AA';
-          const col = tableColors(state, catColor);
+          const col = clientTaken ? CLIENT_TAKEN_LOOK : tableColors(state, catColor);
           const res = reservationAtTable(tb.id, reservations);
           const alert = !!res && reservationNeedsAttention(res.id, orders, requests);
           const { x: cx, y: cy } = tableCenter(tb);
@@ -327,7 +329,7 @@ export function VipFloorPlan({
               onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTableClick?.(tb, state); } } : undefined}
             >
               {col.pulse && (
-                <circle cx={cx} cy={cy} r={r} fill="none" stroke={VIP_STATE_COLORS.arrived} strokeWidth={2}>
+                <circle cx={cx} cy={cy} r={r} fill="none" stroke="#FFFFFF" strokeWidth={2}>
                   <animate attributeName="r" values={`${r};${r * 1.7}`} dur="1.6s" repeatCount="indefinite" />
                   <animate attributeName="opacity" values="0.7;0" dur="1.6s" repeatCount="indefinite" />
                 </circle>
@@ -352,7 +354,15 @@ export function VipFloorPlan({
                 <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={Math.max(6, r * 0.78)}
                   fontWeight={700} fill={col.text} style={{ pointerEvents: 'none' }}>{num}</text>
               )}
-              {alert && <circle cx={cx + r * 0.78} cy={cy - r * 0.78} r={Math.max(3, r * 0.26)} fill={VIP_STATE_COLORS.alert} stroke="#0A0A0A" strokeWidth={1} />}
+              {col.seatedMark && (
+                // Installée : petite coche verte en bas à droite (la couleur de la table reste celle de sa catégorie).
+                <g transform={`translate(${cx + r * 0.74} ${cy + r * 0.74}) scale(${Math.max(0.5, r / 14)})`} style={{ pointerEvents: 'none' }}>
+                  <circle r={4.6} fill={VIP_STATE_COLORS.seated} stroke="#0A0A0A" strokeWidth={1.2} />
+                  <path d="M-2.2 0.1 L-0.6 1.7 L2.3 -1.4" fill="none" stroke="#04130A" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+                </g>
+              )}
+              {/* Pastille rouge cerclée de blanc : lisible aussi sur une table pleine de couleur rouge. */}
+              {alert && <circle cx={cx + r * 0.78} cy={cy - r * 0.78} r={Math.max(3, r * 0.26)} fill={VIP_STATE_COLORS.alert} stroke="#FFFFFF" strokeWidth={Math.max(1, r * 0.09)} />}
               {name && (
                 <text x={cx} y={cy + r + Math.max(7, 9 * unit)} textAnchor="middle" fontSize={Math.max(6, 8.5 * unit)}
                   fontWeight={600} fill="#FFFFFF" style={{ pointerEvents: 'none' }}>{name}</text>
@@ -382,15 +392,24 @@ export function VipFloorPlan({
   );
 }
 
-/** Légende des couleurs (Libre · Réservée · Arrivé, à installer · Installée · Bloquée), comme sous le plan de la maquette. */
+/**
+ * Légende (Libre · Réservée · Arrivé, à installer · Installée · Bloquée). La couleur d'une table est celle de sa
+ * catégorie : les pastilles sont donc dessinées en gris neutre, seule la FORME dit l'état (contour, plein, halo, coche).
+ */
+const LEGEND_INK = '#A1A1AA';
+
 export function VipPlanLegend({ className = '' }: { className?: string }) {
   const { t } = useLanguage();
   const items: { key: TableState; swatch: ReactNode }[] = [
-    { key: 'free', swatch: <span className="h-3 w-3 rounded-[3px]" style={{ border: '1.5px solid #A1A1AA' }} /> },
-    { key: 'reserved', swatch: <span className="h-3 w-3 rounded-[3px]" style={{ background: VIP_STATE_COLORS.reserved }} /> },
-    { key: 'arrived', swatch: <span className="h-3 w-3 rounded-[3px]" style={{ background: VIP_STATE_COLORS.arrived }} /> },
-    { key: 'seated', swatch: <span className="h-3 w-3 rounded-[3px]" style={{ background: VIP_STATE_COLORS.seated }} /> },
-    { key: 'blocked', swatch: <span className="h-3 w-3 rounded-[3px]" style={{ background: 'repeating-linear-gradient(45deg,#52525B 0 2px,#18181B 2px 4px)' }} /> },
+    { key: 'free', swatch: <span className="h-3 w-3 rounded-full" style={{ border: `1.5px solid ${LEGEND_INK}` }} /> },
+    { key: 'reserved', swatch: <span className="h-3 w-3 rounded-full" style={{ background: LEGEND_INK }} /> },
+    { key: 'arrived', swatch: <span className="h-3 w-3 rounded-full" style={{ background: LEGEND_INK, boxShadow: '0 0 0 1.5px #141416, 0 0 0 2.5px #FFFFFF' }} /> },
+    { key: 'seated', swatch: (
+      <span className="relative h-3 w-3 rounded-full" style={{ background: LEGEND_INK }}>
+        <span className="absolute -bottom-[3px] -right-[3px] h-[7px] w-[7px] rounded-full" style={{ background: VIP_STATE_COLORS.seated, border: '1px solid #0A0A0A' }} />
+      </span>
+    ) },
+    { key: 'blocked', swatch: <span className="h-3 w-3 rounded-full" style={{ background: 'repeating-linear-gradient(45deg,#52525B 0 2px,#18181B 2px 4px)' }} /> },
   ];
   return (
     <div data-theme-island="dark" className={`inline-flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl px-3 py-2 text-[12px] ${className}`}
