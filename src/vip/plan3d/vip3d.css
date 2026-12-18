@@ -47,8 +47,11 @@
 .v3d-ov { position: fixed; inset: 0; background: #000; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .28s; overscroll-behavior: contain; }
 .v3d-ov.on { opacity: 1; pointer-events: auto; }
 /* Intégré dans un cadre de la Console (`embed`) : même rendu, posé dans son conteneur. */
-.v3d-ov.embed { position: absolute; z-index: 1; border-radius: inherit; overflow: hidden; }
-.v3d-ov.embed .obar { padding-top: 12px; }
+.v3d-ov.contained { position: absolute; z-index: 1; border-radius: inherit; overflow: hidden; }
+.v3d-ov.contained .obar { padding-top: 12px; }
+/* Aperçu de la Console (`embed`) : la salle vue de haut seulement, rien à toucher que le zoom et « Toute la salle ». */
+.v3d-ov.embed .sheet, .v3d-ov.embed .obar .ib, .v3d-ov.embed .obar .chip { display: none; }
+.v3d-ov.embed .labels { pointer-events: none; }
 .v3d-ov.entering { background: transparent; transition: none; }
 .v3d-ov .obar, .v3d-ov .sheet { transition: opacity .35s, transform .45s cubic-bezier(.16,1,.3,1); }
 .v3d-ov.entering .obar { opacity: 0; transform: translateY(-12px); }

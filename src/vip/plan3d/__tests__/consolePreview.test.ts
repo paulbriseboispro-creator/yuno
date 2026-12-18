@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: async () => ({ data: null, error: null }) } }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ t: (k: string) => k, language: 'fr' }), useLocaleSection: () => true }));
 
-import { consolePageInput } from '../console/Vip3dPreviewLauncher';
+import { consolePageInput, IPHONE_16_PRO, phoneScale } from '../console/Vip3dPreviewLauncher';
 import { readExampleSide } from '../console/data';
 import type { VipCategory } from '../../lib/types';
 
@@ -78,5 +78,19 @@ describe('previewEventOf', () => {
   it('rend null sans soirée', () => {
     expect(previewEventOf([], now)).toBeNull();
     expect(previewEventOf([ev('z', '2026-12-01T22:00:00Z')], now)).toBeNull();
+  });
+});
+
+describe('phoneScale (fenêtre iPhone 16 Pro)', () => {
+  it('taille réelle quand l\'écran est assez grand', () => {
+    expect(IPHONE_16_PRO).toEqual({ w: 402, h: 874 });
+    expect(phoneScale(1920, 1080)).toBe(1);
+  });
+  it('réduite proportionnellement par la hauteur ou la largeur', () => {
+    expect(phoneScale(1440, 900)).toBeCloseTo((900 - 48) / 874, 5);
+    expect(phoneScale(430, 932)).toBeCloseTo((430 - 48) / 402, 5);
+  });
+  it('jamais sous 0,3', () => {
+    expect(phoneScale(100, 100)).toBe(0.3);
   });
 });
