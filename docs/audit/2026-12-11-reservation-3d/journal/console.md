@@ -155,3 +155,7 @@
 - **Non prouvé** : la cause exacte chez Paul (pas d'accès à son navigateur) ; une table PRISE dans la vue de haut (pas
   de résa sur la soirée montrée) ; le pincement réel au doigt (molette seulement) ; Safari.
 - Machine : 2 Chrome sans fenêtre orphelins lancés le 18/12 à 9 h 37, pas par cette session : laissés tels quels.
+
+- **18/12, choix de Paul** : bouton « Voir la simulation » validé (EN « See the simulation », ES « Ver la simulación »),
+  déjà le libellé cité par `ohelp.v3d.s4b` ×3 et `vip-3d-plan`. Le titre de la fenêtre (`vip.plan3d.sim.title`) reste
+  à valider.

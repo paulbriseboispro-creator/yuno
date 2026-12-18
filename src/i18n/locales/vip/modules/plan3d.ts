@@ -309,8 +309,9 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.live.failedLoad': ['The 3D preview could not load. A new version of the Console may be online: reload the page.', 'L\'aperçu 3D n\'a pas pu se charger. Une nouvelle version de la Console est peut-être en ligne : rechargez la page.', 'La vista previa 3D no se pudo cargar. Puede que haya una nueva versión de la Consola: recarga la página.'],
   'vip.plan3d.live.failedImage': ['Your venue in 3D could not be shown. Reload the page; if it keeps happening, write to Yuno.', 'La salle en 3D n\'a pas pu s\'afficher. Rechargez la page ; si ça continue, écrivez à Yuno.', 'La sala en 3D no se pudo mostrar. Recarga la página; si sigue pasando, escribe a Yuno.'],
   'vip.plan3d.live.reload': ['Reload the page', 'Recharger la page', 'Recargar la página'],
-  // Simulation client dans une fenêtre iPhone 16 Pro — MOTS À VALIDER PAR PAUL (clés provisoires, 18/12)
+  // Simulation client dans une fenêtre iPhone 16 Pro. Bouton validé par Paul le 18/12 (« Voir la simulation »).
   'vip.plan3d.sim.open': ['See the simulation', 'Voir la simulation', 'Ver la simulación'],
+  // Titre de la fenêtre : MOT À VALIDER PAR PAUL (« Simulation client » ou « Vue client · iPhone »), clé provisoire.
   'vip.plan3d.sim.title': ['Client simulation', 'Simulation client', 'Simulación cliente'],
   'vip.plan3d.sim.close': ['Close', 'Fermer', 'Cerrar'],
 
