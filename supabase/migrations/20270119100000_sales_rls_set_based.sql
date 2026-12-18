@@ -204,6 +204,8 @@ GRANT EXECUTE ON FUNCTION public.my_promoter_ticket_ids()           TO anon, aut
 GRANT EXECUTE ON FUNCTION public.my_door_staff_guest_list_ids()     TO anon, authenticated, service_role;
 -- Policy « TO authenticated » seulement, comme can_manage_guest_list_part.
 GRANT EXECUTE ON FUNCTION public.my_manageable_guest_list_ids()     TO authenticated, service_role;
+-- Les privilèges par défaut du projet l'accordent aussi à anon : on le retire.
+REVOKE ALL ON FUNCTION public.my_manageable_guest_list_ids()      FROM anon;
 
 -- ═══ 2. tickets ══════════════════════════════════════════════════════════════
 
