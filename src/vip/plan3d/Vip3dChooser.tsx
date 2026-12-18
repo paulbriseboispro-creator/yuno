@@ -19,7 +19,7 @@ import { drawView, type ViewImages } from './draw';
 import { hideFlight, playFlight } from './flight';
 import { dropParked, parkRoom } from './park';
 import {
-  catCards, catFull, catTableIds, clampView, contextOf, easeOutCubic, easePivot, fitCount, fitView, formatEur, framesOf,
+  catCards, catFull, catTableIds, clampView, contextOf, fitBand, easeOutCubic, easePivot, fitCount, fitView, formatEur, framesOf,
   freeIn, landView, lerpView, perPerson, ringOf, sectorCards, statesOf, tagOf, toScreen, topMatch, inPoly,
   type Deposit3d, type Model3d, type PageTablesInput, type View2d,
 } from './model';
@@ -182,17 +182,22 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
 
   // ── Géométrie ──
   const sheetH = () => sheetRef.current?.offsetHeight ?? 0;
+  const obarRef = useRef<HTMLDivElement>(null);
   const imgSize = (key: string) => {
     const im = imgsRef.current[key]?.image;
     const sz = model.manifest.views[key]?.size;
     return im ? { width: im.naturalWidth, height: im.naturalHeight } : { width: sz?.[0] || 1, height: sz?.[1] || 1 };
   };
+  // Bas du titre (intégré dans la Console) : la salle se cadre dessous, jamais derrière.
+  const titleBottom = () => { const b = obarRef.current; return b ? b.offsetTop + b.offsetHeight : 0; };
+  const band = () => fitBand(sizeRef.current.H, sheetH(), { embed: props.embed, bar: BAR, titleBottom: titleBottom() });
   const fit = useCallback((key: string): View2d => {
-    const { W, H } = sizeRef.current;
-    return fitView(key, imgSize(key), W, BAR, H - sheetH() + 26);
+    const { W } = sizeRef.current;
+    const { top, bot } = band();
+    return fitView(key, imgSize(key), W, top, bot);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model]);
-  const clamp = (v: View2d) => { const { W, H } = sizeRef.current; return clampView(v, imgSize(v.key), W, BAR, H - sheetH() + 26); };
+  const clamp = (v: View2d) => { const { W } = sizeRef.current; const { top, bot } = band(); return clampView(v, imgSize(v.key), W, top, bot); };
   const setFitted = (key: string) => { fittedRef.current = true; viewRef.current = fit(key); };
 
   const tableNumber = (id: string | null) => (id ? model.tables.get(id)?.number || '' : '');
@@ -1175,7 +1180,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
         <div ref={labelsRef} className="labels">{labels}</div>
         <video ref={flyRef} className="fly" muted playsInline preload="auto" aria-hidden="true" />
       </div>
-      <div className="obar">
+      <div className="obar" ref={obarRef}>
         <button ref={backRef} type="button" className="ib" aria-label={t('vip.res3d.back')} onClick={goBack}>{ARROW_BACK}</button>
         <div className="ottl"><b>{props.title}</b><small>{props.subtitle}</small></div>
         {props.embed ? null : <button type="button" className={`chip${g ? ' on' : ''}`} aria-label={t('vip.res3d.g.title')} onClick={() => { if (mode === 'top' || mode === 'zoom' || mode === 'group') openGroupStep(); }}>

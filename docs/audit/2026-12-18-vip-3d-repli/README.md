@@ -24,3 +24,11 @@ Le délai de 4 s comptait depuis ce montage.
   redemandée une fois.
 - Le code du calque se précharge après l'aperçu, plus en même temps.
 - Inchangé : contrat de `get_event_vip_3d`, chemin de paiement, repli « économie de données ».
+
+## Aperçu « Ce que voient vos clients » de la Console : salle rognée (18/12)
+
+Le calque intégré (`embed`) reprenait la bande de cadrage du plein écran : sous une barre de 96 px, jusqu'à 26 px SOUS
+le haut de la carte du bas. Sans carte ouverte, la bande finissait 26 px sous le cadre : la salle était rognée en bas et
+décentrée. `fitBand` (`model.ts`, testé) : en intégré, sous le titre mesuré, jusqu'au bas du cadre moins 16 px (ou au-dessus
+de la carte quand elle est là) ; plein écran client inchangé. Captures `console-before-1440.jpg`, `console-after-1440.jpg`,
+`console-after-430.jpg`.

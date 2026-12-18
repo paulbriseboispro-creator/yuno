@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import pkg from './fixtures/casanova-v1.json';
 import {
-  buildModel, catCards, contextOf, tablesOnView, depositOf, easePivot, fitCount, fitView, formatEur, framesOf, landView, perPerson, ringOf,
+  buildModel, catCards, fitBand, contextOf, tablesOnView, depositOf, easePivot, fitCount, fitView, formatEur, framesOf, landView, perPerson, ringOf,
   sectorCards, statesOf, tableNumberLabel, tagOf, toScreen, withZoomPositions, zoneRows, type Pack3dInput, type PageTablesInput,
 } from '../model';
 import { shortEventDate, vip3dSectionActive } from '../useVip3dSection';
@@ -234,5 +234,28 @@ describe('aperçu de l\'admin', () => {
     const m = buildModel(vip3d, pg);
     expect(m.cats.get(Z.cabina)?.price).toBe(1000);
     expect(m.cats.get(Z.palco)?.sellable).toBe(false);
+  });
+});
+
+describe('cadrage de la salle (fitBand + fitView)', () => {
+  const im = { width: 1755, height: 2700 };
+  it('plein écran client : règle inchangée (sous la barre, 26 px sous le haut de la carte)', () => {
+    expect(fitBand(844, 300, { bar: 96 })).toEqual({ top: 96, bot: 570 });
+  });
+  it('aperçu de la Console sans carte : la salle entière tient dans le cadre, sous le titre, centrée', () => {
+    // Cadre de la capture de Paul (18/12) : 555 × 648, titre jusqu'à 48 px.
+    const { top, bot } = fitBand(648, 0, { embed: true, bar: 96, titleBottom: 48 });
+    expect(bot).toBeLessThanOrEqual(648);
+    const v = fitView('top', im, 555, top, bot);
+    expect(v.ty).toBeGreaterThanOrEqual(top);
+    expect(v.ty + im.height * v.s).toBeLessThanOrEqual(648);
+    expect(v.tx).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(v.tx * 2 + im.width * v.s - 555)).toBeLessThan(1e-6);
+  });
+  it('aperçu large et court : contenu en largeur comme en hauteur', () => {
+    const { top, bot } = fitBand(420, 0, { embed: true, bar: 96, titleBottom: 48 });
+    const v = fitView('top', im, 1100, top, bot);
+    expect(v.ty + im.height * v.s).toBeLessThanOrEqual(420);
+    expect(v.tx + im.width * v.s).toBeLessThanOrEqual(1100);
   });
 });

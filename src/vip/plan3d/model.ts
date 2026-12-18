@@ -462,6 +462,20 @@ export function fitView(key: string, im: ImgSize, W: number, top: number, bot: n
   return { s, tx: (W - im.width * s) / 2, ty: top + (bot - top - im.height * s) / 2, a: 0, key };
 }
 
+/**
+ * Bande verticale où la salle se cadre (`fitView`, `clampView`). Plein écran (client) : sous la barre du haut (`bar`),
+ * jusqu'à 26 px SOUS le haut de la carte du bas (la carte est dégradée, la salle glisse dessous). Intégré dans la Console
+ * (`embed`, « Ce que voient vos clients ») : sous le titre réellement mesuré, jusqu'au bas du cadre moins une marge
+ * quand aucune carte n'est ouverte. Avant le 18/12 l'intégré reprenait la règle du plein écran : sans carte, la bande
+ * finissait 26 px SOUS le cadre et la salle était rognée en bas.
+ */
+export function fitBand(H: number, sheet: number, opts: { embed?: boolean; bar: number; titleBottom?: number }): { top: number; bot: number } {
+  if (!opts.embed) return { top: opts.bar, bot: H - sheet + 26 };
+  const top = Math.max(16, (opts.titleBottom ?? 0) + 12);
+  const bot = sheet > 0 ? H - sheet + 26 : H - 16;
+  return { top, bot: Math.max(top + 40, bot) };
+}
+
 /** Plan HORIZONTAL de la page : la vue de haut tournée d'un quart de tour, la salle remplit la carte. */
 export const LAND_ANGLE = -Math.PI / 2;
 export function landView(im: ImgSize, W: number, H: number): View2d {
