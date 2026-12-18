@@ -21,7 +21,7 @@ import { DiffList } from './DiffList';
 import { usePlan3dT } from './i18n';
 import { canRequestWith, firstName, isRequestOpen, previewEventOf, statsParts, vip3dErrorKey, vip3dView } from './model';
 import { AmberBanner, Card, Grid, H3, INK, KeyValues, LINE, Modal, ModalActions, ModalSum, PBtn, Pill, SF, Sub, Sw, Toggle, TopPreview } from './ui3d';
-import { consolePageInput, Vip3dLivePreview, Vip3dPreviewLauncher } from './Vip3dPreviewLauncher';
+import { consolePageInput, Vip3dLivePreview, Vip3dPhoneWindow, Vip3dPreviewLauncher, type Vip3dPreviewFailure } from './Vip3dPreviewLauncher';
 
 const EMPTY_PAGE = consolePageInput([]);
 import { Vip3dRequestDialog } from './Vip3dRequestDialog';
@@ -74,6 +74,15 @@ export function Vip3dTab(p: Vip3dTabProps) {
   })), [liveTables]);
 
   const consolePage = useMemo(() => consolePageInput(categories.data ?? []), [categories.data]);
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  // Un aperçu qui ne peut pas charger le DIT (jamais un cadre noir muet) : calque introuvable après une mise en ligne,
+  // ou image de la salle refusée.
+  const failedView = (why: Vip3dPreviewFailure) => (
+    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center" style={{ color: 'rgba(255,255,255,.78)' }}>
+      <p className="max-w-[340px] text-[14px] leading-[1.45]">{t(why === 'load' ? 'vip.plan3d.live.failedLoad' : 'vip.plan3d.live.failedImage')}</p>
+      <button type="button" onClick={() => window.location.reload()} className="rounded-[12px] px-4 py-2 text-[13.5px] font-semibold" style={{ background: '#fff', color: '#0A0A0A' }}>{t('vip.plan3d.live.reload')}</button>
+    </div>
+  );
   // L'aperçu en direct montre une soirée : celle de l'en-tête (organisateur), sinon la prochaine qui a des tables (club).
   const liveEvent = isOrg ? eventOption : previewEventOf(p.events);
   const tableSplit = useEventTableSplit(view === 'active' ? liveEvent?.id ?? null : null);
@@ -176,6 +185,7 @@ export function Vip3dTab(p: Vip3dTabProps) {
             title={liveEvent?.title ?? t('vip.plan3d.preview.title')}
             subtitle={liveEvent ? t('vip.plan3d.live.forNight', { date: dateLong(liveEvent.startAt) }) : t('vip.plan3d.live.noNight')}
             fallback={pkg.manifest ? <TopPreview prefix={pkg.storage_prefix} manifest={pkg.manifest} tag={t('vip.plan3d.active.previewTag')} fill /> : null}
+            failed={failedView}
           />
         </div>
         <Card>
@@ -189,6 +199,20 @@ export function Vip3dTab(p: Vip3dTabProps) {
             <Sw checked={pkg.owner_visible} disabled={busy === 'visible'} label={t('vip.plan3d.active.show')}
               onChange={(v) => void run('visible', () => setVip3dVisible(scope3d, v, isOrg ? pkg.id : null), t(v ? 'vip.plan3d.active.shown' : 'vip.plan3d.active.hidden'))} />
           </Toggle>
+          <div className="mt-4 flex gap-2"><PBtn onClick={() => setPhoneOpen(true)}>{t('vip.plan3d.sim.open')}</PBtn></div>
+          {phoneOpen && (
+            <Vip3dPhoneWindow
+              vip3d={asClient}
+              page={livePage}
+              title={liveEvent?.title ?? t('vip.plan3d.preview.title')}
+              subtitle={t('vip.plan3d.preview.subtitle')}
+              label={t('vip.plan3d.sim.title')}
+              closeLabel={t('vip.plan3d.sim.close')}
+              choseText={t('vip.plan3d.preview.chose')}
+              failed={failedView}
+              onClose={() => setPhoneOpen(false)}
+            />
+          )}
           <ErrorLine text={inlineError} />
           {isRequestOpen(req) && req && (
             // Une demande de mise à jour encore ouverte alors que la 3D est revenue (plan remis à l'identique puis

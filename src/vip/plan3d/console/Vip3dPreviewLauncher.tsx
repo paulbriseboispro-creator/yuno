@@ -9,7 +9,8 @@
  * Le calque envoie lui-même ses événements de mesure (on ne le modifie pas) : ils portent `preview: 'console'` pour
  * ne jamais se mêler aux chiffres d'une soirée.
  */
-import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { NO_SOLD_OUT } from '@/lib/soldOut';
 import type { VipCategory } from '../../lib/types';
@@ -107,6 +108,22 @@ export function Vip3dPreviewLauncher({ vip3d, page, title, subtitle, choseText, 
   );
 }
 
+/** Charge le calque à la demande ; un échec (fichier introuvable après une mise en ligne, réseau) est SIGNALÉ. */
+function useChooser(onFail: () => void) {
+  const failRef = useRef(onFail);
+  failRef.current = onFail;
+  return useMemo(() => (LOAD
+    ? lazy<ComponentType<Vip3dChooserProps>>(async () => {
+      const mod = await LOAD().catch(() => null);
+      if (mod?.default) return { default: mod.default };
+      const Failed: ComponentType<Vip3dChooserProps> = () => { useEffect(() => { failRef.current(); }, []); return null; };
+      return { default: Failed };
+    })
+    : null), []);
+}
+
+export type Vip3dPreviewFailure = 'load' | 'image';
+
 export interface Vip3dLivePreviewProps {
   vip3d: EventVip3d | null;
   page: PageTablesInput;
@@ -114,23 +131,21 @@ export interface Vip3dLivePreviewProps {
   subtitle: string;
   /** Rendu tant que le calque se charge, ou si rien n'est montrable (paquet vide, calque absent). */
   fallback?: ReactNode;
+  /** Rendu quand le calque ou l'image de la salle n'a pas pu se charger : jamais un cadre noir muet. */
+  failed: (why: Vip3dPreviewFailure) => ReactNode;
 }
 
 /**
- * L'aperçu EN DIRECT de l'onglet 3D (« Ce que voient vos clients ») : le calque client lui-même, intégré dans son cadre
- * (`embed`) — toute la salle cadrée, zoom, zones aux couleurs des catégories, tables prises / bloquées, clic sur une
- * table → vue rapprochée puis vue assise. Rien n'est réservable, rien n'entre dans la mesure du tunnel (la Console est
- * une surface pro). Le parent fixe la taille du cadre.
+ * L'aperçu EN DIRECT de l'onglet 3D (« Ce que voient vos clients ») : le calque client en mode `embed` — la salle VUE
+ * DE HAUT, entière dans son cadre, qu'on zoome (molette, pincement) et fait glisser, zones aux couleurs des catégories,
+ * tables prises / bloquées dans leur état. Rien ne s'ouvre au toucher, rien n'est réservable, rien n'entre dans la mesure
+ * du tunnel (surface pro). Le parcours entier s'ouvre à part, dans la fenêtre « téléphone » (`Vip3dPhoneWindow`).
  */
-export function Vip3dLivePreview({ vip3d, page, title, subtitle, fallback = null }: Vip3dLivePreviewProps) {
-  const Chooser = useMemo(() => (LOAD
-    ? lazy<ComponentType<Vip3dChooserProps>>(async () => {
-      const mod = await LOAD().catch(() => null);
-      const none: ComponentType<Vip3dChooserProps> = () => null;
-      return { default: mod?.default ?? none };
-    })
-    : null), []);
+export function Vip3dLivePreview({ vip3d, page, title, subtitle, fallback = null, failed }: Vip3dLivePreviewProps) {
+  const [failure, setFailure] = useState<Vip3dPreviewFailure | null>(null);
+  const Chooser = useChooser(() => setFailure('load'));
   const model = useMemo(() => (vip3d ? buildModel(vip3d, page) : null), [vip3d, page]);
+  if (failure) return <>{failed(failure)}</>;
   if (!Chooser || !vip3d || !model || !model.sectors.length) return <>{fallback}</>;
   return (
     <Suspense fallback={fallback}>
@@ -149,7 +164,95 @@ export function Vip3dLivePreview({ vip3d, page, title, subtitle, fallback = null
         onHidePreview={() => undefined}
         onChoose={() => undefined}
         onClose={() => undefined}
+        onLoadError={() => setFailure('image')}
       />
     </Suspense>
+  );
+}
+
+/** Taille d'un écran d'iPhone 16 Pro, en points. */
+export const IPHONE_16_PRO = { w: 402, h: 874 } as const;
+
+/** Échelle de la fenêtre « téléphone » : taille réelle, réduite proportionnellement si l'écran est plus petit. Pure, testée. */
+export function phoneScale(viewW: number, viewH: number, margin = 24): number {
+  const s = Math.min(1, (viewW - 2 * margin) / IPHONE_16_PRO.w, (viewH - 2 * margin) / IPHONE_16_PRO.h);
+  return Math.max(0.3, Number.isFinite(s) ? s : 1);
+}
+
+export interface Vip3dPhoneWindowProps {
+  vip3d: EventVip3d;
+  page: PageTablesInput;
+  title: string;
+  subtitle: string;
+  /** Titre lu par les lecteurs d'écran (mot à valider). */
+  label: string;
+  closeLabel: string;
+  /** Message montré quand on choisit une table : rien n'est réservé. */
+  choseText: string;
+  failed: (why: Vip3dPreviewFailure) => ReactNode;
+  onClose: () => void;
+}
+
+/**
+ * La simulation client : le VRAI parcours 3D (même composant que le client, `contained`), dans une fenêtre au format
+ * d'un iPhone 16 Pro (402 × 874 points), centrée, réduite si l'écran est plus petit, fermable (croix, Échap, clic à
+ * côté). Choisir une table ne réserve rien (message) ; rien n'entre dans la mesure du tunnel (surface pro).
+ */
+export function Vip3dPhoneWindow({ vip3d, page, title, subtitle, label, closeLabel, choseText, failed, onClose }: Vip3dPhoneWindowProps) {
+  const [failure, setFailure] = useState<Vip3dPreviewFailure | null>(null);
+  const [group, setGroup] = useState(0);
+  const [scale, setScale] = useState(() => (typeof window === 'undefined' ? 1 : phoneScale(window.innerWidth, window.innerHeight)));
+  const Chooser = useChooser(() => setFailure('load'));
+  const model = useMemo(() => buildModel(vip3d, page), [vip3d, page]);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const onResize = () => setScale(phoneScale(window.innerWidth, window.innerHeight));
+    // Échap ferme la fenêtre quand le focus n'est pas dans le téléphone (dedans, Échap remonte d'une étape).
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(document.activeElement as HTMLElement | null)?.closest('[data-vip3d-phone]')) closeRef.current(); };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('keydown', onKey);
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); root.style.overflow = prev; };
+  }, []);
+  const { w, h } = IPHONE_16_PRO;
+  return createPortal(
+    <div data-theme-island="dark" role="dialog" aria-modal="true" aria-label={label}
+      className="fixed inset-0 z-[1100] flex items-center justify-center" style={{ background: 'rgba(0,0,0,.72)' }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div style={{ width: w * scale, height: h * scale, position: 'relative' }}>
+        <div data-vip3d-phone style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: '0 0', position: 'absolute', left: 0, top: 0, borderRadius: 48, overflow: 'hidden', background: '#000', boxShadow: '0 0 0 10px #1c1c1e, 0 0 0 11px rgba(255,255,255,.14), 0 30px 80px rgba(0,0,0,.6)' }}>
+          {failure ? failed(failure) : Chooser && model.sectors.length ? (
+            <Suspense fallback={null}>
+              <Chooser
+                contained
+                vip3d={vip3d}
+                model={model}
+                page={page}
+                title={title}
+                subtitle={subtitle}
+                fromCanvas={null}
+                groupDone={group}
+                onGroupDone={setGroup}
+                market={{ preview: 'console_phone' }}
+                eventHref={typeof window !== 'undefined' ? window.location.origin : ''}
+                onHidePreview={() => undefined}
+                onChoose={() => toast.info(choseText)}
+                onClose={onClose}
+                onLoadError={() => setFailure('image')}
+              />
+            </Suspense>
+          ) : failed('image')}
+        </div>
+        <button type="button" onClick={onClose} aria-label={closeLabel}
+          className="fixed right-4 top-4 z-[1101] flex h-10 w-10 items-center justify-center rounded-full"
+          style={{ background: 'rgba(255,255,255,.12)', color: '#fff', border: '1px solid rgba(255,255,255,.2)' }}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }

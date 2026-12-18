@@ -121,3 +121,44 @@
   captures téléphone sont d'après.
 - Écrit en base par ces preuves : un blocage de la table 3 sur All In At Midnight, posé puis retiré (démo). Mesure du tunnel
   inchangée (5 / 2 / 1).
+
+## Onglet 3D repris (18/12, demande de Paul via le CTO) : aperçu noir, vue de haut, fenêtre iPhone 16 Pro
+
+- **Cause du rectangle noir (prouvée par reproduction, pas sur le navigateur de Paul)** : sur yunoapp.eu, compte Campana
+  Club, l'aperçu charge normalement avec une session neuve (paquet `4c3aee49…` actif, images du bucket servies, aucune
+  erreur réseau sur la 3D). En bloquant le seul fichier du calque (`Network.setBlockedURLs *Vip3dChooser*`), on obtient
+  EXACTEMENT la capture de Paul : cadre noir vide, carte « Plan 3D » normale. Le chargeur paresseux de
+  `Vip3dLivePreview` remplaçait un import raté par un composant vide, sans rien dire. Cas réel le plus probable : un
+  onglet de la Console ouvert avant une mise en ligne (les fichiers de l'ancienne version n'existent plus). Second
+  chemin noir trouvé à la lecture : image de la salle refusée → `props.onClose()`, qui ne fait rien dans l'aperçu. La
+  démo (`reset.mjs` du 17/12) n'est pas en cause : paquet, fichiers et soirée suivent. Aucune écriture en base.
+- **Corrigé** : `useChooser` signale l'échec ; le calque appelle `onLoadError` si l'image de la salle ne charge pas ; le
+  cadre dit alors « L'aperçu 3D n'a pas pu se charger… rechargez la page » (ou « La salle en 3D n'a pas pu s'afficher… »)
+  avec « Recharger la page ». Capture `apres-message-calque-introuvable`.
+- **Nouvelle forme** : `embed` = la salle VUE DE HAUT seulement (pas de cartes de zones, pas de nombre de personnes,
+  un toucher n'ouvre rien, étiquettes non cliquables), zoom molette / pincement, glisser, « Toute la salle ». Le parcours
+  client ne vit plus dans ce bloc.
+- **Fenêtre téléphone** (`Vip3dPhoneWindow`) : le vrai parcours (`contained`, même composant que le client) dans un cadre
+  de 402 × 874 points (iPhone 16 Pro), centré, réduit proportionnellement (`phoneScale`, testé, plancher 0,3), fermable
+  (croix, Échap hors du téléphone, clic à côté). « Réserver la table N » = message `vip.plan3d.preview.chose`, rien
+  n'est réservé ; surface pro, donc rien dans la mesure du tunnel.
+- **Mots à valider par Paul** (clés provisoires, `plan3d.ts`) : bouton `vip.plan3d.sim.open`, titre de la fenêtre
+  `vip.plan3d.sim.title` (lu par les lecteurs d'écran), messages `vip.plan3d.live.failed*` / `reload`. L'aide cite
+  « Voir la simulation » : à corriger en même temps que le choix de Paul.
+- **Aide** : `ohelp.v3d.s4b` ×3 et l'article `vip-3d-plan` décrivent la vue de haut et la simulation (redéployer
+  `owner-assistant`).
+- **Prouvé à l'écran** (local, démo) : club Campana Club FR sombre / clair, EN sombre, ES clair (bureau), FR sombre /
+  clair (téléphone 430 px) ; organisateur démo « Casanova 3D · démo A » FR sombre (bureau) et clair (téléphone). Chaque
+  fois : aperçu vue de haut, molette, clic sur le plan sans effet, « Voir la simulation », nombre de personnes, zone
+  Backstage, carte Salon / Pasillo, VUE ASSISE de la table, fermeture. Captures `captures/lot-c/apercu-iphone/`.
+- **Contrôles** : `vitest src/vip` 287/287 ; lint 0 erreur ; build OK.
+- **Non prouvé** : la cause exacte chez Paul (pas d'accès à son navigateur) ; une table PRISE dans la vue de haut (pas
+  de résa sur la soirée montrée) ; le pincement réel au doigt (molette seulement) ; Safari.
+- Machine : 2 Chrome sans fenêtre orphelins lancés le 18/12 à 9 h 37, pas par cette session : laissés tels quels.
+
+- **18/12, choix de Paul** : bouton « Voir la simulation » validé (EN « See the simulation », ES « Ver la simulación »),
+  déjà le libellé cité par `ohelp.v3d.s4b` ×3 et `vip-3d-plan`. Le titre de la fenêtre (`vip.plan3d.sim.title`) reste
+  à valider.
+- **18/12, second choix de Paul** : titre de la fenêtre « Simulation client » validé (EN « Client simulation », ES
+  « Simulación cliente »). C'est le nom de la fenêtre pour les lecteurs d'écran : il ne s'affiche pas, l'aide ne le cite
+  pas. Restent « mots à valider » : les messages d'erreur `vip.plan3d.live.failedLoad` / `failedImage` / `reload`.
