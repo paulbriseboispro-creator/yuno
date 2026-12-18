@@ -699,12 +699,26 @@ export function tablesOnView(model: Model3d, key: string): string[] {
 }
 
 /**
- * Regard d'arrivée dans la vue assise (audit du 18/12, C6). Après une vidéo de descente : là où la vidéo finit (tout droit,
- * u = 0,5), sans rotation au raccord. Sans vidéo (lien partagé, retour, fondu, « Réduire les animations ») : vers le
- * repère DJ de la table s'il existe, sinon `look_u`. C'est aussi « Recentrer ».
+ * Regard d'arrivée dans la vue assise (audit du 18/12, C6, règle de Paul : « la descente doit TOUJOURS finir sur une vue
+ * orientée vers le DJ »). Le repère DJ de la table s'il existe, sinon `look_u`, sinon tout droit. C'est aussi
+ * « Recentrer », et l'ouverture directe (lien, retour, « Réduire les animations »).
  */
-export function arrivalU(seat: Pick<Manifest3dSeat, 'look_u' | 'marks'> | undefined, flown: boolean): number {
-  if (flown) return 0.5;
+export function arrivalU(seat: Pick<Manifest3dSeat, 'look_u' | 'marks'> | undefined): number {
   const dj = seat?.marks?.find((m) => m.kind === 'dj');
   return dj?.u ?? seat?.look_u ?? 0.5;
 }
+
+/** Où regarde la fin d'une vidéo de descente des paquets actuels : tout droit. */
+export const FLIGHT_END_U = 0.5;
+/** Panoramique de raccord : lent, proportionnel à l'angle (ms par degré), borné. Aucun mouvement sous un demi-degré. */
+export const ARRIVAL_PAN = { msPerDeg: 40, min: 1100, max: 3400, still: 0.5 };
+
+/** Durée du panoramique doux entre la fin de la vidéo et le regard d'arrivée (0 : déjà sur le DJ, rien ne bouge). */
+export function arrivalPanMs(deltaDeg: number): number {
+  const d = Math.abs(deltaDeg);
+  if (d < ARRIVAL_PAN.still) return 0;
+  return Math.round(Math.min(ARRIVAL_PAN.max, Math.max(ARRIVAL_PAN.min, d * ARRIVAL_PAN.msPerDeg)));
+}
+
+/** Courbe du panoramique : départ et arrivée doux, vitesse nulle aux deux bouts (le mouvement ne s'arrête jamais sec). */
+export const easeInOutSine = (k: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, k)));

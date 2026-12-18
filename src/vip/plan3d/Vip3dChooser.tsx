@@ -613,12 +613,15 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       await playFlight(flyRef.current, fileUrl(vip3d, flight.video), { h, cx: fromV.tx + (im.width * fromV.s) / 2, cy: fromV.ty + h / 2 }, end);
       flown = true;
     } catch { /* vol absent ou lent : fondu */ }
-    // Après la vidéo, aucune rotation : la vue reste où la vidéo finit. Sans vidéo, elle s'ouvre vers le DJ (C6).
-    if (!flown) panoRef.current?.lookAt(arrivalU(model.manifest.tables[tid]?.seat, false), { instant: true });
+    // L'arrivée regarde TOUJOURS le DJ (C6). Sans vidéo : ouverte directement sur lui. Après une vidéo (qui finit tout
+    // droit), un panoramique doux et lent part PENDANT le fondu de la vidéo : le mouvement ne s'arrête jamais.
+    const look = arrivalU(model.manifest.tables[tid]?.seat);
+    if (!flown) panoRef.current?.lookAt(look, { instant: true });
     setSeatOn(true);
     setSeatHidden(false);
     setFlying(false);
     if (flyRef.current) hideFlight(flyRef.current);
+    if (flown) panoRef.current?.panTo(look, reduced);
   };
 
   const switchSeat = async (tid: string, d: number, via: 'arrow' | 'card' | 'chip') => {
@@ -1224,7 +1227,7 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
       {mode === 'seat' && seatMarks.some((m) => m.kind) ? (
         <div className="looks">
           {seatMarks.filter((m) => m.kind).map((m, i) => <button type="button" key={i} onClick={() => panoRef.current?.lookAt(m.u, { reduced })}>{lookLabel(m.kind)}</button>)}
-          <button type="button" onClick={() => panoRef.current?.lookAt(arrivalU(model.manifest.tables[curT ?? '']?.seat, false), { reduced })}>{t('vip.res3d.look.center')}</button>
+          <button type="button" onClick={() => panoRef.current?.lookAt(arrivalU(model.manifest.tables[curT ?? '']?.seat), { reduced })}>{t('vip.res3d.look.center')}</button>
         </div>
       ) : null}
       <div className={`snav${mode === 'seat' && ring.length > 1 && model.clientPicks ? ' has' : ''}`} aria-label={t('vip.res3d.t.switch')}>
