@@ -159,3 +159,6 @@
 - **18/12, choix de Paul** : bouton « Voir la simulation » validé (EN « See the simulation », ES « Ver la simulación »),
   déjà le libellé cité par `ohelp.v3d.s4b` ×3 et `vip-3d-plan`. Le titre de la fenêtre (`vip.plan3d.sim.title`) reste
   à valider.
+- **18/12, second choix de Paul** : titre de la fenêtre « Simulation client » validé (EN « Client simulation », ES
+  « Simulación cliente »). C'est le nom de la fenêtre pour les lecteurs d'écran : il ne s'affiche pas, l'aide ne le cite
+  pas. Restent « mots à valider » : les messages d'erreur `vip.plan3d.live.failedLoad` / `failedImage` / `reload`.

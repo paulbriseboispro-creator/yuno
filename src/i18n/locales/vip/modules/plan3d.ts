@@ -311,7 +311,7 @@ const dict: Record<string, Triple> = {
   'vip.plan3d.live.reload': ['Reload the page', 'Recharger la page', 'Recargar la página'],
   // Simulation client dans une fenêtre iPhone 16 Pro. Bouton validé par Paul le 18/12 (« Voir la simulation »).
   'vip.plan3d.sim.open': ['See the simulation', 'Voir la simulation', 'Ver la simulación'],
-  // Titre de la fenêtre : MOT À VALIDER PAR PAUL (« Simulation client » ou « Vue client · iPhone »), clé provisoire.
+  // Titre de la fenêtre (lu par les lecteurs d'écran), validé par Paul le 18/12 (« Simulation client »).
   'vip.plan3d.sim.title': ['Client simulation', 'Simulation client', 'Simulación cliente'],
   'vip.plan3d.sim.close': ['Close', 'Fermer', 'Cerrar'],
 
