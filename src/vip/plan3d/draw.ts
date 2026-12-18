@@ -18,6 +18,11 @@ export interface DrawOptions {
   focusCat?: string | null;
   /** Secteur choisi (carte touchée). */
   focusSector?: string | null;
+  /**
+   * Vue d'une zone : seuls ses cadres sont dessinés, et les tables des AUTRES zones restent neutres (gris, sans la couleur
+   * de leur catégorie ; une table prise reste barrée). Audit du 18/12, C7.
+   */
+  zone?: string | null;
   /** « Sur le plan » : seule cette table est allumée, deux anneaux pulsent autour. */
   only?: string | null;
   /** Éclat des tables qui conviennent (0 à 1), à la validation du nombre de personnes. */
@@ -25,6 +30,16 @@ export interface DrawOptions {
   /** « Réduire les animations » : ni respiration ni anneaux qui s'élargissent. */
   reduced?: boolean;
   now?: number;
+}
+
+/** Couleur d'une table sans mise en avant (autre zone, catégorie inconnue). */
+export const NEUTRAL = '#9A9A9A';
+
+/** Couleur du halo d'une table : celle de sa catégorie, NEUTRE si on regarde une autre zone (C7). Pure, testée. */
+export function tableHex(model: Model3d, id: string, zone?: string | null): string {
+  const t = model.tables.get(id);
+  if (!t || (zone && t.sectorId !== zone)) return NEUTRAL;
+  return (t.catId && model.cats.get(t.catId)?.hex) || NEUTRAL;
 }
 
 const sprites = new Map<string, { c: HTMLCanvasElement; cx: number; cy: number; R: number }>();
@@ -77,7 +92,7 @@ export function drawView(ctx: CanvasRenderingContext2D, v: View2d, model: Model3
 function drawFrames(ctx: CanvasRenderingContext2D, v: View2d, model: Model3d, im: HTMLImageElement, states: Map<string, Table3dInfo>, opt: DrawOptions) {
   const W = im.naturalWidth;
   const H = im.naturalHeight;
-  for (const f of framesOf(model, v.key, { width: W, height: H })) {
+  for (const f of framesOf(model, v.key, { width: W, height: H }, opt.zone)) {
     const x0 = f.rect[0] * W * v.s + v.tx;
     const y0 = f.rect[1] * H * v.s + v.ty;
     const x1 = f.rect[2] * W * v.s + v.tx;
@@ -125,15 +140,16 @@ function drawRaw(ctx: CanvasRenderingContext2D, v: View2d, model: Model3d, imgs:
   ctx.globalCompositeOperation = 'lighter';
   for (const id of ids) {
     const t = model.tables.get(id)!;
-    const cat = t.catId ? model.cats.get(t.catId) : undefined;
     const st = states.get(id)?.state ?? 'taken';
+    const neutral = !!opt.zone && t.sectorId !== opt.zone;
     let a = st === 'free' ? 0.85 * (1 + 0.7 * (opt.flash || 0)) : st === 'too_small' ? 0.1 : 0.14;
+    if (neutral) a = 0.12;
     if (opt.only) a = id === opt.only ? 0.95 + 0.25 * breath : 0.06;
-    else if ((opt.focusCat || opt.focusSector) && st === 'free') {
+    else if (!neutral && (opt.focusCat || opt.focusSector) && st === 'free') {
       const hit = (opt.focusCat && t.catId === opt.focusCat) || (opt.focusSector && t.sectorId === opt.focusSector);
       a = hit ? (opt.still ? 1 : 0.7 + 0.45 * breath) : 0.3;
     }
-    const sp = sprite(model, v.key, imgs, id, cat?.hex ?? '#9A9A9A');
+    const sp = sprite(model, v.key, imgs, id, tableHex(model, id, opt.zone));
     ctx.globalAlpha = Math.min(1, a);
     ctx.drawImage(sp.c, (sp.cx - sp.R) * v.s + v.tx, (sp.cy - sp.R) * v.s + v.ty, sp.R * 2 * v.s, sp.R * 2 * v.s);
   }
@@ -161,7 +177,7 @@ function drawRaw(ctx: CanvasRenderingContext2D, v: View2d, model: Model3d, imgs:
     if (st !== 'taken' && st !== 'blocked') continue;
     const at = model.manifest.tables[id].at[v.key];
     const t = model.tables.get(id)!;
-    const rgb = (t.catId && model.cats.get(t.catId)?.rgb) || '154,154,154';
+    const rgb = (!(opt.zone && t.sectorId !== opt.zone) && t.catId && model.cats.get(t.catId)?.rgb) || '154,154,154';
     const x = at.c[0] * W * v.s + v.tx;
     const y = at.c[1] * H * v.s + v.ty;
     const r = at.r * v.s;

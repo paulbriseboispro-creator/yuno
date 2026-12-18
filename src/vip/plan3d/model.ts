@@ -12,7 +12,7 @@
 import { isPackSoldOut, type SoldOutFlags } from '@/lib/soldOut';
 import { siblingTables, table3dState, type Table3dContext, type Table3dInfo } from './tableStates';
 import { zoneTablesLeft } from '@/lib/tableZoneCapacity';
-import type { EventVip3d, Manifest3d, Manifest3dSector, Uv, Vip3dPlanTable } from './types';
+import type { EventVip3d, Manifest3d, Manifest3dSeat, Manifest3dSector, Uv, Vip3dPlanTable } from './types';
 
 // ── Entrées de la page ──────────────────────────────────────────────────────────────────────────────
 export interface Zone3dInput {
@@ -590,12 +590,13 @@ export interface Frame3d {
   sectorId: string | null;
 }
 
-export function framesOf(model: Model3d, key: string, im: ImgSize): Frame3d[] {
-  if (key === 'top') {
+export function framesOf(model: Model3d, key: string, im: ImgSize, zone?: string | null): Frame3d[] {
+  // Vue d'une zone (rapprochée ou calculée sur la vue de haut) : un cadre par catégorie de CETTE zone seulement.
+  const sector = zone ? model.sectors.find((s) => s.id === zone) : key === 'top' ? undefined : model.sectors.find((s) => s.zoomKey === key);
+  if (!sector) {
+    if (key !== 'top') return [];
     return model.sectors.filter((s) => s.raw.frame?.top?.length).map((s) => ({ rect: bbox(s.raw.frame!.top), catIds: s.catIds, sectorId: s.id }));
   }
-  const sector = model.sectors.find((s) => s.zoomKey === key);
-  if (!sector) return [];
   return sector.catIds.map((c) => {
     const ats = catTableIds(model, c).map((id) => model.manifest.tables[id].at[key]).filter(Boolean);
     const xs = ats.flatMap((a) => [a.c[0] - (a.r * 1.15) / im.width, a.c[0] + (a.r * 1.15) / im.width]);
@@ -604,7 +605,106 @@ export function framesOf(model: Model3d, key: string, im: ImgSize): Frame3d[] {
   }).filter((f) => Number.isFinite(f.rect[0]));
 }
 
+/** Vue d'écran d'une zone : sa vue rapprochée si le paquet en a une, sinon la vue de haut (zoom calculé). */
+export function zoneKeyOf(model: Model3d, zone: string): string {
+  return model.sectors.find((s) => s.id === zone)?.zoomKey ?? 'top';
+}
+
+/** Marge autour des tables d'une zone (halo compris), en rayons de table. */
+export const ZONE_PAD_R = 1.5;
+/** Marge minimale entre ce qu'on montre d'une zone et les bords de la scène, en points d'écran. */
+export const ZONE_PAD_PX = 14;
+/** Demi-taille d'une étiquette de prix à l'écran (centrée sur son ancrage), en points. */
+export const LABEL_HALF: [number, number] = [62, 20];
+/** Écart entre une étiquette posée au-dessus d'un cadre et ce cadre, en points. */
+export const LABEL_GAP = 4;
+/** Zoom maximal d'une zone : vue rapprochée livrée (image nette) 4 fois, zoom calculé sur la vue de haut 2,5 fois. */
+export const ZONE_MAX_ZOOM = { zoom: 4, top: 2.5 };
+
+/**
+ * Ancrage de l'étiquette de prix de chaque catégorie d'une zone, dans la vue `key` (du haut vers le bas). Posé à la main
+ * dans le paquet (`label_at["<vue>#<n>"]`), sinon : à gauche du cadre sur une vue rapprochée, au-dessus du cadre sur la
+ * vue de haut. Une seule source pour l'écran et pour le cadrage.
+ */
+export function zoneLabels(model: Model3d, zone: string, key: string, im: ImgSize): { catId: string; at: Uv; up: boolean }[] {
+  const s = model.sectors.find((x) => x.id === zone);
+  if (!s) return [];
+  const frames = [...framesOf(model, key, im, zone)].sort((x, y) => x.rect[1] - y.rect[1]);
+  return frames.map((f, i) => {
+    const hand = s.raw.label_at?.[`${key}#${i + 1}`];
+    const at: Uv = hand ?? (key === 'top' ? [(f.rect[0] + f.rect[2]) / 2, f.rect[1]] : [Math.max(0.04, f.rect[0] - 0.1), f.rect[1] + 0.03]);
+    // Sur la vue de haut, l'étiquette se pose AU-DESSUS du cadre (posée sur son centre, elle couvrirait la première table).
+    return { catId: f.catIds[0], at, up: !hand && key === 'top' };
+  });
+}
+
+/**
+ * Cadrage d'une zone (règle unique, audit du 18/12, C5) : ses tables (halo compris) ET ses étiquettes de prix tiennent
+ * ENTIÈRES entre la barre du haut (`top`) et le haut des cartes du bas (`bot`), aussi grandes que possible (plafond
+ * `ZONE_MAX_ZOOM`). L'image ne laisse pas de bande vide là où elle peut couvrir l'écran. Sert la vue rapprochée livrée
+ * ET le zoom calculé sur la vue de haut d'une zone qui n'en a pas. `null` : aucune table de la zone n'est dans cette vue.
+ */
+export function zoneView(model: Model3d, zone: string, key: string, im: ImgSize, W: number, top: number, bot: number): View2d | null {
+  const sector = model.sectors.find((s) => s.id === zone);
+  if (!sector) return null;
+  // Points à montrer : (x, y) dans l'image, rayon dans l'image (tables), demi-taille fixe à l'écran (étiquettes).
+  const pts: { x: number; y: number; r: number; hx: number; hy0: number; hy1: number }[] = [];
+  for (const id of sector.tableIds) {
+    const a = model.manifest.tables[id]?.at?.[key];
+    if (a) pts.push({ x: a.c[0] * im.width, y: a.c[1] * im.height, r: a.r * ZONE_PAD_R, hx: 0, hy0: 0, hy1: 0 });
+  }
+  if (!pts.length) return null;
+  for (const l of zoneLabels(model, zone, key, im)) {
+    pts.push({ x: l.at[0] * im.width, y: l.at[1] * im.height, r: 0, hx: LABEL_HALF[0], hy0: l.up ? 2 * LABEL_HALF[1] + LABEL_GAP : LABEL_HALF[1], hy1: l.up ? -LABEL_GAP : LABEL_HALF[1] });
+  }
+  const aw = W - 2 * ZONE_PAD_PX;
+  const ah = bot - top - 2 * ZONE_PAD_PX;
+  if (aw <= 0 || ah <= 0) return null;
+  const ext = (sc: number) => {
+    const xs0 = Math.min(...pts.map((p) => (p.x - p.r) * sc - p.hx));
+    const xs1 = Math.max(...pts.map((p) => (p.x + p.r) * sc + p.hx));
+    const ys0 = Math.min(...pts.map((p) => (p.y - p.r) * sc - p.hy0));
+    const ys1 = Math.max(...pts.map((p) => (p.y + p.r) * sc + p.hy1));
+    return { xs0, xs1, ys0, ys1 };
+  };
+  const fits = (sc: number) => { const e = ext(sc); return e.xs1 - e.xs0 <= aw && e.ys1 - e.ys0 <= ah; };
+  const s0 = fitView(key, im, W, top, bot).s;
+  let lo = s0 * 0.05;
+  let hi = s0 * (key === 'top' ? ZONE_MAX_ZOOM.top : ZONE_MAX_ZOOM.zoom);
+  if (fits(hi)) lo = hi;
+  else for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+  const s = lo;
+  const e = ext(s);
+  // Bornes de translation qui gardent tout ce qu'on montre dans la zone utile.
+  const txMin = ZONE_PAD_PX - e.xs0;
+  const txMax = txMin + (aw - (e.xs1 - e.xs0));
+  const tyMin = top + ZONE_PAD_PX - e.ys0;
+  const tyMax = tyMin + (ah - (e.ys1 - e.ys0));
+  let tx = (txMin + txMax) / 2;
+  let ty = (tyMin + tyMax) / 2;
+  const w = im.width * s;
+  const h = im.height * s;
+  // Couvrir l'écran quand l'image est plus grande que lui ; plus petite, elle reste entière. Toujours dans les bornes.
+  const cov = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  tx = w >= W ? cov(tx, W - w, 0) : cov(tx, 0, W - w);
+  ty = h >= bot - top ? cov(ty, bot - h, top) : cov(ty, top, bot - h);
+  tx = cov(tx, txMin, txMax);
+  ty = cov(ty, tyMin, tyMax);
+  return { s, tx, ty, a: 0, key };
+}
+
 /** Tables dessinées sur une vue : celles qui y ont une position (dans une vue rapprochée, aussi les tables voisines que l'image montre, voir `withZoomPositions`). */
 export function tablesOnView(model: Model3d, key: string): string[] {
   return model.order.filter((id) => !!model.manifest.tables[id]?.at?.[key]);
+}
+
+/**
+ * Regard d'arrivée dans la vue assise (audit du 18/12, C6). Après une vidéo de descente : là où la vidéo finit (tout droit,
+ * u = 0,5), sans rotation au raccord. Sans vidéo (lien partagé, retour, fondu, « Réduire les animations ») : vers le
+ * repère DJ de la table s'il existe, sinon `look_u`. C'est aussi « Recentrer ».
+ */
+export function arrivalU(seat: Pick<Manifest3dSeat, 'look_u' | 'marks'> | undefined, flown: boolean): number {
+  if (flown) return 0.5;
+  const dj = seat?.marks?.find((m) => m.kind === 'dj');
+  return dj?.u ?? seat?.look_u ?? 0.5;
 }

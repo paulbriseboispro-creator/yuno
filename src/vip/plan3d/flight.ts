@@ -34,12 +34,15 @@ export function playFlight(video: HTMLVideoElement, src: string, from: FlightRec
       window.clearTimeout(timer);
       video.oncanplaythrough = null;
       const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 1080 / 1662;
-      const box = (r: FlightRect) => { const w = r.h * aspect; return { width: `${w}px`, height: `${r.h}px`, left: `${r.cx - w / 2}px`, top: `${r.cy - r.h / 2}px` }; };
-      Object.assign(video.style, box(from));
+      // Le cadre est posé UNE fois à la taille d'arrivée ; le vol ne bouge que `transform` (la carte graphique le fait,
+      // sans recalcul de mise en page à chaque image : audit du 18/12, C6).
+      const base = to ?? from;
+      const w = base.h * aspect;
+      Object.assign(video.style, { width: `${w}px`, height: `${base.h}px`, left: `${base.cx - w / 2}px`, top: `${base.cy - base.h / 2}px`, transformOrigin: '50% 50%', transform: flightTransform(from, base) });
       video.classList.add('on');
       video.play().catch(fail);
       if (to && typeof video.animate === 'function') {
-        video.animate([box(from), box(to)], { duration: (video.duration || 2) * 1000, easing: FLIGHT_EASING, fill: 'forwards' });
+        video.animate([{ transform: flightTransform(from, base) }, { transform: flightTransform(to, base) }], { duration: (video.duration || 2) * 1000, easing: FLIGHT_EASING, fill: 'forwards' });
       }
       const finish = () => { if (!done) { done = true; cleanup(); window.clearTimeout(stall); resolve(); } };
       // Une vidéo qui cale en route ne bloque jamais : on arrive à la place une seconde et demie après sa fin prévue.
@@ -53,8 +56,13 @@ export function playFlight(video: HTMLVideoElement, src: string, from: FlightRec
   });
 }
 
+/** Transformation qui pose le cadre `base` sur le rectangle `r` (même centre, même hauteur). */
+export function flightTransform(r: FlightRect, base: FlightRect): string {
+  return `translate(${r.cx - base.cx}px, ${r.cy - base.cy}px) scale(${r.h / base.h})`;
+}
+
 /** Cache la vidéo (fondu court de la feuille de style), puis efface son animation. */
 export function hideFlight(video: HTMLVideoElement) {
   video.classList.remove('on');
-  window.setTimeout(() => video.getAnimations?.().forEach((a) => a.cancel()), 250);
+  window.setTimeout(() => { video.getAnimations?.().forEach((a) => a.cancel()); video.style.transform = ''; }, 250);
 }
