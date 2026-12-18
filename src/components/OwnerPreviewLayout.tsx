@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { OwnerPreviewContext } from '@/contexts/OwnerPreviewContext';
 import { OwnerPreviewBanner } from '@/components/OwnerPreviewBanner';
@@ -16,12 +17,22 @@ import { useAuth } from '@/hooks/useAuth';
  */
 export function OwnerPreviewLayout() {
   const { user, loading, roles } = useAuth();
+  const [rolesTimedOut, setRolesTimedOut] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRolesTimedOut(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Wait for auth session — useAuth resolves in <200ms from session cache
   if (loading) return null;
 
   // Redirect unauthenticated users
   if (!user) return <Navigate to="/auth" replace />;
+
+  // Les rôles arrivent APRÈS la session (lecture de `user_roles`). L'aperçu s'ouvre dans un nouvel onglet :
+  // juger tout de suite renvoyait le propriétaire sur l'accueil avant que son rôle soit lu. On attend donc
+  // les rôles, et on ne conclut « pas propriétaire » qu'une fois lus (ou après un délai de garde).
+  if (roles.length === 0 && !rolesTimedOut) return null;
 
   // Only owners can see the preview banner
   if (!roles.includes('owner')) return <Navigate to="/" replace />;
