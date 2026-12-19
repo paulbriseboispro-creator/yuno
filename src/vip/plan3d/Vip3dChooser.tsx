@@ -12,7 +12,7 @@
  * formules (model.ts).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { capturePosthog } from '@/lib/posthog';
 import { loadImage, loadView, fileUrl, prefersReducedMotion } from './assets';
@@ -600,7 +600,9 @@ export default function Vip3dChooser(props: Vip3dChooserProps) {
     try {
       if (!(await prepareSeat(tid))) { goWhere(tid); setFlying(false); setSeatHidden(false); return; }
     } catch { goWhere(tid); setFlying(false); setSeatHidden(false); return; }
-    setMode('seat');
+    // La carte de la table doit être EN PLACE avant de mesurer où finit le vol : la vue assise se cadre sur le haut de
+    // la carte. Mesurée sur la carte de la zone (plus basse), la vidéo finissait 149 px sous la vue assise (19/12).
+    flushSync(() => setMode('seat'));
     const flight = fromV ? model.manifest.flights.find((f) => f.from === fromV.key && f.to === `seat:${tid}`) : undefined;
     let flown = false;
     try {

@@ -73,6 +73,24 @@ const REF_CENTER = 422 / 521;
 
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
+/**
+ * Projection de la vue assise : `tv` = tangente de la demi-hauteur, `c` = centre optique (-1 bas, 1 haut). Le centre
+ * optique suit le haut de la carte (`win`) : c'est pourquoi la fin d'un vol se calcule avec la carte DÉJÀ en place.
+ */
+export function seatProjection(asp: number, H: number, win: number, fov: number): { tv: number; c: number; asp: number } {
+  const k = Math.max(0.55, Math.min(1, REF_ASP / asp));
+  const tv = Math.tan((fov * Math.PI) / 360) * k;
+  const centerY = win > 0 ? REF_CENTER * win : H / 2;
+  const c = H ? Math.max(-0.6, Math.min(0.6, 1 - (2 * centerY) / H)) : 0;
+  return { tv, c, asp };
+}
+
+/** Rectangle de la dernière image d'un vol (83° de haut) pour qu'elle recouvre exactement la vue assise de départ (80°). */
+export function flightEndRect(W: number, H: number, win: number): { h: number; cx: number; cy: number } {
+  const { tv, c } = seatProjection(W / Math.max(1, H), H, win, 80);
+  return { h: (H * Math.tan((41.5 * Math.PI) / 180)) / tv, cx: W / 2, cy: ((1 - c) / 2) * H };
+}
+
 export class Panorama {
   private gl: WebGLRenderingContext | null = null;
   private prog: WebGLProgram | null = null;
@@ -130,11 +148,7 @@ export class Panorama {
   /** Projection : `tv` = tangente de la demi-hauteur, `c` = centre optique (-1 bas, 1 haut), `asp` = largeur ÷ hauteur. */
   private proj(fov = this.fov) {
     const asp = this.W && this.H ? this.W / this.H : this.canvas.width / Math.max(1, this.canvas.height);
-    const k = Math.max(0.55, Math.min(1, REF_ASP / asp));
-    const tv = Math.tan((fov * Math.PI) / 360) * k;
-    const centerY = this.win > 0 ? REF_CENTER * this.win : this.H / 2;
-    const c = this.H ? Math.max(-0.6, Math.min(0.6, 1 - (2 * centerY) / this.H)) : 0;
-    return { tv, c, asp };
+    return seatProjection(asp, this.H, this.win, fov);
   }
 
   private lim() {
@@ -157,8 +171,7 @@ export class Panorama {
 
   /** Fin d'un vol : la dernière image de la vidéo (83° de haut) recouvre exactement le panorama de départ. */
   flightEnd(): { h: number; cx: number; cy: number } {
-    const { tv, c } = this.proj(80);
-    return { h: (this.H * Math.tan((41.5 * Math.PI) / 180)) / tv, cx: this.W / 2, cy: ((1 - c) / 2) * this.H };
+    return flightEndRect(this.W, this.H, this.win);
   }
 
   private clampAll() {
