@@ -91,6 +91,13 @@ export function flightEndRect(W: number, H: number, win: number): { h: number; c
   return { h: (H * Math.tan((41.5 * Math.PI) / 180)) / tv, cx: W / 2, cy: ((1 - c) / 2) * H };
 }
 
+/** Bornes du tangage (degrés) : la vue ne sort jamais de l'image, à 1° près. */
+export function seatPitchRange(tv: number, c: number, lat0: number, lat1: number): { p0: number; p1: number } {
+  const up = (Math.atan((1 - c) * tv) * 180) / Math.PI;
+  const down = (Math.atan((1 + c) * tv) * 180) / Math.PI;
+  return { p0: lat0 + down + 1, p1: lat1 - up - 1 };
+}
+
 export class Panorama {
   private gl: WebGLRenderingContext | null = null;
   private prog: WebGLProgram | null = null;
@@ -154,9 +161,8 @@ export class Panorama {
   private lim() {
     const { tv, c, asp } = this.proj();
     const hh = (Math.atan(tv * asp) * 180) / Math.PI;
-    const up = (Math.atan((1 - c) * tv) * 180) / Math.PI;
-    const down = (Math.atan((1 + c) * tv) * 180) / Math.PI;
-    return { yaw: Math.max(0, this.LON / 2 - hh - 2), p0: this.LAT0 + down + 1, p1: this.LAT1 - up - 1, fmax: Math.min(82, this.LAT1 - this.LAT0 - 3) };
+    const { p0, p1 } = seatPitchRange(tv, c, this.LAT0, this.LAT1);
+    return { yaw: Math.max(0, this.LON / 2 - hh - 2), p0, p1, fmax: Math.min(82, this.LAT1 - this.LAT0 - 3) };
   }
 
   /** Haut de la carte, pour cadrer la partie visible (voir REF_CENTER). */
