@@ -40,36 +40,83 @@ async function main() {
   console.log(`club ${DEMO_VENUE_ID} · ${scope.userIds.size} comptes @womber.fr · ${scope.eventIds.size} soirées`);
 
   // ------------------------------------------------------------------ club
-  head('CLUB (owner@womber.fr)');
+  // Scénario « Campana Club » (scripts/demo/reset.mjs) : 3 soirées aux ids fixes + 24 éditions passées.
+  head('CLUB « Campana Club » (owner@womber.fr)');
+  const venue = (await rest.get(`venues?select=name,city,logo_url&id=eq.${DEMO_VENUE_ID}`))[0];
+  check(venue?.name === 'Campana Club', `nom du club : ${venue?.name}`, 'Club : pas rebrandé — lancer node scripts/demo/reset.mjs.');
   const clubEvents = await rest.get(
-    `events?select=id,title,start_at,status,ticketing_enabled,tables_enabled,tickets_sold_out,tables_sold_out&venue_id=eq.${DEMO_VENUE_ID}&order=start_at.asc&limit=500`,
+    `events?select=id,title,start_at,end_at,status,ticketing_enabled,tables_enabled,tickets_sold_out,tables_sold_out,guest_list_sold_out&or=(venue_id.eq.${DEMO_VENUE_ID},partner_venue_id.eq.${DEMO_VENUE_ID})&order=start_at.asc&limit=500`,
   );
-  const clubFuture = clubEvents.filter((e) => e.start_at > NOW && e.status === 'active');
-  check(clubFuture.length >= 3, `${clubFuture.length} soirée(s) à venir`, 'Club : moins de 3 soirées à venir — reprogrammer des dates.');
-  if (clubFuture.length) {
-    console.log(`      prochaine : ${fmt.day(clubFuture[0].start_at)} — ${clubFuture[0].title}`);
-    console.log(`      dernière  : ${fmt.day(clubFuture[clubFuture.length - 1].start_at)}`);
+  const { createHash } = await import('node:crypto');
+  const fixedId = (key) => { const h = createHash('md5').update(`campana:${key}:0`).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`; };
+  const SCENARIO = [
+    ['nmf', 'No more Fridays', 'ce soir'],
+    ['portalis', 'Campana Club w/ Portalis', 'demain'],
+    ['parisienne', 'La Parisienne', 'dans 2 jours'],
+  ];
+  const live = clubEvents.filter((e) => (e.end_at ?? e.start_at) > NOW);
+  check(live.length === 3, `${live.length} soirée(s) en cours ou à venir (attendu : 3)`, 'Club : il faut exactement 3 soirées à venir — relancer reset.mjs.');
+  const past = clubEvents.filter((e) => (e.end_at ?? e.start_at) <= NOW);
+  check(past.length === 24, `${past.length} soirée(s) passée(s) (attendu : 24 éditions)`, 'Club : historique incomplet — relancer reset.mjs.');
+  const stray = clubEvents.filter((e) => !/^(No more Fridays|Campana Club w\/ Portalis|La Parisienne)$/.test(e.title));
+  check(stray.length === 0, `aucune soirée hors scénario${stray.length ? ` (${stray.map((e) => e.title).join(', ')})` : ''}`, 'Club : des soirées hors scénario — relancer reset.mjs.');
+  for (const [key, title, when] of SCENARIO) {
+    const ev = clubEvents.find((e) => e.id === fixedId(key));
+    if (!ev) { check(false, `${title} (${when}) introuvable`, `Club : « ${title} » manque — relancer reset.mjs.`); continue; }
+    const s = await pillarsFor([ev]);
+    const paidTables = await rest.count(`table_reservations?select=id&event_id=eq.${ev.id}&status=eq.paid`);
+    console.log(`      ${when.padEnd(12)} ${fmt.day(ev.start_at)} ${title} : ${s.tickets} commande(s) de billets, ${paidTables} table(s), ${s.guests} invité(s)`);
+    check(ev.ticketing_enabled && ev.tables_enabled, `${title} : billetterie et tables ouvertes`, `Club : « ${title} » a un pilier fermé.`);
+    if (key === 'portalis') check(ev.tickets_sold_out && ev.tables_sold_out && ev.guest_list_sold_out, 'Portalis : complet partout', 'Club : Portalis devrait être complet.');
+    if (key === 'nmf') {
+      const states = await rest.get(`table_reservations?select=placement_status,status,vip_status&event_id=eq.${ev.id}`);
+      const has = (f) => states.some(f);
+      check(has((r) => r.placement_status === 'approved') && has((r) => r.placement_status === 'requested')
+        && has((r) => r.placement_status === 'none' && r.status === 'paid') && has((r) => r.status === 'refunded'),
+      `ce soir : réservations placées, à placer, une demande, une annulée${has((r) => r.vip_status === 'active') ? ' · service en cours (--live)' : ''}`,
+      'Club : états VIP de ce soir incomplets — relancer reset.mjs.');
+    }
   }
-  check(clubFuture.some((e) => e.ticketing_enabled), 'billetterie ouverte sur au moins une soirée', 'Club : aucune billetterie ouverte à venir.');
-  check(clubFuture.some((e) => e.tables_enabled), 'tables VIP ouvertes sur au moins une soirée', 'Club : aucune table VIP ouverte à venir.');
+  const recurring = await rest.count(`owner_recurring_templates?select=id&venue_id=eq.${DEMO_VENUE_ID}&is_active=eq.true`);
+  check(recurring === 0, `${recurring} série récurrente active`, 'Club : une série récurrente est rallumée — elle va régénérer des soirées vides.');
 
   const [zones, packs, plans, drinks] = await Promise.all([
-    rest.count(`table_zones?select=id&venue_id=eq.${DEMO_VENUE_ID}`),
-    rest.count(`table_packs?select=id&venue_id=eq.${DEMO_VENUE_ID}`),
+    rest.get(`table_zones?select=name&venue_id=eq.${DEMO_VENUE_ID}&event_id=is.null`),
+    rest.count(`table_packs?select=id&venue_id=eq.${DEMO_VENUE_ID}&is_active=eq.true`),
     rest.count(`venue_floor_plans?select=id&venue_id=eq.${DEMO_VENUE_ID}`),
     rest.count(`drinks?select=id&venue_id=eq.${DEMO_VENUE_ID}`).catch(() => 0),
   ]);
-  check(zones > 0 && packs > 0, `catalogue VIP : ${zones} zone(s), ${packs} formule(s), ${plans} plan(s) de salle`, 'Club : catalogue VIP incomplet.');
-  // Pilier boissons en pause (2026-10-01, src/lib/drinksPillar.ts) : la carte n'est plus
-  // un critère de démo ; on la compte pour mémoire, sans verdict.
+  check(zones.length === 3 && packs >= 3, `catalogue VIP : ${zones.map((z) => z.name).join(', ')} · ${packs} formule(s) · ${plans} plan(s)`, 'Club : catalogue VIP incomplet.');
   check(true, `carte du bar : ${drinks} référence(s) (pilier en pause, non montré)`, '');
 
-  const clubSales = await pillarsFor(clubFuture);
-  check(
-    clubSales.tickets + clubSales.tables + clubSales.guests > 0,
-    `ventes sur les soirées à venir : ${clubSales.tickets} billet(s), ${clubSales.tables} table(s), ${clubSales.guests} invité(s)`,
-    'Club : aucune vente sur les soirées à venir — une démo vide ne démontre rien.',
-  );
+  // ------------------------------------------------------------------ staff
+  head('STAFF DU CLUB (viphost / manager / bouncer / cloakroom / barman @womber.fr)');
+  const STAFF = {
+    'viphost@womber.fr': 'Léa Marchand', 'manager@womber.fr': 'Maxime Delorme', 'bouncer@womber.fr': 'Mehdi Cissé',
+    'cloakroom@womber.fr': 'Océane Lambert', 'barman@womber.fr': 'Antoine Roche',
+  };
+  const staff = await rest.get(`profiles?select=id,email,first_name,last_name,staff_display_name&email=in.(${Object.keys(STAFF).join(',')})`);
+  for (const [email, expected] of Object.entries(STAFF)) {
+    const p = staff.find((x) => x.email === email);
+    const name = p ? `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() : '(absent)';
+    const clean = p && !p.staff_display_name && !/d[ée]mo|yuno|bouncer|manager|cloakroom|barman|vip/i.test(name);
+    check(name === expected && clean, `${email.split('@')[0].padEnd(9)} : ${name}`, `Staff : ${email} n'a pas son nom propre (${expected}) — relancer reset.mjs.`);
+  }
+  const nmfId = fixedId('nmf');
+  const secs = await rest.get(`vip_host_sections?select=user_id,zone_ids&event_id=eq.${nmfId}`);
+  const zoneName = Object.fromEntries(zones.map((z) => [z.id, z.name]));
+  const zonesAll = await rest.get(`table_zones?select=id,name&venue_id=eq.${DEMO_VENUE_ID}&event_id=is.null`);
+  const zn = Object.fromEntries(zonesAll.map((z) => [z.id, z.name]));
+  const secOf = (email) => (secs.find((x) => x.user_id === staff.find((p) => p.email === email)?.id)?.zone_ids ?? []).map((i) => zn[i]).sort().join(' + ');
+  check(secOf('viphost@womber.fr') === 'Backstage' && secOf('manager@womber.fr') === 'Patio + Piste',
+    `secteurs de ce soir : Léa = ${secOf('viphost@womber.fr') || '—'} · Maxime = ${secOf('manager@womber.fr') || '—'}`, 'Staff : secteurs de ce soir non posés — relancer reset.mjs.');
+  void zoneName;
+  // 18/12/2026 (décision de Paul) : le rôle vip_host a été retiré à apple-review-pro@ pour qu'il n'apparaisse plus
+  // comme serveur sur « Ce soir ». Le testeur Apple garde owner, bouncer, barman, cloakroom ; il n'ouvre plus l'écran
+  // du serveur VIP. Pour le lui rendre : insert into user_roles (user_id, role) values ('<id>', 'vip_host').
+  const apple = (await rest.get(`profiles?select=id&email=eq.apple-review-pro@womber.fr`))[0];
+  const appleHost = apple ? await rest.count(`user_roles?select=role&user_id=eq.${apple.id}&role=eq.vip_host`) : 0;
+  check(appleHost === 0, 'le compte du testeur Apple n\'apparaît plus comme serveur VIP', 'Staff : apple-review-pro@ a de nouveau le rôle vip_host (pastille « Apple Review » sur Ce soir).');
 
   // ----------------------------------------------------------- organisateur
   head('ORGANISATEUR (organizer@womber.fr / bde@womber.fr)');

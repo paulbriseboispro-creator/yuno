@@ -11,6 +11,85 @@ node scripts/demo/drive.mjs --as bouncer --device iphone --shot /tmp/porte.png
 node scripts/demo/drive.mjs --help
 ```
 
+## Club démo = « Campana Club » : UNE commande (17/12/2026)
+
+```bash
+node scripts/demo/reset.mjs            # reconstruit le club à l'identique (~30 s), avant chaque démo
+node scripts/demo/reset.mjs --live     # idem, puis « ce soir » en plein service
+node scripts/demo/reset.mjs --dry      # répétition dans une transaction annulée
+node scripts/demo/reset.mjs --assets   # re-téléverse logo, bannière et affiches
+node scripts/demo/reset.mjs --day AAAA-MM-JJ   # force le jour de référence (tests)
+node scripts/demo/audit.mjs            # le club doit sortir en vert
+```
+
+Ce qu'elle fait (périmètre : club `womber` et SES soirées, rien d'autre) :
+
+1. **Efface toutes les soirées du club** (`venue_id` ou `partner_venue_id` = `womber`) et ce qui en dépend
+   (billets, tables, guest list, visites, tunnel, factures `YUNO-`, conversions promoteur…), y compris ce
+   qu'on a cliqué pendant une démo. Éteint les séries récurrentes du club (`owner_recurring_templates`).
+2. **Remet le club au propre** : « Campana Club », Paris, logo (clé + C), bannière (étagère à clés),
+   trois zones VIP (décision de Paul, 18/12) : Backstage 800 € / 10 pers. (tables 1 à 4, acompte 300), Patio 560 € / 8 pers.
+   (tables 5 à 7, tout en ligne), Piste 360 € / 6 pers. (tables 8 et 9, règle au club). Le plan garde sa géométrie (9 tables) : la
+   visite 3D du club reste valable (la commande refuse de changer la géométrie).
+3. **Recrée 3 soirées aux ids fixes** (`md5('campana:<clé>:0')`), calées sur le jour de référence =
+   date de Paris de (maintenant − 6 h) : la bascule se fait à 6 H du matin (fin de la plus longue soirée).
+   - ce soir, `nmf` « No more Fridays » 23:30 : 322 billets, 8 tables payées, 120 invités ; réservations
+     placées, à placer, une demande de table à valider, une annulée ;
+   - demain, `portalis` « Campana Club w/ Portalis » 23:00 : complet (400 billets, 9 tables, 150 invités) ;
+   - dans 2 jours, `parisienne` « La Parisienne » 23:30 : prévente, 276 billets, 4 tables, 78 invités.
+   Billetterie de TOUTES les soirées (aussi les éditions passées) : trois paliers « Early / Regular / Late » (prix et jauges
+   propres à chaque soirée), tous avec une boisson offerte avant 02:00 (`includes_drink`, `fixed_time`, `02:00`) et une
+   même description courte pour les trois (« Entrée au club, avec une consommation incluse avant 02:00. ») ; l'état suit les ventes (épuisé / ouvert / à venir, visibilité `preview_upcoming` : les
+   trois paliers se voient). Aucun crédit boisson nécessaire : le club est en `bouncer_notify`, la boisson se prend à la porte.
+   Plus les 8 éditions précédentes de chacune (24 soirées terminées, ventes en hausse vers aujourd'hui,
+   entrées scannées, tables servies avec leurs bouteilles, factures), achetées par un vivier FIXE de 700
+   clients (`prenom.nom.c<n>@campana-club.example`, domaine réservé qui ne reçoit jamais d'e-mail ; avant le 18/12 :
+   `@demo.womber.fr`, que `isDemoEmail` reconnaissait : la protection contre les envois repose désormais sur la
+   porte par soirée `demo_event_ids()` et sur le périmètre démo du club). Mêmes données à chaque passage (vérifié par empreinte),
+   seuls les horaires suivent le jour et les ids des liens suivis (créés par la base) changent.
+4. **`--live`** : avance le début de « ce soir » si besoin, fait entrer ~60 % des billets et inscrits, puis
+   joue le service par les RPC du socle VIP avec `viphost@womber.fr` : 5 arrivées, 4 tables installées,
+   bouteilles livrées, une à livrer, une commande du client à relire (par le QR de sa table), une addition
+   demandée. À lancer juste avant de montrer « Ce soir » ; la prochaine reconstruction remet tout.
+
+Entre minuit et 6 h, « ce soir » est la soirée commencée la veille ; à partir de 6 h, c'est celle du jour
+(avant le 17/12 la bascule était à midi : une démo du matin tombait sur une soirée terminée). Sans
+`--live`, la page « Ce soir » s'ouvre à partir de 12 h avant le début (« Pas encore ouverte »).
+
+**Passage automatique (Mac de Paul, 17/12)** : l'agent launchd `eu.yunoapp.demo-reset`
+(`~/Library/LaunchAgents/eu.yunoapp.demo-reset.plist` → `~/.yuno-demo/reset-daily.sh`) lance la reconstruction à
+6 h 05, puis 9 h 05, 12 h 05, 18 h 05 et à l'ouverture de session, mais UNE seule fois par jour de référence
+(`~/.yuno-demo/last-day`) : un second passage effacerait ce qui a été cliqué en démo. Journal : `~/.yuno-demo/reset.log`.
+Il ne lance jamais `--live`. Le script pointe sur Node `~/.fnm/node-versions/v22.23.0` : à corriger si Node change.
+Retirer : `launchctl bootout gui/$(id -u)/eu.yunoapp.demo-reset` puis supprimer le plist.
+
+Les semis `seed-past-nights.sql`, `seed-upcoming-sales.sql` et `seed-event-funnel.sql` sont
+**remplacés pour le club** par cette commande (ils restent pour les soirées de l'organisateur démo).
+Ne pas les relancer sur le club : ils semaient d'anciennes soirées récurrentes qui n'existent plus.
+
+## Le staff de Campana Club (lot 2, 17/12/2026)
+
+Rejoué à chaque `reset.mjs` (noms, titres, langue, secteurs de ce soir) ; `--live` ajoute les gestes du service.
+Connexion pendant la démo : le sélecteur de comptes démo habituel (`DemoSwitcher`, `src/lib/demoSession.ts`),
+ou `drive.mjs --as <rôle> --device iphone`.
+
+| Rôle (compte) | Nom affiché | Écran | À montrer |
+|---|---|---|---|
+| Serveuse VIP (`viphost@`) | Léa Marchand, secteur **Backstage** | `/vip-host` | Sarah A. à la porte → « Les installer à la 4 » (feuille de confirmation, puis la Console « Ce soir » passe à 5 tables installées) ; commande à relire (Julia, par le QR) ; addition demandée (Hugo) |
+| Responsable de salle (`manager@`) | Maxime Delorme, secteurs **Patio + Piste** | `/manager/vip` | réservations, placement, plan ; il figure comme 2ᵉ serveur dans « En direct » de la Console |
+| Chef de porte (`bouncer@`) | Mehdi Cissé | `/bouncer` | onglet Liste → chercher un nom → « Faire entrer » (compteur +1) ; 273 entrées, guest list 68/120, tables VIP 5/8 |
+| Vestiaire (`cloakroom@`) | Océane Lambert | `/cloakroom` | 6 dépôts en cours (cintres 101-106), entrées de la porte |
+| Barman (`barman@`) | Antoine Roche | — | pilier boissons en pause : nom propre seulement, jamais mis en scène |
+
+- **Un seul vrai serveur existe** (`viphost@`) : le deuxième « serveur » est le compte manager, à qui l'on pose des
+  secteurs (`vip_set_host_sections` accepte n'importe quel utilisateur). Aucun compte créé.
+- **« Apple Review » n'apparaît plus sur « Ce soir »** (18/12, décision de Paul) : le rôle `vip_host` a été retiré à
+  `apple-review-pro@`. Il garde owner, bouncer, barman, cloakroom, mais n'ouvre plus l'écran du serveur VIP : à
+  rendre (`user_roles`) avant une soumission App Store de Yuno Pro qui montre cet écran au testeur.
+- **Répéter un autre jour** : `node scripts/demo/reset.mjs --day AAAA-MM-JJ --live` force le jour de référence.
+- Captures : `captures-campana/21-…` (serveuse), `22a` (manager), `23…` (porte, liste, recherche), `24` (vestiaire),
+  `25` (Console « Ce soir »), `26` / `27` (Plan de salle 2D / visite 3D active).
+
 ## La charte
 
 **Le périmètre démo est la seule chose que cet outillage a le droit d'écrire.**
@@ -77,7 +156,9 @@ Ce qui ne se fait jamais, garde ou pas :
 - **Ni Playwright ni Puppeteer sur cette machine**, et le binaire `browse` de
   gstack sort en 137. CDP en direct avec le `WebSocket` natif de Node 22.
 
-## Club démo (`womber`) : rafraîchir les ventes
+## Club démo (`womber`) : rafraîchir les ventes — REMPLACÉ par `reset.mjs` (17/12/2026)
+
+> Section historique : depuis le 17/12 le club se reconstruit par `node scripts/demo/reset.mjs`.
 
 Les soirées récurrentes se régénèrent sans vente : sans semis, accueil, Analytics,
 Compta, Promoteurs et Service VIP retombent à 0 €. Trois scripts, **dans cet ordre,
