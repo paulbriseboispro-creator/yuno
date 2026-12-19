@@ -290,9 +290,9 @@ const NIGHTS = [
   },
   {
     key: 'portalis', title: 'Campana Club w/ Portalis', offset: 1, start: '23:00', end: '06:00', poster: ASSET.portalis, genres: ['House'],
-    description: 'Portalis aux platines, house music all night. Complet.',
+    description: 'Portalis aux platines, house music all night. Dernières places.',
     rounds: [['Early', 10, 100], ['Regular', 14, 220], ['Late', 18, 80]],
-    tickets: 400, gl: 150, quota: 150,
+    tickets: 386, gl: 150, quota: 150,   // presque complet : la page reste ouverte (billets Late et tables)
   },
   {
     key: 'parisienne', title: 'La Parisienne', offset: 2, start: '23:30', end: '05:30', poster: ASSET.parisienne, genres: ['House'],
@@ -305,15 +305,14 @@ const NIGHTS = [
 // « Ce soir » : les réservations du service, fixes. table = numéro du plan (null = à placer).
 // state : placed | to_place | requested | cancelled. pay : deposit | full | on_site.
 const TONIGHT = [
+  // Règle du 19/12 (Paul) : côté client, l'état des tables doit se lire pareil sur le plan, les cartes de zone et la
+  // fiche. Donc AUCUNE réservation sans table (elle remplirait la zone sans éteindre de table), et au moins une table
+  // libre dans chaque zone. Ce soir : prises 1, 2, 3 (demandée), 5, 6 · libres 4, 7, 8, 9.
   { name: 'Julia Renard', guests: 8, zone: 'Backstage', table: 1, state: 'placed', remark: null },
   { name: 'Thomas Sala', guests: 10, zone: 'Backstage', table: 2, state: 'placed', remark: 'Habitué, aime le Dom Pérignon' },
-  { name: 'Hugo Tavares', guests: 6, zone: 'Patio', table: 6, state: 'placed', remark: null },
-  { name: 'Sarah Amar', guests: 8, zone: 'Patio', table: 7, state: 'placed', remark: 'Anniversaire : bougie sur la bouteille à 1 h' },
-  { name: 'Inès Morel', guests: 6, zone: 'Patio', table: 5, state: 'placed', remark: null },
-  // Backstage : les tables 3 et 4 restent libres, pour les deux réservations Backstage encore à placer.
-  { name: 'Karim Benali', guests: 7, zone: 'Backstage', table: null, state: 'to_place', remark: null },
   { name: 'Yanis Haddad', guests: 5, zone: 'Backstage', table: 3, state: 'requested', remark: 'Demande une table en Backstage, près du DJ' },
-  { name: 'Camille Durand', guests: 6, zone: 'Piste', table: null, state: 'to_place', remark: 'Règle sur place' },
+  { name: 'Inès Morel', guests: 6, zone: 'Patio', table: 5, state: 'placed', remark: 'Anniversaire : bougie sur la bouteille à 1 h' },
+  { name: 'Hugo Tavares', guests: 6, zone: 'Patio', table: 6, state: 'placed', remark: null },
   { name: 'Marc Lefèvre', guests: 6, zone: 'Patio', table: null, state: 'cancelled', remark: null },
 ];
 
@@ -420,7 +419,7 @@ begin
     -- Billets vendus : l'édition à venir = sa cible ; les éditions passées : 70 à 98 % de la jauge.
     v_total := case when v_cur then n.tickets
                     else least(400, round(400 * (0.60 + 0.035 * (8 - n.k) + 0.08 * pg_temp.r(v_eid::text || ':fill')))::int) end;
-    if n.key = 'portalis' and n.k <= 3 then v_total := 400; end if;
+    if n.key = 'portalis' and n.k between 1 and 3 then v_total := 400; end if;
 
     insert into public.events (id, title, description, venue_id, start_at, end_at, timezone, status, is_active,
       event_kind, event_type, event_mode, poster_url, poster_position, music_genres, music_genre, visibility,
@@ -429,7 +428,7 @@ begin
     values (v_eid, n.title, n.descr, '${VENUE}', v_start, v_end, 'Europe/Paris', 'active', true,
       'club_event', 'club', 'solo_venue', n.poster, '{"x":0,"y":0,"scale":1}'::jsonb, n.genres, n.genres[1], 'public',
       true, true, v_start - interval '30 days', v_start - interval '32 days', 'rounds', 'preview_upcoming',
-      true, n.key = 'portalis' and v_cur, n.key = 'portalis' and v_cur, n.key = 'portalis' and v_cur, false);
+      true, false, false, n.key = 'portalis' and v_cur, false);
 
     -- Paliers de billets.
     v_pos := 0;
@@ -556,10 +555,14 @@ begin
       end loop;
     else
       -- Demain : complet (toutes les tables) ; après-demain : 4 tables ; éditions passées : 3 à 6 tables servies (un club ne remplit pas ses 9 tables chaque soir).
-      v_cnt := case when v_cur and n.key = 'portalis' then 9 when v_cur then 4
+      -- Demain : prises 1, 4, 7, 9 ; après-demain : prises 2, 3, 5, 8 (chaque zone garde une table libre, et sur les trois
+      -- soirées à venir chacune des 9 tables est libre au moins une fois).
+      v_cnt := case when v_cur then 9
                     else least(9, 3 + (8 - n.k) / 4 + floor(3 * pg_temp.r(v_eid::text || ':tc'))::int) end;
       v_i := 0;
-      for v_tbl in select ct.*, row_number() over (order by pg_temp.r(v_eid::text || ':tt' || ct.num)) as rk from ct order by rk limit v_cnt loop
+      for v_tbl in select ct.*, row_number() over (order by pg_temp.r(v_eid::text || ':tt' || ct.num)) as rk from ct
+                    where not v_cur or ct.num = any (case n.key when 'portalis' then array[1, 4, 7, 9] else array[2, 3, 5, 8] end)
+                    order by rk limit v_cnt loop
         v_i := v_i + 1;
         select * into v_pack from cp where cp.zone_id = v_tbl.zone_id;
         v_rid := pg_temp.uid(v_eid::text || ':tr' || v_i);
@@ -908,24 +911,22 @@ async function goLive() {
   const item = (name, quantity = 1) => { if (!menu[name]) throw new Error(`bouteille absente de la carte : ${name}`); return { menu_item_id: menu[name], quantity }; };
 
   // Arrivées et installations (le serveur VIP).
-  const by = (who) => (['Inès', 'Hugo', 'Sarah'].includes(who) ? mgr : host);   // Patio : secteur de Maxime
-  for (const who of ['Julia', 'Thomas', 'Hugo', 'Sarah', 'Inès']) await as('vip_mark_arrived', { p_reservation_id: R[who], p_request_id: rid() }, by(who));
+  const by = (who) => (['Inès', 'Hugo'].includes(who) ? mgr : host);   // Patio : secteur de Maxime
+  for (const who of ['Julia', 'Thomas', 'Hugo', 'Inès']) await as('vip_mark_arrived', { p_reservation_id: R[who], p_request_id: rid() }, by(who));
   const codes = {};
-  for (const who of ['Julia', 'Thomas', 'Hugo', 'Inès']) {
+  for (const who of ['Thomas', 'Hugo', 'Inès']) {
     const r = await as('vip_install_table', { p_reservation_id: R[who], p_request_id: rid(), p_table_id: null, p_adjustment: null, p_adjustment_amount: null }, by(who));
     codes[who] = r.code;
   }
-  log(`arrivées : Julia, Thomas, Hugo, Sarah, Inès · installées : Julia, Thomas, Hugo, Inès (${hostLabel})`);
+  log(`arrivées : Julia, Thomas, Hugo, Inès · installées : Thomas, Hugo, Inès · Julia attend à la porte (table 1)`);
   // Ces tables sont passées à la porte, arrivées au fil de la soirée.
-  const ago = { Julia: 95, Thomas: 80, Hugo: 60, 'Inès': 45, Sarah: 12 };
+  const ago = { Thomas: 80, Hugo: 60, 'Inès': 45, Julia: 12 };
   await sql(Object.entries(ago).map(([who, min]) => `
     update public.table_reservations set checked_in_at = now() - interval '${min} minutes', entry_scanned = true,
            entry_scanned_at = now() - interval '${min} minutes'
      where id = ${lit(R[who])} and event_id = ${lit(ev.id)};`).join('\n'), { label: 'arrivées' });
 
   // Bouteilles : livrées, à livrer, et une commande du client à relire (par le QR de sa table).
-  const o1 = await as('vip_take_order', { p_reservation_id: R.Julia, p_items: [item('Cuvée Dom Pérignon')], p_request_id: rid(), p_note: null });
-  await as('vip_deliver_order', { p_order_id: o1.order_id, p_request_id: rid() });
   const o2 = await as('vip_take_order', { p_reservation_id: R.Thomas, p_items: [item('Moët & Chandon Brut Impérial Magnum'), item('Coca-Cola', 4)], p_request_id: rid(), p_note: null });
   await as('vip_deliver_order', { p_order_id: o2.order_id, p_request_id: rid() });
   await as('vip_take_order', { p_reservation_id: R.Thomas, p_items: [item('Vodka Belvedere Magnum')], p_request_id: rid(), p_note: 'Avec cierges' });
@@ -933,7 +934,7 @@ async function goLive() {
   await as('vip_deliver_order', { p_order_id: o4.order_id, p_request_id: rid() }, mgr);
   const o5 = await as('vip_take_order', { p_reservation_id: R['Inès'], p_items: [item('Veuve Clicquot Brut Vintage')], p_request_id: rid(), p_note: null }, mgr);
   await as('vip_deliver_order', { p_order_id: o5.order_id, p_request_id: rid() }, mgr);
-  log('bouteilles : 4 livrées, 1 à livrer (Thomas)');
+  log('bouteilles : 3 livrées, 1 à livrer (Thomas)');
 
   // Vestiaire : six dépôts en cours (numéros de cintre), par Océane.
   try {
@@ -957,9 +958,9 @@ async function goLive() {
       if (!v.ok) throw new Error(`code refusé (${who} : ${v.reason})`);
       return v.token;
     };
-    await rpcAs(ANON_KEY, 'vip_qr_order', { p_client_token: await client('Julia'), p_items: [item('Moët & Chandon Brut Rosé')], p_first_name: 'Julia', p_note: null });
+    await rpcAs(ANON_KEY, 'vip_qr_order', { p_client_token: await client('Thomas'), p_items: [item('Moët & Chandon Brut Rosé')], p_first_name: 'Thomas', p_note: null });
     await rpcAs(ANON_KEY, 'vip_qr_request', { p_client_token: await client('Hugo'), p_kind: 'bill' });
-    log('commande du client à relire (Julia) · addition demandée (Hugo)');
+    log('commande du client à relire (Thomas) · addition demandée (Hugo)');
   } catch (e) { log(`QR client : ${e.message.slice(0, 160)}`); }
 }
 

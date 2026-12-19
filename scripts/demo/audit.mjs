@@ -67,13 +67,13 @@ async function main() {
     const paidTables = await rest.count(`table_reservations?select=id&event_id=eq.${ev.id}&status=eq.paid`);
     console.log(`      ${when.padEnd(12)} ${fmt.day(ev.start_at)} ${title} : ${s.tickets} commande(s) de billets, ${paidTables} table(s), ${s.guests} invité(s)`);
     check(ev.ticketing_enabled && ev.tables_enabled, `${title} : billetterie et tables ouvertes`, `Club : « ${title} » a un pilier fermé.`);
-    if (key === 'portalis') check(ev.tickets_sold_out && ev.tables_sold_out && ev.guest_list_sold_out, 'Portalis : complet partout', 'Club : Portalis devrait être complet.');
+    if (key === 'portalis') check(!ev.tickets_sold_out && !ev.tables_sold_out && ev.guest_list_sold_out, 'Portalis : guest list complète, derniers billets et tables ouverts', 'Club : Portalis devrait avoir sa guest list complète, des billets Late et des tables libres.');
     if (key === 'nmf') {
       const states = await rest.get(`table_reservations?select=placement_status,status,vip_status&event_id=eq.${ev.id}`);
       const has = (f) => states.some(f);
       check(has((r) => r.placement_status === 'approved') && has((r) => r.placement_status === 'requested')
-        && has((r) => r.placement_status === 'none' && r.status === 'paid') && has((r) => r.status === 'refunded'),
-      `ce soir : réservations placées, à placer, une demande, une annulée${has((r) => r.vip_status === 'active') ? ' · service en cours (--live)' : ''}`,
+        && !has((r) => r.placement_status === 'none' && r.status === 'paid') && has((r) => r.status === 'refunded'),
+      `ce soir : réservations placées, une demande de table, une annulée, aucune sans table${has((r) => r.vip_status === 'active') ? ' · service en cours (--live)' : ''}`,
       'Club : états VIP de ce soir incomplets — relancer reset.mjs.');
     }
   }

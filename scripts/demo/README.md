@@ -75,7 +75,7 @@ ou `drive.mjs --as <rôle> --device iphone`.
 
 | Rôle (compte) | Nom affiché | Écran | À montrer |
 |---|---|---|---|
-| Serveuse VIP (`viphost@`) | Léa Marchand, secteur **Backstage** | `/vip-host` | Sarah A. à la porte → « Les installer à la 4 » (feuille de confirmation, puis la Console « Ce soir » passe à 5 tables installées) ; commande à relire (Julia, par le QR) ; addition demandée (Hugo) |
+| Serveuse VIP (`viphost@`) | Léa Marchand, secteur **Backstage** | `/vip-host` | Julia R. à la porte → « Les installer à la 1 » (feuille de confirmation, puis la Console « Ce soir » passe à 5 tables installées) ; commande à relire (Thomas, par le QR) ; addition demandée (Hugo) |
 | Responsable de salle (`manager@`) | Maxime Delorme, secteurs **Patio + Piste** | `/manager/vip` | réservations, placement, plan ; il figure comme 2ᵉ serveur dans « En direct » de la Console |
 | Chef de porte (`bouncer@`) | Mehdi Cissé | `/bouncer` | onglet Liste → chercher un nom → « Faire entrer » (compteur +1) ; 273 entrées, guest list 68/120, tables VIP 5/8 |
 | Vestiaire (`cloakroom@`) | Océane Lambert | `/cloakroom` | 6 dépôts en cours (cintres 101-106), entrées de la porte |
