@@ -695,6 +695,36 @@ begin
     poster_url = case when e.title = 'Campana Club w/ Portalis' then 'https://fulawxvdlwtdlpkycixe.supabase.co/storage/v1/object/public/event-images/events/1797610885063-poster.jpg' else e.poster_url end
    where e.venue_id = '${VENUE}' and e.title in ('No more Fridays', 'Campana Club w/ Portalis', 'La Parisienne');
 
+  -- Clics des liens suivis : à l'échelle des ventes de chaque lien (10 à 14 % des clics finissent par un achat),
+  -- répartis sur les trois semaines de vente. Un lien sans vente (newsletter : le club n'a rien envoyé) reste à zéro.
+  delete from public.tracked_link_clicks k using public.tracked_links l
+   where l.id = k.tracked_link_id and l.venue_id = '${VENUE}';
+  insert into public.tracked_link_clicks (tracked_link_id, clicked_at, visitor_id, device_type, in_app, referrer, user_agent, country)
+  select l.id,
+         least(now() - interval '2 minutes', x.t0 + (x.t1 - x.t0) * power(u.a, 0.55)),
+         'c:' || md5(l.id::text || ':' || floor(g * 0.86)::int),
+         case when u.b < 0.88 then 'mobile' else 'desktop' end,
+         case when u.b >= 0.88 then 'none'
+              when l.utm_source = 'instagram' and u.c < 0.82 then 'instagram'
+              when l.utm_source = 'tiktok' and u.c < 0.75 then 'tiktok' else 'none' end,
+         case l.utm_source when 'instagram' then 'https://l.instagram.com/' when 'tiktok' then 'https://www.tiktok.com/' else null end,
+         case when u.b >= 0.88 then 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+              when l.utm_source = 'instagram' and u.c < 0.82 then 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 357.0.0.25.101'
+              else 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' end,
+         'FR'
+    from public.tracked_links l
+    join public.events e on e.id = l.event_id and e.venue_id = '${VENUE}'
+    cross join lateral (
+      select (select count(*) from public.tickets t where t.tracked_link_id = l.id)
+           + (select count(*) from public.guest_list_entries ge where ge.tracked_link_id = l.id) as sales,
+             e.start_at - interval '21 days' as t0, least(now(), e.start_at + interval '1 hour') as t1,
+             0.10 + 0.04 * ((abs(hashtextextended(l.id::text, 11)) % 1000) / 1000.0) as rate) x
+    cross join lateral generate_series(1, case when x.sales > 0 then round(x.sales / x.rate)::int else 0 end) g
+    cross join lateral (select (abs(hashtextextended(l.id::text || ':a' || g, 5)) % 100000) / 100000.0 as a,
+                               (abs(hashtextextended(l.id::text || ':b' || g, 5)) % 100000) / 100000.0 as b,
+                               (abs(hashtextextended(l.id::text || ':c' || g, 5)) % 100000) / 100000.0 as c) u
+   where l.venue_id = '${VENUE}';
+
   -- Compteurs de paliers, ligne par ligne (un trigger de palier touche le suivant), puis le palier ouvert.
   for rd in select tr.id from public.ticket_rounds tr join cn on cn.id = tr.event_id loop
     update public.ticket_rounds r
