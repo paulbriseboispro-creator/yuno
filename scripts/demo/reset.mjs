@@ -139,6 +139,7 @@ begin
   delete from public.invoices where event_id = any (ids);
   delete from public.credit_notes where event_id = any (ids);
   delete from public.visitor_sessions where event_id = any (ids);
+  delete from public.visitor_sessions where venue_id = '${VENUE}' and session_id like 'campana-pre-%';
   delete from public.live_visitor_pings where event_id = any (ids);
   delete from public.cart_snapshots where event_id = any (ids);
   delete from public.promo_code_redemptions where event_id = any (ids);
@@ -218,7 +219,7 @@ ${ZONES.map((z) => `  update public.table_zones set name = ${lit(z.name)}, color
      and not exists (select 1 from public.table_packs p where p.zone_id = z.id);
 ${ZONES.map((z) => `  update public.table_packs set name = ${lit(z.name)}, base_price = ${z.price}, base_capacity = ${z.cap}, minimum_spend = ${z.price},
       deposit = ${z.deposit}, deposit_type = 'fixed', payment_mode = '${z.mode}', is_active = true, is_category_default = true,
-      arrival_deadline = '01:00', extra_person_price = 0, max_extra_persons = 0, description = null
+      arrival_deadline = '01:00', extra_person_price = 0, max_extra_persons = 0, description = null, tables_count = ${z.tables}
    where venue_id = '${VENUE}' and event_id is null and zone_id = ${lit(z.id)};`).join('\n')}
 
   -- Plan du club : seuls les libellés de catégorie suivent (même géométrie, la 3D reste valable).
@@ -353,6 +354,7 @@ declare
   v_start  timestamptz;
   v_end    timestamptz;
   v_cur    boolean;
+  v_pool   int;   -- clients déjà connus avant la semaine de cette soirée (800 anciens + 280 nouveaux par semaine)
   v_h      timestamptz;
   v_from   timestamptz;
   v_total  int;
@@ -409,6 +411,7 @@ begin
 
   for n in select * from cn order by start_at loop
     v_eid := n.id; v_start := n.start_at; v_end := n.end_at; v_cur := (n.k = 0);
+    v_pool := 800 + (8 - n.k) * 280;
     -- Fin des ventes : pour une soirée à venir, le jour de référence avant midi (jamais dans le futur).
     v_h := case when v_cur then least(v_noon, v_start - interval '1 hour') else v_start - interval '1 hour' end;
     v_from := v_start - interval '24 days';
@@ -452,10 +455,13 @@ begin
         v_at := v_h - (v_h - v_from) * power(greatest(0, 1 - v_seq / v_est), 1.7)
                 - interval '5 hours' * pg_temp.r(v_eid::text || ':j' || v_seq);
         v_at := greatest(v_from, least(v_h, v_at));
-        v_b := 1 + floor(power(pg_temp.r(v_eid::text || ':b' || v_seq), 1.15 + 0.06 * n.k) * 700)::int;
+        -- Qui achète : 22 % de nouveaux de la semaine, sinon un client déjà connu (les anciens reviennent le plus).
+        v_b := case when pg_temp.r(v_eid::text || ':bn' || v_seq) < 0.20
+                    then v_pool + 1 + floor(pg_temp.r(v_eid::text || ':b' || v_seq) * 280)::int
+                    else 1 + floor(power(pg_temp.r(v_eid::text || ':b' || v_seq), 2.0) * v_pool)::int end;
         v_c := pg_temp.r(v_eid::text || ':c' || v_seq);
-        v_src := case when v_c < 0.40 then 'direct' when v_c < 0.62 then 'insta' when v_c < 0.70 then 'tiktok'
-                      when v_c < 0.77 then 'whatsapp' when v_c < 0.84 then 'newsletter' when v_c < 0.91 then 'instagram'
+        v_src := case when v_c < 0.40 then 'direct' when v_c < 0.66 then 'insta' when v_c < 0.75 then 'tiktok'
+                      when v_c < 0.83 then 'whatsapp' when v_c < 0.91 then 'instagram'
                       when v_c < 0.96 then 'marketplace' else 'social' end;
         v_link := null;
         if v_src in ('insta', 'tiktok', 'whatsapp', 'newsletter') then
@@ -493,7 +499,7 @@ begin
     v_pn := case when v_plist is null then 0 when n.key = 'portalis' and v_cur then v_other
                  else least(v_other, round(v_n * v_other::numeric / n.quota))::int end;
     for v_i in 1..v_n loop
-      v_b := 1 + ((v_i * 263 + floor(700 * pg_temp.r(v_eid::text || ':glo'))::int) % 700);  -- une personne une fois par liste
+      v_b := 1 + ((v_i * 263 + floor((v_pool + 280) * pg_temp.r(v_eid::text || ':glo'))::int) % (v_pool + 280));  -- une personne une fois par liste
       v_at := v_h - (v_h - (v_start - interval '12 days')) * power(1 - v_i::numeric / (v_n + 1), 1.5);
       v_scan := case when not v_cur and pg_temp.r(v_eid::text || ':gs' || v_i) < 0.82
                      then v_start + interval '10 minutes' + interval '2 hours' * power(pg_temp.r(v_eid::text || ':gst' || v_i), 1.6) end;
@@ -555,7 +561,7 @@ begin
         v_i := v_i + 1;
         select * into v_pack from cp where cp.zone_id = v_tbl.zone_id;
         v_rid := pg_temp.uid(v_eid::text || ':tr' || v_i);
-        v_b := 1 + floor(power(pg_temp.r(v_rid::text || ':b'), 1.2) * 700)::int;
+        v_b := 1 + floor(power(pg_temp.r(v_rid::text || ':b'), 1.3) * v_pool)::int;
         v_dep := case when v_pack.payment_mode = 'on_site' then 0 else v_pack.deposit end;
         v_mfee := case when v_dep > 0 then round(least(25, greatest(0.99, v_dep * 0.04)), 2) else 0 end;
         v_at := least(v_h, v_start - interval '1 day' * (1 + 12 * power(pg_temp.r(v_rid::text), 1.5)));
@@ -572,7 +578,7 @@ begin
           'campana-tr-' || left(md5(v_rid::text), 16),
           v_scan, v_scan is not null, v_scan, case when v_scan is not null then v_start + interval '5 hours' end,
           -- Provenance : une table sur deux vient d'Instagram (sinon « direct », affiché « Inconnue » dans Commandes).
-          'direct', case when pg_temp.r(v_rid::text || ':src') < 0.5 then 'instagram' else 'direct' end);
+          'direct', case when pg_temp.r(v_rid::text || ':src') < 0.15 then 'instagram' else 'direct' end);
         -- Bouteilles servies (éditions passées) : de quoi atteindre le minimum, parfois plus.
         if not v_cur then
           v_sub := 0; v_q := 0;
@@ -602,20 +608,39 @@ begin
     end if;
 
     -- Visites de la page de la soirée.
-    v_n := case when v_cur then round(v_total * 3.6)::int else round(v_total * 1.1)::int end;
+    -- Autant de visites qu'il en faut pour que ~9,7 % finissent par une commande : les commandes du tunnel
+    -- (billets, tables, inscriptions guest list) retombent sur les vraies ventes de la soirée.
+    v_n := round(((select count(*) from public.tickets t where t.event_id = v_eid)
+                + (select count(*) from public.table_reservations r where r.event_id = v_eid)
+                + (select count(*) from public.guest_list_entries g join public.guest_lists l on l.id = g.guest_list_id where l.event_id = v_eid)
+                 ) / 0.097)::int;
     insert into public.visitor_sessions (id, session_id, visitor_id, venue_id, event_id, entry_page, entry_page_type,
         referrer_category, utm_source, device_type, visited_at, created_at, last_activity_at, added_to_cart,
         proceeded_to_checkout, completed_order, is_returning, pages_viewed, duration_seconds, scroll_depth_max,
-        city, region, country, country_code, latitude, longitude)
-    select pg_temp.uid(v_eid::text || ':v' || g), 'campana-' || left(md5(v_eid::text || ':v' || g), 20), md5('visitor' || g || v_eid::text),
+        city, region, country, country_code, latitude, longitude, user_agent, language)
+    select pg_temp.uid(v_eid::text || ':v' || g), 'campana-' || left(md5(v_eid::text || ':v' || g), 20), case when vp < 0.16 then md5('campana-new' || v_eid::text || g) else md5('campana-visitor' || floor(power((vp - 0.16) / 0.84, 1.4) * 6000)::int) end,
            '${VENUE}', v_eid, '/event/' || v_eid, 'event_page',
            case when c < 0.40 then 'direct' when c < 0.72 then 'social' when c < 0.84 then 'search' else 'internal' end,
            case when c >= 0.40 and c < 0.72 then 'instagram' end,
            case when d < 0.78 then 'mobile' else 'desktop' end,
-           at, at, at + interval '2 minutes', rr < 0.30, rr < 0.22, rr < 0.15, d < 0.30, 1 + floor(rr * 40)::int % 4,
-           8 + floor(c * 290)::int, floor(d * 100)::int, geo.city, geo.region, geo.country, geo.cc, geo.lat, geo.lng
+           at, at, at + interval '2 minutes', rr < 0.32, rr < 0.21, rr < 0.097, vp >= 0.16, 1 + floor(rr * 40)::int % 4,
+           (case when du < 0.11 then 3 + du / 0.11 * 6
+                 when du < 0.40 then 10 + (du - 0.11) / 0.29 * 50
+                 when du < 0.84 then 60 + (du - 0.40) / 0.44 * 106
+                 when du < 0.99 then 180 + (du - 0.84) / 0.15 * 400
+                 else 600 + (du - 0.99) / 0.01 * 240 end)::int,
+           (case when sc < 0.27 then 4 + sc / 0.27 * 20
+                 when sc < 0.51 then 25 + (sc - 0.27) / 0.24 * 24
+                 when sc < 0.69 then 50 + (sc - 0.51) / 0.18 * 24
+                 when sc < 0.83 then 75 + (sc - 0.69) / 0.14 * 24
+                 else 100 end)::int, geo.city, geo.region, geo.country, geo.cc, geo.lat, geo.lng,
+           case when d >= 0.78 then 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+                when c >= 0.40 and c < 0.72 and sc < 0.85 then 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 357.0.0.25.101'
+                else 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' end,
+           case when geo.cc in ('GB') then 'en-GB' when geo.cc = 'ES' then 'es-ES' when w > 0.93 then 'en-US' else 'fr-FR' end
       from (select g, pg_temp.r(v_eid::text || ':vc' || g) as c, pg_temp.r(v_eid::text || ':vd' || g) as d,
                    pg_temp.r(v_eid::text || ':vr' || g) as rr, pg_temp.r(v_eid::text || ':vw' || g) as w,
+                   pg_temp.r(v_eid::text || ':vp' || g) as vp, pg_temp.r(v_eid::text || ':vu' || g) as du, pg_temp.r(v_eid::text || ':vs' || g) as sc,
                    greatest(v_from, least(v_h, v_h - (v_h - v_from) * power(pg_temp.r(v_eid::text || ':vt' || g), 1.8))) as at
               from generate_series(1, v_n) g) z
       cross join lateral (
@@ -633,6 +658,33 @@ begin
         where z.w < x.upto order by x.upto limit 1) geo;
   end loop;
 
+
+  -- Base importée du club (« Clients billetterie 2024-2026 », 1 200 contacts fictifs) : c'est l'ANCIENNE billetterie,
+  -- d'avant Yuno. Ses 800 premiers contacts sont les 800 premiers clients du vivier (ils reviennent via Yuno : habitués
+  -- et occasionnels) ; les 400 autres ne sont jamais revenus (endormis). Historique à l'échelle d'un club : 1 à 9
+  -- soirées à ~15 €, dernière venue avant l'arrivée de Yuno. Rejouable : même rang, mêmes adresses.
+  delete from public.newsletter_subscriptions where venue_id = '${VENUE}' and source = 'seed.campana';
+  create temp table _imp on commit drop as
+    select c.id, c.email as old_email, row_number() over (order by c.id) as rn
+      from public.imported_contacts c where c.venue_id = '${VENUE}' and c.product is null;
+  update public.newsletter_subscriptions ns set email = pg_temp.pemail(i.rn::int)
+    from _imp i where ns.venue_id = '${VENUE}' and i.rn <= 800 and lower(ns.email) = lower(i.old_email)
+     and lower(ns.email) <> pg_temp.pemail(i.rn::int);
+  update public.imported_contacts c set
+      email = case when i.rn <= 800 then pg_temp.pemail(i.rn::int) else c.email end,
+      first_name = case when i.rn <= 800 then split_part(pg_temp.pname(i.rn::int), ' ', 1) else c.first_name end,
+      last_name = case when i.rn <= 800 then split_part(pg_temp.pname(i.rn::int), ' ', 2) else c.last_name end,
+      gender = case when i.rn <= 800 then case pg_temp.pgender(i.rn::int) when 'F' then 'female' else 'male' end else c.gender end,
+      event_count = h.nights,
+      total_spent = round((h.nights * (11 + 7 * pg_temp.r('imp:p' || i.rn)))::numeric, 2),
+      added_at = date_trunc('day', now()) - make_interval(days => 200 + floor(420 * pg_temp.r('imp:a' || i.rn))::int),
+      last_purchase_at = date_trunc('day', now()) - make_interval(days => case when i.rn <= 800
+          then 72 + floor(70 * pg_temp.r('imp:l' || i.rn))::int
+          else 135 + floor(330 * pg_temp.r('imp:l' || i.rn))::int end)
+    from _imp i
+    cross join lateral (select case when i.rn <= 800 then 1 + floor(9 * power(pg_temp.r('imp:n' || i.rn), 1.0 + i.rn / 400.0))::int
+                                    else 1 + floor(4 * power(pg_temp.r('imp:n' || i.rn), 1.8))::int end as nights) h
+   where c.id = i.id;
 
   -- Affiches 16:9 téléversées par Paul dans la Console le 18/12 (une par série, toutes éditions) : sans elles la page
   -- publique pose l'affiche carrée au milieu d'un cadre large. Portalis : son affiche carrée est aussi celle de Paul.
@@ -653,24 +705,64 @@ begin
       select r2.id from public.ticket_rounds r2 where r2.event_id = r.event_id and r2.tickets_sold < r2.max_tickets order by r2.position limit 1))
     from cn where cn.id = r.event_id;
 
-  -- Tunnel d'achat des visites (même règle que seed-event-funnel.sql).
+  -- Les habitués du site sont déjà venus AVANT la période : une visite de la page du club, 65 à 150 jours plus tôt
+  -- (sans elle, tout le monde serait « nouveau visiteur » la première semaine de l'historique).
+  insert into public.visitor_sessions (id, session_id, visitor_id, venue_id, entry_page, entry_page_type, referrer_category,
+      device_type, visited_at, created_at, last_activity_at, added_to_cart, proceeded_to_checkout, completed_order,
+      is_returning, pages_viewed, duration_seconds, scroll_depth_max, city, region, country, country_code)
+  select pg_temp.uid('pre:' || g), 'campana-pre-' || g, md5('campana-visitor' || g), '${VENUE}', '/club/campana-club', 'venue_page',
+         case when pg_temp.r('pre:c' || g) < 0.5 then 'direct' else 'social' end,
+         case when pg_temp.r('pre:d' || g) < 0.78 then 'mobile' else 'desktop' end,
+         x.at, x.at, x.at + interval '1 minute', false, false, false, false, 1, 20 + floor(90 * pg_temp.r('pre:u' || g))::int,
+         floor(100 * pg_temp.r('pre:s' || g))::int, 'Paris', 'Île-de-France', 'France', 'FR'
+    from generate_series(0, 5999) g
+    cross join lateral (select now() - make_interval(days => 65 + floor(85 * pg_temp.r('pre:t' || g))::int, hours => floor(24 * pg_temp.r('pre:h' || g))::int) as at) x;
+
+  -- Tunnel d'achat des visites. Une visite avance d'étape en étape, jamais à reculons : choix (32 %), « Vos infos »
+  -- (21 %), infos validées (14 %), paiement (12 %), commande (9,7 %). Le pilier suit le poids réel des commandes d'un
+  -- club, et chaque commande du tunnel est UNE vraie vente de la soirée (billet ou table) : le billet choisi est le sien.
+  create temp table _vv on commit drop as
+    select v.id, v.event_id, v.device_type, v.referrer_category, v.visited_at, v.added_to_cart, v.proceeded_to_checkout,
+           v.completed_order, p.pillar, pg_temp.r(v.id::text || ':d') as rdm, pg_temp.r(v.id::text || ':q') as rq,
+           row_number() over (partition by v.event_id, p.pillar, v.completed_order order by v.id) as rn
+      from public.visitor_sessions v join cn on cn.id = v.event_id
+      cross join lateral (select case when pg_temp.r(v.id::text || ':p') < 0.60 then 'tickets'
+                                      when pg_temp.r(v.id::text || ':p') < 0.63 then 'tables' else 'guest_list' end as pillar) p
+     where v.session_id like 'campana-%';
+  create temp table _tk on commit drop as
+    select t.id, t.event_id, t.ticket_round_id, t.quantity, row_number() over (partition by t.event_id order by t.id) as rn,
+           count(*) over (partition by t.event_id) as n
+      from public.tickets t join cn on cn.id = t.event_id;
+  create temp table _rs on commit drop as
+    select r.id, r.event_id, r.pack_id, row_number() over (partition by r.event_id order by r.id) as rn,
+           count(*) over (partition by r.event_id) as n
+      from public.table_reservations r join cn on cn.id = r.event_id;
+  create temp table _rd on commit drop as
+    select tr.event_id, array_agg(tr.id order by tr.position) as ids from public.ticket_rounds tr join cn on cn.id = tr.event_id group by 1;
+  create index on _vv (event_id); create index on _tk (event_id, rn); create index on _rs (event_id, rn);
+
   insert into public.event_funnel_events (session_id, event_id, step, pillar, ref_id, quantity, amount_cents, reason, device, source, created_at)
-  select 'campana.' || v.id, v.event_id, s.step, s.pillar, null, null, null, null, v.device_type, v.referrer_category,
+  select 'campana.' || v.id, v.event_id, s.step, s.pillar, s.ref, s.qty, null, null, v.device_type, v.referrer_category,
          v.visited_at + make_interval(secs => s.sec)
-    from public.visitor_sessions v join cn on cn.id = v.event_id
+    from _vv v
+    left join _tk tk on v.pillar = 'tickets' and v.completed_order and tk.event_id = v.event_id and tk.rn = 1 + (v.rn - 1) % tk.n
+    left join _rs rs on v.pillar = 'tables' and v.completed_order and rs.event_id = v.event_id and rs.rn = 1 + (v.rn - 1) % rs.n
+    left join _rd rnd on rnd.event_id = v.event_id
     cross join lateral (
-      select pg_temp.r(v.id::text || ':p') as rp, pg_temp.r(v.id::text || ':s') as rs, pg_temp.r(v.id::text || ':o') as ro,
-             pg_temp.r(v.id::text || ':d') as rd, pg_temp.r(v.id::text || ':y') as ry) h
-    cross join lateral (
-      select case when h.rp < 0.68 then 'tickets' when h.rp < 0.86 then 'tables' else 'guest_list' end as pillar) p
+      select case v.pillar
+               when 'tickets' then coalesce(tk.ticket_round_id, rnd.ids[case when v.rq < 0.22 then 1 when v.rq < 0.86 then 2 else 3 end])::text
+               when 'tables' then coalesce(rs.pack_id, (select cp.id from cp order by pg_temp.r(v.id::text || cp.id::text) limit 1))::text end as pick,
+             case v.pillar when 'tickets' then coalesce(tk.quantity, 1 + floor(v.rq * 3)::int) when 'tables' then 1 end as qty) c
     cross join lateral (values
-      ('viewed', null::text, 0, true),
-      ('selected', p.pillar, 25, h.rs < 0.30),
-      ('checkout', p.pillar, 60, h.rs < 0.30 and h.ro < 0.66),
-      ('details', p.pillar, 120, h.rs < 0.30 and h.ro < 0.66 and h.rd < 0.65 and p.pillar <> 'guest_list'),
-      ('purchased', p.pillar, 180, h.rs < 0.30 and h.ro < 0.66 and h.rd < 0.65 and h.ry < 0.80)
-    ) s(step, pillar, sec, ok)
-   where s.ok and v.session_id like 'campana-%';
+      ('viewed', null::text, null::text, null::int, 0, true),
+      ('selected', v.pillar, c.pick, c.qty, 25, v.added_to_cart),
+      ('checkout', v.pillar, null, null, 60, v.proceeded_to_checkout),
+      ('details', v.pillar, null, null, 120, v.completed_order or (v.proceeded_to_checkout and v.rdm < 0.38)),
+      ('payment', v.pillar, null, null, 150, v.completed_order or (v.proceeded_to_checkout and v.rdm < 0.20)),
+      ('purchased', v.pillar, case when tk.id is not null then 'ticket:' || tk.id when rs.id is not null then 'table:' || rs.id end, c.qty, 180, v.completed_order),
+      ('shared', null, null, null, 40, v.rdm > 0.984)
+    ) s(step, pillar, ref, qty, sec, ok)
+   where s.ok;
 
   -- Factures (préfixe YUNO- de la démo, jamais la suite légale du vendeur).
   insert into public.invoices (venue_id, invoice_number, type, amount, total_ht, tva, service_fee, management_fee, insurance_fee,
