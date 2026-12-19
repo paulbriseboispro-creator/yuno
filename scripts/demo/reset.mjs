@@ -40,6 +40,10 @@ import { ANON_KEY, ENV, PROJECT_REF, ROOT, SUPABASE_URL, mintSession } from './l
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry');
 const LIVE = args.includes('--live');
+// --free 1,7,9 : réglage d'UN jour (démo du 19/12/2026). Sur les trois soirées à venir, seules ces tables restent
+// libres ; toutes les autres sont prises, chacune par une réservation qui porte sa table. Sans ce drapeau (et donc au
+// passage automatique de 6 h 05), la répartition normale revient : rien d'autre à défaire.
+const FREE = args.includes('--free') ? args[args.indexOf('--free') + 1].split(',').map(Number).filter((n) => n >= 1 && n <= 9) : null;
 const ASSETS = args.includes('--assets');
 const dayArg = args[args.indexOf('--day') + 1];
 const VENUE = 'womber';
@@ -315,6 +319,18 @@ const TONIGHT = [
   { name: 'Hugo Tavares', guests: 6, zone: 'Patio', table: 6, state: 'placed', remark: null },
   { name: 'Marc Lefèvre', guests: 6, zone: 'Patio', table: null, state: 'cancelled', remark: null },
 ];
+if (FREE) {
+  // Ce soir avec --free : les mêmes personnes, déplacées vers les tables à prendre, plus ce qu'il faut pour les remplir.
+  const ZONE_OF = (t) => (t <= 4 ? 'Backstage' : t <= 7 ? 'Patio' : 'Piste');
+  const extra = [['Camille Durand', 6], ['Sarah Amar', 8], ['Karim Benali', 7], ['Nora Belkacem', 6]];
+  const keep = TONIGHT.filter((r) => r.table && !FREE.includes(r.table));
+  const moved = TONIGHT.filter((r) => r.table && FREE.includes(r.table));
+  const cancelled = TONIGHT.filter((r) => !r.table);
+  const todo = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((t) => !FREE.includes(t) && !keep.some((r) => r.table === t));
+  const pool = [...moved.map((r) => [r.name, r.guests, r.remark]), ...extra];
+  const added = todo.map((t, i) => ({ name: pool[i][0], guests: Math.min(pool[i][1], t <= 4 ? 10 : t <= 7 ? 8 : 6), zone: ZONE_OF(t), table: t, state: 'placed', remark: pool[i][2] ?? null }));
+  TONIGHT.splice(0, TONIGHT.length, ...keep, ...added, ...cancelled);
+}
 
 function buildSql() {
   const nightRows = [];
@@ -561,7 +577,7 @@ begin
                     else least(9, 3 + (8 - n.k) / 4 + floor(3 * pg_temp.r(v_eid::text || ':tc'))::int) end;
       v_i := 0;
       for v_tbl in select ct.*, row_number() over (order by pg_temp.r(v_eid::text || ':tt' || ct.num)) as rk from ct
-                    where not v_cur or ct.num = any (case n.key when 'portalis' then array[1, 4, 7, 9] else array[2, 3, 5, 8] end)
+                    where not v_cur or ct.num = any (${FREE ? `array[${[1, 2, 3, 4, 5, 6, 7, 8, 9].filter((t) => !FREE.includes(t)).join(', ')}]` : `case n.key when 'portalis' then array[1, 4, 7, 9] else array[2, 3, 5, 8] end`})
                     order by rk limit v_cnt loop
         v_i := v_i + 1;
         select * into v_pack from cp where cp.zone_id = v_tbl.zone_id;
@@ -918,7 +934,7 @@ async function goLive() {
     const r = await as('vip_install_table', { p_reservation_id: R[who], p_request_id: rid(), p_table_id: null, p_adjustment: null, p_adjustment_amount: null }, by(who));
     codes[who] = r.code;
   }
-  log(`arrivées : Julia, Thomas, Hugo, Inès · installées : Thomas, Hugo, Inès · Julia attend à la porte (table 1)`);
+  log(`arrivées : Julia, Thomas, Hugo, Inès · installées : Thomas, Hugo, Inès · Julia attend à la porte`);
   // Ces tables sont passées à la porte, arrivées au fil de la soirée.
   const ago = { Thomas: 80, Hugo: 60, 'Inès': 45, Julia: 12 };
   await sql(Object.entries(ago).map(([who, min]) => `
