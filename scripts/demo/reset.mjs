@@ -227,7 +227,9 @@ ${ZONES.map((z) => `  update public.table_packs set name = ${lit(z.name)}, base_
   update public.venue_floor_plans f set layout = jsonb_set(f.layout, '{tables}', (
       select coalesce(jsonb_agg(
         case when z.id is null then t
-             else t || jsonb_build_object('zoneName', z.name, 'zoneColor', z.color, 'name', 'Table ' || coalesce(t->>'number', t->>'name')) end
+             else t || jsonb_build_object('zoneName', z.name, 'zoneColor', z.color, 'name', 'Table ' || coalesce(t->>'number', t->>'name'),
+                                         -- capacité de la table = celle de sa zone (la 3D lit « jusqu'à N pers. » ici)
+                                         'capacity', case z.id::text ${ZONES.map((z) => `when '${z.id}' then ${z.cap}`).join(' ')} else (t->>'capacity')::int end) end
         order by o), '[]'::jsonb)
         from jsonb_array_elements(f.layout->'tables') with ordinality as x(t, o)
         left join public.table_zones z on z.id::text = t->>'zoneId'))
