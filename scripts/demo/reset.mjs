@@ -716,6 +716,10 @@ begin
     poster_url = case when e.title = 'Campana Club w/ Portalis' then 'https://fulawxvdlwtdlpkycixe.supabase.co/storage/v1/object/public/event-images/events/1797610885063-poster.jpg' else e.poster_url end
    where e.venue_id = '${VENUE}' and e.title in ('No more Fridays', 'Campana Club w/ Portalis', 'La Parisienne');
 
+  -- Les soirées du club démo ne sortent dans AUCUNE liste publique (Explore, recherche, pages ville, push découverte) :
+  -- elles restent ouvertes par leur lien direct (demande de Paul, 19/12).
+  update public.events set is_discoverable = false where venue_id = '${VENUE}' and is_discoverable;
+
   -- Clics des liens suivis : à l'échelle des ventes de chaque lien (10 à 14 % des clics finissent par un achat),
   -- répartis sur les trois semaines de vente. Un lien sans vente (newsletter : le club n'a rien envoyé) reste à zéro.
   delete from public.tracked_link_clicks k using public.tracked_links l
